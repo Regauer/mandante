@@ -1,0 +1,91 @@
+{
+  "_comentario": "Torneios da FIFA em dezembro, depois das ligas. Mundial de Clubes a cada 4 anos (a partir de anoBase); Intercontinental nos outros anos. Representantes: campeões da copa principal de cada confederação (últimos 4 anos para o Mundial) e, sem copa no jogo (AFC, CAF, CONCACAF, OFC), os campeões das ligas principais; o resto por reputação, no máximo 2 por país.",
+  "mundial": {
+    "anoBase": 2029,
+    "intervalo": 4,
+    "nome": "Copa do Mundo de Clubes da FIFA",
+    "curto": "Mundial de Clubes",
+    "vagas": {
+      "UEFA": 12,
+      "CONMEBOL": 6,
+      "AFC": 4,
+      "CAF": 4,
+      "CONCACAF": 4,
+      "OFC": 2
+    },
+    "maxPorPais": 2,
+    "datasGrupos": [
+      {
+        "mes": 12,
+        "dia": 8
+      },
+      {
+        "mes": 12,
+        "dia": 11
+      },
+      {
+        "mes": 12,
+        "dia": 14
+      }
+    ],
+    "premioGrupo": 10000000,
+    "premioCampeao": 150000000,
+    "fases": [
+      {
+        "nome": "Oitavas de final",
+        "data": {
+          "mes": 12,
+          "dia": 17
+        },
+        "premio": 8000000
+      },
+      {
+        "nome": "Quartas de final",
+        "data": {
+          "mes": 12,
+          "dia": 20
+        },
+        "premio": 12000000
+      },
+      {
+        "nome": "Semifinal",
+        "data": {
+          "mes": 12,
+          "dia": 23
+        },
+        "premio": 20000000
+      },
+      {
+        "nome": "Final",
+        "data": {
+          "mes": 12,
+          "dia": 27
+        },
+        "premio": 40000000
+      }
+    ]
+  },
+  "intercontinental": {
+    "nome": "Copa Intercontinental da FIFA",
+    "curto": "Intercontinental",
+    "premioCampeao": 30000000,
+    "fases": [
+      {
+        "nome": "Semifinal",
+        "data": {
+          "mes": 12,
+          "dia": 13
+        },
+        "premio": 5000000
+      },
+      {
+        "nome": "Final",
+        "data": {
+          "mes": 12,
+          "dia": 19
+        },
+        "premio": 10000000
+      }
+    ]
+  }
+}

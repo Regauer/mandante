@@ -1,0 +1,33 @@
+{
+  "_comentario": "Regras de lesão. 'desgaste': lesões leves por cansaço e sequência de jogos, sorteadas depois de cada partida para quem jogou. 'pesoGraves' reduz a chance das lesões longas (máximo >= 40 dias) sorteadas no lance. 'tratamento' e 'voltaAntecipada' são as formas de encurtar a recuperação.",
+  "desgaste": {
+    "chanceBase": 0.005,
+    "janelaDias": 7,
+    "multPorJogoNaJanela": [1, 1, 1.8, 3.2],
+    "condicaoLimite": 70,
+    "multPorPontoAbaixoDoLimite": 0.06,
+    "multIdade31": 1.3,
+    "tipos": [
+      { "nome": "Desgaste muscular", "min": 2, "max": 6, "peso": 4 },
+      { "nome": "Contratura na coxa", "min": 3, "max": 9, "peso": 3 },
+      { "nome": "Dores na panturrilha", "min": 2, "max": 7, "peso": 3 },
+      { "nome": "Fadiga no adutor", "min": 4, "max": 10, "peso": 2 }
+    ]
+  },
+  "pesoGraves": 0.8,
+  "tratamento": {
+    "_comentario": "Tratamento intensivo no departamento médico: uma vez por lesão, a partir de 4 dias restantes.",
+    "minimoDias": 4,
+    "reducao": 0.25,
+    "maxDiasReduzidos": 12,
+    "custoPorSalario": 0.8,
+    "custoMinimo": 20000,
+    "custoMaximo": 600000
+  },
+  "voltaAntecipada": {
+    "_comentario": "Liberar o jogador antes da alta: até 'maxDiasRestantes'. Volta com condição baixa e risco de recaída no primeiro jogo.",
+    "maxDiasRestantes": 3,
+    "condicao": 62,
+    "chanceRecaida": 0.22
+  }
+}

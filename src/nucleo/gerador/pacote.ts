@@ -1,0 +1,93 @@
+import type { Posicao, RegraCompeticao } from '../entidades/tipos';
+import type { DadosReais } from './jogador';
+
+/** Jogador de um pacote de dados reais. `nivel` é o geral estimado (1–100) que orienta os atributos. */
+export interface JogadorReal extends DadosReais {
+  posicao: Posicao;
+  anoNascimento: number;
+  nivel: number;
+  numero?: number;
+}
+
+/** Clube de um pacote de dados reais. */
+export interface ClubeReal {
+  nome: string;
+  nomeCurto: string;
+  sigla: string;
+  cidade: string;
+  cores: [string, string];
+  reputacao: number;
+  torcida: number; // milhares de torcedores
+  estadio: { nome: string; capacidade: number };
+  natureza?: 'saf' | 'associativo';
+  escudo?: string;
+  competicao: string;
+  /** Dívida total em milhões de reais e receita anual em milhões (pesquisa; 0 = desconhecido). */
+  dividaMilhoes?: number;
+  receitaMilhoes?: number;
+  tecnico?: string;
+  resumo?: string;
+  /** Nacionalidade dos jogadores gerados para completar o elenco (clubes estrangeiros). */
+  nacionalidade?: string;
+  jogadores: JogadorReal[];
+}
+
+export interface RegraEstadual {
+  id: string;
+  nome: string;
+  nomeCurto: string;
+  uf: string;
+  clubes: string[];
+  turnos: number;
+  /** Quantos da primeira fase vão ao mata-mata (2, 4 ou 8). */
+  classificados: number;
+  inicio: { mes: number; dia: number };
+  fim: { mes: number; dia: number };
+  fases: { nome: string; data: { mes: number; dia: number }; premio: number }[];
+  premioCampeao: number;
+}
+
+/** Formato do pacote de universo (dados/universos/<id>/universo.json). */
+export interface PacoteUniverso {
+  esquema: number;
+  id: string;
+  nome: string;
+  pais: string;
+  nacionalidade: string;
+  competicoes: (RegraCompeticao & { clubes: number; reputacao: [number, number] })[];
+  cidades: string[];
+  prefixosClube: string[];
+  cores: [string, string][];
+  nomes: string[];
+  sobrenomes: string[];
+  nomesEstadio: string[];
+  lesoes: { nome: string; min: number; max: number; peso: number }[];
+  /** Árbitros do pacote (elite apita a primeira divisão e as fases finais). */
+  arbitros?: { nome: string; uf: string; elite?: boolean }[];
+  /** Campeonatos estaduais (clubes pelo nome curto). Jogados de janeiro a março. */
+  estaduais?: RegraEstadual[];
+  /** Logos das competições (id da competição ou da copa → caminho da imagem no pacote). */
+  logosCompeticoes?: Record<string, string>;
+  /** Se presente, os clubes e elencos vêm daqui em vez de serem gerados. */
+  clubesReais?: ClubeReal[];
+}
+
+export function validarPacote(p: PacoteUniverso): string[] {
+  const erros: string[] = [];
+  if (p.esquema !== 1) erros.push(`Esquema ${p.esquema} não suportado`);
+  const ids = new Set(p.competicoes.map((c) => c.id));
+  for (const c of p.competicoes) {
+    if (c.acesso && !ids.has(c.acesso.para)) erros.push(`${c.id}: acesso aponta para ${c.acesso.para}, que não existe`);
+    // rebaixamento pode apontar para uma competição de grupos (ex.: serie-d → ligas nac-dXX com grupo.de = serie-d)
+    if (c.rebaixamento && !ids.has(c.rebaixamento.para) && !p.competicoes.some((x) => (x as { grupo?: { de: string } }).grupo?.de === c.rebaixamento!.para)) erros.push(`${c.id}: rebaixamento aponta para ${c.rebaixamento.para}, que não existe`);
+    if (c.premioPorPosicao.length < c.clubes) erros.push(`${c.id}: faltam prêmios por posição`);
+  }
+  for (const c of p.competicoes) {
+    const reais = p.clubesReais?.filter((r) => r.competicao === c.id).length ?? 0;
+    if (p.clubesReais && reais !== c.clubes) erros.push(`${c.id}: ${reais} clubes reais para ${c.clubes} vagas`);
+  }
+  const totalClubes = p.competicoes.reduce((a, c) => a + c.clubes, 0);
+  if (!p.clubesReais && p.cidades.length < totalClubes) erros.push(`Cidades insuficientes: ${p.cidades.length} para ${totalClubes} clubes`);
+  if (p.nomes.length < 20 || p.sobrenomes.length < 20) erros.push('Listas de nomes muito curtas');
+  return erros;
+}

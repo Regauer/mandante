@@ -1,0 +1,134 @@
+{
+  "copas": [
+    {
+      "id": "copa-br",
+      "nome": "Copa do Brasil",
+      "nomeCurto": "Copa do Brasil",
+      "_comentario": "Mata-mata em jogo único com pênaltis em caso de empate. Mando para o clube de menor reputação. Clubes de maior reputação entram direto na 2ª fase.",
+      "entramDireto": 24,
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 18
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 3,
+            "dia": 18
+          },
+          "premio": 1000000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 5,
+            "dia": 20
+          },
+          "premio": 1800000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 7,
+            "dia": 22
+          },
+          "premio": 3000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 8,
+            "dia": 26
+          },
+          "premio": 5000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 21
+          },
+          "premio": 12000000
+        }
+      ],
+      "premioCampeao": 25000000,
+      "nivelMaximo": 3,
+      "pais": "BRA",
+      "vagasEstaduais": true,
+      "_vagas": "64 vagas: Série A + classificados dos estaduais do ano anterior (campeão e os melhores da primeira fase; mais vagas nos estaduais maiores) + Série B e C por reputação até completar."
+    },
+    {
+      "id": "serie-d",
+      "nome": "Campeonato Brasileiro Série D",
+      "nomeCurto": "Série D",
+      "_comentario": "Mata-mata depois dos 16 grupos regionais (4 de cada grupo). Jogo único com pênaltis (simplificação das idas e voltas). Os 4 semifinalistas sobem para a Série C.",
+      "entramDireto": 0,
+      "gatilho": "grupos",
+      "grupos": {
+        "prefixo": "nac-d",
+        "classificados": 4
+      },
+      "acesso": {
+        "para": "nac-c",
+        "vagas": 4
+      },
+      "fases": [
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 6,
+            "dia": 24
+          },
+          "premio": 60000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 7,
+            "dia": 12
+          },
+          "premio": 90000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 7,
+            "dia": 26
+          },
+          "premio": 130000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 9
+          },
+          "premio": 200000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 8,
+            "dia": 23
+          },
+          "premio": 350000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 9,
+            "dia": 12
+          },
+          "premio": 600000
+        }
+      ],
+      "premioCampeao": 1000000,
+      "pais": "BRA"
+    }
+  ]
+}

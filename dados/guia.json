@@ -1,0 +1,11 @@
+{
+  "passos": [
+    { "secao": "painel", "titulo": "Bem-vindo ao comando", "texto": "Este é o Painel: o resumo do seu clube. Aqui você vê a posição na tabela, o dinheiro em caixa, o objetivo da diretoria e o próximo jogo. A barra de confiança mostra se a diretoria está satisfeita com você." },
+    { "secao": "elenco", "titulo": "Conheça seus jogadores", "texto": "No Elenco estão todos os jogadores. O número grande é o geral (de 1 a 99). Clique em qualquer jogador para ver a ficha completa: atributos, como ele joga, contrato e valor." },
+    { "secao": "tatica", "titulo": "Monte o time", "texto": "Em Tática você escolhe a formação e quem joga. Arraste os jogadores no campo para trocar posições. Se não quiser se preocupar, deixe a escalação automática ligada: o auxiliar escala os melhores." },
+    { "secao": "caixa", "titulo": "Leia seus e-mails", "texto": "A Caixa de entrada é onde a diretoria, a comissão e outros clubes falam com você. Propostas pelos seus jogadores chegam aqui e podem ser aceitas, recusadas ou negociadas." },
+    { "secao": "mercado", "titulo": "Reforce o elenco", "texto": "No Mercado você procura jogadores. Use os filtros de posição, idade e preço. Clique num jogador para fazer uma proposta ao clube dele. As janelas abrem em janeiro e em julho; livres podem ser contratados a qualquer momento." },
+    { "secao": "financas", "titulo": "Cuide do dinheiro", "texto": "Em Finanças você acompanha receitas, salários e dívidas. Folha salarial acima do limite irrita a diretoria. Se o caixa ficar negativo, o clube paga juros." },
+    { "secao": "painel", "titulo": "Hora de jogar", "texto": "Clique no botão amarelo Continuar, no alto à direita, para avançar os dias. Ele para sozinho quando chega e-mail importante ou dia de jogo. No dia do jogo você escolhe a preleção e pode assistir ao vivo. Boa sorte, professor!" }
+  ]
+}

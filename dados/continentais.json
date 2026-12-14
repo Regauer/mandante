@@ -1,0 +1,348 @@
+{
+  "_comentario": "Copas continentais: 8 grupos de 4 (ida e volta) e mata-mata em jogo único. Vagas por país (código de 3 letras) vêm da tabela final da liga principal; a primeira temporada usa a reputação. prioridade: ordem de preenchimento dentro da confederação (quem está numa não entra na seguinte). diaSemana: 0=domingo. Datas no mesmo ano da temporada (simplificação do calendário).",
+  "copas": [
+    {
+      "chave": "lib",
+      "nome": "Copa Libertadores",
+      "curto": "Libertadores",
+      "confed": "CONMEBOL",
+      "prioridade": 1,
+      "campeaoGaranteVaga": true,
+      "vagaPeloCampeaoDaCopa": {
+        "pais": "BRA",
+        "copa": "copa-br"
+      },
+      "vagas": {
+        "BRA": 7,
+        "ARG": 7,
+        "URU": 3,
+        "CHI": 3,
+        "COL": 3,
+        "ECU": 3,
+        "PAR": 3,
+        "PER": 3
+      },
+      "diaSemana": 2,
+      "inicio": {
+        "mes": 3,
+        "dia": 2
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 27
+      },
+      "premioGrupo": 4000000,
+      "premioCampeao": 60000000,
+      "fases": [
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 8,
+            "dia": 11
+          },
+          "premio": 5000000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 15
+          },
+          "premio": 7000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 13
+          },
+          "premio": 10000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 21
+          },
+          "premio": 25000000
+        }
+      ]
+    },
+    {
+      "chave": "sul",
+      "nome": "Copa Sul-Americana",
+      "curto": "Sul-Americana",
+      "confed": "CONMEBOL",
+      "prioridade": 2,
+      "vagas": {
+        "BRA": 6,
+        "ARG": 6,
+        "URU": 4,
+        "CHI": 4,
+        "COL": 3,
+        "ECU": 3,
+        "PAR": 3,
+        "PER": 3
+      },
+      "diaSemana": 4,
+      "inicio": {
+        "mes": 3,
+        "dia": 4
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 29
+      },
+      "premioGrupo": 1500000,
+      "premioCampeao": 20000000,
+      "fases": [
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 8,
+            "dia": 13
+          },
+          "premio": 1800000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 17
+          },
+          "premio": 2500000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 15
+          },
+          "premio": 4000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 14
+          },
+          "premio": 8000000
+        }
+      ]
+    },
+    {
+      "chave": "ucl",
+      "nome": "UEFA Champions League",
+      "curto": "Champions League",
+      "confed": "UEFA",
+      "prioridade": 1,
+      "campeaoGaranteVaga": true,
+      "vagas": {
+        "ENG": 4,
+        "ESP": 4,
+        "ITA": 4,
+        "GER": 4,
+        "FRA": 3,
+        "POR": 2,
+        "NED": 2,
+        "BEL": 2,
+        "TUR": 1,
+        "SCO": 1,
+        "AUT": 1,
+        "SUI": 1,
+        "GRE": 1,
+        "CZE": 1,
+        "DEN": 1
+      },
+      "diaSemana": 2,
+      "inicio": {
+        "mes": 3,
+        "dia": 9
+      },
+      "fim": {
+        "mes": 6,
+        "dia": 2
+      },
+      "premioGrupo": 15000000,
+      "premioCampeao": 120000000,
+      "fases": [
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 8,
+            "dia": 18
+          },
+          "premio": 12000000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 22
+          },
+          "premio": 15000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 20
+          },
+          "premio": 20000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 7
+          },
+          "premio": 35000000
+        }
+      ]
+    },
+    {
+      "chave": "uel",
+      "nome": "UEFA Europa League",
+      "curto": "Europa League",
+      "confed": "UEFA",
+      "prioridade": 2,
+      "vagas": {
+        "ENG": 2,
+        "ESP": 2,
+        "ITA": 2,
+        "GER": 2,
+        "FRA": 2,
+        "POR": 2,
+        "NED": 2,
+        "BEL": 2,
+        "TUR": 2,
+        "SCO": 2,
+        "AUT": 1,
+        "SUI": 1,
+        "GRE": 2,
+        "CZE": 1,
+        "DEN": 1,
+        "CRO": 2,
+        "UKR": 2,
+        "POL": 2
+      },
+      "diaSemana": 4,
+      "inicio": {
+        "mes": 3,
+        "dia": 11
+      },
+      "fim": {
+        "mes": 6,
+        "dia": 4
+      },
+      "premioGrupo": 4000000,
+      "premioCampeao": 30000000,
+      "fases": [
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 8,
+            "dia": 20
+          },
+          "premio": 3000000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 24
+          },
+          "premio": 4000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 22
+          },
+          "premio": 6000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 11
+          },
+          "premio": 10000000
+        }
+      ]
+    },
+    {
+      "chave": "uecl",
+      "nome": "UEFA Conference League",
+      "curto": "Conference League",
+      "confed": "UEFA",
+      "prioridade": 3,
+      "vagas": {
+        "ENG": 1,
+        "ESP": 1,
+        "ITA": 1,
+        "GER": 1,
+        "FRA": 1,
+        "POR": 2,
+        "NED": 2,
+        "BEL": 2,
+        "TUR": 2,
+        "SCO": 2,
+        "AUT": 2,
+        "SUI": 2,
+        "GRE": 2,
+        "CZE": 2,
+        "DEN": 2,
+        "CRO": 2,
+        "UKR": 2,
+        "POL": 3
+      },
+      "diaSemana": 4,
+      "inicio": {
+        "mes": 3,
+        "dia": 18
+      },
+      "fim": {
+        "mes": 6,
+        "dia": 11
+      },
+      "premioGrupo": 2000000,
+      "premioCampeao": 15000000,
+      "fases": [
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 8,
+            "dia": 27
+          },
+          "premio": 1500000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 30
+          },
+          "premio": 2000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 27
+          },
+          "premio": 3000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 18
+          },
+          "premio": 5000000
+        }
+      ]
+    }
+  ]
+}

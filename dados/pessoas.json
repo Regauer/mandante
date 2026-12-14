@@ -1,0 +1,13 @@
+{
+  "nomesFemininos": ["Ana", "Beatriz", "Camila", "Daniela", "Fernanda", "Gabriela", "Helena", "Isabela", "Juliana", "Larissa", "Mariana", "Natália", "Patrícia", "Renata", "Sabrina", "Tatiane", "Vanessa", "Carolina", "Letícia", "Priscila"],
+  "veiculos": ["Gazeta da Bola", "Rádio Arquibancada", "Portal Lance Livre", "Jornal do Torcedor", "Canal Grande Área", "Folha Esportiva", "Rádio Pé na Bola", "Revista Meio-Campo"],
+  "cargos": {
+    "presidente": "Presidente",
+    "dono": "Dono da SAF",
+    "diretor": "Diretor de futebol",
+    "auxiliar": "Auxiliar técnico",
+    "medico": "Departamento médico",
+    "olheiro": "Chefe de observação",
+    "jornalista": "Repórter"
+  }
+}

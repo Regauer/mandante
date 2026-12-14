@@ -1,0 +1,3 @@
+﻿# Caminho curto: o limite de 260 caracteres do Windows quebra o linker em pastas profundas.
+[build]
+target-dir = "C:/Users/Acer/.cargo-target/mandante"

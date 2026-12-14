@@ -1,0 +1,46 @@
+{
+  "janelas": [
+    {
+      "nome": "Janela de início de temporada",
+      "inicio": {
+        "mes": 1,
+        "dia": 10
+      },
+      "fim": {
+        "mes": 4,
+        "dia": 7
+      }
+    },
+    {
+      "nome": "Janela do meio do ano",
+      "inicio": {
+        "mes": 7,
+        "dia": 1
+      },
+      "fim": {
+        "mes": 8,
+        "dia": 2
+      }
+    }
+  ],
+  "multValor": 2.4,
+  "pesoPotencial": 0.55,
+  "diasValidadeAcordo": 10,
+  "diasValidadePropostaRecebida": 7,
+  "chanceDiariaPropostaPorJogador": 0.006,
+  "chanceDiariaPropostaAVenda": 0.05,
+  "comprasIAporJanela": 40,
+  "recusasAteIrritar": 3,
+  "maxElenco": 34,
+  "minElenco": 16,
+  "barganha": {
+    "_comentario": "Negociação do valor com o clube vendedor. Fatores sobre o preço-alvo do clube (que já considera importância, contrato e momento do jogador).",
+    "pedidoInicial": 1.08,
+    "piso": 0.92,
+    "pisoEmDificuldade": 0.84,
+    "paciencia": 4,
+    "fechaSeDiferencaAte": 0.03,
+    "concessaoAbaixoDoPiso": 0.3,
+    "razoavel": 0.8
+  }
+}

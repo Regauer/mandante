@@ -1,0 +1,14 @@
+node_modules/
+dist/
+Instalador/
+src-tauri/target/
+src-tauri/gen/
+.claude/
+# Pacote com dados reais (jogadores, escudos, fotos): uso pessoal, nunca vai para o repositório
+dados/universos/real/
+ferramentas/pacote-real/
+ferramentas/internacional/
+ferramentas/fotos/
+ferramentas/api-football/
+*.docx
+chave*.txt

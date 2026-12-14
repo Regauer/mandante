@@ -1,0 +1,106 @@
+import { clamp, type Rng } from '../aleatoriedade/rng';
+import { overallAtributos, PESOS_POSICAO } from '../entidades/overall';
+import { ATR_FISICOS, type AtributoJogo, type Jogador } from '../entidades/tipos';
+import { CATEGORIAS_GOLEIRO, CATEGORIAS_LINHA } from '../entidades/categorias';
+
+const FISICOS_DECLINAM: AtributoJogo[] = ['velocidade', 'aceleracao', 'agilidade', 'resistencia', 'impulsao'];
+const MENTAIS_AMADURECEM: AtributoJogo[] = ['decisoes', 'compostura'];
+
+/**
+ * Evolução mensal (cap. 14.2): depende de idade, potencial oculto, profissionalismo, minutos jogados
+ * e qualidade do treino. Jovens que não jogam evoluem menos — empréstimo vira decisão estratégica.
+ * @param minutosMes minutos jogados no último mês
+ */
+export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: number, minutosMes: number) {
+  const pesos = PESOS_POSICAO[j.posicao];
+  const atual = overallAtributos(j.atr, j.posicao);
+  const margem = j.ocultos.potencial - atual;
+  const prof = 0.6 + (j.pers.profissionalismo / 100) * 0.8;
+  const minutos = 0.55 + Math.min(1, minutosMes / 270) * 0.75;
+  const treino = 0.75 + (nivelTreino / 100) * 0.5;
+
+  // Plano de desenvolvimento: a categoria em foco ganha mais, o resto menos (o total fica parecido)
+  const plano = j.plano;
+  const categoria = plano && plano.foco !== 'equilibrado' && plano.foco !== 'posicao' ? [...CATEGORIAS_LINHA, ...CATEGORIAS_GOLEIRO].find((c) => c.id === plano.foco) : undefined;
+  const emFoco = new Set(categoria ? Object.keys(categoria.pesos) : []);
+  if (margem > 0 && idade <= 29) {
+    const taxaIdade = idade <= 20 ? 0.034 : idade <= 23 ? 0.026 : idade <= 26 ? 0.011 : 0.004;
+    const ganho = margem * taxaIdade * prof * minutos * treino * rng.range(0.5, 1.5) * (plano?.foco === 'posicao' ? 0.85 : 1);
+    for (const a of new Set([...Object.keys(pesos), ...emFoco]) as Set<AtributoJogo>) {
+      const fator = !categoria ? 1 : emFoco.has(a) ? 1.8 : 0.7;
+      j.atr[a] = clamp(j.atr[a] + ganho * fator * rng.range(0.5, 1.5), 1, 99);
+    }
+    if (idade <= 22) j.atr.forca = clamp(j.atr.forca + rng.range(0, 0.4), 1, 99);
+  }
+  if (idade >= 30) {
+    const perda = (idade - 29) * 0.15 * (1.3 - prof * 0.4);
+    for (const a of FISICOS_DECLINAM) j.atr[a] = clamp(j.atr[a] - perda * rng.range(0.4, 1.6), 1, 99);
+    const fatorGeral = idade >= 34 ? 0.75 : idade >= 32 ? 0.45 : 0.25;
+    for (const k in pesos) j.atr[k as AtributoJogo] = clamp(j.atr[k as AtributoJogo] - perda * fatorGeral * rng.range(0.5, 1.5), 1, 99);
+  }
+  // Aprender uma posição nova: a familiaridade sobe todo mês (mais rápido para jovens e profissionais)
+  if (plano?.foco === 'posicao' && plano.posicao && plano.posicao !== j.posicao) {
+    const atualFam = j.secundarias[plano.posicao] ?? 30;
+    const passo = (idade <= 23 ? 7 : idade <= 28 ? 5 : 3) * (0.7 + j.pers.profissionalismo / 200) * rng.range(0.7, 1.3);
+    j.secundarias[plano.posicao] = Math.round(clamp(atualFam + passo, 0, 95));
+  }
+  if (idade >= 24 && idade <= 32) {
+    for (const a of MENTAIS_AMADURECEM) j.atr[a] = clamp(j.atr[a] + rng.range(0, 0.06), 1, 99);
+  }
+  // Os atributos ficam guardados com decimais internamente; a interface arredonda.
+}
+
+/** Probabilidade de aposentadoria no fim da temporada. */
+export function chanceAposentadoria(j: Jogador, idade: number, semClube: boolean): number {
+  const ovr = overallAtributos(j.atr, j.posicao);
+  if (idade >= 38) return 0.9;
+  if (idade >= 35) return 0.35 + (idade - 35) * 0.18;
+  if (idade >= 33) return ovr < 55 ? 0.25 : 0.08;
+  if (semClube && idade >= 32) return 0.5;
+  if (semClube && idade >= 29) return 0.2;
+  if (semClube && ovr < 45 && idade >= 21) return 0.45;
+  if (idade >= 31 && ovr < 45) return 0.3;
+  return 0;
+}
+
+/** Recuperação diária de condição física. */
+export function recuperarDia(j: Jogador) {
+  const r = 5 + j.atr.resistencia / 25;
+  j.condicao = Math.min(100, j.condicao + r);
+  if (j.lesaoDias > 0) {
+    j.lesaoDias--;
+    if (j.lesaoDias === 0) { j.lesaoNome = null; j.condicao = Math.min(j.condicao, 70); }
+  }
+}
+
+export const FISICOS = ATR_FISICOS;
+
+/**
+ * Potencial dinâmico: o teto se move conforme o desempenho do mês (só até 27 anos).
+ * Jovens que jogam e se destacam podem passar muito do teto original (até +22 aos 19 anos);
+ * quem não joga ou joga mal perde um pouco. Sem minutos, nada muda: a estrela só nasce em campo.
+ * @returns variação aplicada
+ */
+export function ajustarPotencial(rng: Rng, j: Jogador, idade: number, jogosMes: number, mediaNota: number, golsMes: number, ovrAtual: number): number {
+  if (idade > 24 || jogosMes < 2) return 0;
+  const base = j.potBase ?? j.ocultos.potencial;
+  j.potBase = base;
+  const fatorIdade = idade <= 19 ? 1.2 : idade <= 21 ? 0.85 : 0.4;
+  const teto = idade <= 19 ? 22 : idade <= 21 ? 16 : 8;
+  let d = 0;
+  // só desempenho acima do normal mexe no teto; quem joga mal ou pouco cai devagar
+  if (mediaNota >= 7.7 && jogosMes >= 3) d = rng.range(1.0, 2.0);
+  else if (mediaNota >= 7.4) d = rng.range(0.3, 0.9);
+  else if (mediaNota <= 6.2 && jogosMes >= 3) d = -rng.range(0.3, 0.8);
+  if (d > 0 && ['ATA', 'PD', 'PE', 'MEI'].includes(j.posicao) && golsMes / jogosMes >= 0.6) d += 0.4;
+  // titular regular bem jovem ganha um empurrão a mais
+  if (idade <= 20 && jogosMes >= 4 && mediaNota >= 7.2) d += 0.3;
+  // quanto mais alto o teto, mais difícil subir (evita uma geração inteira de craques)
+  const raridade = clamp((84 - j.ocultos.potencial) / 20, 0.15, 1);
+  d *= d > 0 ? fatorIdade * raridade : 1;
+  if (d === 0) return 0;
+  const novo = clamp(j.ocultos.potencial + d, Math.max(ovrAtual, base - 6), Math.min(97, base + teto));
+  const real = novo - j.ocultos.potencial;
+  j.ocultos.potencial = novo;
+  return real;
+}

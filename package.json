@@ -1,0 +1,36 @@
+{
+  "name": "simulador-gestao-futebol",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Simulador de gestão de futebol sul-americano (aplicativo desktop Tauri)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lab:partidas": "tsx src/laboratorio/partidas.ts",
+    "lab:temporadas": "tsx src/laboratorio/temporadas.ts",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build",
+    "app:instalador": "npm run app:build && node ferramentas/instalador/organizar.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "hyparquet": "^1.35.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

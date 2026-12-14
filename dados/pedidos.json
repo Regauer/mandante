@@ -1,0 +1,15 @@
+{
+  "_comentario": "Modelos de pedidos da diretoria. {pos}, {n}, {valor}, {pos_nome} são preenchidos pelo jogo. Obrigatório: cobra confiança se falhar. Opcional: só dá bônus.",
+  "modelos": [
+    { "id": "reforcoPosicao", "tipo": "contratar", "titulo": "Reforço para a posição de {pos_nome}", "texto": "A diretoria acha que o time precisa de um {pos_nome} melhor. Contrate alguém com geral {n} ou mais até o fim da janela.", "obrigatorio": false, "recompensa": 6, "penalidade": 0, "quando": "janela" },
+    { "id": "reforcoUrgente", "tipo": "contratar", "titulo": "Exigência: {pos_nome} titular", "texto": "O conselho exige a contratação de um {pos_nome} com geral {n} ou mais nesta janela. A torcida está cobrando.", "obrigatorio": true, "recompensa": 8, "penalidade": 8, "quando": "janela" },
+    { "id": "apostaJovem", "tipo": "contratarJovem", "titulo": "Aposta em jovem talento", "texto": "A diretoria quer investir no futuro: contrate um jogador de até 21 anos com potencial estimado de {n} ou mais.", "obrigatorio": false, "recompensa": 6, "penalidade": 0, "quando": "janela" },
+    { "id": "minutosBase", "tipo": "minutosJovens", "titulo": "Espaço para a base", "texto": "O presidente quer ver os garotos jogando. Some {n} jogos de atletas com até 21 anos nos próximos dois meses.", "obrigatorio": false, "recompensa": 5, "penalidade": 0, "quando": "temporada" },
+    { "id": "cortarFolha", "tipo": "reduzirFolha", "titulo": "Reduzir a folha salarial", "texto": "As contas apertaram. A diretoria pede que a folha caia para {valor} por mês até o fim da janela.", "obrigatorio": true, "recompensa": 6, "penalidade": 7, "quando": "janelaEndividado" },
+    { "id": "venderParaPagar", "tipo": "vender", "titulo": "Fazer caixa com vendas", "texto": "Precisamos de dinheiro. Venda jogadores somando pelo menos {valor} até o fim da janela.", "obrigatorio": true, "recompensa": 6, "penalidade": 6, "quando": "janelaEndividado" },
+    { "id": "metaTurno", "tipo": "posicao", "titulo": "Meta para o meio da temporada", "texto": "A diretoria espera o time entre os {n} primeiros na virada do turno.", "obrigatorio": false, "recompensa": 6, "penalidade": 3, "quando": "temporada" },
+    { "id": "sequencia", "tipo": "invicto", "titulo": "Reação imediata", "texto": "Depois dos últimos resultados, o conselho quer ver o time sem perder nos próximos {n} jogos.", "obrigatorio": true, "recompensa": 7, "penalidade": 5, "quando": "crise" },
+    { "id": "goleador", "tipo": "gols", "titulo": "Time mais ofensivo", "texto": "A torcida quer gols. Marque pelo menos {n} gols nos próximos 8 jogos.", "obrigatorio": false, "recompensa": 5, "penalidade": 0, "quando": "temporada" },
+    { "id": "segurarCraque", "tipo": "naoVender", "titulo": "Segurar o principal jogador", "texto": "A diretoria não quer perder {jogador} nesta janela. Recuse as propostas por ele.", "obrigatorio": false, "recompensa": 4, "penalidade": 4, "quando": "janela" }
+  ]
+}
