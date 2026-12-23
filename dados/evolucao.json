@@ -1,8 +1,14 @@
 {
   "tetoCrescimento": 96,
   "promessa": { "apartirDe": 76, "peso": 0.8 },
+  "potencialDinamico": {
+    "_comentario": "Jogar muito bem levanta o teto até os 28. [idade até, força da reação, máximo de pontos acima do teto original].",
+    "idades": [[19, 1.2, 22], [21, 0.85, 16], [24, 0.6, 11], [26, 0.5, 8], [28, 0.4, 6]],
+    "notas": [[7.7, 1, 2], [7.4, 0.4, 1], [7.15, 0.1, 0.4]],
+    "notaRuim": 6.2
+  },
   "novaGeracao": { "base": 30, "porNivel": 0.21, "bonusPotencial": 4 },
-  "crescimento": [[20, 0.036], [23, 0.027], [26, 0.014], [29, 0.006]],
+  "crescimento": [[20, 0.032], [23, 0.027], [26, 0.014], [29, 0.006]],
   "inicioDeclinio": { "GOL": 34, "ZAG": 32, "LD": 31, "LE": 31, "VOL": 32, "MC": 32, "MEI": 31, "PD": 30, "PE": 30, "ATA": 31 },
   "quedaPorAno": [0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2],
   "pesoQueda": { "fisico": 2, "tecnico": 0.6, "mental": 0.15, "goleiro": 1 },

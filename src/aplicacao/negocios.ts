@@ -2,7 +2,7 @@
 import regras from '../../dados/negocios.json';
 import { clamp, hashString } from '../nucleo/aleatoriedade/rng';
 import { overall } from '../nucleo/entidades/overall';
-import type { Clube, Extras, Jogador, PapelId } from '../nucleo/entidades/tipos';
+import type { Clube, Extras, Jogador, PapelId, PropostaRecebida, TermosEmprestimo } from '../nucleo/entidades/tipos';
 import { folhaSalarial } from '../nucleo/gerador/universo';
 import { arredondarValor } from '../nucleo/mercado/valor';
 import { dinheiro, type Jogo, type ResultadoContratacao } from './jogo';
@@ -11,7 +11,9 @@ import { REGRAS_MERCADO } from './transferencias';
 export const NEGOCIOS = regras;
 export const PAPEIS = regras.papeis as { id: PapelId; nome: string; salario: number; folga: number; jogos: number; texto: string }[];
 export const papel = (id?: PapelId) => PAPEIS.find((p) => p.id === id) ?? PAPEIS[2];
-export interface OfertaEmprestimo { clubeId: string; paga: number; papel: 'titular' | 'rodizio' }
+export interface OfertaEmprestimo extends TermosEmprestimo { clubeId: string }
+/** Resposta do dono quando você pede alguém: se não serve, o que serviria. */
+export interface RespostaEmprestimo extends ResultadoContratacao { contra?: { parte: number; taxa: number } }
 
 export class Negocios {
   constructor(private jogo: Jogo) {}
@@ -87,7 +89,7 @@ export class Negocios {
   }
 
   /** Pede um jogador emprestado até o fim da temporada, pagando parte do salário e, se quiser, uma taxa. */
-  pedirEmprestado(id: string, minhaParte: number, taxa: number, opcao: boolean): ResultadoContratacao {
+  pedirEmprestado(id: string, minhaParte: number, taxa: number, opcao: boolean): RespostaEmprestimo {
     const j = this.e.jogadores[id], meu = this.jogo.clubeDoGestor();
     if (!j?.clubeId || !meu || j.clubeId === meu.id || !j.contrato || j.emprestimo) return { ok: false, motivo: 'Esse jogador não pode ser emprestado agora.' };
     if (!this.m.janelaAtual()) return { ok: false, motivo: 'A janela de transferências está fechada.' };
@@ -97,8 +99,15 @@ export class Negocios {
     if (j.contrato.fim <= this.e.temporada) return { ok: false, motivo: `O contrato de ${j.apelido} termina nesta temporada. Não dá para emprestar.` };
     if (imp >= 1) return { ok: false, motivo: `${j.apelido} joga aqui. Só sai vendido.` };
     if (this.m.dificuldade(j).id >= 5 && minhaParte < 1) return { ok: false, motivo: `${j.apelido} está muito acima do seu time. Só conversamos se vocês pagarem todo o salário dele.` };
+    const conversa = (this.e.conversasEmprestimo ??= {})[id]; if (conversa && this.e.dia - conversa.dia >= regras.emprestimo.esfria) delete this.e.conversasEmprestimo[id];
+    const tentativas = this.e.conversasEmprestimo[id]?.n ?? 0; if (tentativas >= regras.emprestimo.tentativas) return { ok: false, motivo: `O ${dono.nomeCurto} cansou da conversa. Tente de novo daqui a alguns dias.` };
     const nota = (imp === -1 ? 0.45 : 0.2) + (idade <= 22 ? 0.2 : 0) + minhaParte * 0.45 + clamp((taxa / Math.max(1, this.m.valor(j))) * 4, 0, 0.5) - (opcao && idade <= 22 ? 0.15 : 0);
-    if (nota < regras.emprestimo.aceita) return { ok: false, motivo: regras.emprestimo.aceita - nota > 0.3 ? 'Assim não compensa para nós. Assuma mais do salário ou pague uma taxa.' : 'Estamos perto. Melhore um pouco a parte do salário ou a taxa.' };
+    if (nota < regras.emprestimo.aceita) {
+      this.e.conversasEmprestimo[id] = { dia: this.e.dia, n: tentativas + 1 };
+      // o dono diz o que serviria: primeiro mais salário; se nem tudo basta, completa com taxa
+      let falta = regras.emprestimo.aceita - nota; const parte = Math.min(1, Math.ceil((minhaParte + falta / 0.45) * 20) / 20); falta -= (parte - minhaParte) * 0.45; const mais = falta > 0.001 ? (Math.min(0.5, clamp((taxa / Math.max(1, this.m.valor(j))) * 4, 0, 0.5) + falta) / 4) * this.m.valor(j) : 0, novaTaxa = Math.max(taxa, arredondarValor(mais * 1.02)), ultima = tentativas + 1 >= regras.emprestimo.tentativas;
+      return { ok: false, motivo: `${regras.emprestimo.aceita - nota > 0.3 ? 'Assim não compensa para nós.' : 'Estamos perto.'} Fechamos se vocês pagarem ${Math.round(parte * 100)}% do salário${novaTaxa > 0 ? ` e ${dinheiro(novaTaxa)} de taxa` : ''}.${ultima ? ' É a nossa última palavra.' : ''}`, contra: { parte, taxa: novaTaxa } };
+    }
     const peso = j.contrato.salario * minhaParte;
     if (folhaSalarial(el) + peso > meu.financas.limiteFolha) return { ok: false, motivo: `A folha passaria do limite de ${dinheiro(meu.financas.limiteFolha)}.` };
     if (taxa > this.jogo.verbaRestante() || meu.financas.saldo - taxa < this.jogo.limiteCredito(meu) * 0.5) return { ok: false, motivo: 'A taxa não cabe na verba ou no caixa.' };
@@ -127,20 +136,61 @@ export class Negocios {
     return Object.values(this.e.clubes).filter((c) => c.id !== meu.id && this.jogo.paisDo(c.id) === pais && c.reputacao < meu.reputacao + 5 && c.reputacao >= o - 32).map((c) => {
       const mesma = this.jogo.elenco(c.id).filter((x) => x.posicao === j.posicao).map((x) => overall(x)), melhor = Math.max(0, ...mesma), h = (hashString(`${j.id}:${c.id}:${this.e.temporada}`) % 100) / 100;
       return { c, h, dif: o - melhor };
-    }).filter((x) => x.dif > -5 && x.dif < 14).sort((a, b) => b.h - a.h).slice(0, 3).map(({ c, h, dif }) => ({ clubeId: c.id, paga: Math.round(clamp(0.3 + h * 0.4 + dif * 0.03, 0.2, 1) * 10) / 10, papel: dif > 0 ? 'titular' as const : 'rodizio' as const }));
+    }).filter((x) => x.dif > -5 && x.dif < 14).sort((a, b) => b.h - a.h).slice(0, 3).map(({ c, h, dif }) => ({ clubeId: c.id, paga: Math.round(clamp(0.25 + h * 0.35 + dif * 0.02, 0.2, 0.85) * 20) / 20, papel: dif > 0 ? 'titular' as const : 'rodizio' as const }));
   }
   emprestar(id: string, of: OfertaEmprestimo): ResultadoContratacao {
     const j = this.e.jogadores[id], meu = this.jogo.clubeDoGestor();
     if (!j || !meu || j.clubeId !== meu.id || j.emprestimo || !this.m.janelaAtual()) return { ok: false, motivo: 'Não dá para emprestar agora.' };
     if (!j.contrato || j.contrato.fim <= this.e.temporada) return { ok: false, motivo: 'Renove o contrato antes: ele termina nesta temporada.' };
     if (this.jogo.elenco(meu.id).length <= REGRAS_MERCADO.minElenco) return { ok: false, motivo: `O elenco ficaria pequeno demais (mínimo ${REGRAS_MERCADO.minElenco}).` };
-    this.mover(j, meu, this.jogo.clube(of.clubeId), of.paga);
-    return { ok: true, motivo: `${j.apelido} vai jogar no ${this.jogo.clube(of.clubeId).nomeCurto} até o fim da temporada.` };
+    const para = this.jogo.clube(of.clubeId); if (of.taxa) { this.jogo.lancar(para, 'Taxa de empréstimo', -of.taxa); this.jogo.lancar(meu, 'Taxa de empréstimo', of.taxa); }
+    this.mover(j, meu, para, of.paga, of.opcao);
+    return { ok: true, motivo: `${j.apelido} vai jogar no ${para.nomeCurto} até o fim da temporada. ${this.descrever(of)}` };
+  }
+  // ---------------------------------------------------------------- negociar quem sai emprestado
+  /** Em uma frase, o que ficou combinado. */
+  descrever(t: TermosEmprestimo): string { return `Eles pagam ${Math.round(t.paga * 100)}% do salário${t.taxa ? ` e ${dinheiro(t.taxa)} de taxa` : ''}${t.opcao ? `, com opção de compra por ${dinheiro(t.opcao)}` : ''}.`; }
+  /** Salário que falta pagar até o fim da temporada: é sobre ele que a porcentagem incide. */
+  salarioRestante(j: Jogador): number { return Math.round((j.contrato?.salario ?? 0) * this.jogo.mesesRestantesTemporada()); }
+  /** Preço de compra justo para uma opção no fim do empréstimo. */
+  opcaoJusta(j: Jogador): number { return arredondarValor(this.m.valor(j) * regras.emprestimo.opcaoMult); }
+  /** Quanto o clube pode gastar neste empréstimo (salário e taxa). Fica guardado na proposta e o gestor não vê. */
+  tetoEmprestimo(j: Jogador, of: OfertaEmprestimo, interesse: 'baixo' | 'medio' | 'alto'): number { const R = regras.emprestimo; return Math.round(Math.min(1, of.paga + R.folgaSalario[interesse]) * this.salarioRestante(j) + this.m.valor(j) * R.taxaMaxima[interesse]); }
+  /** Um clube interessado vira uma proposta, para negociar como as que chegam sozinhas. */
+  abrirConversa(id: string, of: OfertaEmprestimo): PropostaRecebida | null {
+    const j = this.e.jogadores[id]; if (!j || j.clubeId !== this.e.gestor.clubeId || j.emprestimo) return null; const ja = (this.e.propostas ?? []).find((p) => p.jogadorId === id && p.clubeId === of.clubeId && p.emprestimo); if (ja) return ja;
+    const { clubeId, ...termos } = of, interesse = this.interesseNoEmprestimo(j, of), p: PropostaRecebida = { id: this.jogo.novoId('p'), jogadorId: id, clubeId, valor: 0, teto: this.tetoEmprestimo(j, of, interesse), dia: this.e.dia, expira: this.e.dia + REGRAS_MERCADO.diasValidadePropostaRecebida, contrapropostas: 0, interesse, emprestimo: termos };
+    this.e.propostas = [...(this.e.propostas ?? []).filter((x) => !(x.jogadorId === id && x.emprestimo)), p]; return p;
+  }
+  interesseNoEmprestimo(j: Jogador, of: OfertaEmprestimo): 'baixo' | 'medio' | 'alto' { const melhor = Math.max(0, ...this.jogo.elenco(of.clubeId).filter((x) => x.posicao === j.posicao).map((x) => overall(x))), d = overall(j) - melhor; return d >= 4 ? 'alto' : d >= 0 ? 'medio' : 'baixo'; }
+
+  /** Você pede outros termos num empréstimo que está saindo. Eles aceitam até o teto deles, chegam no meio do caminho ou desistem. */
+  contraproporEmprestimo(propostaId: string, quer: TermosEmprestimo): ResultadoContratacao {
+    const p = this.m.propostaPorId(propostaId), j = p && this.e.jogadores[p.jogadorId]; if (!p?.emprestimo || !j || p.expira < this.e.dia) return { ok: false, motivo: 'A proposta não está mais válida.' };
+    const R = regras.emprestimo, c = this.jogo.clube(p.clubeId), S = this.salarioRestante(j), nivel = p.interesse ?? 'medio', paga = clamp(Math.round(quer.paga * 20) / 20, 0, 1), taxa = arredondarValor(Math.max(0, quer.taxa ?? 0)), justa = this.opcaoJusta(j), opcao = quer.opcao ? arredondarValor(quer.opcao) : undefined;
+    if (!p.teto) p.teto = this.tetoEmprestimo(j, { clubeId: p.clubeId, ...p.emprestimo }, nivel);
+    p.contrapropostas++;
+    // opção de compra a preço bom vale dinheiro para eles; exigir vaga de titular para quem seria rodízio custa
+    const agrado = opcao && opcao <= justa * 1.25 ? this.m.valor(j) * R.opcaoAgrada : 0, exige = quer.papel === 'titular' && p.emprestimo.papel !== 'titular' ? Math.max(1, S) * R.minutosCusta : 0, custo = paga * S + taxa + exige, teto = p.teto + agrado;
+    if (custo <= teto) { p.emprestimo = { paga, papel: quer.papel, ...(taxa ? { taxa } : {}), ...(opcao ? { opcao } : {}) }; return { ok: true, motivo: `Fechado do nosso lado. ${this.descrever(p.emprestimo)} Falta só você confirmar.` }; }
+    if (p.contrapropostas >= R.rodadas[nivel] || custo > teto * R.abuso) { this.e.propostas = (this.e.propostas ?? []).filter((x) => x.id !== p.id); this.m.encerrarMensagem(p.id, 'O clube desistiu'); return { ok: false, motivo: `O ${c.nomeCurto} achou pesado demais e desistiu do empréstimo.` }; }
+    // sobe primeiro o salário, que é o que mais pesa para você; o que sobrar vira taxa
+    const passo = p.contrapropostas / R.rodadas[nivel], atual = p.emprestimo.paga * S + (p.emprestimo.taxa ?? 0), da = atual + (p.teto - atual) * (0.45 + 0.4 * passo), nova = S > 0 ? Math.max(p.emprestimo.paga, Math.min(paga, Math.floor((da / S) * 20) / 20)) : paga, sobra = arredondarValor(Math.max(p.emprestimo.taxa ?? 0, Math.min(taxa, da - nova * S)));
+    p.emprestimo = { paga: nova, papel: p.emprestimo.papel, ...(sobra ? { taxa: sobra } : {}), ...(opcao && agrado ? { opcao } : p.emprestimo.opcao ? { opcao: p.emprestimo.opcao } : {}) };
+    const restam = R.rodadas[nivel] - p.contrapropostas; return { ok: false, motivo: `Assim não dá. Chegamos a isto: ${this.descrever(p.emprestimo).replace(/^Eles pagam/, 'pagamos')}${restam <= 1 ? ' É a nossa última proposta.' : ''}` };
+  }
+
+  /** O clube que levou seu jogador com opção de compra fica com ele se valeu a pena e se tem dinheiro. */
+  private usaOpcao(j: Jogador): boolean {
+    const x = j.emprestimo!, gid = this.e.gestor.clubeId; if (!x.opcao || x.donoId !== gid || !j.clubeId || j.clubeId === gid) return false; const c = this.jogo.clube(j.clubeId), dono = this.jogo.clube(x.donoId);
+    if (j.temporada.jogos < 8 || this.m.valor(j) < x.opcao * 0.9 || c.financas.saldo < x.opcao * 1.2) return false;
+    delete j.emprestimo; j.clubeId = dono.id; this.jogo.invalidarElencos(); this.m.transferir(j, dono, c, x.opcao, { salario: Math.max(j.contrato?.salario ?? 0, this.jogo.demandaSalarial(j, c)), fim: this.e.temporada + 3 }); this.jogo.registrarVendaTransferencia(x.opcao);
+    this.jogo.mensagem('diretoria', `${c.nomeCurto} comprou ${j.apelido}`, `Eles usaram a opção de compra do empréstimo e pagaram ${dinheiro(x.opcao)}.`, true); return true;
   }
   /** Fim de temporada: todo emprestado volta para casa. */
   devolverTodos() {
     const gid = this.e.gestor.clubeId, voltam: string[] = [];
-    for (const j of Object.values(this.e.jogadores)) { const x = j.emprestimo; if (!x) continue; if (x.donoId === gid) voltam.push(j.apelido); j.clubeId = x.donoId; delete j.emprestimo; }
+    for (const j of Object.values(this.e.jogadores)) { const x = j.emprestimo; if (!x) continue; if (this.usaOpcao(j)) continue; if (x.donoId === gid) voltam.push(j.apelido); j.clubeId = x.donoId; delete j.emprestimo; }
     this.jogo.invalidarElencos();
     if (voltam.length) this.jogo.mensagem('comissao', 'De volta do empréstimo', `Reapresentaram-se: ${voltam.join(', ')}.`, false);
   }

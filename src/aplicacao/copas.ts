@@ -1,4 +1,5 @@
 /** Copas em mata-mata: sorteio das fases, pênaltis, prêmios e campeão. */
+import { pausasDeSelecoes } from './selecoes';
 import copasJson from '../../dados/copas.json';
 import { criarRng, derivarSemente } from '../nucleo/aleatoriedade/rng';
 import { disputaPenaltis, separarPrimeiraFase, sortearConfrontos, type RegraCopa } from '../nucleo/competicoes/copa';
@@ -127,18 +128,20 @@ export class Copas {
     return melhor;
   }
 
-  /** Jogo de liga ou estadual colado (menos de 2 dias) em outro do mesmo time muda de dia; os continentais ficam onde estão. */
-  separarDatas() {
+  /** Três dias entre um jogo e outro do mesmo time: quem muda é o jogo de liga ou estadual, o mais perto possível da data e fora das datas de seleções. */
+  separarDatas(so?: Set<string>) { for (let volta = 0; volta < 4; volta++) if (!this.umaPassada(so)) break; }
+  private umaPassada(so?: Set<string>): number {
+    let mudou = 0; const pausas = new Map<string, [number, number][]>(), pausa = (id: string) => { const f = this.jogo.confedDa(this.e.competicoes[id]) ?? ''; return pausas.get(f) ?? pausas.set(f, pausasDeSelecoes(this.e.temporada, f)).get(f)!; };
     const porClube = new Map<string, Partida[]>();
     for (const p of this.e.partidas) for (const c of [p.mandanteId, p.visitanteId]) (porClube.get(c) ?? porClube.set(c, []).get(c)!).push(p);
     for (const p of this.e.partidas) {
-      const comp = this.e.competicoes[p.competicaoId]; if (p.jogada || !comp || comp.continental) continue;
+      const comp = this.e.competicoes[p.competicaoId]; if (p.jogada || !comp || comp.continental || (so && !so.has(p.mandanteId) && !so.has(p.visitanteId))) continue;
       const outros = [...porClube.get(p.mandanteId)!, ...porClube.get(p.visitanteId)!].filter((x) => x !== p).map((x) => x.dia), folga = (d: number) => Math.min(3, ...outros.map((x) => Math.abs(x - d)));
-      if (folga(p.dia) >= 2) continue;
-      const dia = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10].map((k) => p.dia + k).filter((d) => d > this.e.dia && d < this.e.calendario.fimTemporada).sort((a, b) => folga(b) - folga(a))[0];
-      if (dia !== undefined && folga(dia) > folga(p.dia)) p.dia = dia;
+      if (folga(p.dia) >= 3) continue; const fora = pausa(p.competicaoId), livre = (d: number) => !fora.some(([a, b]) => d >= a && d <= b) || fora.some(([a, b]) => p.dia >= a && p.dia <= b);
+      const dia = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10].map((k) => p.dia + k).filter((d) => d > this.e.dia && d < this.e.calendario.fimTemporada && livre(d)).sort((a, b) => folga(b) - folga(a))[0];
+      if (dia !== undefined && folga(dia) > folga(p.dia)) { p.dia = dia; mudou++; }
     }
-    this.e.partidas.sort((a, b) => a.dia - b.dia);
+    this.e.partidas.sort((a, b) => a.dia - b.dia); return mudou;
   }
 
   private criarFase(copa: EstadoCopa, r: RegraCopa, i: number, clubes: string[]) {
@@ -150,7 +153,7 @@ export class Copas {
     this.e.partidas.push(...partidas);
     this.e.partidas.sort((a, b) => a.dia - b.dia);
     copa.fases[i] = { nome: r.fases[i].nome, dia, partidas: partidas.map((p) => p.id) };
-    copa.faseAtual = i;
+    copa.faseAtual = i; if (this.e.partidas[0].jogada) this.separarDatas(new Set(clubes));
     const gid = this.e.gestor.clubeId;
     const minha = partidas.find((p) => p.mandanteId === gid || p.visitanteId === gid);
     if (minha && i > 0) {

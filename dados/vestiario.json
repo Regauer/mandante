@@ -1,0 +1,19 @@
+{
+  "_comentario": "Insatisfação em três passos e sem pressa: conversa, pedido para sair e lista de saída. Só um jogador por vez reclama, e nunca duas conversas em menos de `respiro` dias. Ninguém vai embora sem você negociar.",
+  "moralBaixa": 34, "moralCurada": 48, "respiro": 55, "entrePassos": 60, "minimoJogos": 7, "poucosMinutos": 0.3, "quedaPorBanco": 9, "aumento": 0.15, "maxPorTemporada": 3,
+  "conversas": [
+    { "id": "insatisfeito-1", "de": "jogador", "titulo": "{j} quer conversar", "texto": "{motivo}\nEle pediu cinco minutos com você. Ainda não é briga, só quer ser ouvido.",
+      "opcoes": [
+        { "rotulo": "Prometer mais minutos", "moral": 22, "promessa": "titular", "saida": "{j} saiu animado. Agora ele espera jogar." },
+        { "rotulo": "Dar um aumento", "moral": 24, "aumento": true, "saida": "{j} agradeceu o reconhecimento." },
+        { "rotulo": "Vaga se ganha no treino", "moral": -3, "risco": { "chance": 0.5, "moral": 18, "saida": "Ele gostou da franqueza e prometeu correr atrás." }, "saida": "{j} ouviu calado e não se convenceu." }
+      ] },
+    { "id": "insatisfeito-2", "de": "jogador", "titulo": "{j} pediu para sair", "texto": "{motivo}\nEle disse que prefere tentar a sorte em outro lugar. Você ainda pode mudar isso.",
+      "opcoes": [
+        { "rotulo": "Aceitar e ouvir propostas", "moral": 14, "venda": true, "saida": "Combinado: se chegar uma boa proposta, ele sai. O preço quem negocia é você." },
+        { "rotulo": "Oferecer um papel de protagonista", "moral": 6, "promessa": "estrela", "risco": { "chance": 0.6, "moral": 26, "saida": "Ele topou ficar e quer ser o cara do time." }, "saida": "Ele vai pensar, mas não saiu convencido." },
+        { "rotulo": "Lembrar que ele tem contrato", "moral": -8, "saida": "{j} foi embora sem se despedir. O assunto vai voltar." }
+      ] }
+  ],
+  "motivos": { "banco": "{j} jogou {n} de {t} partidas e acha que merece mais.", "promessa": "{j} lembra que você prometeu mais minutos e não cumpriu.", "geral": "{j} anda desanimado e não se sente importante no grupo." }
+}

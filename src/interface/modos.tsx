@@ -38,8 +38,11 @@ const OPCOES: { chave: Chave; rotulo: string; ajuda: string }[] = [
   { chave: 'pedidosDiretoria', rotulo: 'Pedidos e cobranças da diretoria', ajuda: 'Metas extras ao longo da temporada.' },
   { chave: 'ajudaDiretoria', rotulo: 'Conselhos quando as coisas apertam', ajuda: 'Avisos de folha, caixa e pressão.' },
   { chave: 'potencialDinamico', rotulo: 'Potencial dinâmico', ajuda: 'O teto dos jovens muda com o desempenho.' },
+  { chave: 'dividasReais', rotulo: 'Dívidas reais do clube', ajuda: 'O clube já começa devendo o que deve na vida real.' },
   { chave: 'simplificado', rotulo: 'Finanças simplificadas', ajuda: 'Esconde dívidas e empréstimos.' },
 ];
+
+const SUGESTAO = 'Sempre a melhor tática sugerida';
 
 export function EditorPersonalizado({ modo, aoMudar }: { modo: ModoJogo; aoMudar: (m: ModoJogo) => void }) {
   const muda = (k: Chave, v: unknown) => aoMudar({ ...modo, [k]: v });
@@ -67,6 +70,7 @@ export function EditorPersonalizado({ modo, aoMudar }: { modo: ModoJogo; aoMudar
           <select value={modo.falencia} onChange={(e) => muda('falencia', e.target.value)}>
             <option value="fimDeCarreira">Fim da carreira</option><option value="resgate">Diretoria resgata uma vez por temporada</option><option value="renegociar">Renegocia sozinho</option>
           </select></label>
+        <label className="marcar opcao"><input type="checkbox" checked={modo.sugestaoTatica === 'melhor'} onChange={(e) => muda('sugestaoTatica', e.target.checked ? 'melhor' : 'boa')} /> {SUGESTAO}<span className="mudo"> — Desligado, a comissão indica só uma das boas.</span></label>
         {OPCOES.map((o) => (
           <label key={o.chave} className="marcar opcao" title={o.ajuda}><input type="checkbox" checked={!!modo[o.chave]} onChange={(e) => muda(o.chave, e.target.checked)} /> {o.rotulo}<span className="mudo"> — {o.ajuda}</span></label>
         ))}

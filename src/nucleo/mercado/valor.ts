@@ -3,7 +3,7 @@
  * Escala do jogo: um titular de Série A vale alguns milhões; um craque, dezenas.
  */
 import { clamp } from '../aleatoriedade/rng';
-import type { Clube, PerfilIA } from '../entidades/tipos';
+import type { PerfilIA } from '../entidades/tipos';
 
 export interface ParametrosMercado {
   /** Multiplicador sobre o salário-base anual para chegar no valor. */
@@ -142,7 +142,7 @@ export function valorPresentePlano(valor: number, plano: { entrada: number; parc
 /** Verba de transferências para a temporada: parte do caixa + alguns meses de receita, menos se o clube está no vermelho. */
 export function verbaTransferencias(saldo: number, receitaMensal: number, reputacao: number): number {
   const meses = 3 * (1 + (reputacao - 60) / 100);
-  const v = saldo >= 0 ? saldo * 0.5 + receitaMensal * meses : receitaMensal * 0.8 + saldo * 0.4;
+  const v = saldo >= 0 ? saldo * 0.4 + receitaMensal * meses : receitaMensal * 0.8 + saldo * 0.4;
   return Math.max(0, Math.round(v / 100000) * 100000);
 }
 
@@ -152,11 +152,6 @@ export function custoNaTemporada(valor: number, plano: { entrada: number; parcel
   if (plano.adiar || plano.parcelas <= 0) return Math.round(plano.parcelas <= 0 ? valor : entrada);
   const resto = valor - entrada;
   return Math.round(entrada + resto * Math.min(1, mesesRestantes / plano.parcelas));
-}
-
-/** Quanto um clube pode gastar numa compra sem comprometer o caixa. */
-export function orcamentoTransferencias(clube: Clube, receitaMensal: number): number {
-  return Math.max(0, Math.round(clube.financas.saldo - receitaMensal * 1.5));
 }
 
 /** Fator que pede a mais de salário para trocar de clube. */

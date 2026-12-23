@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { CopaRelampago, clubesParecidos, sortear, type ConfrontoRapido } from '../aplicacao/copa-relampago';
 import type { Jogo } from '../aplicacao/jogo';
+import { condicaoRapida, CONDICOES_RAPIDAS, type CondicaoRapida } from '../aplicacao/condicoes';
 import { criarAmistoso, type PartidaViva } from '../aplicacao/partida-viva';
 import { Escudo, Estrelas, Janela, Segmentado } from './componentes';
 import { formatarDataCurta } from '../nucleo/tempo/datas';
@@ -20,6 +21,7 @@ export function JogoRapido({ jogo, sugestoes = true }: { jogo: Jogo; sugestoes?:
   const [conta, setConta] = useState(ler);
   const somar = (p: Partial<Placar>) => setConta((c) => { const n = { ...c, ...p }; try { localStorage.setItem(CHAVE, JSON.stringify(n)); } catch { /* sem armazenamento */ } return n; });
   const [aba, setAba] = useState<'amistoso' | 'copa'>('amistoso');
+  const [tempo, setTempo] = useState<CondicaoRapida>('iguais');
   const [casa, setCasa] = useState(meu ?? populares[0].id);
   const [fora, setFora] = useState(() => populares.find((c) => c.id !== (meu ?? populares[0].id))!.id);
   const [comando, setComando] = useState<Comando>('casa');
@@ -38,7 +40,7 @@ export function JogoRapido({ jogo, sugestoes = true }: { jogo: Jogo; sugestoes?:
   };
   const amistoso = (aoVivo: boolean) => {
     const lado = comando === 'casa' ? 0 : comando === 'fora' ? 1 : null;
-    const v = criarAmistoso(jogo, casa, fora, lado, conta.numero);
+    const v = criarAmistoso(jogo, casa, fora, lado, conta.numero, undefined, undefined, undefined, condicaoRapida(jogo, tempo, jogo.clube(casa), jogo.clube(fora), conta.numero));
     const fim = () => { const r = guardar(v, lado); setViva(null); setResultado({ casa, fora, placar: r.placar, gols: r.gols.map((g) => ({ min: g.minuto, nome: v.jogador(g.jogadorId)?.apelido ?? '', lado: g.clubeId === casa ? 0 : 1 })) }); };
     if (aoVivo) { setResultado(null); setViva({ v, fim }); } else fim();
   };
@@ -96,6 +98,7 @@ export function JogoRapido({ jogo, sugestoes = true }: { jogo: Jogo; sugestoes?:
           )}
           <div className="rapido-acoes">
             <Segmentado opcoes={[{ v: 'casa', rotulo: `Comandar o ${jogo.clube(casa).nomeCurto}` }, { v: 'fora', rotulo: `Comandar o ${jogo.clube(fora).nomeCurto}` }, { v: 'assistir', rotulo: 'Só assistir' }]} valor={comando} aoMudar={setComando} />
+            <label className="rapido-tempo">Condições de jogo<select value={tempo} onChange={(e) => setTempo(e.target.value as CondicaoRapida)}>{CONDICOES_RAPIDAS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
             <button className="btn primario grande-btn" onClick={() => amistoso(true)}><Icone nome="rapido" /> {comando === 'assistir' ? 'Assistir ao vivo' : 'Jogar ao vivo'}</button>
             <button className="btn grande-btn" onClick={() => amistoso(false)}>Só o resultado</button>
           </div>

@@ -47,12 +47,12 @@ export function CalendarioMes({ jogo, partidas, abrirPartida }: { jogo: Jogo; pa
           if (d === null) return <div key={`v${i}`} className="cal-dia vazio" />;
           const p = porDia.get(d);
           const janela = janelas.some((j) => d >= j.inicio && d <= j.fim);
-          const passado = d < hoje;
-          const classe = ['cal-dia', d === hoje ? 'hoje' : '', passado ? 'passado' : '', p ? 'com-jogo' : 'livre', janela ? 'janela' : ''].join(' ');
+          const passado = d < hoje, fifa = partes(d).ano === jogo.estado.temporada && jogo.dataFifa(d), abreFifa = fifa && !jogo.dataFifa(d - 1);
+          const classe = ['cal-dia', d === hoje ? 'hoje' : '', passado ? 'passado' : '', p ? 'com-jogo' : 'livre', janela ? 'janela' : '', fifa ? 'fifa' : ''].join(' ');
           if (!p) return (
             <div key={d} className={classe} role="gridcell">
               <span className="cal-num">{partes(d).dia}</span>
-              <span className="cal-livre">{d === hoje ? 'Hoje' : 'Livre'}</span>
+              <span className="cal-livre">{d === hoje ? 'Hoje' : abreFifa ? 'Pausa para seleções' : fifa ? 'Treino' : 'Livre'}</span>
             </div>
           );
           const emCasa = p.mandanteId === clubeId;

@@ -1,39 +1,30 @@
-/** Notícias: o jornal do mundo do jogo de um lado, os negócios e as ofertas de outros clubes do outro. */
-import { CabecalhoCena } from './ambiente';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+/** O jornal da central: uma manchete e o resto em linhas curtas, separado por dia. */
+import { useMemo, useState, type ReactNode } from 'react';
 import { destinoMensagem } from '../aplicacao/conselhos';
 import { dinheiro } from '../aplicacao/jogo';
 import { overall } from '../nucleo/entidades/overall';
 import type { Clube, Jogador } from '../nucleo/entidades/tipos';
-import { formatarData } from '../nucleo/tempo/datas';
-import { Correio, Lados } from './caixa';
+import { formatarData, formatarDataCurta } from '../nucleo/tempo/datas';
 import { Escudo, Segmentado } from './componentes';
 import { FotoJogador } from './foto';
+import { Icone } from './icones';
+import { grupoDoDia } from './caixa';
 import type { PropsTela } from './telas';
 
 type Tipo = 'transferencia' | 'rumor' | 'resultado' | 'lesao' | 'imprensa' | 'clube';
 interface Noticia { id: string; dia: number; tipo: Tipo; titulo: string; texto: string; peso: number; jogador?: Jogador; clubes?: Clube[]; meu?: boolean }
+/** Quatro cadernos em vez de um filtro por tipo. */
+const CADERNOS: { v: string; rotulo: string; serve: (n: Noticia) => boolean }[] = [
+  { v: 'tudo', rotulo: 'Tudo', serve: (n) => n.tipo !== 'transferencia' || n.peso > 1 },
+  { v: 'meu', rotulo: 'Seu clube', serve: (n) => !!n.meu },
+  { v: 'mercado', rotulo: 'Mercado', serve: (n) => n.tipo === 'transferencia' || n.tipo === 'rumor' },
+  { v: 'campeonato', rotulo: 'Campeonato', serve: (n) => ['resultado', 'lesao', 'imprensa'].includes(n.tipo) },
+];
+const POR_VEZ = 16;
 const ROTULO: Record<Tipo, string> = { transferencia: 'Transferência', rumor: 'Rumor', resultado: 'Rodada', lesao: 'Departamento médico', imprensa: 'Imprensa', clube: 'Seu clube' };
 
-export function NoticiasTela(props: PropsTela) {
-  const { jogo, atualizar } = props;
-  const negocios = [...jogo.estado.caixa].reverse().filter((m) => destinoMensagem(m) === 'negocio'), abertas = negocios.filter((m) => m.acao && !m.resolvida);
-  const novos = negocios.filter((m) => !m.lida || (m.acao && !m.resolvida)).length;
-  const [lado, setLado] = useState<'jornal' | 'negocios'>(abertas.length ? 'negocios' : 'jornal');
-  useEffect(() => {
-    const l = jogo.estado.caixa.filter((m) => !m.lida && destinoMensagem(m) === 'noticia');
-    if (l.length) { l.forEach((m) => { m.lida = true; }); atualizar(); }
-  }, [jogo, atualizar]);
-  return (
-    <>
-      <Lados valor={lado} aoMudar={setLado} opcoes={[{ v: 'jornal', rotulo: 'Jornal', resumo: 'Rodada, rumores e imprensa', novos: 0 }, { v: 'negocios', rotulo: 'Negócios e ofertas', resumo: 'Propostas de outros clubes e suas transferências', novos }]} />
-      {lado === 'jornal' ? <Jornal {...props} /> : <Correio {...props} msgs={[...abertas, ...negocios.filter((m) => !abertas.includes(m))]} vazio="Nenhuma oferta por enquanto. Quando um clube quiser alguém do seu time, a proposta chega aqui." />}
-    </>
-  );
-}
-
-function Jornal({ jogo, abrirJogador, abrirPartida }: PropsTela) {
-  const [filtro, setFiltro] = useState<'todas' | Tipo>('todas');
+export function Jornal({ jogo, abrirJogador, abrirPartida }: PropsTela) {
+  const [filtro, setFiltro] = useState('tudo'), [quantas, setQuantas] = useState(POR_VEZ);
   const meu = jogo.estado.gestor.clubeId;
   const hoje = jogo.estado.dia;
 
@@ -90,14 +81,17 @@ function Jornal({ jogo, abrirJogador, abrirPartida }: PropsTela) {
     for (const m of e.caixa.filter((x) => x.tipo === 'sistema' && destinoMensagem(x) === 'noticia').slice(-30)) {
       l.push({ id: `c${m.id}`, dia: m.dia, tipo: 'clube', titulo: m.titulo, texto: m.texto.split('\n')[0], peso: 2, meu: true, clubes: meu ? [jogo.clube(meu)] : undefined });
     }
-    return l.sort((a, b) => b.dia - a.dia || b.peso - a.peso);
+    // o rumor que a imprensa já contou não aparece duas vezes
+    const contados = l.filter((n) => n.tipo === 'imprensa'), repetida = (n: Noticia) => n.tipo === 'rumor' && !!n.jogador && contados.some((c) => Math.abs(c.dia - n.dia) <= 1 && c.titulo.includes(n.jogador!.apelido));
+    return l.filter((n) => !repetida(n)).sort((a, b) => b.dia - a.dia || b.peso - a.peso);
   }, [jogo, meu, hoje]);
 
-  const visiveis = filtro === 'todas' ? noticias : noticias.filter((n) => n.tipo === filtro);
-  const [manchete, ...resto] = visiveis;
+  const visiveis = noticias.filter(CADERNOS.find((c) => c.v === filtro)!.serve);
+  // manchete: o mais importante dos últimos dez dias, com preferência para o seu clube
+  const manchete = [...visiveis].filter((n) => n.dia >= (visiveis[0]?.dia ?? 0) - 10).sort((a, b) => b.peso - a.peso || b.dia - a.dia)[0], resto = visiveis.filter((n) => n !== manchete);
 
   const midia = (n: Noticia, tamanho: number): ReactNode => (
-    n.jogador ? <FotoJogador jogo={jogo} j={n.jogador} tamanho={tamanho} /> : n.clubes?.length ? <span className="noticia-escudos">{n.clubes.map((c) => <Escudo key={c.id} clube={c} tamanho={Math.round(tamanho * 0.6)} />)}</span> : <span className="noticia-icone">📰</span>
+    n.jogador ? <FotoJogador jogo={jogo} j={n.jogador} tamanho={tamanho} /> : n.clubes?.length ? <span className="noticia-escudos">{n.clubes.map((c) => <Escudo key={c.id} clube={c} tamanho={Math.round(tamanho * 0.6)} />)}</span> : <span className="noticia-icone" style={{ width: tamanho, height: tamanho }}><Icone nome="noticias" tamanho={Math.round(tamanho * 0.45)} /></span>
   );
   const abrir = (n: Noticia) => {
     if (n.jogador) abrirJogador(n.jogador);
@@ -107,36 +101,19 @@ function Jornal({ jogo, abrirJogador, abrirPartida }: PropsTela) {
     }
   };
 
+  const vistas = resto.slice(0, quantas), grupos = [...new Set(vistas.map((n) => grupoDoDia(n.dia, hoje)))];
   return (
     <>
-      <CabecalhoCena lugar="imprensa" cores={jogo.clubeDoGestor()!.cores}>
-        <div><h1>Notícias</h1><p className="lead" style={{ margin: 0 }}>O que movimenta o futebol: negócios, rumores, rodada e departamento médico.</p></div>
-        <Segmentado opcoes={[{ v: 'todas', rotulo: 'Tudo' }, { v: 'clube', rotulo: 'Seu clube' }, { v: 'transferencia', rotulo: 'Transferências' }, { v: 'rumor', rotulo: 'Rumores' }, { v: 'resultado', rotulo: 'Rodada' }, { v: 'lesao', rotulo: 'Lesões' }, { v: 'imprensa', rotulo: 'Imprensa' }]} valor={filtro} aoMudar={setFiltro} />
-      </CabecalhoCena>
-      {!manchete ? <p className="vazio">Ainda não há notícias deste tipo. Elas aparecem conforme a temporada anda.</p> : (
+      <header className="jornal-topo"><h2>Jornal</h2><Segmentado opcoes={CADERNOS.map((c) => ({ v: c.v, rotulo: c.rotulo }))} valor={filtro} aoMudar={(v) => { setFiltro(v); setQuantas(POR_VEZ); }} /></header>
+      {!manchete ? <p className="cx-vazio">Ainda não há notícias aqui. Elas aparecem conforme a temporada anda.</p> : (
         <>
-          <article className={`manchete ${manchete.meu ? 'do-meu' : ''}`} onClick={() => abrir(manchete)}>
-            <div className="manchete-midia">{midia(manchete, 120)}</div>
-            <div>
-              <span className={`selo-noticia ${manchete.tipo}`}>{ROTULO[manchete.tipo]}</span>
-              <h2>{manchete.titulo}</h2>
-              <p>{manchete.texto}</p>
-              <span className="mudo">{formatarData(manchete.dia)}</span>
-            </div>
-          </article>
-          <div className="grade-noticias">
-            {resto.slice(0, 60).map((n) => (
-              <article key={n.id} className={`noticia ${n.meu ? 'do-meu' : ''}`} onClick={() => abrir(n)}>
-                <div className="noticia-midia">{midia(n, 64)}</div>
-                <div>
-                  <span className={`selo-noticia ${n.tipo}`}>{ROTULO[n.tipo]}</span>
-                  <h3>{n.titulo}</h3>
-                  <p>{n.texto}</p>
-                  <span className="mudo">{formatarData(n.dia)}</span>
-                </div>
-              </article>
-            ))}
-          </div>
+          <button className="jornal-manchete" onClick={() => abrir(manchete)}>
+            {midia(manchete, 132)}<span><small>{ROTULO[manchete.tipo]}, {formatarData(manchete.dia)}</small><strong>{manchete.titulo}</strong><span>{manchete.texto}</span></span>
+          </button>
+          {grupos.map((g) => <section key={g} className="jornal-dia"><h3>{g}</h3><div>
+            {vistas.filter((n) => grupoDoDia(n.dia, hoje) === g).map((n) => <button key={n.id} className={n.meu ? 'do-meu' : ''} onClick={() => abrir(n)}>{midia(n, 46)}<span><strong>{n.titulo}</strong><small>{ROTULO[n.tipo]}, {formatarDataCurta(n.dia)}</small></span></button>)}
+          </div></section>)}
+          {resto.length > quantas && <button className="btn" onClick={() => setQuantas((q) => q + POR_VEZ)}>Mostrar mais notícias</button>}
         </>
       )}
     </>

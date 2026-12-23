@@ -1,17 +1,17 @@
 /** Onde fica cada coisa: seis áreas no menu, abas visíveis no topo da área e busca geral (Ctrl+K). */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { destinoMensagem } from '../aplicacao/conselhos';
+import { chamaAtencao } from '../aplicacao/conselhos';
 import type { Jogo } from '../aplicacao/jogo';
 import type { Jogador } from '../nucleo/entidades/tipos';
 import { Escudo } from './componentes';
 import { FotoJogador } from './foto';
 import { Icone } from './icones';
 
-export type Secao = 'painel' | 'caixa' | 'noticias' | 'tatica' | 'elenco' | 'treino' | 'base' | 'partidas' | 'tabela' | 'mercado' | 'observados' | 'negociacoes' | 'emprestimos' | 'transferencias' | 'diretoria' | 'financas' | 'gestor' | 'historico' | 'rapido' | 'selecao' | 'convocacao' | 'selecao-tatica' | 'selecao-torneios';
+export type Secao = 'painel' | 'caixa' | 'noticias' | 'tatica' | 'elenco' | 'treino' | 'base' | 'partidas' | 'tabela' | 'mercado' | 'observados' | 'negociacoes' | 'emprestimos' | 'transferencias' | 'diretoria' | 'comissao' | 'financas' | 'gestor' | 'historico' | 'rapido' | 'selecao' | 'convocacao' | 'selecao-tatica' | 'selecao-torneios';
 export interface Area { id: string; rotulo: string; resumo: string; itens: { id: Secao; rotulo: string; dica: string }[] }
 export const AREAS: Area[] = [
-  { id: 'inicio', rotulo: 'Início', resumo: 'Painel e notícias', itens: [
-    { id: 'painel', rotulo: 'Painel', dica: 'Próximo jogo, desafios e alertas' }, { id: 'caixa', rotulo: 'Notificações', dica: 'O que é importante e os conselhos dos auxiliares' }, { id: 'noticias', rotulo: 'Notícias', dica: 'Jornal, negócios e ofertas de outros clubes' }] },
+  { id: 'inicio', rotulo: 'Início', resumo: 'Painel e notificações', itens: [
+    { id: 'painel', rotulo: 'Painel', dica: 'Próximo jogo, desafios e alertas' }, { id: 'caixa', rotulo: 'Notificações', dica: 'Recados, ofertas, conselhos e o jornal' }] },
   { id: 'time', rotulo: 'Meu time', resumo: 'Escalação e contratos', itens: [
     { id: 'tatica', rotulo: 'Escalação e tática', dica: 'Formação, titulares e estilo de jogo' }, { id: 'elenco', rotulo: 'Jogadores e contratos', dica: 'Salários, renovação e venda' }, { id: 'treino', rotulo: 'Treino', dica: 'Ensinar posição ou característica' }, { id: 'base', rotulo: 'Categorias de base', dica: 'Garotos para promover' }] },
   { id: 'mercado', rotulo: 'Mercado', resumo: 'Contratar, vender e emprestar', itens: [
@@ -21,7 +21,7 @@ export const AREAS: Area[] = [
   { id: 'selecao', rotulo: 'Seleção', resumo: 'Convites e convocação', itens: [
     { id: 'selecao', rotulo: 'Visão geral', dica: 'Convites, contrato e próximos jogos' }, { id: 'convocacao', rotulo: 'Convocação', dica: 'Quem você chama' }, { id: 'selecao-tatica', rotulo: 'Escalação e tática', dica: 'Como a seleção joga' }, { id: 'selecao-torneios', rotulo: 'Torneios e ranking', dica: 'Copa, continentais, eliminatórias e ranking' }] },
   { id: 'clube', rotulo: 'Clube', resumo: 'Diretoria e dinheiro', itens: [
-    { id: 'diretoria', rotulo: 'Diretoria', dica: 'Metas, verba e estrutura' }, { id: 'financas', rotulo: 'Finanças', dica: 'Receitas, gastos e dívidas' }] },
+    { id: 'diretoria', rotulo: 'Diretoria', dica: 'Metas, verba e estrutura' }, { id: 'comissao', rotulo: 'Comissão técnica', dica: 'Quem trabalha com você' }, { id: 'financas', rotulo: 'Finanças', dica: 'Receitas, gastos e dívidas' }] },
   { id: 'voce', rotulo: 'Você', resumo: 'Metas, desafios e troféus', itens: [
     { id: 'gestor', rotulo: 'Metas e desafios', dica: 'Metas da temporada, desafios do mês e talentos' }, { id: 'historico', rotulo: 'Troféus e recordes', dica: 'Sua história e as conquistas' }] },
   { id: 'rapido', rotulo: 'Jogo rápido', resumo: 'Amistoso e copa', itens: [{ id: 'rapido', rotulo: 'Jogo rápido', dica: 'Amistoso e copa relâmpago' }] },
@@ -34,8 +34,7 @@ export const areaDe = (s: Secao) => AREAS.find((a) => a.itens.some((i) => i.id =
 export function pendencias(jogo: Jogo): Partial<Record<Secao, number>> {
   const e = jogo.estado, gid = e.gestor.clubeId;
   if (!gid) return {};
-  const abertas = (d: 'importante' | 'negocio') => e.caixa.filter((m) => ((!m.lida && e.dia - m.dia <= 30) || (m.acao && !m.resolvida)) && destinoMensagem(m) === d).length;
-  return { selecao: jogo.selecoes.carreira.st.convites.length, mercado: jogo.olheiros.novos(), caixa: abertas('importante'), noticias: abertas('negocio'), base: jogo.base().length, negociacoes: (e.propostas?.length ?? 0) + (e.acordos ?? []).filter((a) => a.expira >= e.dia).length, gestor: Math.max(0, jogo.vivencia.nivel().pontos), observados: 0 };
+  return { selecao: jogo.selecoes.carreira.st.convites.length, mercado: jogo.olheiros.novos(), caixa: e.caixa.filter((m) => chamaAtencao(m, e.dia)).length, base: jogo.base().length, negociacoes: (e.propostas?.length ?? 0) + (e.acordos ?? []).filter((a) => a.expira >= e.dia).length, gestor: Math.max(0, jogo.vivencia.nivel().pontos), observados: 0 };
 }
 
 export function AbasDaArea({ secao, aoIr, conta }: { secao: Secao; aoIr: (s: Secao) => void; conta: Partial<Record<Secao, number>> }) {
@@ -58,11 +57,14 @@ const FUNCOES: { secao: Secao; nome: string; termos: string }[] = [
   { secao: 'tatica', nome: 'Mudar a formação', termos: 'formacao esquema 442 433 titular escalar banco' },
   { secao: 'elenco', nome: 'Renovar contrato', termos: 'renovar contrato salario multa rescisoria' },
   { secao: 'elenco', nome: 'Colocar jogador à venda', termos: 'vender venda lista dispensar rescindir' },
+  { secao: 'caixa', nome: 'Ver ofertas e recados', termos: 'notificacao mensagem recado oferta proposta conselho caixa' },
+  { secao: 'noticias', nome: 'Ler o jornal', termos: 'noticia jornal rumor imprensa rodada lesao' },
   { secao: 'treino', nome: 'Treinar nova posição', termos: 'treino treinar aprender posicao funcao caracteristica estilo ct' },
   { secao: 'emprestimos', nome: 'Pedir ou ceder emprestado', termos: 'emprestimo emprestar emprestado' },
   { secao: 'mercado', nome: 'Olheiros', termos: 'olheiro observador indicacao achados' },
   { secao: 'mercado', nome: 'Contratar jogador', termos: 'comprar contratar reforco proposta livre' },
   { secao: 'diretoria', nome: 'Pedir mais verba', termos: 'verba orcamento dinheiro pedir estrutura ct estadio' },
+  { secao: 'comissao', nome: 'Contratar comissão técnica', termos: 'comissao auxiliar preparador medico treinador estrelas dirigente staff' },
   { secao: 'financas', nome: 'Ver dívidas e pagar', termos: 'divida pagar juros folha receita injetar' },
   { secao: 'gestor', nome: 'Usar pontos de talento', termos: 'talento nivel xp pontos habilidade desafio meta objetivo temporada' },
   { secao: 'tabela', nome: 'Ver artilheiros', termos: 'artilheiro gols assistencia chave copa libertadores' },

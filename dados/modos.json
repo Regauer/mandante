@@ -1,6 +1,7 @@
 [
   {
     "id": "casual",
+    "sugestaoTatica": "melhor",
     "nome": "Casual",
     "resumo": "Só o futebol: monte o time, escale e veja jogar, sem dor de cabeça.",
     "paraQuem": "Para quem quer jogar sem se preocupar com contas e cobranças.",
@@ -9,6 +10,7 @@
       "Dinheiro de sobra e salários baratos",
       "Sem pedidos nem cobranças da diretoria",
       "Lesões raras e informação exata",
+      "A comissão sempre mostra a melhor tática para cada adversário",
       "Finanças em versão simples, sem dívidas para administrar"
     ],
     "confiancaInicial": 85,
@@ -30,7 +32,8 @@
     "pedidosDiretoria": false,
     "potencialDinamico": true,
     "simplificado": true,
-    "multMetas": 1.3
+    "multMetas": 1.3,
+    "dividasReais": false
   },
   {
     "id": "dinamico",
@@ -63,7 +66,8 @@
     "pedidosDiretoria": true,
     "potencialDinamico": true,
     "simplificado": false,
-    "multMetas": 1.15
+    "multMetas": 1.15,
+    "dividasReais": false
   },
   {
     "id": "equilibrado",
@@ -72,9 +76,10 @@
     "paraQuem": "Para a maioria: desafiador sem ser punitivo.",
     "detalhes": [
       "A diretoria dá tempo, mas cobra o objetivo",
-      "O clube começa com o caixa no azul",
+      "O clube começa com o caixa no azul e sem dívidas antigas",
       "Receitas do seu clube 8% maiores",
       "O olheiro erra pouco",
+      "A comissão sugere uma boa tática; a melhor é você quem descobre",
       "Se o caixa estourar, a diretoria resgata uma vez por temporada"
     ],
     "confiancaInicial": 65,
@@ -96,7 +101,8 @@
     "pedidosDiretoria": true,
     "potencialDinamico": true,
     "simplificado": false,
-    "multMetas": 1
+    "multMetas": 1,
+    "dividasReais": false
   },
   {
     "id": "realista",
@@ -129,6 +135,7 @@
     "pedidosDiretoria": true,
     "potencialDinamico": true,
     "simplificado": false,
-    "multMetas": 0.7
+    "multMetas": 0.7,
+    "dividasReais": true
   }
 ]

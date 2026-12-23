@@ -29,6 +29,7 @@ export function ligarAoPacote(estado: EstadoJogo, pacote: PacoteUniverso): Map<J
 }
 
 export function atualizarDoPacote(estado: EstadoJogo, pacote: PacoteUniverso) {
+  if (pacote.geo) for (const c of Object.values(estado.clubes)) { const g = pacote.geo[c.cidade]; if (g) c.lugar = g; }
   if (!pacote.clubesReais?.some((c) => c.jogadores?.some((j) => j.foto || pacote.revisao))) return;
   const par = ligarAoPacote(estado, pacote);
   // sem ligação segura, melhor nenhuma foto do que a de outra pessoa

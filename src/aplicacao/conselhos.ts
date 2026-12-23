@@ -18,6 +18,17 @@ export function destinoMensagem(m: Mensagem): Destino {
   return 'importante';
 }
 
+/** Seções da central de notificações. */
+export type SecaoCaixa = 'clube' | 'elenco' | 'negocios' | 'conselhos' | 'jornal';
+export function secaoDaMensagem(m: Mensagem): SecaoCaixa {
+  const d = destinoMensagem(m);
+  return d === 'negocio' ? 'negocios' : d === 'conselho' ? 'conselhos' : d === 'noticia' ? 'jornal' : m.tipo === 'comissao' || m.tipo === 'jogador' ? 'elenco' : 'clube';
+}
+/** Espera uma escolha do gestor. Pedido da diretoria não conta: ele se cumpre no dia a dia, não com um clique. */
+export const pedeResposta = (m: Mensagem) => !!m.acao && !m.resolvida && m.acao.tipo !== 'pedidoDiretoria';
+/** O que aparece no contador: escolhas em aberto e recados não lidos do último mês. Conselho e jornal não cobram atenção. */
+export const chamaAtencao = (m: Mensagem, hoje: number) => (pedeResposta(m) || (!m.lida && hoje - m.dia <= 30)) && !['conselhos', 'jornal'].includes(secaoDaMensagem(m));
+
 export interface Conselho { id: string; de: Remetente; titulo: string; texto: string; botao: string; irPara: string; jogadorId?: string }
 
 const lista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : nomes[0]);

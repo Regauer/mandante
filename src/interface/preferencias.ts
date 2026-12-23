@@ -14,12 +14,12 @@ export interface Preferencias {
   vel: number; modo: 'momentos' | 'corrido'; camera: 'campo' | 'perto';
   // avançadas
   animacoes: boolean; entrada: boolean; replay: boolean; cursor: boolean; confirmarSaida: boolean;
-  nomes: 'bola' | 'todos'; rastro: boolean; pecas: 'pequenas' | 'medias' | 'grandes';
+  nomes: 'bola' | 'todos'; rastro: boolean; sinais: boolean; pecas: 'pequenas' | 'medias' | 'grandes';
   chances: 'grandes' | 'normal' | 'todas';
 }
 export const PADRAO: Preferencias = {
   salvarAuto: 'partida', texto: 'normal', som: true, sonsMenu: true, momentos: 'todos', avisos: true, volume: 70, vel: 1, modo: 'corrido', camera: 'campo',
-  animacoes: true, entrada: true, replay: true, cursor: true, confirmarSaida: false, nomes: 'bola', rastro: true, pecas: 'medias', chances: 'normal',
+  animacoes: true, entrada: true, replay: true, cursor: true, confirmarSaida: false, nomes: 'bola', rastro: true, sinais: true, pecas: 'medias', chances: 'normal',
 };
 const CHAVE = 'mandante-config', ANTIGA = 'mandante-partida';
 

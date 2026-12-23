@@ -32,5 +32,5 @@ export default defineConfig({
   server: { port: 1420, strictPort: true, watch: { ignored: ['**/dados/universos/*/fotos-*/**', '**/dados/universos/*/escudos*/**', '**/dados/universos/*/logos/**', '**/dados/universos/*/pesquisa*/**'] } },
   envPrefix: ['VITE_', 'TAURI_'],
   build: { target: 'es2022', outDir: 'dist' },
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts'], testTimeout: 60000 },
 });

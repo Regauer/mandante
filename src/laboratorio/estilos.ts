@@ -15,3 +15,4 @@ function duelo(a: Partial<Tatica>, b: Partial<Tatica>) {
 }
 const quais = process.argv[3] ? [process.argv[3] as EstiloDeJogo] : E;
 for (const a of quais) { const r = duelo({ estilo: a }, {}); console.log(a.padEnd(12), `contra o equilibrado: ${r.pts.toFixed(2)} ponto(s) por jogo, gols ${r.ga.toFixed(2)} a ${r.gb.toFixed(2)}, ${r.passes.toFixed(0)} passes`); }
+if (process.argv[4] === 'encaixe') for (const [a, b] of [[{ estilo: 'contra' }, { linha: 'alta' }], [{ estilo: 'contra' }, { linha: 'baixa' }], [{ estilo: 'posse' }, { pressao: 'alta' }], [{ estilo: 'posse' }, { pressao: 'baixa' }], [{ estilo: 'pontas' }, { linha: 'baixa' }], [{ estilo: 'direto' }, { pressao: 'alta' }]] as [Partial<Tatica>, Partial<Tatica>][]) { const x = duelo(a, b), y = duelo({}, b); console.log(JSON.stringify(a), 'x', JSON.stringify(b), `${x.pts.toFixed(2)} ponto(s); equilibrado faria ${y.pts.toFixed(2)}`); }

@@ -16,7 +16,7 @@ export const hora = (e: EventoPartida) => (e.min - 1) * 60 + e.seg;
 /** Quem finaliza: na defesa e no bloqueio, o lance está no nome de quem impediu. */
 const autor = (e: EventoPartida) => (e.tipo === 'defesa' || e.tipo === 'bloqueio' ? e.outroId : e.jogadorId);
 
-export interface Fonte { readonly eventos: readonly EventoPartida[]; preparar(i: number): void; jogador: (id?: string) => Jogador | undefined; motor: { esperandoPenalti: unknown } }
+export interface Fonte { readonly eventos: readonly EventoPartida[]; preparar(i: number): void; jogador: (id?: string) => Jogador | undefined; motor: { esperandoPenalti: unknown; situacao?: (l: 0 | 1) => { posseSeg: number } } }
 export interface Ganchos { registrar(e: EventoPartida, mudo: boolean): void; pulo(v: boolean): void; penalti(): void; momento(e: EventoPartida): boolean; corrido(): boolean }
 
 export class Condutor {
@@ -37,6 +37,7 @@ export class Condutor {
   /** O desfecho apareceu na tela (rede, defesa, trave): agora conta no placar. */
   confirmar() { const e = this.pendente; if (e) { this.pendente = null; this.registrar(e); } }
 
+  private espiaPosse = 0;
   private calado(e: EventoPartida) {
     if (['passe', 'conducao', 'drible', 'cruzamento', 'desarme', 'escanteio'].includes(e.tipo)) this.bola = e.lado; else if (e.tipo === 'passeErrado' || e.tipo === 'falta') this.bola = (1 - e.lado) as Lado;
     this.cena.aplicarSemMostrar(e, this.viva.jogador as (id: string) => Jogador | undefined); this.registrar(e, true); this.i++;
@@ -47,7 +48,8 @@ export class Condutor {
     if (PAUSA.has(e.tipo) || this.g.momento(e)) return true;
     if (!this.g.corrido()) return false;
     if (e.tipo === 'amarelo') return folga < 60;
-    if (CHUTE.has(e.tipo)) return folga < 35;
+    // chute sem perigo colado em outro lance fica só na narração: sobra tempo para a bola rodar
+    if (CHUTE.has(e.tipo)) return folga < 35 && ((e.xg ?? 0) >= 0.09 || this.quieto > 20);
     return e.tipo === 'falta' && folga < 15 && this.quieto > 16;
   }
   private ligado(a: EventoPartida, b: EventoPartida): boolean {
@@ -72,6 +74,9 @@ export class Condutor {
     this.confirmar(); viva.preparar(this.i);
     if (!viva.eventos[this.i]) { if (viva.motor.esperandoPenalti) this.g.penalti(); return; }
     if (this.i <= this.ate) { this.mostrar(); return; }
+    // o desvio mandou para escanteio: a cobrança vem na sequência, com os times indo para a área
+    const antes = viva.eventos[this.i - 1]; if (antes && antes === this.encenado && (antes.tipo === 'bloqueio' || antes.tipo === 'defesa') && viva.eventos[this.i].tipo === 'escanteio') { let f = this.i; while (viva.eventos[f + 1] && this.ligado(viva.eventos[f], viva.eventos[f + 1])) f++; this.ate = f; this.mostrar(); return; }
+    if ((this.espiaPosse -= dt) <= 0) { this.espiaPosse = 2; const a = viva.motor.situacao?.(0).posseSeg ?? 0, b = viva.motor.situacao?.(1).posseSeg ?? 0; cena.posseAlvo = a + b > 120 ? a / (a + b) : null; }
     this.quieto += dt; this.relogio += dt * (this.pulando ? SALTO : RITMO);
     if (this.reinicia !== null) { cena.corrido = this.g.corrido(); cena.saida(this.reinicia, this.ultimo?.tipo === 'gol' || cena.corrido && this.relogio > 2760); this.bola = this.reinicia; this.reinicia = null; }
 
@@ -89,6 +94,6 @@ export class Condutor {
     }
     while (this.i < ev.length && hora(ev[this.i]) <= this.relogio && this.i !== achou) this.calado(ev[this.i]);
     if (!this.g.corrido() && (!alvo || falta > ANTES)) this.pular(true); else if (this.g.corrido()) this.pular(false);
-    cena.encaminhar(alvo && !PAUSA.has(alvo.tipo) && falta < ANTES + 40 ? alvo : null); cena.seguir(alvo && !PAUSA.has(alvo.tipo) && falta < ANTES + 25 ? ((alvo.tipo === 'defesa' || alvo.tipo === 'bloqueio' || alvo.tipo === 'falta' ? 1 - alvo.lado : alvo.lado) as Lado) : this.bola);
+    cena.encaminhar(alvo && !PAUSA.has(alvo.tipo) && falta < ANTES + 95 ? alvo : null, Math.min(1, Math.max(0.15, 1 - (falta - ANTES) / 95))); cena.seguir(alvo && !PAUSA.has(alvo.tipo) && falta < ANTES + 70 ? ((alvo.tipo === 'defesa' || alvo.tipo === 'bloqueio' || alvo.tipo === 'falta' ? 1 - alvo.lado : alvo.lado) as Lado) : this.bola);
   }
 }

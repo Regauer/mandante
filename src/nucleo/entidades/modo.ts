@@ -46,6 +46,10 @@ export interface ModoJogo {
   potencialDinamico: boolean;
   /** Multiplica o prêmio das metas da temporada (1 quando ausente). */
   multMetas?: number;
+  /** O clube do gestor começa com as dívidas históricas dele. Desligado, começa limpo. */
+  dividasReais?: boolean;
+  /** Tática sugerida contra o próximo adversário: a melhor de todas ou só uma das boas. Ausente = boa. */
+  sugestaoTatica?: 'melhor' | 'boa';
   /** Interface enxuta: esconde dívidas, empréstimos e detalhes de gestão. */
   simplificado: boolean;
 }

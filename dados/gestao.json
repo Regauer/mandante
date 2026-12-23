@@ -1,0 +1,12 @@
+{
+  "_comentario": "Dividir o dinheiro entre contratações e salários, e o bônus de quem cuida das contas. Ignorar esta parte não prejudica; cuidar rende.",
+  "caixaInicial": { "_comentario": "Meses de receita em caixa no começo da carreira, mais uma parte do valor do elenco (a fama do clube). A mesma régua vale para todos; a organização do clube varia um pouco e quem deve muito na vida real começa mais apertado.", "base": 1.7, "porElenco": 0.09, "variacao": 0.2, "apertoPorDivida": 0.13, "reforcado": 5 },
+  "aporte": { "_comentario": "Dinheiro que o gestor põe no clube: vira verba inteira e ainda paga, por fora, os salários de quem for contratado com ela.", "salarioPorValor": 0.018, "mesesPagos": 12 },
+  "mesesMinimos": 6,
+  "parteDaVerba": 0.8,
+  "aumentoMaximo": 0.5,
+  "folhaFolgada": 0.92,
+  "mesesParaBonus": 3,
+  "bonusEmReceitas": 0.3,
+  "confianca": 1
+}

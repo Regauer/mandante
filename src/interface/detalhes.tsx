@@ -66,10 +66,11 @@ function LinhaAtributo({ nome, v }: { nome: string; v: number }) {
   );
 }
 
-type AbaFicha = 'treino' | 'atributos' | 'mentalidade' | 'perfil' | 'contrato' | 'carreira';
+export type AbaFicha = 'treino' | 'atributos' | 'mentalidade' | 'perfil' | 'contrato' | 'carreira';
 
-export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: Jogo; jogador: Jogador; aoFechar: () => void; aoMudar: () => void }) {
-  const [aba, setAba] = useState<AbaFicha>('atributos');
+/** A ficha completa: numa gaveta por cima da tela ou, com `fixa`, ao lado da lista do elenco. */
+export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = false, abaInicial = 'atributos' }: { jogo: Jogo; jogador: Jogador; aoFechar: () => void; aoMudar: () => void; fixa?: boolean; abaInicial?: AbaFicha }) {
+  const [aba, setAba] = useState<AbaFicha>(abaInicial);
   const meu = jogo.clubeDoGestor();
   const clube = j.clubeId ? jogo.clube(j.clubeId) : null;
   const ler = (a: AtributoJogo) => Math.round(jogo.atributoVisto(j, a));
@@ -80,8 +81,8 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
   const ABAS: [AbaFicha, string][] = [['atributos', 'Atributos'], ['mentalidade', 'Mentalidade'], ['perfil', 'Estilo'], ...(meu && j.clubeId === meu.id && jogo.estado.jogadores[j.id] ? [['treino', 'Treino'] as [AbaFicha, string]] : []), ['contrato', meu ? 'Contrato e negociação' : 'Contrato'], ['carreira', 'Carreira']];
 
   return (
-    <aside className="gaveta ficha" aria-label={`Ficha de ${j.nome}`}>
-      <div className="barra-fechar"><button className="btn" onClick={aoFechar} title="Fechar (Esc)">‹ Voltar</button><span className="mudo">Esc fecha</span><button className="btn" onClick={aoFechar} aria-label="Fechar ficha">✕</button></div>
+    <aside className={fixa ? 'ficha fixa' : 'gaveta ficha'} aria-label={`Ficha de ${j.nome}`}>
+      {!fixa && <div className="barra-fechar"><button className="btn" onClick={aoFechar} title="Fechar (Esc)">‹ Voltar</button><span className="mudo">Esc fecha</span><button className="btn" onClick={aoFechar} aria-label="Fechar ficha">✕</button></div>}
       <header className="ficha-topo">
         <div className="ficha-foto"><FotoJogador jogo={jogo} j={j} tamanho={132} /></div>
         <div className="ficha-id">

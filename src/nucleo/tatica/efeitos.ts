@@ -12,7 +12,20 @@ function fator(t: Tatica, peso: Peso): number {
 }
 
 /** Quanto a tática dos dois times muda a qualidade das chances de quem ataca. */
-export const qualidadeDaChance = (ataca: Tatica, defende: Tatica) => fator(ataca, 'cria') * fator(defende, 'cede');
+export const qualidadeDaChance = (ataca: Tatica, defende: Tatica) => fator(ataca, 'cria') * fator(defende, 'cede') * encaixeContra(ataca, defende);
+
+const MOTIVO: Record<string, string> = {
+  'contra:linhaAlta': 'a linha alta deles deixa campo para o contra-ataque', 'contra:linhaBaixa': 'o bloco baixo deles tira o espaço do contra-ataque', 'direto:pressaoAlta': 'a bola longa pula a pressão alta deles', 'direto:linhaBaixa': 'com a área cheia, a bola longa rende pouco',
+  'pontas:linhaBaixa': 'abrir o campo desmonta o bloco baixo deles', 'pontas:pressaoAlta': 'a pressão alta deles atrapalha a saída pelos lados', 'posse:pressaoBaixa': 'sem pressão, seu time troca passes à vontade', 'posse:pressaoAlta': 'a pressão alta deles atrapalha a troca de passes',
+};
+/** Jeito de quem defende que mexe com cada modo de jogo. */
+const jeito = (d: Tatica) => ({ linhaAlta: d.linha === 'alta', linhaBaixa: d.linha === 'baixa', pressaoAlta: d.pressao === 'alta', pressaoBaixa: d.pressao === 'baixa' });
+function confrontos(ataca: Tatica, defende: Tatica): { chave: string; v: number }[] {
+  const e = ataca.estilo ?? 'equilibrado', q = jeito(defende); return Object.entries(PARAMETROS_MOTOR.tatica.confronto[e] ?? {}).filter(([k]) => q[k as keyof typeof q]).map(([k, v]) => ({ chave: `${e}:${k}`, v: v! }));
+}
+export const encaixeContra = (ataca: Tatica, defende: Tatica) => confrontos(ataca, defende).reduce((f, x) => f * x.v, 1);
+/** O que o encaixe das duas táticas ajuda e atrapalha, em frases. */
+export function leituraDoEncaixe(minha: Tatica, deles: Tatica): { bom: boolean; texto: string }[] { return confrontos(minha, deles).map((x) => ({ bom: x.v > 1, texto: MOTIVO[x.chave] })); }
 
 export const TROCA_TATICA: Record<EscolhaTatica, Record<string, { ganha: string; paga: string } | undefined>> = {
   mentalidade: {

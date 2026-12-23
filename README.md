@@ -9,6 +9,9 @@ Jogo de carreira no futebol para Windows, feito com **TypeScript, React e Tauri 
 **Em campo**
 - Partida ao vivo com os 22 jogadores se movendo por conta própria (passe, marcação, desmarque, impedimento), em 1x, 2x, 4x ou direto para o resultado. O relógio acompanha a velocidade.
 - Cinco modos de jogo (equilibrado, toque de bola, pelas pontas, jogo direto e contra-ataque), para você e para os adversários: triângulos, tabelas, ultrapassagens, viradas e pressão mudam conforme a tática e a formação.
+- Desenho tático sempre à vista: as linhas do time que defende e os triângulos em volta da bola, com passe aberto em linha cheia e fechado em tracejado.
+- Dezessete jogadas coletivas (ultrapassagem, saída de três, lateral que vira volante, falso nove, contra-ataque), escolhidas pela tática e pelas características de quem está em campo.
+- Condições realistas opcionais: chuva, calor, altitude, gramado e viagem só mudam a partida se você ligar.
 - Treino individual para aprender posição ou característica, com prazo conforme a distância, a idade e o que o jogador já conhece.
 - Motor de partidas que usa só os atributos e o estilo de cada jogador, nunca o nível geral.
 - Preleção e gritos com a chance de dar certo ou errado à vista, uma opção recomendada e o resultado na hora. É um empurrão, não o que decide o jogo.
@@ -19,7 +22,7 @@ Jogo de carreira no futebol para Windows, feito com **TypeScript, React e Tauri 
 
 **Na carreira**
 - Objetivos do mês em três níveis (normal, médio e difícil) e objetivos da temporada, que mudam conforme o ano anterior e as copas.
-- Negociação por conversa com clube, jogador e empresário; empréstimos, parcelas e trocas de proposta.
+- Negociação por conversa com clube, jogador e empresário; parcelas e trocas de proposta. No empréstimo dá para discutir a parte do salário, a taxa, a opção de compra e a vaga de titular.
 - Convites para treinar uma seleção sem largar o clube: negocie início, duração e meta, convoque 26 jogadores e dispute eliminatórias, torneios continentais e a copa.
 - Obras no estádio, com prazo e custo.
 - Olheiros que você contrata e manda observar regiões.
@@ -62,6 +65,6 @@ npm run app:dev          # abre o aplicativo desktop (precisa do Rust instalado)
 npm run app:instalador   # gera o instalador
 ```
 
-O histórico de decisões está em [`documentacao/decisoes.md`](documentacao/decisoes.md). Os sons de interface `confirma` e `aviso` vêm do [Kenney Interface Sounds](https://github.com/Calinou/kenney-interface-sounds) (CC0); os outros foram sintetizados para o jogo.
+O histórico de decisões está em [`documentacao/decisoes.md`](documentacao/decisoes.md). Os sons de interface `confirma` e `aviso` vêm do [Kenney Interface Sounds](https://github.com/Calinou/kenney-interface-sounds) (CC0); os outros foram sintetizados para o jogo. Coordenadas das cidades: [Wikidata](https://www.wikidata.org) (CC0). Altitude: Copernicus DEM pela [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 
 Feito por Nícolas Regauer de Souza.

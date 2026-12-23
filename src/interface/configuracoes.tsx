@@ -15,7 +15,7 @@ function Linha({ rotulo, ajuda, children }: { rotulo: string; ajuda: string; chi
 }
 const LIGA: [boolean, string][] = [[true, 'Sim'], [false, 'Não']];
 
-export function Configuracoes({ aoFechar, ultimoSave }: { aoFechar: () => void; ultimoSave?: string | null }) {
+export function Configuracoes({ aoFechar, ultimoSave, condicoes }: { aoFechar: () => void; ultimoSave?: string | null; condicoes?: { ligadas: boolean; mudar: (v: boolean) => void } }) {
   const p = usePrefs();
   const [aba, setAba] = useState<'basicas' | 'avancadas'>('basicas');
   return (
@@ -29,6 +29,7 @@ export function Configuracoes({ aoFechar, ultimoSave }: { aoFechar: () => void; 
         {aba === 'basicas' ? <>
           <h2>Carreira</h2>
           <Escolha chave="salvarAuto" valor={p.salvarAuto} rotulo="Salvamento automático" ajuda={ultimoSave ? `Último: ${ultimoSave}. Ao sair e na virada da temporada o jogo sempre salva.` : 'Ao sair e na virada da temporada o jogo sempre salva.'} opcoes={[['partida', 'A cada partida'], ['semana', 'Toda semana'], ['mes', 'Todo mês'], ['nunca', 'Desligado']]} />
+          {condicoes && <Linha rotulo="Condições de jogo" ajuda="Chuva, calor, altitude, gramado e viagem passam a mexer nas partidas. Em “Iguais para todos”, nada disso conta. Vale para os próximos jogos desta carreira."><div className="segmento" role="group" aria-label="Condições de jogo">{([[false, 'Iguais para todos'], [true, 'Realistas']] as const).map(([v, n]) => <button key={n} aria-pressed={condicoes.ligadas === v} onClick={() => condicoes.mudar(v)}>{n}</button>)}</div></Linha>}
           <h2>Tela e som</h2>
           <Escolha chave="texto" valor={p.texto} rotulo="Tamanho do texto" ajuda="Aumenta tudo na tela por igual." opcoes={[['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muito grande']]} />
           <Escolha chave="som" valor={p.som} rotulo="Som da partida" ajuda="Torcida, apito e bola, gravados em estádios de verdade." opcoes={LIGA} />
@@ -46,6 +47,7 @@ export function Configuracoes({ aoFechar, ultimoSave }: { aoFechar: () => void; 
           <Escolha chave="nomes" valor={p.nomes} rotulo="Nome embaixo das peças" ajuda="De quem está na jogada ou de todos." opcoes={[['bola', 'Quem tem a bola'], ['todos', 'Todos']]} />
           <Escolha chave="pecas" valor={p.pecas} rotulo="Tamanho das peças" ajuda="Menores deixam o campo mais aberto." opcoes={[['pequenas', 'Pequenas'], ['medias', 'Médias'], ['grandes', 'Grandes']]} />
           <Escolha chave="rastro" valor={p.rastro} rotulo="Rastro da bola" ajuda="Linha curta que mostra de onde veio o passe." opcoes={LIGA} />
+          <Escolha chave="sinais" valor={p.sinais} rotulo="Sinais no campo" ajuda="Nome da jogada, fôlego baixo e ordens em volta dos seus jogadores." opcoes={LIGA} />
           <Escolha chave="replay" valor={p.replay} rotulo="Replay dos gols" ajuda="Repete o gol em câmera lenta quando está em 1x." opcoes={LIGA} />
           <Escolha chave="entrada" valor={p.entrada} rotulo="Apresentação dos times" ajuda="A abertura antes de cada partida." opcoes={LIGA} />
           <h2>Jogo</h2>

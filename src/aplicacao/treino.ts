@@ -2,7 +2,7 @@
 import { CARACTERISTICAS, type Caracteristica } from '../nucleo/entidades/caracteristicas';
 import { familiaridade, overall, overallAtributos } from '../nucleo/entidades/overall';
 import { NOME_POSICAO, POSICOES, type Aprendizado, type Jogador, type Posicao } from '../nucleo/entidades/tipos';
-import { DIAS_POR_JOGO, caracteristicasPossiveis, diasParaCaracteristica, diasParaPosicao, distancia, DOMINIO, vagasDeTreino, type Distancia } from '../nucleo/desenvolvimento/aprendizado';
+import { DIAS_POR_JOGO, RITMO_DATA_FIFA, caracteristicasPossiveis, diasParaCaracteristica, diasParaPosicao, distancia, DOMINIO, vagasDeTreino, type Distancia } from '../nucleo/desenvolvimento/aprendizado';
 import type { Jogo } from './jogo';
 
 export interface OpcaoPosicao { posicao: Posicao; dias: number; distancia: Distancia; sabe: number; hoje: number; depois: number }
@@ -14,7 +14,7 @@ export class Treino {
   private meus(): Jogador[] { const g = this.jogo.estado.gestor.clubeId; return g ? this.jogo.elenco(g) : []; }
   vagas(): number { return vagasDeTreino(this.ct); }
   emCurso(): Jogador[] { return this.meus().filter((j) => j.aprendizado).sort((a, b) => this.faltam(a) - this.faltam(b)); }
-  faltam(j: Jogador): number { const a = j.aprendizado; return a ? Math.max(1, Math.ceil(a.dias * (1 - a.feito))) : 0; }
+  faltam(j: Jogador): number { const a = j.aprendizado; return a ? Math.max(1, Math.ceil((a.dias * (1 - a.feito)) / (1 + this.jogo.comissao.ganho('auxiliar')))) : 0; }
   nome(a: Aprendizado): string { return a.posicao ? NOME_POSICAO[a.posicao] : CARACTERISTICAS[a.caracteristica!].nome; }
 
   posicoes(j: Jogador): OpcaoPosicao[] {
@@ -49,9 +49,10 @@ export class Treino {
     this.jogo.mensagem('comissao', a.posicao ? `${j.apelido} aprendeu a jogar de ${NOME_POSICAO[a.posicao].toLowerCase()}` : `${j.apelido} ganhou uma característica: ${this.nome(a)}`, a.posicao ? `O treino terminou. Ali o geral dele é ${overall(j, a.posicao)}; na posição principal, ${overall(j)}. Em Treino dá para trocar a posição principal.` : `${CARACTERISTICAS[a.caracteristica!].descricao}\nO efeito em campo é um bônus pequeno.`, true, j.id);
   }
   diario() {
+    const pausa = this.jogo.dataFifa();
     for (const j of this.meus()) {
       if (j.plano?.foco === 'posicao') { const p = j.plano.posicao; delete j.plano; if (p && !j.aprendizado) this.comecar(j.id, { posicao: p }); }
-      if (j.aprendizado && j.lesaoDias <= 0) this.somar(j, 1 / j.aprendizado.dias);
+      if (j.aprendizado && j.lesaoDias <= 0 && !j.naSelecao) this.somar(j, ((pausa ? RITMO_DATA_FIFA : 1) * (1 + this.jogo.comissao.ganho('auxiliar'))) / j.aprendizado.dias);
     }
   }
   /** Jogar na posição que está aprendendo vale mais do que um dia de treino. */

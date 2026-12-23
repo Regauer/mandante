@@ -46,9 +46,10 @@ export function aplicarFase(rng: Rng, j: Jogador, idade: number, jogosMes: numbe
  * Evolução mensal (cap. 14.2): depende de idade, potencial oculto, profissionalismo, minutos jogados
  * e qualidade do treino. Jovens que não jogam evoluem menos — empréstimo vira decisão estratégica.
  * @param minutosMes minutos jogados no último mês
+ * @param comissao ganho da comissão técnica (1 = nenhum)
  * @param mediaMes nota média do mês (0 = não jogou)
  */
-export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: number, minutosMes: number, mediaMes = 0) {
+export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: number, minutosMes: number, mediaMes = 0, comissao = 1) {
   const pesos = PESOS_POSICAO[j.posicao];
   const atual = overallAtributos(j.atr, j.posicao);
   // nem toda promessa chega lá: quanto mais alto o teto, mais a dedicação pesa
@@ -64,7 +65,7 @@ export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: 
   const emFoco = new Set(categoria ? Object.keys(categoria.pesos) : []);
   if (margem > 0 && idade <= 29) {
     const taxaIdade = R.crescimento.find(([ate]) => idade <= ate)![1];
-    const ganho = margem * clamp((R.tetoCrescimento - atual) / 16, 0.12, 1) * taxaIdade * prof * minutos * treino * rng.range(0.5, 1.5) * (plano?.foco === 'posicao' ? 0.85 : 1);
+    const ganho = margem * clamp((R.tetoCrescimento - atual) / 16, 0.12, 1) * taxaIdade * prof * minutos * treino * comissao * rng.range(0.5, 1.5) * (plano?.foco === 'posicao' ? 0.85 : 1);
     for (const a of new Set([...Object.keys(pesos), ...emFoco]) as Set<AtributoJogo>) {
       const fator = !categoria ? 1 : emFoco.has(a) ? 1.8 : 0.7;
       j.atr[a] = atributo(j.atr[a] + ganho * fator * rng.range(0.5, 1.5), 1, 99);
@@ -103,8 +104,8 @@ export function chanceAposentadoria(j: Jogador, idade: number, semClube: boolean
 }
 
 /** Recuperação diária de condição física. */
-export function recuperarDia(j: Jogador) {
-  if (j.condicao < 100) j.condicao = Math.min(100, j.condicao + 5 + j.atr.resistencia / 25);
+export function recuperarDia(j: Jogador, preparador = 1) {
+  if (j.condicao < 100) j.condicao = Math.min(100, j.condicao + (5 + j.atr.resistencia / 25) * preparador);
   if (j.naSelecao) j.naSelecao--;
   if (j.lesaoDias > 0) {
     j.lesaoDias--;
@@ -121,16 +122,15 @@ export const FISICOS = ATR_FISICOS;
  * @returns variação aplicada
  */
 export function ajustarPotencial(rng: Rng, j: Jogador, idade: number, jogosMes: number, mediaNota: number, golsMes: number, ovrAtual: number): number {
-  if (idade > 24 || jogosMes < 2) return 0;
+  const P = R.potencialDinamico, faixa = P.idades.find(([ate]) => idade <= ate); if (!faixa || jogosMes < 2) return 0;
   const base = j.potBase ?? j.ocultos.potencial;
   j.potBase = base;
-  const fatorIdade = idade <= 19 ? 1.2 : idade <= 21 ? 0.85 : 0.4;
-  const teto = idade <= 19 ? 22 : idade <= 21 ? 16 : 8;
+  const [, fatorIdade, teto] = faixa;
   let d = 0;
   // só desempenho acima do normal mexe no teto; quem joga mal ou pouco cai devagar
-  if (mediaNota >= 7.7 && jogosMes >= 3) d = rng.range(1.0, 2.0);
-  else if (mediaNota >= 7.4) d = rng.range(0.3, 0.9);
-  else if (mediaNota <= 6.2 && jogosMes >= 3) d = -rng.range(0.3, 0.8);
+  const otima = P.notas.find(([nota], i) => mediaNota >= nota && (i > 0 || jogosMes >= 3));
+  if (otima) d = rng.range(otima[1], otima[2]);
+  else if (mediaNota <= P.notaRuim && jogosMes >= 3 && idade <= 24) d = -rng.range(0.3, 0.8);
   if (d > 0 && ['ATA', 'PD', 'PE', 'MEI'].includes(j.posicao) && golsMes / jogosMes >= 0.6) d += 0.4;
   // titular regular bem jovem ganha um empurrão a mais
   if (idade <= 20 && jogosMes >= 4 && mediaNota >= 7.2) d += 0.3;

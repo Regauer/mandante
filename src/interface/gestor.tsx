@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
 import { nivelDesafio, TALENTOS } from '../aplicacao/vivencia';
 import { formatarDataCurta } from '../nucleo/tempo/datas';
+import { Escudo, Janela } from './componentes';
 import { Icone } from './icones';
 import { LogoCompeticao } from './logo-competicao';
 import type { PropsTela } from './telas';
@@ -46,6 +47,25 @@ export function ListaMarcos({ jogo }: { jogo: Jogo }) {
   return <div className="marcos">{ms.map((m) => <div key={m.texto}><span>{m.texto}</span><b>{m.feito}/{m.alvo}</b><div className="barra gorda"><span style={{ width: `${(m.feito / m.alvo) * 100}%` }} /></div></div>)}</div>;
 }
 
+const ALCANCE = { possivel: 'Ao seu alcance', perto: 'Falta pouco', acima: 'Ainda acima do seu nível' };
+/** Seleções que o gestor gostaria de treinar: aumenta a chance do convite, sem garantir. */
+function InteresseSelecoes({ jogo, atualizar }: { jogo: Jogo; atualizar: () => void }) {
+  const C = jogo.selecoes.carreira, [aberta, setAberta] = useState(false), [busca, setBusca] = useState(''), limpo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const time = (id: string) => jogo.selecoes.time(id)!, lista = jogo.selecoes.ranking().map((x) => x.id).filter((id) => id !== C.meuId && limpo(time(id).nome).includes(limpo(busca)));
+  return (
+    <section className="bloco interesse">
+      <div><h2>Seleções dos seus sonhos</h2><p className="mudo">{C.interesse.length ? 'Elas sabem do seu interesse e vão olhar para o seu trabalho com mais carinho.' : 'Diga quais você gostaria de treinar. Não garante o convite, mas ajuda.'}</p></div>
+      <div className="interesse-lista">{C.interesse.map((id) => <span key={id} className="interesse-sel"><Escudo clube={time(id)} tamanho={34} /><span><strong>{time(id).nome}</strong><small>{ALCANCE[C.alcance(id)]}</small></span></span>)}<button className="btn" onClick={() => setAberta(true)}>{C.interesse.length ? 'Mudar' : 'Escolher seleções'}</button></div>
+      {aberta && <Janela estreita aoFechar={() => setAberta(false)}>
+        <h2>Escolha até {C.maxInteresse} seleções</h2>
+        <input type="text" placeholder="Buscar seleção" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar seleção" />
+        <ul className="interesse-escolha">{lista.slice(0, 60).map((id) => { const sim = C.interesse.includes(id); return <li key={id}><button aria-pressed={sim} disabled={!sim && C.interesse.length >= C.maxInteresse} onClick={() => { C.alternarInteresse(id); atualizar(); }}><Escudo clube={time(id)} tamanho={32} /><span><strong>{time(id).nome}</strong><small>{jogo.selecoes.posicao(id)}ª no ranking. {ALCANCE[C.alcance(id)]}</small></span><i aria-hidden="true">{sim ? '✓' : '+'}</i></button></li>; })}</ul>
+        <div className="linha-acoes"><button className="btn primario" onClick={() => setAberta(false)}>Pronto</button></div>
+      </Janela>}
+    </section>
+  );
+}
+
 export function GestorTela({ jogo, atualizar }: PropsTela) {
   const n = jogo.vivencia.nivel();
   const [retorno, setRetorno] = useState('');
@@ -60,6 +80,7 @@ export function GestorTela({ jogo, atualizar }: PropsTela) {
               <button className={`btn ${n.pontos > 0 && v < t.max ? 'primario' : ''}`} disabled={n.pontos < 1 || v >= t.max} onClick={() => { setRetorno(jogo.vivencia.melhorar(t.id).motivo); atualizar(); }}>{v >= t.max ? 'Completo' : 'Melhorar'}</button></div></div>); })}</div>
         {retorno && <p className="retorno pos">{retorno}</p>}
       </section>
+      <InteresseSelecoes jogo={jogo} atualizar={atualizar} />
       <section className="bloco" style={{ marginTop: 16 }}><h2>Metas da temporada</h2><ListaMetas jogo={jogo} /></section>
       <div className="grade grade-2" style={{ marginTop: 16 }}><section className="bloco"><h2>Desafios do mês</h2><ListaDesafios jogo={jogo} /></section><section className="bloco"><h2>Quase lá</h2><ListaMarcos jogo={jogo} /></section></div>
     </>

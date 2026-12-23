@@ -7,6 +7,7 @@ import { convocar, diasDaJanela, forcaDosOnze, melhorCampanha, montarChave, mont
 import type { Clube, Competicao, EstadoSelecoes, Jogador, Partida, Posicao, Selecao, TorneioSelecoes } from '../nucleo/entidades/tipos';
 import { gerarJogador } from '../nucleo/gerador/jogador';
 import { PartidaViva } from './partida-viva';
+import { condicoesDaCarreira } from './condicoes';
 import { simularPartida, type ResultadoPartida, type TimeEntrada } from '../nucleo/motor-partidas/motor';
 import { escalar, melhorFormacao } from '../nucleo/tatica/escalacao';
 import { diaDe, partes } from '../nucleo/tempo/datas';
@@ -216,11 +217,12 @@ export class Selecoes {
     };
     return [lado(p.mandanteId), lado(p.visitanteId)];
   }
-  jogar(p: Partida) { const [m, v] = this.entradas(p), a = this.vista()!.arbitroDe(p); p.arbitro = a.nome; this.concluir(p, simularPartida({ mandante: m, visitante: v, semente: derivarSemente(this.jogo.estado.semente, p.id), registrarEventos: true, rigorArbitro: a.rigor, neutro: this.neutro(p) }), [m, v]); }
+  jogar(p: Partida) { const [m, v] = this.entradas(p), a = this.vista()!.arbitroDe(p); p.arbitro = a.nome; this.concluir(p, simularPartida({ mandante: m, visitante: v, condicoes: this.condicoes(p), semente: derivarSemente(this.jogo.estado.semente, p.id), registrarEventos: true, rigorArbitro: a.rigor, neutro: this.neutro(p) }), [m, v]); }
+  private condicoes(p: Partida) { return condicoesDaCarreira(this.jogo, this.st.times[p.mandanteId], this.st.times[p.visitanteId], p.dia, p.id); }
   aoVivo(p: Partida): PartidaViva {
     const hoje = this.st.partidas.filter((x) => x.dia === p.dia && !x.jogada && x !== p); for (const x of hoje) this.simular(x);
     const ent = this.entradas(p), a = this.vista()!.arbitroDe(p); p.arbitro = a.nome;
-    const viva = new PartidaViva(this.st.times[p.mandanteId], this.st.times[p.visitanteId], this.nomeJogo(p), ent, derivarSemente(this.jogo.estado.semente, p.id), p.mandanteId === this.carreira.meuId ? 0 : 1, { rigor: a.rigor, neutro: this.neutro(p) }, (r) => { this.concluir(p, r, ent); this.aposJogos(); }, hoje.filter((x) => x.competicaoId === p.competicaoId || p.competicaoId !== AMISTOSO && x.competicaoId !== AMISTOSO));
+    const viva = new PartidaViva(this.st.times[p.mandanteId], this.st.times[p.visitanteId], this.nomeJogo(p), ent, derivarSemente(this.jogo.estado.semente, p.id), p.mandanteId === this.carreira.meuId ? 0 : 1, { condicoes: this.condicoes(p), rigor: a.rigor, neutro: this.neutro(p) }, (r) => { this.concluir(p, r, ent); this.aposJogos(); }, hoje.filter((x) => x.competicaoId === p.competicaoId || p.competicaoId !== AMISTOSO && x.competicaoId !== AMISTOSO));
     viva.motor.talentoFala = this.jogo.vivencia.talento('motivador'); return viva;
   }
   jogarHoje(): Partida | null { const p = this.jogoDeHoje(); if (p) { this.jogar(p); this.aposJogos(); } return p; }

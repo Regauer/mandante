@@ -2,6 +2,7 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useEffect, useMemo, useState } from 'react';
 import { Jogo } from '../aplicacao/jogo';
+import { Abertura } from './abertura';
 import { Escudo, Janela } from './componentes';
 import { Configuracoes } from './configuracoes';
 import { Icone } from './icones';
@@ -76,6 +77,7 @@ export function Inicio({ aoNovo, aoRapido, aoCarregar }: { aoNovo: () => void; a
   const topo = carreiras[0];
   return (
     <main className="menu-inicial">
+      <Abertura />
       <svg className="menu-campo" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="500" cy="320" r="150" /><path d="M500 0V640M0 130H150V510H0M1000 130H850V510H1000" /><circle cx="500" cy="320" r="4" className="ponto" /></svg>
       <Logotipo tamanho={400} />
       <nav className="menu-opcoes" aria-label="Menu principal">

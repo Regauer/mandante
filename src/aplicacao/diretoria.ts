@@ -31,6 +31,8 @@ export class Diretoria {
     let cargo = pessoas.cargos[papel];
     if (papel === 'presidente' && clube?.natureza === 'saf') cargo = pessoas.cargos.dono;
     if (papel === 'jornalista') cargo = `${cargo} · ${pessoas.veiculos[(h >>> 4) % pessoas.veiculos.length]}`;
+    // quem você contratou para a comissão assina as mensagens do cargo
+    const seu = clubeId === this.jogo.estado.gestor.clubeId ? this.jogo.estado.gestor.comissao?.[papel] : undefined; if (seu) return { nome: seu.nome, cargo, semente: seu.semente, idade: seu.idade, feminino: seu.feminino, clubeId: clube?.id };
     const idade = papel === 'presidente' ? 52 + (h % 20) : papel === 'jornalista' ? 26 + (h % 20) : 35 + (h % 22);
     return { nome, cargo, semente: chave + nome, idade, feminino, clubeId: clube ? clube.id : undefined };
   }

@@ -66,9 +66,9 @@ export function escalar(elenco: Jogador[], tatica: Tatica, tamanhoBanco = 9, pes
 
   // Banco: um goleiro reserva (se houver) e os melhores restantes.
   const restantes = [...livres].sort((a, b) => valorNaVaga(b, b.posicao) - valorNaVaga(a, a.posicao));
-  const banco: Jogador[] = [];
+  const banco: Jogador[] = (tatica.banco ?? []).map((id) => restantes.find((j) => j.id === id)).filter((j): j is Jogador => !!j).slice(0, tamanhoBanco);
   const golReserva = restantes.find((j) => j.posicao === 'GOL');
-  if (golReserva) banco.push(golReserva);
+  if (golReserva && banco.length < tamanhoBanco && !banco.some((j) => j.posicao === 'GOL')) banco.push(golReserva);
   for (const j of restantes) {
     if (banco.length >= tamanhoBanco) break;
     if (!banco.includes(j)) banco.push(j);

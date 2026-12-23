@@ -3,7 +3,14 @@
  * Coordena o núcleo; não calcula futebol e não conhece a interface.
  */
 import { atualizarDoPacote } from './atualizar-pacote';
+import { condicoesDaCarreira } from './condicoes';
+import type { Condicoes } from '../nucleo/motor-partidas/condicoes';
 import { Treino } from './treino';
+import { PreContratos } from './pre-contrato';
+import { Vestiario } from './vestiario';
+import { Comissao } from './comissao';
+import { Gestao } from './gestao';
+import REGRAS_GESTAO from '../../dados/gestao.json';
 import { vagasDaTatica } from '../nucleo/tatica/formacoes';
 import { efeitoPrelecao, opcoesPrelecao, type Prelecao } from '../nucleo/motor-partidas/falas';
 import { estiloDe } from './comeco';
@@ -84,6 +91,10 @@ export class Jogo {
   readonly vidaDoClube = new VidaDoClube(this);
   readonly seletiva = new Seletiva(this);
   readonly treino = new Treino(this);
+  readonly pre = new PreContratos(this);
+  readonly vestiario = new Vestiario(this);
+  readonly gestao = new Gestao(this);
+  readonly comissao = new Comissao(this);
   readonly selecoes = new Selecoes(this);
   readonly metas = new Metas(this);
   readonly olheiros = new Olheiros(this);
@@ -104,7 +115,7 @@ export class Jogo {
     const erros = validarPacote(pacote);
     if (erros.length) throw new Error(`Pacote de universo inválido:\n${erros.join('\n')}`);
     const estado: EstadoJogo = {
-      versao: 1, revisaoPacote: pacote.revisao, modo: { ...modo }, semente, rng: semente, dia: diaDe(TEMPORADA_INICIAL, 1, 10), temporada: TEMPORADA_INICIAL, pais: pacote.pais,
+      versao: 1, pacoteId: pacote.id, revisaoPacote: pacote.revisao, modo: { ...modo }, semente, rng: semente, dia: diaDe(TEMPORADA_INICIAL, 1, 10), temporada: TEMPORADA_INICIAL, pais: pacote.pais,
       clubes: {}, jogadores: {}, competicoes: {}, partidas: [],
       gestor: { nome: nomeGestor, clubeId: null, reputacao: 35, confianca: 60, objetivo: null, historico: [], titulos: [], demissoes: 0, ofertas: [] },
       caixa: [], historico: [], proximoId: 0,
@@ -158,7 +169,9 @@ export class Jogo {
     this.criarEstaduais();
     this.equilibrarCotas();
     for (const clube of Object.values(e.clubes)) this.iniciarFinancas(clube, true);
+    for (const clube of Object.values(e.clubes)) this.caixaInicial(clube, dividasReais.find(([c]) => c === clube));
     for (const [clube, divida, receita] of dividasReais) this.criarDividaHistorica(clube, divida, receita);
+    if (!e.modo.dividasReais) for (const clube of Object.values(e.clubes)) clube.financas.dividas = []; // sem dívidas antigas para ninguém: todos começam na mesma régua
     for (const j of Object.values(e.jogadores)) j.ovrTemporada = Math.round(overall(j));
     this.gerarCalendario();
   }
@@ -456,7 +469,7 @@ export class Jogo {
     const receita = receitaMensalBase(clube, comp);
     const folha = folhaSalarial(this.elenco(clube.id));
     if (inicial) {
-      clube.financas.saldo = Math.round(receita * this.rng.range(0.8, 3) + this.elenco(clube.id).reduce((s, j) => s + this.mercado.valor(j), 0) * regrasMercado.caixaPorElenco);
+      this.rng.range(0.8, 3); // o caixa é definido em caixaInicial; o sorteio fica para não mudar mundos já criados
       if (this.rng.chance(0.55)) {
         const saldoDevedor = Math.round((receita * this.rng.range(3, 12)) / 1000) * 1000;
         clube.financas.dividas = [...(clube.financas.dividas ?? []), { id: this.novoId('d'), descricao: 'Dívida histórica do clube', saldoDevedor, juros: 0.006, emprestimo: false, parcela: Math.round(saldoDevedor * (0.006 + 1 / 120)) }];
@@ -480,7 +493,7 @@ export class Jogo {
     const ultimo = Math.max(diaDe(e.temporada, 12, 1), ...e.partidas.map((p) => p.dia));
     e.calendario = { fimTemporada: ultimo + 1, viradaAno: diaDe(e.temporada + 1, 1, 8), temporadaEncerrada: false };
     this.copas.iniciar();
-    this.copas.separarDatas();
+    this.copas.separarDatas(); e.calendario.descanso = 3;
   }
 
   // consultas
@@ -522,6 +535,9 @@ export class Jogo {
     return this.estado.clubes[id] ?? this.selecoes.time(id)!;
   }
 
+  /** Data de seleções: a liga do gestor para e os convocados se apresentam às seleções. */
+  dataFifa(dia = this.estado.dia): boolean { const id = this.estado.gestor.clubeId; if (!id) return false; return pausasDeSelecoes(this.estado.temporada, this.confedDa(this.competicaoDoClube(id))).some(([a, b]) => dia >= a && dia <= b); }
+
   clubeDoGestor(): Clube | null {
     const id = this.estado.gestor.clubeId;
     return id ? this.estado.clubes[id] : null;
@@ -553,6 +569,15 @@ export class Jogo {
   }
 
   /** Força média dos 11 melhores (para comparações na interface e na IA). */
+  /**
+   * Como a comissão enxerga cada jogador ao escalar sozinha: perto do certo, nunca exato. Muda a cada semana.
+   * No modo que entrega sempre a melhor opção, ela não erra.
+   */
+  pesoDaComissao(): (j: Jogador) => number {
+    if ((this.estado.modo.sugestaoTatica ?? (this.estado.modo.id === 'casual' ? 'melhor' : 'boa')) === 'melhor') return () => 1;
+    const semana = Math.floor(this.estado.dia / 7); return (j) => 1 + ((derivarSemente(this.estado.semente, 'comissao', semana, j.id) >>> 0) / 4294967296 - 0.5) * 0.06;
+  }
+
   forcaElenco(clubeId: string): number {
     const clube = this.clube(clubeId);
     const esc = escalar(this.elenco(clubeId), { ...clube.tatica, escalacao: null });
@@ -601,12 +626,18 @@ export class Jogo {
     return null;
   }
 
+  /** Caixa de partida pelo tamanho do clube (a receita já reflete fama, torcida e divisão), com um pouco de variação de organização. */
+  private caixaInicial(clube: Clube, divida?: [Clube, number, number]) {
+    const C = REGRAS_GESTAO.caixaInicial, receita = receitaMensalBase(clube, this.estado.competicoes[clube.divisaoId]), sorte = ((derivarSemente(this.estado.semente, 'caixa', clube.id) >>> 0) / 4294967296 - 0.5) * 2;
+    const aperto = divida && divida[2] > 0 ? Math.min(2.5, divida[1] / divida[2]) * C.apertoPorDivida : 0; clube.financas.saldo = Math.round(((receita * C.base + this.elenco(clube.id).reduce((s, j) => s + this.mercado.valor(j), 0) * C.porElenco) * (1 + sorte * C.variacao) * Math.max(0.45, 1 - aperto)) / 10000) * 10000;
+  }
+
   // carreira
   private ajustarCaixaInicial(clube: Clube) {
     const tipo = this.estado.modo.saldoInicialGestor;
-    if (tipo === 'sorteado') return;
+    if (tipo !== 'reforcado') return; // o caixa normal já segue o tamanho do clube, igual para todos
     const receita = receitaMensalBase(clube, this.estado.competicoes[clube.divisaoId]);
-    const minimo = Math.round(receita * (tipo === 'reforcado' ? 3 : 1));
+    const minimo = Math.round(receita * REGRAS_GESTAO.caixaInicial.reforcado);
     if (clube.financas.saldo < minimo) clube.financas.saldo = minimo;
   }
 
@@ -614,7 +645,7 @@ export class Jogo {
     const g = this.estado.gestor;
     g.clubeId = clubeId;
     g.desde = this.estado.dia;
-    if (this.estado.modo.simplificado) this.clube(clubeId).financas.dividas = [];
+    if (this.estado.modo.simplificado || !this.estado.modo.dividasReais) this.clube(clubeId).financas.dividas = [];
     g.confianca = this.estado.modo.confiancaInicial;
     g.objetivo = this.objetivoPara(clubeId);
     g.copasAnteriores = undefined; g.bonusVerba = undefined;
@@ -698,7 +729,7 @@ export class Jogo {
     const arb = this.arbitroDe(minha);
     minha.arbitro = arb.nome;
     const viva = new PartidaViva(this.clube(minha.mandanteId), this.clube(minha.visitanteId), `${this.copas.nome(minha.competicaoId)} · ${minha.fase ?? `rodada ${minha.rodada}`}`,
-      [m, v], derivarSemente(e.semente, minha.id), minha.mandanteId === gid ? 0 : 1, { rigor: arb.rigor },
+      [m, v], derivarSemente(e.semente, minha.id), minha.mandanteId === gid ? 0 : 1, { rigor: arb.rigor, condicoes: this.condicoesDe(minha) },
       (r) => { this.aplicarResultado(minha, r, m, v, true); this.fecharDia(hoje); },
       resto.filter((p) => p.competicaoId === minha.competicaoId));
     viva.motor.talentoFala = this.vivencia.talento('motivador');
@@ -736,7 +767,7 @@ export class Jogo {
     const e = this.estado;
     this.selecoes.diario();
     e.dia++;
-    for (const j of Object.values(e.jogadores)) recuperarDia(j);
+    const folego = 1 + this.comissao.ganho('preparador'); for (const j of Object.values(e.jogadores)) recuperarDia(j, j.clubeId === this.estado.gestor.clubeId ? folego : 1);
     this.mercado.diario();
     this.diretoria.diario();
     this.conquistas.diario();
@@ -769,13 +800,13 @@ export class Jogo {
       this.pagarDividas(clube);
       this.verificarInsolvencia(clube);
       if (clube.id !== e.gestor.clubeId) {
-        const reserva = receitaMensalBase(clube, comp) * 3;
+        const reserva = receitaMensalBase(clube, comp) * 5; // dá para juntar dinheiro de um ano para o outro
         if (clube.financas.saldo > reserva) {
           const inv = Math.round((clube.financas.saldo - reserva) * 0.2);
           const teto = Math.min(95, clube.reputacao + 8);
           const tipo = clube.nivelTreino <= clube.nivelBase ? 'treino' : 'base';
           if ((tipo === 'treino' ? clube.nivelTreino : clube.nivelBase) < teto) this.aplicarInvestimento(clube, tipo, inv);
-          this.lancar(clube, 'Luvas, comissões e premiações', -Math.round((clube.financas.saldo - reserva) * 0.15));
+          this.lancar(clube, 'Luvas, comissões e premiações', -Math.round((clube.financas.saldo - reserva) * 0.1));
           clube.financas.limiteFolha = Math.round(Math.min(receitaMensalBase(clube, comp) * 1.25, clube.financas.limiteFolha * 1.03) / 1000) * 1000;
         }
       }
@@ -783,6 +814,10 @@ export class Jogo {
     const meuClube = this.clubeDoGestor(), olheiros = this.olheiros.custoMensal();
     if (meuClube && olheiros) this.lancar(meuClube, 'Olheiros', -olheiros);
     this.negocios.mensal();
+    this.pre.mensal();
+    this.vestiario.mensal();
+    this.comissao.mensal();
+    this.gestao.mensal();
     const gid = e.gestor.clubeId;
     this.mesDaBase();
     const destaques: string[] = [];
@@ -796,7 +831,7 @@ export class Jogo {
       const notaMes = j.temporada.notaSoma - (j.notaRef ?? 0);
       const golsMes = j.temporada.gols - (j.golsRef ?? 0);
       const mediaMes = jogosMes > 0 ? notaMes / jogosMes : 0;
-      evoluirMensal(this.rng, j, this.idade(j), (clube?.nivelTreino ?? 30) + (j.clubeId === gid && this.idade(j) <= 21 ? this.vivencia.talento('formador') * 8 : 0), minutosMes, mediaMes);
+      evoluirMensal(this.rng, j, this.idade(j), (clube?.nivelTreino ?? 30) + (j.clubeId === gid && this.idade(j) <= 21 ? this.vivencia.talento('formador') * 8 : 0), minutosMes, mediaMes, j.clubeId === gid ? 1 + this.comissao.ganho(this.idade(j) <= 21 ? 'jovens' : 'fundamentos') : 1);
       aplicarFase(this.rng, j, this.idade(j), jogosMes, mediaMes);
       j.jogosRef = j.temporada.jogos; j.notaRef = j.temporada.notaSoma; j.golsRef = j.temporada.gols;
       if (e.modo.potencialDinamico) {
@@ -845,7 +880,7 @@ export class Jogo {
       id: this.novoId('d'), descricao: 'Dívida histórica do clube', saldoDevedor, juros, emprestimo: false,
       parcela: Math.round(saldoDevedor * (juros + 1 / 120)),
     }];
-    clube.financas.saldo = Math.max(Math.round(receitaAnual / 12 * 0.3), Math.min(clube.financas.saldo, Math.round(receitaAnual / 12 * this.rng.range(0.4, 1.2))));
+    const apertado = this.rng.range(0.4, 1.2); if (this.estado.modo.dividasReais) clube.financas.saldo = Math.max(Math.round(receitaAnual / 12 * 0.3), Math.min(clube.financas.saldo, Math.round(receitaAnual / 12 * apertado)));
     clube.financas.dividas = (clube.financas.dividas ?? []).filter((d) => d.descricao !== 'Dívida histórica do clube' || d.saldoDevedor === saldoDevedor);
   }
 
@@ -1080,9 +1115,10 @@ export class Jogo {
     if (!clube || !(valor > 0)) return { ok: false, motivo: 'Valor inválido.' };
     this.lancar(clube, 'Aporte do gestor', valor);
     this.estado.gestor.aportes = (this.estado.gestor.aportes ?? 0) + valor;
-    const espaco = Math.round(valor / 36 / 1000) * 1000;
-    clube.financas.limiteFolha += espaco;
-    return { ok: true, motivo: `${dinheiro(valor)} injetados no ${clube.nomeCurto}. O limite de salários subiu ${dinheiro(espaco)} por mês.` };
+    const espaco = Math.round(valor * REGRAS_GESTAO.aporte.salarioPorValor / 1000) * 1000;
+    clube.financas.limiteFolha += espaco; clube.financas.saldo += espaco * REGRAS_GESTAO.aporte.mesesPagos; // os salários dos reforços não comem a verba
+    if (clubeId === this.estado.gestor.clubeId) this.orcamento().verba += valor;
+    return { ok: true, motivo: `${dinheiro(valor)} a mais para contratar no ${clube.nomeCurto}, e o limite de salários subiu ${dinheiro(espaco)} por mês para caber quem chegar.` };
   }
 
   private renegociar(clube: Clube, descricao: string) {
@@ -1176,7 +1212,7 @@ export class Jogo {
     const meu = clubeId === this.estado.gestor.clubeId;
     const plano = partida && !meu ? this.tecnico.plano(clubeId, partida) : null;
     const tatica = plano?.tatica ?? (meu ? clube.tatica : { ...clube.tatica, escalacao: null });
-    const esc = plano ?? (partida && this.rodizioHoje !== 'completo' ? this.tecnico.poupar(clubeId, this.rodizioHoje) : escalar(elenco, tatica));
+    const esc = plano ?? (partida && this.rodizioHoje !== 'completo' ? this.tecnico.poupar(clubeId, this.rodizioHoje) : escalar(elenco, tatica, 9, clubeId === this.estado.gestor.clubeId ? this.pesoDaComissao() : undefined));
     while (esc.titulares.length < 11) {
       const jovem = gerarJogador(this.ctx(), { posicao: 'MC', alvo: 35, idade: 17, clubeId, nacionalidade: this.nacaoDoClube(clubeId), anosContrato: 1 });
       this.estado.jogadores[jovem.id] = jovem; this.invalidarElencos();
@@ -1263,16 +1299,19 @@ export class Jogo {
     for (const p of this.estado.partidas) if (p.eventos && p.eventos.length > 200) p.eventos = p.eventos.filter((ev) => principais.has(ev.tipo));
   }
 
+  /** Tempo, gramado, altitude e viagem deste jogo; ausente quando a opção está desligada. */
+  condicoesDe(p: Partida): Condicoes | undefined { return condicoesDaCarreira(this, this.clube(p.mandanteId), this.clube(p.visitanteId), p.dia, p.id); }
+
   private simularUma(p: Partida) {
     const gid = this.estado.gestor.clubeId;
     const detalhada = p.mandanteId === gid || p.visitanteId === gid;
     const m = this.entradaTime(p.mandanteId, p);
     const v = this.entradaTime(p.visitanteId, p);
     const rapido = !detalhada && this.paisDo(p.mandanteId) !== 'BRA' && this.paisDo(p.visitanteId) !== 'BRA';
-    if (rapido) { this.aplicarResultado(p, simularRapido(m, v, derivarSemente(this.estado.semente, p.id)), m, v, false); return; }
+    if (rapido) { this.aplicarResultado(p, simularRapido(m, v, derivarSemente(this.estado.semente, p.id), false, this.condicoesDe(p)), m, v, false); return; }
     const arb = this.arbitroDe(p);
     p.arbitro = arb.nome;
-    const r = simularPartida({ mandante: m, visitante: v, semente: derivarSemente(this.estado.semente, p.id), registrarEventos: detalhada, rigorArbitro: arb.rigor });
+    const r = simularPartida({ mandante: m, visitante: v, semente: derivarSemente(this.estado.semente, p.id), registrarEventos: detalhada, rigorArbitro: arb.rigor, condicoes: this.condicoesDe(p) });
     this.aplicarResultado(p, r, m, v, detalhada);
   }
 
@@ -1357,7 +1396,7 @@ export class Jogo {
     const l = this.rng.weighted(lista, (x) => x.peso * (!desgaste && x.max >= 40 ? RL.pesoGraves : 1));
     j.lesaoTratada = false;
     j.riscoRecaida = false;
-    const modo = j.clubeId === this.estado.gestor.clubeId ? this.estado.modo.multLesoes * (1 - this.vivencia.talento('preparador') * 0.08) : 1;
+    const modo = j.clubeId === this.estado.gestor.clubeId ? this.estado.modo.multLesoes * (1 - this.vivencia.talento('preparador') * 0.08) * (1 - this.comissao.ganho('medico')) : 1;
     const dias = Math.max(1, Math.round(this.rng.range(l.min, l.max) * (0.8 + j.ocultos.propensaoLesao / 250) * modo));
     j.lesaoDias = dias;
     j.lesaoNome = prefixo ? `${prefixo}: ${l.nome.toLowerCase()}` : l.nome;
@@ -1567,6 +1606,7 @@ export class Jogo {
       j.suspensoJogos = 0;
     }
     this.negocios.devolverTodos();
+    this.pre.virada();
     for (const clube of Object.values(e.clubes)) {
       const elenco = this.elenco(clube.id);
       const ovrs = elenco.map((j) => overall(j)).sort((a, b) => a - b);
@@ -1756,18 +1796,19 @@ export class Jogo {
     return Math.round((base * interesse * modo) / 500) * 500;
   }
 
-  contratar(jogadorId: string, salario: number, anos: number, luvas = salario * 2): ResultadoContratacao {
+  contratar(jogadorId: string, salario: number, anos: number, luvas = salario * 2, funcao?: PapelId): ResultadoContratacao {
     const clube = this.clubeDoGestor();
     const j = this.estado.jogadores[jogadorId];
     if (!clube || !j) return { ok: false, motivo: 'Operação inválida.' };
     if (j.clubeId) return { ok: false, motivo: 'O jogador tem contrato com outro clube (mercado de transferências entra na próxima fase).' };
     const elenco = this.elenco(clube.id);
     if (elenco.length >= 34) return { ok: false, motivo: 'Elenco cheio (máximo 34 jogadores).' };
-    const av = this.mercado.avaliarContrato(j, salario, luvas, anos);
+    const av = this.mercado.avaliarContrato(j, salario, luvas, anos, funcao);
     if (!av.ok) return av;
     if (folhaSalarial(elenco) + salario > clube.financas.limiteFolha) return { ok: false, motivo: `A diretoria vetou: a folha passaria do limite de ${dinheiro(clube.financas.limiteFolha)}.` };
     if (clube.financas.saldo - luvas < this.limiteCredito(clube) * 0.5) return { ok: false, motivo: `O caixa não comporta luvas de ${dinheiro(luvas)}.` };
     this.mercado.transferir(j, null, clube, 0, { salario, fim: this.estado.temporada + anos - 1 });
+    if (funcao) j.promessa = { papel: funcao, desde: this.estado.dia };
     this.lancar(clube, 'Luvas', -luvas);
     this.registrarGastoTransferencia(luvas);
     this.mensagem('sistema', `Contratado: ${j.apelido}`, `${j.nome} assinou até o fim de ${j.contrato!.fim} por ${dinheiro(salario)}/mês (luvas de ${dinheiro(luvas)}).`, false);
@@ -1839,7 +1880,11 @@ export class Jogo {
     for (const [k, v] of Object.entries(MODO_EXTRAS_PADRAO)) if ((estado.modo as unknown as Record<string, unknown>)[k] === undefined) (estado.modo as unknown as Record<string, unknown>)[k] = v;
     atualizarDoPacote(estado, pacote);
     Jogo.arrumarMandos(estado);
-    return new Jogo(estado, pacote);
+    const jogo = new Jogo(estado, pacote), meu = jogo.clubeDoGestor();
+    // carreiras de antes desta regra: fora do modo realista, a dívida histórica do clube some (empréstimos que você pediu continuam)
+    if (estado.modo.dividasReais === undefined) { estado.modo.dividasReais = estado.modo.id === 'realista'; if (meu && !estado.modo.dividasReais) meu.financas.dividas = (meu.financas.dividas ?? []).filter((d) => d.emprestimo); }
+    if (estado.calendario.descanso !== 3) { jogo.copas.separarDatas(); estado.calendario.descanso = 3; } // calendário de antes da regra dos três dias
+    return jogo;
   }
 
   /** Saves antigos: ligas que ainda não começaram ganham uma tabela com casa e fora alternados. */

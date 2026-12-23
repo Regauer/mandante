@@ -262,53 +262,38 @@ export function Financas({ jogo, atualizar }: PropsTela) {
   const [meses, setMeses] = useState(24);
   const [msg, setMsg] = useState<string | null>(null);
   const credito = jogo.limiteCredito(clube);
-  const orc = jogo.orcamento();
-  const restante = jogo.verbaRestante();
-  const lim = jogo.limitesOrcamento();
-  const [verbaNova, setVerbaNova] = useState(orc.verba);
-  const [folhaNova, setFolhaNova] = useState(f.limiteFolha);
+  const G = jogo.gestao, d = G.divisao(), [novo, setNovo] = useState<number | null>(null), alvo = Math.min(Math.max(novo ?? d.limite, d.minimo), d.maximo), checagem = G.checagem();
   const [amortizar, setAmortizar] = useState<Record<string, number>>({});
   return (
     <>
-      <h1>Finanças</h1>
-      <p className="lead">Clube {clube.natureza === 'saf' ? 'SAF' : 'associativo'} · estádio {clube.estadio.nome} ({clube.estadio.capacidade.toLocaleString('pt-BR')} lugares) · ingresso a {dinheiro(clube.precoIngresso)}</p>
-      <div className="grade grade-3" style={{ marginBottom: 16 }}>
-        <div className="bloco"><h3>Saldo</h3><div className={`grande ${f.saldo < 0 ? 'neg' : ''}`}>{dinheiro(f.saldo)}</div></div>
-        <div className="bloco"><h3>Folha salarial</h3><div className="grande">{dinheiro(folha)}</div><p className="mudo" style={{ margin: '6px 0 0' }}>Limite da diretoria: {dinheiro(f.limiteFolha)}/mês</p>
-          <div className="barra" style={{ marginTop: 6 }}><span style={{ width: `${Math.min(100, (folha / f.limiteFolha) * 100)}%` }} /></div></div>
-        <div className="bloco"><h3>Resultado da temporada</h3><div className={`grande ${totR - totD < 0 ? 'neg' : 'pos'}`}>{dinheiro(totR - totD)}</div></div>
-      </div>
-      <div className="bloco orcamento" style={{ marginBottom: 16 }}>
-        <h2>Orçamento da temporada {orc.temporada}</h2>
-        <div className="orcamento-numeros">
-          <div><span className="rotulo">Verba da diretoria</span><strong>{dinheiro(orc.verba)}</strong></div>
-          <div><span className="rotulo">Gasto em contratações</span><strong>{dinheiro(orc.gasto)}</strong></div>
-          <div><span className="rotulo">Vendas (60% volta)</span><strong>{dinheiro(orc.vendas)}</strong></div>
-          <div><span className="rotulo">Ainda dá para gastar</span><strong className={restante < 0 ? 'neg' : 'pos'}>{dinheiro(restante)}</strong></div>
-          <div><span className="rotulo">Espaço na folha</span><strong className={f.limiteFolha - folha < 0 ? 'neg' : 'pos'}>{dinheiro(f.limiteFolha - folha)}/mês</strong></div>
+      <div className="fin-topo">
+        <h1>Finanças</h1>
+        <div className="fin-numeros">
+          <div><span>Em caixa</span><strong className={f.saldo < 0 ? 'neg' : ''}>{dinheiro(f.saldo)}</strong></div>
+          <div><span>Para contratar</span><strong>{dinheiro(d.verba)}</strong></div>
+          <div><span>Folga nos salários</span><strong className={d.limite < folha ? 'neg' : ''}>{dinheiro(d.limite - folha)} por mês</strong></div>
+          <div><span>Resultado do ano</span><strong className={totR - totD < 0 ? 'neg' : 'pos'}>{dinheiro(totR - totD)}</strong></div>
         </div>
-        <div className="barra" style={{ margin: '8px 0 12px' }}><span style={{ width: `${Math.min(100, (orc.gasto / Math.max(1, orc.verba + orc.vendas * 0.6)) * 100)}%` }} /></div>
-        <div className="painel-diretor">
-          <p className="mudo" style={{ margin: 0 }}>Você também é o diretor: defina quanto o clube pode gastar em contratações nesta temporada e o teto da folha. A diretoria só alerta quando o risco é alto.</p>
-          <label className="campo-diretor"><span>Verba para contratações</span>
-            <input type="range" min={0} max={lim.verbaMax} step={100000} value={Math.min(verbaNova, lim.verbaMax)} onChange={(e) => setVerbaNova(Number(e.target.value))} />
-            <input type="number" min={0} max={lim.verbaMax} step={100000} value={verbaNova} onChange={(e) => setVerbaNova(Number(e.target.value) || 0)} aria-label="Verba em reais" />
-            <b>{dinheiro(verbaNova)}</b><small className="mudo">até {dinheiro(lim.verbaMax)}</small>
-          </label>
-          <label className="campo-diretor"><span>Limite da folha (por mês)</span>
-            <input type="range" min={lim.folhaMin} max={lim.folhaMax} step={10000} value={Math.min(Math.max(folhaNova, lim.folhaMin), lim.folhaMax)} onChange={(e) => setFolhaNova(Number(e.target.value))} />
-            <input type="number" min={lim.folhaMin} max={lim.folhaMax} step={10000} value={folhaNova} onChange={(e) => setFolhaNova(Number(e.target.value) || 0)} aria-label="Limite da folha em reais" />
-            <b>{dinheiro(folhaNova)}</b><small className="mudo">folha atual {dinheiro(folha)}</small>
-          </label>
-          <button className="btn primario" onClick={() => { setMsg(jogo.definirOrcamento(verbaNova, folhaNova).motivo); atualizar(); }}>Definir orçamento</button>
-        </div>
-        {msg && <p className="aviso" style={{ marginTop: 10 }}>{msg}</p>}
       </div>
-      <div className="grade grade-2">
+      {msg && <p className="aviso" role="status">{msg}</p>}
+      <div className="fin-meio">
+        <section className="bloco fin-dividir">
+          <h2>Dividir o dinheiro</h2>
+          <div className="fin-lados"><div><span>Contratações</span><strong>{dinheiro(G.verbaCom(alvo, d))}</strong></div><div><span>Salários por mês</span><strong>{dinheiro(alvo)}</strong></div></div>
+          <input type="range" min={d.minimo} max={d.maximo} step={1000} value={alvo} disabled={d.maximo <= d.minimo} onChange={(e) => setNovo(Number(e.target.value))} aria-label="Limite de salários por mês" />
+          <div className="linha-acoes"><button className="btn primario" disabled={alvo === d.limite} onClick={() => { setMsg(G.dividir(alvo).motivo); setNovo(null); atualizar(); }}>Aplicar divisão</button>{alvo !== d.limite && <button className="btn" onClick={() => setNovo(null)}>Desfazer</button>}</div>
+        </section>
+        <section className="bloco fin-ordem">
+          <h2>Contas em ordem</h2>
+          <ul>{checagem.map((x) => <li key={x.id} className={x.ok ? 'ok' : ''}><i aria-hidden="true">{x.ok ? '✓' : ''}</i>{x.texto}</li>)}</ul>
+          <div className="fin-bonus"><span className="pinos" aria-label={`${G.meses()} de ${G.alvo} meses`}>{Array.from({ length: G.alvo }, (_, k) => <i key={k} className={k < G.meses() ? 'cheio' : ''} />)}</span><span>Três itens por três meses rendem {dinheiro(G.bonus())}</span></div>
+        </section>
+      </div>
+      <details className="fin-mais"><summary>Receitas e despesas</summary><div className="grade grade-2">
         <div className="bloco"><h2>Receitas</h2><table><tbody>{rec.map(([k, v]) => <tr key={k}><td>{k}</td><td className="n">{dinheiro(v)}</td></tr>)}</tbody></table></div>
         <div className="bloco"><h2>Despesas</h2><table><tbody>{desp.map(([k, v]) => <tr key={k}><td>{k}</td><td className="n">{dinheiro(v)}</td></tr>)}</tbody></table></div>
-      </div>
-      <div className="bloco investir" style={{ marginTop: 16 }}>
+      </div></details>
+      <details className="fin-mais"><summary>Estrutura e estádio</summary><div className="bloco investir">
         <h2>Investir na estrutura</h2>
         <p className="mudo" style={{ marginTop: 0 }}>O CT acelera a evolução de todo o elenco. A base melhora os garotos que sobem. Cada nível custa mais que o anterior, e a manutenção mensal sobe junto.</p>
         <div className="grade grade-2">
@@ -329,8 +314,9 @@ export function Financas({ jogo, atualizar }: PropsTela) {
         </div>
       </div>
       <ObrasEstadio jogo={jogo} avisar={(m) => { setMsg(m); atualizar(); }} />
+      </details>
       {f.saldo < 0 && <p className={f.saldo < credito ? 'aviso' : 'mudo'} style={{ marginTop: 16 }}>Cheque especial em uso. Limite antes da insolvência: {dinheiro(credito)}{(f.mesesNoVermelho ?? 0) > 0 ? ` · ${f.mesesNoVermelho} mês(es) acima do limite` : ''}.</p>}
-      {!jogo.estado.modo.simplificado && <div className="grade-dividas" style={{ marginTop: 16 }}>
+      {!jogo.estado.modo.simplificado && <details className="fin-mais"><summary>Dívidas e empréstimos{dividas.length > 0 && <small>{dinheiro(jogo.dividaTotal(clube))} a pagar</small>}</summary><div className="grade-dividas">
         <div className="bloco">
           <h2>Dívidas</h2>
           {dividas.length === 0 ? <p className="mudo">O clube não tem dívidas de longo prazo.</p> : (
@@ -365,9 +351,8 @@ export function Financas({ jogo, atualizar }: PropsTela) {
               <button className="btn primario" disabled={valor <= 0} onClick={() => { const r = jogo.pedirEmprestimo(valor, meses); setMsg(r.motivo); if (r.ok) setValor(0); atualizar(); }}>Pedir empréstimo</button>
             </>
           ) : <p>O banco não aprova novos empréstimos agora: o clube já deve demais para a receita que tem.</p>}
-          {msg && <p className="aviso" style={{ marginTop: 12 }}>{msg}</p>}
         </div>
-      </div>}
+      </div></details>}
     </>
   );
 }

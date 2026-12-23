@@ -22,13 +22,19 @@ export class CarreiraSelecao {
   // prestígio e exigência
   exigencia(id: string): number { const l = this.s.ranking(), r = l.findIndex((x) => x.id === id); return Math.round(C.exigencia.topo - (C.exigencia.topo - C.exigencia.base) * (r / (l.length - 1)) ** C.exigencia.curva); }
   private titulosRecentes() { return this.e.gestor.titulos.filter((t) => t.temporada >= this.e.temporada - 1).length; }
-  /** Reputação do gestor somada a títulos recentes e ao trabalho na seleção atual. */
-  prestigio(): number { const a = this.st.atual, n = a ? (a.confianca - A.inicial) / 5 : 0; return Math.round(clamp(this.e.gestor.reputacao + Math.min(10, this.titulosRecentes() * 3) + n, 1, 99)); }
+  /** Reputação somada ao nível de treinador, a títulos recentes e ao trabalho na seleção atual. */
+  prestigio(): number { const a = this.st.atual, n = a ? (a.confianca - A.inicial) / 5 : 0; return Math.round(clamp(this.e.gestor.reputacao + Math.min(C.maxNivel, (this.jogo.vivencia.nivel().nivel - 1) * C.porNivel) + Math.min(10, this.titulosRecentes() * 3) + n, 1, 99)); }
   /** Fração dos pontos ganhos nos últimos jogos do clube. */
   aproveitamento(): number {
     const g = this.e.gestor.clubeId; if (!g) return 0.3; const l = this.jogo.partidasDoClube(g).filter((p) => p.jogada && p.placar).slice(-12); if (l.length < 6) return 0.4;
     return l.reduce((s, p) => { const d = (p.placar![0] - p.placar![1]) * (p.mandanteId === g ? 1 : -1); return s + (d > 0 ? 3 : d === 0 ? 1 : 0); }, 0) / (l.length * 3);
   }
+  // interesse declarado: ajuda, não garante
+  get interesse(): string[] { return this.st.interesse ?? []; }
+  readonly maxInteresse = C.interesse.maximo;
+  alternarInteresse(id: string) { const l = this.interesse; this.st.interesse = l.includes(id) ? l.filter((x) => x !== id) : l.length < C.interesse.maximo ? [...l, id] : l; }
+  /** Quão perto o gestor está de ser chamado por essa seleção. */
+  alcance(id: string): 'acima' | 'perto' | 'possivel' { const d = this.exigencia(id) - this.prestigio(); return d <= C.folgaAcima ? 'possivel' : d <= C.folgaAcima + 10 ? 'perto' : 'acima'; }
   /** A área da seleção só existe com convite na mesa, contrato acertado ou cargo ocupado. */
   get aberta(): boolean { return !!(this.st.atual || this.st.proximo || this.st.convites.length); }
   private responder(conviteId: string, texto: string) { for (const m of this.e.caixa) if (m.acao?.tipo === 'conviteSelecao' && m.acao.conviteId === conviteId) m.resolvida ??= texto; }
@@ -36,7 +42,7 @@ export class CarreiraSelecao {
   /** Seleções que hoje chamariam o gestor. */
   interessadas(): string[] {
     const p = this.prestigio(), eu = this.meuId, minha = eu ? this.exigencia(eu) : -1, rec = this.st.recusadas ?? {}, fora = new Set([eu, this.st.proximo?.selecaoId, ...this.st.convites.map((c) => c.selecaoId)]);
-    return this.s.ranking().map((x) => x.id).filter((id) => { const q = this.exigencia(id); return !fora.has(id) && q <= p + C.folgaAcima && q >= p - C.faixaAbaixo && q > minha + 3 && this.e.dia - (rec[id] ?? -999) > C.repeticao; });
+    return this.s.ranking().map((x) => x.id).filter((id) => { const q = this.exigencia(id); return !fora.has(id) && q <= p + C.folgaAcima + (this.interesse.includes(id) ? C.interesse.folga : 0) && q >= p - C.faixaAbaixo && q > minha + 3 && this.e.dia - (rec[id] ?? -999) > C.repeticao; });
   }
 
   diario() {
@@ -47,8 +53,8 @@ export class CarreiraSelecao {
     st.convites = st.convites.filter((x) => x.expira >= d);
     st.checado ??= d; if (d - st.checado < C.intervalo || !this.e.gestor.clubeId) return; st.checado = d;
     if (d - Math.min(this.e.gestor.desde ?? inicio, inicio) < C.diasMinimos || st.convites.length >= C.maximoAbertos || st.proximo) return;
-    const rng = criarRng(derivarSemente(this.e.semente, 'convite', d)), l = this.interessadas(); if (!l.length || !rng.chance(this.chanceDeConvite())) return;
-    const confed = this.jogo.confedDa(this.jogo.competicaoDoClube(this.e.gestor.clubeId)); this.convidar(rng.weighted(l, (id) => (this.exigencia(id) - 15) ** 1.6 * (this.s.st.times[id].confed === confed ? 2.2 : 1)));
+    const rng = criarRng(derivarSemente(this.e.semente, 'convite', d)), l = this.interessadas(); if (!l.length || !rng.chance(Math.min(0.85, this.chanceDeConvite() * (l.some((id) => this.interesse.includes(id)) ? C.interesse.chance : 1)))) return;
+    const confed = this.jogo.confedDa(this.jogo.competicaoDoClube(this.e.gestor.clubeId)); this.convidar(rng.weighted(l, (id) => (this.exigencia(id) - 15) ** 1.6 * (this.s.st.times[id].confed === confed ? 2.2 : 1) * (this.interesse.includes(id) ? C.interesse.peso : 1)));
   }
   convidar(id: string, renovacao = false) {
     const rng = criarRng(derivarSemente(this.e.semente, 'termos', id, this.e.dia)), termos: TermosSelecao = { inicio: renovacao ? 'agora' : rng.pick(['agora', 'janela', 'janela', 'ano'] as const), duracao: rng.pick(['torneio', 'copa', 'copa', 'dois'] as const), meta: 'normal' }, r = this.s.posicao(id);

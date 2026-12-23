@@ -87,6 +87,8 @@ export interface PacoteUniverso {
   selecoes?: Record<string, { escudo?: string; desenho?: string }>;
   /** Se presente, os clubes e elencos vêm daqui em vez de serem gerados. */
   clubesReais?: ClubeReal[];
+  /** Latitude, longitude e altitude de cada cidade. */
+  geo?: Record<string, [number, number, number]>;
 }
 
 export function validarPacote(p: PacoteUniverso): string[] {

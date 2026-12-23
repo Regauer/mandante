@@ -36,5 +36,7 @@ export function diasParaCaracteristica(j: Jogador, c: Caracteristica, idade: num
   return Math.round(R.semanas * 7 * (folga >= R.folga ? R.facil : folga <= -R.folga ? R.dificil : 1) * ritmo(j, idade, nivelCT));
 }
 export const vagasDeTreino = (nivelCT: number) => regras.vagas.base + Math.floor(nivelCT / regras.vagas.porNivelCT);
+/** Na pausa para seleções, quem ficou no clube treina mais. */
+export const RITMO_DATA_FIFA = regras.ritmoDataFifa;
 /** Quantos dias de treino vale um jogo como titular na posição. */
 export const DIAS_POR_JOGO = regras.diasPorJogo;

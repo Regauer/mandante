@@ -1,4 +1,5 @@
 /** Painel central do clube (estilo modo carreira): próximo jogo em destaque, diretoria, tabela, forma, dinheiro, destaques e alertas. */
+import { resumoCondicoes } from '../aplicacao/condicoes';
 import { dinheiro } from '../aplicacao/jogo';
 import { rotuloConfianca } from '../nucleo/administracao/diretoria';
 import { faixaNota } from '../nucleo/entidades/categorias';
@@ -94,6 +95,7 @@ export function PainelCarreira({ jogo, abrirPartida, abrirJogador, irPara }: Pro
             </div>
             <div className="pc-hero-rodape">
               <span className="mudo">{jogo.clube(prox.mandanteId).estadio.nome} · {prox.mandanteId === clube.id ? 'em casa' : 'fora de casa'}</span>
+              {(() => { const c = prox.dia - jogo.estado.dia <= 5 ? jogo.condicoesDe(prox) : undefined; return c ? <span>Previsão: {resumoCondicoes(c).toLowerCase()}</span> : null; })()}
               <button className="btn" onClick={() => irPara?.('tatica')}>Ajustar tática</button>
             </div>
           </>

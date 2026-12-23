@@ -94,7 +94,7 @@ export function Avisos({ jogo, lista, brindes, aoFechar, aoFecharBrinde, aoAbrir
     <div className="avisos-tela" aria-live="polite">
       {brindes.length > 0 && <Brindes itens={brindes} aoFechar={aoFecharBrinde} />}
       {lista.slice(0, 3).map((a) => <Aviso key={a.id} jogo={jogo} a={a} aoFechar={() => aoFechar(a.id)} aoAbrir={aoAbrir} />)}
-      {lista.length > 3 && <p className="avisos-mais">Mais {lista.length - 3} em Notificações e Notícias</p>}
+      {lista.length > 3 && <p className="avisos-mais">Mais {lista.length - 3} em Notificações</p>}
     </div>
   );
 }

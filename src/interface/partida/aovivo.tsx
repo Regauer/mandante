@@ -13,6 +13,12 @@ import { coresDeBarra, Pintor, Replay, uniformes } from './desenho';
 import { MedidorTatica } from '../medidor-tatica';
 import { TROCA_TATICA, type EscolhaTatica } from '../../nucleo/tatica/efeitos';
 import { narrar } from './narracao';
+import { resumoCondicoes } from '../../aplicacao/condicoes';
+import { lerPartida } from '../../aplicacao/leitura-partida';
+import { lerCondicoes } from '../../nucleo/motor-partidas/condicoes';
+import type { Ordem } from '../../nucleo/entidades/tipos';
+import { OrdensJogador } from '../ordens-jogador';
+import { toque } from '../sons';
 import { SomPartida } from './som';
 import { Condutor } from './condutor';
 
@@ -50,6 +56,9 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   const [pulando, setPulando] = useState(false);
   const [aba, setAba] = useState<'lances' | 'time' | 'numeros'>('lances');
   const [sai, setSai] = useState<string | null>(null);
+  /** Jogador escolhido em campo ou na lista: abre as ordens dele. */
+  const [escolhido, setEscolhido] = useState<string | null>(null), pintorRef = useRef<Pintor | null>(null);
+  const escolher = (id: string | null) => { setEscolhido(id); setSai(null); if (id) setAba(meu === null ? 'numeros' : 'time'); };
   const [recado, setRecado] = useState<string | null>(null);
   const [, pintar] = useReducer((x: number) => x + 1, 0);
   const tela = useRef<HTMLCanvasElement>(null);
@@ -63,7 +72,8 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   ctl.current = { pausa, prefs, modo };
   const uni = useMemo(() => uniformes(viva.mandante.cores, viva.visitante.cores), [viva]);
   const cena = useMemo(() => new Cena(([0, 1] as const).map((l) => { const vagas = vagasDaTatica(viva.entradas[l].tatica); return { clube: viva.clube(l), jogadores: viva.inicial[l].map((t) => ({ jogador: t.jogador, vaga: vagas[t.vaga], i: t.vaga })), tatica: () => viva.motor.situacao(l).tatica }; })), [viva]);
-  const guia = useRef<Condutor | null>(null);
+  useMemo(() => cena.porCondicoes(viva.opcoes.condicoes), [cena, viva]);
+  const guia = useRef<Condutor | null>(null), escolhidoAgora = useRef<string | null>(null); escolhidoAgora.current = escolhido;
 
   const relogio = () => { const x = r.current, m = Math.floor(x.t / 60) + 1, teto = x.tempo === 1 ? 45 : 90; return m > teto ? `${teto}+${m - teto}'` : `${m}'`; };
   /** Relógio do placar: anda sem parar, em minutos e segundos, no ritmo da velocidade escolhida. */
@@ -99,6 +109,7 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   useEffect(() => {
     const cv = tela.current!; const som = new SomPartida(viva.mandante.estadio.capacidade >= 12000); const replay = new Replay();
     const pintor = new Pintor(cv, uni, [...viva.mandante.cores, ...viva.visitante.cores]);
+    pintorRef.current = pintor; pintor.meu = meu; cena.folego = (id) => viva.motor.folegoDe(id);
     const espelho = Object.assign(Object.create(Object.getPrototypeOf(cena)), cena) as Cena;
     const x = r.current;
     let quadro = 0, antes = performance.now(), pintado = 0;
@@ -125,7 +136,7 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
       quadro = requestAnimationFrame(laco);
       const real = Math.min(0.05, (agora - antes) / 1000); antes = agora;
       const { pausa: ps, prefs: pf } = ctl.current;
-      pintor.camera = pf.camera; pintor.nomes = pf.nomes; pintor.comRastro = pf.rastro; pintor.pecas = { pequenas: 0.84, medias: 1, grandes: 1.2 }[pf.pecas]; som.ambiente(pf.som && (!ps || ps === 'penalti'), cena.perigo);
+      pintor.camera = pf.camera; pintor.nomes = pf.nomes; pintor.comRastro = pf.rastro; pintor.sinais = pf.sinais; pintor.escolhido = escolhidoAgora.current; pintor.pecas = { pequenas: 0.84, medias: 1, grandes: 1.2 }[pf.pecas]; som.ambiente(pf.som && (!ps || ps === 'penalti'), cena.perigo);
       if (x.repete) {
         if (ps === 'usuario') return;
         if (!replay.passo(espelho, real * 0.55) || pf.vel > 1) { x.repete = false; setRepetindo(false); setGol(null); replay.limpar(); }
@@ -159,6 +170,9 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
 
   const x = r.current, sit = meu === null ? null : viva.motor.situacao(meu);
   const gritar = (tom: Grito) => { const f = viva.gritar(tom); if (f) { setRecado(`${f.deu ? 'Deu certo!' : 'Não deu certo.'} ${f.texto}`); pintar(); } };
+  const ordenar = (id: string, o: Ordem | null) => { if (meu === null) return; viva.motor.ordenar(meu, id, o); toque('aplicar'); pintar(); };
+  const avisosDoTempo = viva.opcoes.condicoes && x.t < 480 && pausa !== 'fim' ? lerCondicoes(viva.opcoes.condicoes, meu) : [];
+  const leituras = meu === null || pausa === 'fim' ? [] : lerPartida(viva.motor, meu, x.t).slice(0, 2), clara = jogo.estado.modo.sugestaoTatica === 'melhor';
   const ajustar = (k: EscolhaTatica, v: string) => { if (meu === null) return; viva.motor.mudarTatica(meu, { [k]: v }); const t = TROCA_TATICA[k][v]; setRecado(t ? `Seu time ganha: ${t.ganha}. O preço: ${t.paga}.` : 'Seu time volta ao equilíbrio.'); pintar(); };
   const entrar = (id: string) => { if (meu === null || !sai) return; const a = viva.jogador(sai)?.apelido, b = viva.jogador(id)?.apelido; setRecado(viva.motor.trocar(meu, sai, id) ? `${b} entra no lugar de ${a} na próxima parada.` : 'Não dá mais para fazer essa troca.'); setSai(null); pintar(); };
   const bater = (e: EscolhaPenalti) => { cena.cantoPenalti = e.canto; viva.bater(e); setPausa(null); };
@@ -173,7 +187,7 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   return (
     <div className="jogo-vivo" role="dialog" aria-label={`Partida ao vivo: ${viva.mandante.nome} x ${viva.visitante.nome}`}>
       <div className="jv-campo">
-        <canvas ref={tela} aria-hidden="true" />
+        <canvas ref={tela} aria-hidden="true" onClick={(e) => { const q = e.currentTarget.getBoundingClientRect(), a = pintorRef.current?.sob(cena, e.clientX - q.left, e.clientY - q.top); escolher(a && a.id !== escolhido ? a.id : null); if (a) toque('abrir'); }} onMouseMove={(e) => { const q = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.cursor = pintorRef.current?.sob(cena, e.clientX - q.left, e.clientY - q.top) ? 'var(--mao)' : 'var(--seta)'; }} />
         <div className="jv-placar">
           <Escudo clube={viva.mandante} tamanho={30} /><b>{viva.mandante.nomeCurto}</b>
           <span className="jv-gols num">{x.placar[0]}<i>:</i>{x.placar[1]}</span>
@@ -181,7 +195,7 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
           {pausa === 'fim' || pausa === 'intervalo' ? <span className="jv-tempo num">{pausa === 'fim' ? 'Fim' : 'Intervalo'}</span> : <span key="relogio" className="jv-tempo num" ref={cronometro}>{hora()}</span>}
           {prefs.vel > 1 && !pausa && <span className="jv-vel num">{prefs.vel}x</span>}
         </div>
-        <p className="jv-titulo">{viva.titulo}</p>
+        <p className="jv-titulo">{viva.titulo}{viva.opcoes.condicoes && <small>{resumoCondicoes(viva.opcoes.condicoes)}</small>}</p>
         {repetindo && <div className="jv-replay">Replay</div>}
         {pulando && !pausa && <div className="jv-pulo"><span className="num">{relogio()}</span> O jogo segue. Próximo lance de perigo já vem…</div>}
         {recado && <div className="jv-recado" role="status">{recado}</div>}
@@ -220,16 +234,18 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
         <div className="abas" role="tablist">
           {([['lances', 'Lances'], ...(meu !== null ? [['time', 'Seu time']] : []), ['numeros', 'Números']] as ['lances' | 'time' | 'numeros', string][]).map(([id, n]) => <button key={id} role="tab" aria-selected={aba === id} className={`chip ${aba === id ? 'ativo' : ''}`} onClick={() => setAba(id)}>{n}</button>)}
         </div>
+        {(aba === 'lances' || (aba === 'time' && !escolhido)) && (leituras.length > 0 || avisosDoTempo.length > 0) && <div className="jv-leitura">{avisosDoTempo.map((x) => <p key={x} className="jv-tempo-aviso">{x}</p>)}{leituras.map((l) => <button key={l.id} className={l.tom} onClick={() => l.jogadorId ? escolher(l.jogadorId) : setAba('time')}><strong>{l.texto}</strong>{(clara || l.tom === 'neutro') && <span>{l.dica}</span>}</button>)}</div>}
         {aba === 'lances' && <div className="jv-lances">{lances.map((l) => <div key={l.id} className={`lance-vivo ev-${l.tipo} ${l.tipo === 'gol' ? (meu === null || l.lado === meu ? 'meu' : 'deles') : ''}`}><span className="min num">{l.min}</span><span>{l.texto}</span></div>)}</div>}
-        {aba === 'time' && sit && (
+        {aba === 'time' && sit && escolhido && <FichaAoVivo jogo={jogo} viva={viva} meu={meu!} id={escolhido} ordenar={ordenar} fechar={() => setEscolhido(null)} tirar={() => { setSai(escolhido); setEscolhido(null); }} fim={pausa === 'fim'} />}
+        {aba === 'time' && sit && !escolhido && (
           <div className="jv-time">
             {AJUSTES.map(([k, rotulo, valores]) => <div key={k} className="jv-ajuste"><span className="mudo">{rotulo}</span><div className="chips">{valores.map(([v, nome]) => <button key={v} className={`chip ${(sit.tatica[k] ?? 'equilibrado') === v ? 'ativo' : ''}`} onClick={() => ajustar(k, v)}>{nome}</button>)}</div></div>)}
             <p className="jv-dica">O {viva.clube((1 - meu!) as Lado).nomeCurto} joga assim: {descreverTatica(viva.motor.situacao((1 - meu!) as Lado).tatica)}.</p>
             <MedidorTatica tatica={sit.tatica} />
-            <p className="jv-dica">{sit.subsFeitas >= sit.maxSubs ? 'Você já fez todas as trocas.' : sai ? `Quem entra no lugar de ${viva.jogador(sai)?.apelido}?` : `Toque em quem vai sair. Restam ${sit.maxSubs - sit.subsFeitas} trocas.`}</p>
+            <p className="jv-dica">{sit.subsFeitas >= sit.maxSubs ? 'Você já fez todas as trocas.' : sai ? `Quem entra no lugar de ${viva.jogador(sai)?.apelido}?` : `Toque num jogador, aqui ou no campo, para dar ordens ou trocar. Restam ${sit.maxSubs - sit.subsFeitas} trocas.`}</p>
             {sai && sit.subsFeitas < sit.maxSubs
               ? <>{sit.banco.map((j) => <button key={j.id} className="jv-jog" onClick={() => entrar(j.id)}><FotoJogador jogo={jogo} j={j} tamanho={34} /><span className="pos">{j.posicao}</span><span className="nome">{j.apelido}</span><b className="num">{jogo.overallVisto(j)}</b></button>)}<button className="btn" onClick={() => setSai(null)}>Cancelar troca</button></>
-              : sit.emCampo.map((p) => <button key={p.jogador.id} className="jv-jog" disabled={sit.subsFeitas >= sit.maxSubs || pausa === 'fim'} onClick={() => setSai(p.jogador.id)}><FotoJogador jogo={jogo} j={p.jogador} tamanho={34} /><span className="pos">{p.vaga.pos}</span><span className="nome">{p.jogador.apelido}{p.amarelos ? ' 🟨' : ''}{p.lesionado ? ' ✚' : ''}</span><i className="folego" title={`Fôlego ${p.cond}%`}><i style={{ width: `${p.cond}%`, background: p.cond < 55 ? 'var(--cartao)' : p.cond < 72 ? 'var(--placar)' : 'var(--positivo)' }} /></i><b className="num">{p.nota.toFixed(1)}</b></button>)}
+              : sit.emCampo.map((p) => <button key={p.jogador.id} className="jv-jog" disabled={pausa === 'fim'} onClick={() => escolher(p.jogador.id)}><FotoJogador jogo={jogo} j={p.jogador} tamanho={34} /><span className="pos">{p.vaga.pos}</span><span className="nome">{p.jogador.apelido}{p.amarelos ? ' 🟨' : ''}{p.lesionado ? ' ✚' : ''}</span><i className="folego" title={`Fôlego ${p.cond}%`}><i style={{ width: `${p.cond}%`, background: p.cond < 55 ? 'var(--cartao)' : p.cond < 72 ? 'var(--placar)' : 'var(--positivo)' }} /></i><b className="num">{p.nota.toFixed(1)}</b></button>)}
           </div>
         )}
         {aba === 'numeros' && (
@@ -256,3 +272,20 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   );
 }
 
+/** Um jogador durante a partida: como está indo e, se é seu, as ordens; se é do rival, quem manda colar nele. */
+function FichaAoVivo({ jogo, viva, meu, id, ordenar, fechar, tirar, fim }: { jogo: Jogo; viva: PartidaViva; meu: Lado; id: string; ordenar: (id: string, o: Ordem | null) => void; fechar: () => void; tirar: () => void; fim: boolean }) {
+  const eu = viva.motor.situacao(meu), eles = viva.motor.situacao((1 - meu) as Lado), p = eu.emCampo.find((x) => x.jogador.id === id), r = eles.emCampo.find((x) => x.jogador.id === id), a = p ?? r, [guardou, setGuardou] = useState(false);
+  if (!a) return <div className="jv-ficha"><p className="mudo">Ele não está mais em campo.</p><button className="btn" onClick={fechar}>Voltar ao time</button></div>;
+  const [g, q] = a.duelos, atacam = eles.emCampo.filter((x) => x.vaga.pos !== 'GOL').sort((x, y) => y.vaga.x - x.vaga.x).map((x) => ({ id: x.jogador.id, nome: `${x.jogador.apelido} (${x.vaga.pos})` })), meuClube = jogo.estado.gestor.clubeId === viva.clube(meu).id ? jogo.clubeDoGestor() : null;
+  const marcadores = r ? eu.emCampo.filter((x) => !['GOL', 'ATA', 'PD', 'PE'].includes(x.vaga.pos)).sort((x, y) => y.jogador.atr.marcacao + y.cond / 4 - x.jogador.atr.marcacao - x.cond / 4).slice(0, 4) : [], jaCola = r ? eu.emCampo.find((x) => x.ordem?.defesa === 'marcar' && x.ordem.marca === id) : undefined;
+  return (
+    <div className="jv-ficha">
+      <header><FotoJogador jogo={jogo} j={a.jogador} tamanho={64} /><div><strong>{a.jogador.apelido}</strong><span>{a.vaga.pos}{r ? `, ${viva.clube((1 - meu) as Lado).nomeCurto}` : ''}</span></div><b className="num">{a.nota.toFixed(1).replace('.', ',')}</b><button className="pj-fechar" onClick={fechar} aria-label="Voltar ao time">✕</button></header>
+      <dl><div><dt>Fôlego</dt><dd className={a.cond < 58 ? 'neg' : ''}>{a.cond}%</dd></div><div><dt>Duelos</dt><dd>{g} de {g + q}</dd></div><div><dt>Toques</dt><dd>{a.toques}</dd></div><div><dt>Perdas</dt><dd>{a.perdas}</dd></div></dl>
+      {p && a.coladoPor && <p className="jv-dica">{a.coladoPor.apelido} está colado nele.</p>}
+      {p && !fim && <><OrdensJogador j={p.jogador} pos={p.vaga.pos} ordem={p.ordem} alvos={atacam} aoMudar={(o) => ordenar(id, o)} />
+        <div className="linha-acoes">{eu.subsFeitas < eu.maxSubs && <button className="btn" onClick={tirar}>Trocar jogador</button>}{p.ordem && <button className="btn" onClick={() => ordenar(id, null)}>Tirar ordens</button>}{meuClube && p.ordem && p.ordem.defesa !== 'marcar' && <button className="btn" disabled={guardou} onClick={() => { meuClube.tatica = { ...meuClube.tatica, ordens: { ...meuClube.tatica.ordens, [id]: { ...p.ordem } } }; setGuardou(true); }}>{guardou ? 'Guardado' : 'Usar sempre'}</button>}</div></>}
+      {r && !fim && (jaCola ? <><p className="jv-dica">{jaCola.jogador.apelido} está colado nele.</p><button className="btn" onClick={() => ordenar(jaCola.jogador.id, { defesa: 'normal' })}>Soltar a marcação</button></> : <><h3>Mandar alguém colar nele</h3><div className="jv-colar">{marcadores.map((x) => <button key={x.jogador.id} className="jv-jog" onClick={() => ordenar(x.jogador.id, { defesa: 'marcar', marca: id })}><FotoJogador jogo={jogo} j={x.jogador} tamanho={34} /><span className="pos">{x.vaga.pos}</span><span className="nome">{x.jogador.apelido}</span><b className="num">{Math.round(x.jogador.atr.marcacao / 5)}</b></button>)}</div><p className="mudo">O número é a marcação de cada um, de 1 a 20.</p></>)}
+    </div>
+  );
+}

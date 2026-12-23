@@ -43,6 +43,7 @@ export function NovaCarreira({ aoSair, aoComecar }: { aoSair: () => void; aoCome
   const [estilo, setEstilo] = useState(ESTILOS[0].id);
   const [base, setBase] = useState(MODO_PADRAO);
   const [modo, setModo] = useState<ModoJogo>(MODO_PADRAO);
+  const [condicoes, setCondicoes] = useState(false);
   const [comeco, setComeco] = useState<'escolher' | 'propostas'>('escolher');
   const [aporte, setAporte] = useState(0);
   const [livre, setLivre] = useState('');
@@ -61,7 +62,7 @@ export function NovaCarreira({ aoSair, aoComecar }: { aoSair: () => void; aoCome
       try {
         const m = ajustado ? { ...modo, id: 'personalizado', nome: `${base.nome} ajustado`, resumo: 'Do seu jeito.', detalhes: descreverPersonalizado(modo) } : base;
         const j = Jogo.novo(await carregarPacote(pacoteId), semente, nome.trim() || 'Gestor', m);
-        if (guia) j.estado.gestor.tutorial = 0;
+        if (guia) j.estado.gestor.tutorial = 0; if (condicoes) j.estado.condicoesReais = true;
         prepararGestor(j, { perfil, estilo, comeco });
         j.estado.arquivo = await saves.nomeLivre(j.estado.gestor.nome);
         setJogo(j); setPasso(3);
@@ -117,6 +118,7 @@ export function NovaCarreira({ aoSair, aoComecar }: { aoSair: () => void; aoCome
                 <label className="nc-livre">Outro valor, em milhões<input type="text" inputMode="decimal" value={livre} placeholder="250" onChange={(e) => { const t = e.target.value.replace(/[^\d,.]/g, ''), n = Number(t.replace(',', '.')); setLivre(t); setAporte(isFinite(n) ? Math.round(n * 1e6) : 0); }} /></label>
               </Opcoes>
               {PACOTES.length > 1 && <Opcoes rotulo="Clubes e jogadores" ajuda="No mundo inventado, os times têm a mesma força, com nomes e escudos criados para o jogo." valor={pacoteId} opcoes={PACOTES.map((x) => [x.id, x.nome] as [string, string])} aoMudar={setPacoteId} />}
+              <Opcoes rotulo="Condições de jogo" ajuda="Chuva, calor, altitude, gramado e viagem passam a mexer nas partidas. Em “Iguais para todos”, nada disso conta." valor={condicoes} opcoes={[[false, 'Iguais para todos'], [true, 'Realistas']]} aoMudar={setCondicoes} />
               <Opcoes rotulo="Guia passo a passo" ajuda="Mostra onde fica cada coisa nos primeiros dias." valor={guia} opcoes={[[true, 'Sim'], [false, 'Não']]} aoMudar={setGuia} />
               <Opcoes rotulo="Salvamento automático" ajuda="Também salva sempre ao sair e na virada da temporada." valor={p.salvarAuto} opcoes={[['partida', 'A cada partida'], ['semana', 'Toda semana'], ['mes', 'Todo mês'], ['nunca', 'Desligado']]} aoMudar={(v) => mudarPrefs({ salvarAuto: v })} />
               <Opcoes rotulo="Partida ao vivo" ajuda="Dá para trocar durante o jogo." valor={p.modo} opcoes={[['corrido', 'Jogo corrido'], ['momentos', 'Só os momentos']]} aoMudar={(v) => mudarPrefs({ modo: v })} />

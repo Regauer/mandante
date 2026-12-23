@@ -2,10 +2,11 @@
 import { derivarSemente } from '../nucleo/aleatoriedade/rng';
 import type { Clube, Jogador, Partida } from '../nucleo/entidades/tipos';
 import { Motor, type EscolhaPenalti, type Grito, type ResultadoPartida, type TimeEntrada } from '../nucleo/motor-partidas/motor';
+import type { Condicoes } from '../nucleo/motor-partidas/condicoes';
 import type { Jogo } from './jogo';
 
 /** Quantos lances à frente a tela conhece: o bastante para saber que vem chance, pouco para a interferência valer logo. */
-const FOLGA = 24;
+const FOLGA = 36;
 
 export class PartidaViva {
   readonly motor: Motor;
@@ -18,12 +19,12 @@ export class PartidaViva {
     readonly entradas: [TimeEntrada, TimeEntrada], semente: number,
     /** Lado comandado pelo usuário; null = só assistir. */
     readonly meuLado: 0 | 1 | null,
-    opcoes: { neutro?: boolean; rigor?: number } = {},
+    readonly opcoes: { neutro?: boolean; rigor?: number; condicoes?: Condicoes } = {},
     private aoConcluir: (r: ResultadoPartida) => void = () => {},
     /** Outros jogos da mesma competição no dia (já simulados), para o placar paralelo. */
     readonly outros: Partida[] = [],
   ) {
-    this.motor = new Motor({ mandante: entradas[0], visitante: entradas[1], semente, registrarEventos: true, neutro: opcoes.neutro, rigorArbitro: opcoes.rigor });
+    this.motor = new Motor({ mandante: entradas[0], visitante: entradas[1], semente, registrarEventos: true, neutro: opcoes.neutro, rigorArbitro: opcoes.rigor, condicoes: opcoes.condicoes });
     this.motor.humano = meuLado;
     this.inicial = [entradas[0].titulares, entradas[1].titulares];
     for (const t of entradas) for (const j of [...t.titulares.map((x) => x.jogador), ...t.banco]) this.jogadores.set(j.id, j);
@@ -58,7 +59,7 @@ function descansado(t: TimeEntrada): TimeEntrada {
 }
 
 /** Amistoso entre dois clubes quaisquer do mundo. Não mexe na carreira. `numero` muda o jogo a cada partida. */
-export function criarAmistoso(jogo: Jogo, mandanteId: string, visitanteId: string, meuLado: 0 | 1 | null, numero: number, titulo = 'Amistoso', neutro = false, aoConcluir?: (r: ResultadoPartida) => void): PartidaViva {
+export function criarAmistoso(jogo: Jogo, mandanteId: string, visitanteId: string, meuLado: 0 | 1 | null, numero: number, titulo = 'Amistoso', neutro = false, aoConcluir?: (r: ResultadoPartida) => void, condicoes?: Condicoes): PartidaViva {
   const m = jogo.clube(mandanteId), v = jogo.clube(visitanteId), ids = [mandanteId, visitanteId];
   const entrada = (lado: 0 | 1): TimeEntrada => {
     if (lado === meuLado) return descansado(jogo.entradaTime(ids[lado]));
@@ -66,5 +67,5 @@ export function criarAmistoso(jogo: Jogo, mandanteId: string, visitanteId: strin
     return a.titulares.length < 11 ? descansado(jogo.entradaTime(ids[lado])) : descansado({ clubeId: ids[lado], tatica: a.tatica, titulares: a.titulares, banco: a.banco, reage: a.reage });
   };
   return new PartidaViva(m, v, titulo, [entrada(0), entrada(1)],
-    derivarSemente(jogo.estado.semente, `amistoso:${mandanteId}:${visitanteId}:${numero}`), meuLado, { neutro }, aoConcluir);
+    derivarSemente(jogo.estado.semente, `amistoso:${mandanteId}:${visitanteId}:${numero}`), meuLado, { neutro, condicoes }, aoConcluir);
 }

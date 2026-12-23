@@ -33,6 +33,10 @@ export class Pintor {
   /** Nome embaixo de todos os botões, ou só de quem está na jogada. */
   nomes: 'bola' | 'todos' = 'bola';
   comRastro = true;
+  /** O que ajuda o gestor a ler o jogo: lado dele, jogador escolhido, sinais ligados. */
+  meu: Lado | null = null; escolhido: string | null = null; sinais = true;
+  /** Desenho tático, sempre presente: linhas do bloco de quem defende e triângulos em volta da bola. */
+  private triangulos = new Map<string, { ids: [string, string, string]; a: number }>(); private bloco: [number, number] = [0, 0];
   /** Fator do tamanho das peças. */
   pecas = 1;
   private camX = CX / 2; private camY = CY / 2; private zoom = 1;
@@ -42,6 +46,48 @@ export class Pintor {
   constructor(private cv: HTMLCanvasElement, private uni: [Uniforme, Uniforme, string, string], private cores: [string, string, string, string]) {}
 
   private p(x: number, y: number): [number, number] { return [this.W / 2 + (x - this.camX) * this.s, this.H / 2 - (y - this.camY) * this.s]; }
+
+  /** Quem está debaixo do ponteiro (medidas da tela, dentro do canvas). */
+  sob(c: Cena, px: number, py: number): Agente | null {
+    let m: Agente | null = null, d = this.raio() * 1.7; for (const a of c.agentes) { const [x, y] = this.p(a.x, a.y), q = Math.hypot(x - px, y - py); if (q < d) { d = q; m = a; } } return m;
+  }
+
+  /** Linha de quem está colado em quem, do seu lado ou contra você. */
+  private marcacoes(g: CanvasRenderingContext2D, c: Cena) {
+    for (const a of c.agentes) { if (a.ordem?.defesa !== 'marcar') continue; const o = c.agente(a.ordem.marca); if (!o) continue; const [x0, y0] = this.p(a.x, a.y), [x1, y1] = this.p(o.x, o.y); g.strokeStyle = a.lado === this.meu ? 'rgba(92,200,255,.6)' : 'rgba(255,120,100,.6)'; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); }
+  }
+
+  /** Fôlego baixo, ordem ativa e jogador escolhido, sem poluir o campo. */
+  private estado(g: CanvasRenderingContext2D, a: Agente) {
+    const [x, y] = this.p(a.x, a.y), r = this.raio(); if (a.id === this.escolhido) { g.strokeStyle = '#5cc8ff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 7, 0, 7); g.stroke(); const [tx, ty] = this.p(a.tx, a.ty); if (Math.hypot(tx - x, ty - y) > r * 1.8) { g.strokeStyle = 'rgba(92,200,255,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke(); g.fillStyle = 'rgba(92,200,255,.8)'; g.beginPath(); g.arc(tx, ty, 4, 0, 7); g.fill(); } }
+    if (!this.sinais || a.lado !== this.meu || a.vaga.pos === 'GOL') return;
+    if (a.cond < 72) { g.strokeStyle = 'rgba(8,14,26,.55)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); g.strokeStyle = a.cond < 55 ? '#ff6b5b' : '#ffc23d'; g.beginPath(); g.arc(x, y, r + 3, -Math.PI / 2, -Math.PI / 2 + (a.cond / 100) * Math.PI * 2); g.stroke(); }
+    if (a.ef) { g.fillStyle = '#5cc8ff'; g.strokeStyle = '#0a1120'; g.lineWidth = 1.5; g.beginPath(); g.arc(x + r * 0.8, y - r * 0.8, 4.5, 0, 7); g.fill(); g.stroke(); }
+  }
+
+  /** As três linhas de quem defende e o triângulo que o dono da bola tem agora, com linha cheia no passe aberto e tracejada no fechado. Tudo aparece e some aos poucos. */
+  private desenhoTatico(g: CanvasRenderingContext2D, c: Cena, dt: number) {
+    const defende = (1 - c.posse) as Lado, anda = Math.min(1, dt * 3.5);
+    for (const l of [0, 1] as const) {
+      this.bloco[l] += ((l === defende ? 1 : 0) - this.bloco[l]) * anda; if (this.bloco[l] < 0.03) continue; const grupos: Agente[][] = [[], [], []];
+      for (const a of c.agentes) if (a.lado === l && a.vaga.pos !== 'GOL') { const f = a.forma?.defesa.f ?? 0; grupos[a.naLinha || f < 0.1 ? 0 : f > 0.72 ? 2 : 1].push(a); }
+      g.lineJoin = 'round'; g.lineCap = 'round'; for (const [i, q] of grupos.entries()) { if (q.length < 2) continue; q.sort((a, b) => a.vaga.y - b.vaga.y); g.beginPath(); q.forEach((a, k) => { const [x, y] = this.p(a.x, a.y); if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.globalAlpha = this.bloco[l] * (i === 0 ? 0.5 : 0.34); g.strokeStyle = 'rgba(8,14,26,.8)'; g.lineWidth = Math.max(5, this.s * 0.6); g.stroke(); g.strokeStyle = this.uni[l].camisa; g.lineWidth = Math.max(2.5, this.s * 0.3); g.globalAlpha = this.bloco[l] * (i === 0 ? 0.95 : 0.7); g.stroke(); }
+    }
+    const d = c.dono, ap = d && d.vaga.pos !== 'GOL' ? c.apoios().filter((a) => Math.hypot(a.x - d.x, a.y - d.y) < 19).sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y)).slice(0, 2) : [], chave = d && ap.length === 2 ? [d.id, ...ap.map((a) => a.id).sort()].join() : '';
+    if (chave && !this.triangulos.has(chave)) this.triangulos.set(chave, { ids: [d!.id, ap[0].id, ap[1].id], a: 0 });
+    for (const [k, t] of this.triangulos) {
+      t.a += ((k === chave ? 1 : 0) - t.a) * Math.min(1, dt * (k === chave ? 5 : 3)); if (k !== chave && t.a < 0.04) { this.triangulos.delete(k); continue; } const [o, p, q] = t.ids.map((i) => c.agente(i)); if (!o || !p || !q) { this.triangulos.delete(k); continue; }
+      const [ox, oy] = this.p(o.x, o.y), [px, py] = this.p(p.x, p.y), [qx, qy] = this.p(q.x, q.y); g.globalAlpha = t.a * 0.16; g.fillStyle = '#ffc23d'; g.beginPath(); g.moveTo(ox, oy); g.lineTo(px, py); g.lineTo(qx, qy); g.closePath(); g.fill();
+      g.globalAlpha = t.a * 0.35; g.strokeStyle = '#ffc23d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke();
+      for (const m of [p, q]) { const vx = m.x - o.x, vy = m.y - o.y, L = vx * vx + vy * vy || 1, fechado = c.agentes.some((r) => { if (r.lado === o.lado) return false; const z = Math.max(0.1, Math.min(1, ((r.x - o.x) * vx + (r.y - o.y) * vy) / L)); return Math.hypot(r.x - o.x - vx * z, r.y - o.y - vy * z) < 1.6; }), [mx, my] = this.p(m.x, m.y); g.globalAlpha = t.a * (fechado ? 0.45 : 0.9); g.setLineDash(fechado ? [5, 7] : []); g.lineWidth = fechado ? 1.5 : 2.5; g.beginPath(); g.moveTo(ox, oy); g.lineTo(mx, my); g.stroke(); g.setLineDash([]); }
+    }
+    g.globalAlpha = 1; g.lineCap = 'butt';
+  }
+
+  private jogada(g: CanvasRenderingContext2D, c: Cena) {
+    const s = c.sinal; if (!s || !this.sinais) return; const [x, y0] = this.p(s.quem.x, s.quem.y), y = y0 - this.raio() - 17; g.globalAlpha = Math.min(1, s.t * 2.2); g.font = '700 14px Bahnschrift, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(s.texto).width + 18;
+    g.fillStyle = '#ffc23d'; g.beginPath(); g.roundRect(x - w / 2, y - 11, w, 22, 11); g.fill(); g.fillStyle = '#1a1406'; g.fillText(s.texto, x, y + 0.5); g.globalAlpha = 1;
+  }
 
   private seguir(c: Cena, dt: number) {
     const cabe = Math.min(this.W / (CX + 9), this.H / (CY + 7)), perto = this.camera === 'perto', k = c.corte > 0.9 ? 1 : 1 - Math.exp(-dt / 0.6);
@@ -63,11 +109,22 @@ export class Pintor {
     this.trave(g, 0, c); this.trave(g, CX, c);
     this.linhaDoPasse(g, c, dt);
     const lista = [...c.agentes].sort((a, b) => Number(a === c.dono) - Number(b === c.dono) || b.y - a.y);
+    if (!replay) { this.desenhoTatico(g, c, dt); this.marcacoes(g, c); }
     for (const a of lista) this.botao(g, a, c);
-    for (const a of lista) if (a === c.dono || a === c.recebe || this.nomes === 'todos') this.nome(g, a, a === c.dono);
-    this.desenharBola(g, c);
+    if (!replay) for (const a of lista) this.estado(g, a);
+    for (const a of lista) if (a === c.dono || a === c.recebe || a.id === this.escolhido || this.nomes === 'todos') this.nome(g, a, a === c.dono);
+    this.desenharBola(g, c); if (!replay) this.jogada(g, c);
     if (c.cartao) { const [x, y] = this.p(c.cartao.x, c.cartao.y), r = Math.max(15, this.s * 2); g.save(); g.translate(x + r, y - r * 1.4); g.rotate(0.12); g.fillStyle = c.cartao.cor; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(-r * 0.5, -r * 0.7, r, r * 1.4, 3); g.fill(); g.stroke(); g.restore(); }
+    this.tempoRuim(g, c, dt);
     if (c.corte > 0.4 && !replay) { g.fillStyle = `rgba(8,14,26,${(c.corte - 0.4) * 1.5})`; g.fillRect(0, 0, L, A); }
+  }
+
+  private gotas: { x: number; y: number; v: number }[] = [];
+  /** Chuva por cima do campo e o verde mais fechado da grama molhada. */
+  private tempoRuim(g: CanvasRenderingContext2D, c: Cena, dt: number) {
+    const a = c.ambiente; if (!a) return; if (a.chuva === 'nao') { this.gotas.length = 0; return; } const forte = a.chuva === 'forte', n = forte ? 170 : 60;
+    g.fillStyle = forte ? 'rgba(10,26,44,.2)' : 'rgba(10,26,44,.09)'; g.fillRect(0, 0, this.W, this.H); while (this.gotas.length < n) this.gotas.push({ x: Math.abs(Math.sin(this.gotas.length * 12.9898) * 43758.5453) % 1, y: Math.abs(Math.sin(this.gotas.length * 78.233) * 12543.123) % 1, v: 0.9 + (this.gotas.length % 7) / 9 }); this.gotas.length = n;
+    g.strokeStyle = forte ? 'rgba(214,230,255,.34)' : 'rgba(214,230,255,.24)'; g.lineWidth = 1.2; g.beginPath(); const t = Math.min(0.05, dt); for (const p of this.gotas) { p.y += p.v * t * (forte ? 1.9 : 1.3); p.x -= p.v * t * 0.16; if (p.y > 1) p.y -= 1; if (p.x < 0) p.x += 1; const x = p.x * this.W, y = p.y * this.H, L = forte ? 15 : 10; g.moveTo(x, y); g.lineTo(x + L * 0.16, y - L); } g.stroke();
   }
 
   private pintarGramado(): HTMLCanvasElement {
@@ -110,7 +167,12 @@ export class Pintor {
   private raio() { return Math.max(11, this.s * 1.32) * this.pecas; }
 
   private desenharBola(g: CanvasRenderingContext2D, c: Cena) {
-    const b = c.bola, [sx, sy] = this.p(b.x, b.y), r = Math.max(4.2, this.s * 0.46) * (1 + b.z * 0.09), y = sy - b.z * this.s * 0.55;
+    const troca = c.reposta; if (!troca) { this.umaBola(g, c.bola); return; } // reposição: a antiga some e a nova aparece
+    const k = Math.max(0, Math.min(1, troca.t / 0.45)); g.globalAlpha = k; this.umaBola(g, { x: troca.x, y: troca.y, z: 0, giro: 0 }); g.globalAlpha = 1 - k; this.umaBola(g, c.bola); g.globalAlpha = 1;
+  }
+
+  private umaBola(g: CanvasRenderingContext2D, b: Cena['bola']) {
+    const [sx, sy] = this.p(b.x, b.y), r = Math.max(4.2, this.s * 0.46) * (1 + b.z * 0.09), y = sy - b.z * this.s * 0.55;
     g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(sx + 1 + b.z * 1.5, sy + 2, r * 0.95, r * 0.8, 0, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, y, r, 0, 7); g.fill();
     g.save(); g.clip(); g.fillStyle = '#1b2233'; for (let i = 0; i < 3; i++) { const a = b.giro * 0.4 + i * 2.1; g.beginPath(); g.arc(sx + Math.cos(a) * r * 0.66, y + Math.sin(a) * r * 0.66, r * 0.3, 0, 7); g.fill(); } g.restore();

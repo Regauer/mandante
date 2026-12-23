@@ -5,11 +5,12 @@ import { perfilDe } from './comeco';
 import talentosJson from '../../dados/talentos.json';
 import { clamp } from '../nucleo/aleatoriedade/rng';
 import { overall } from '../nucleo/entidades/overall';
-import type { Desafio, Jogador, NivelDesafio, Partida } from '../nucleo/entidades/tipos';
+import type { Desafio, Jogador, PapelId, NivelDesafio, Partida } from '../nucleo/entidades/tipos';
 import { receitaMensalBase } from '../nucleo/gerador/universo';
 import { dinheiro, type Jogo } from './jogo';
+import { CONVERSAS } from './vestiario';
 
-interface Efeito { moral?: number; elenco?: number; condicao?: number; confianca?: number; caixa?: number; potencial?: number }
+interface Efeito { moral?: number; elenco?: number; condicao?: number; confianca?: number; caixa?: number; potencial?: number; promessa?: PapelId; aumento?: boolean; venda?: boolean }
 interface Opcao extends Efeito { rotulo: string; saida: string; risco?: Efeito & { chance: number; saida: string } }
 interface ModeloEvento { id: string; quem: string; de: string; titulo: string; texto: string; opcoes: Opcao[] }
 export const TALENTOS = talentosJson.talentos;
@@ -118,7 +119,12 @@ export class Vivencia {
   }
 
   // ---------------------------------------------------------------- acontecimentos com escolhas
-  modelo(id: string) { return EV.find((x) => x.id === id) ?? null; }
+  modelo(id: string) { return EV.find((x) => x.id === id) ?? (CONVERSAS as unknown as typeof EV).find((x) => x.id === id) ?? null; }
+  /** Conversa puxada por um jogador específico, fora do sorteio dos acontecimentos. */
+  conversar(id: string, j: Jogador, motivo: string) {
+    const m = this.modelo(id); if (!m) return; const t = (x: string) => this.preencher(x.replace('{motivo}', motivo), j);
+    this.jogo.mensagem('jogador', t(m.titulo), t(m.texto), true, j.id); this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'evento', eventoId: id, jogadorId: j.id };
+  }
   private preencher(t: string, j?: Jogador | null) { return t.replaceAll('{j}', j?.apelido ?? 'O jogador').replaceAll('{clube}', this.jogo.clubeDoGestor()?.nomeCurto ?? 'clube'); }
   private escolherPessoa(quem: string): Jogador | null {
     const el = this.jogo.elenco(this.g.clubeId!).filter((j) => j.lesaoDias <= 0), ord = [...el].sort((a, b) => overall(b) - overall(a));
@@ -148,6 +154,9 @@ export class Vivencia {
     const el = this.jogo.elenco(clube.id), sobe = (x: Jogador, d: number) => { x.moral = clamp(x.moral + d, 0, 100); };
     if (ef.elenco) for (const x of el) sobe(x, ef.elenco);
     if (ef.moral && j) sobe(j, ef.moral);
+    if (j && o.promessa) j.promessa = { papel: o.promessa, desde: this.e.dia };
+    if (j && o.aumento) this.jogo.vestiario.aumentar(j);
+    if (j && o.venda) this.jogo.vestiario.ouvirPropostas(j);
     if (ef.condicao) for (const x of j && this.modelo(a.eventoId)!.quem === 'jovem' ? [j] : el) x.condicao = clamp(x.condicao + ef.condicao, 30, 100);
     if (ef.confianca) this.jogo.mudarConfianca(ef.confianca);
     if (ef.potencial && j) j.ocultos.potencial = clamp(j.ocultos.potencial + ef.potencial, 1, 94);

@@ -6,6 +6,7 @@
 import { clamp, criarRng } from '../aleatoriedade/rng';
 import { overall } from '../entidades/overall';
 import type { EstatTime, GolPartida, Jogador, Posicao } from '../entidades/tipos';
+import { type Condicoes, efeitoDasCondicoes } from './condicoes';
 import { forcaDaZebra } from './zebra';
 import type { ParticipacaoJogador, ResultadoPartida, TimeEntrada } from './motor';
 
@@ -26,10 +27,11 @@ function poisson(lambda: number, u: () => number): number {
   return k - 1;
 }
 
-export function simularRapido(mandante: TimeEntrada, visitante: TimeEntrada, semente: number, neutro = false): ResultadoPartida {
+export function simularRapido(mandante: TimeEntrada, visitante: TimeEntrada, semente: number, neutro = false, condicoes?: Condicoes): ResultadoPartida {
   const rng = criarRng(semente);
   const u = () => rng.range(0, 1);
-  const fm = forca(mandante), fv = forca(visitante);
+  const amb = condicoes ? efeitoDasCondicoes(condicoes) : null; // aqui só pesam a altitude e o cansaço da viagem
+  const fm = forca(mandante) + (amb?.time[0].bonus ?? 0), fv = forca(visitante) + (amb ? amb.time[1].bonus - amb.time[1].folego * 0.1 : 0);
   const casa = neutro ? 1 : 1.12;
   const ab = abertura(mandante) * abertura(visitante);
   // diferença grande pesa menos conforme a tática, o mando, a moral, o cansaço e o dia (zebra.ts)

@@ -44,7 +44,7 @@
     },
     "linha": { "baixa": { "altura": -8, "comprimento": 1.04 }, "media": {}, "alta": { "altura": 8, "comprimento": 0.88 } },
     "pressao": { "baixa": { "comeca": 46, "aperto": 1.7, "recupera": 0, "comprimento": 0.92 }, "media": {}, "alta": { "comeca": 105, "pressionam": 2, "aperto": 0.75, "recupera": 5, "altura": 3 } },
-    "mentalidade": { "defensiva": { "altura": -4, "subida": 0.62, "naArea": 2, "arrancadas": 0.6, "largura": 0.94, "abre": 1.3 }, "equilibrada": {}, "ofensiva": { "altura": 3, "subida": 1.35, "naArea": 5, "arrancadas": 1.7, "largura": 1.04, "abre": 0.8 } },
+    "mentalidade": { "defensiva": { "altura": -4, "subida": 0.62, "naArea": 2, "arrancadas": 0.6, "largura": 0.94, "abre": 1.3 }, "equilibrada": {}, "ofensiva": { "altura": 5, "subida": 1.35, "naArea": 5, "arrancadas": 1.7, "largura": 1.04, "abre": 0.8 } },
     "ritmo": { "lento": { "toque": 1.6, "frente": 0.6, "conducao": 0.85, "arrancadas": 0.6, "abre": 1.3 }, "normal": {}, "rapido": { "toque": 0.6, "frente": 1.45, "conducao": 1.15, "arrancadas": 1.5, "abre": 0.65 } }
   },
   "somam": ["altura"],

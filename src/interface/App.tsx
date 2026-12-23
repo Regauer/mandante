@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { destinoMensagem } from '../aplicacao/conselhos';
+import { resumoCondicoes } from '../aplicacao/condicoes';
 import { Jogo, type Parada } from '../aplicacao/jogo';
+import { lerCondicoes } from '../nucleo/motor-partidas/condicoes';
 import type { Jogador, Mensagem, Partida } from '../nucleo/entidades/tipos';
 import { formatarData } from '../nucleo/tempo/datas';
 import { Escudo, Janela, ProtecaoErro } from './componentes';
 import { GavetaJogador, JanelaPartida } from './detalhes';
 import * as saves from './persistencia';
 import { MercadoTela } from './mercado';
-import { CaixaTela, EscolhasEvento, RostoRemetente } from './caixa';
+import { CentralTela, EscolhasEvento, RostoRemetente } from './caixa';
 import { PreJogo } from './aovivo';
 import { AoVivo } from './partida/aovivo';
 import type { PartidaViva } from '../aplicacao/partida-viva';
@@ -19,7 +21,6 @@ import { Financas, Partidas, TabelaTela, type PropsTela } from './telas';
 import { TaticaTela } from './tatica';
 import { CentralElenco } from './elenco';
 import { EntradaDiaDeJogo } from './entrada';
-import { NoticiasTela } from './noticias';
 import { PainelCarreira } from './painel';
 import { Icone } from './icones';
 import { AbasDaArea, areaAberta, areaDe, AREAS, Busca, pendencias, type Secao } from './navegacao';
@@ -29,6 +30,7 @@ import { BaseTela } from './base';
 import { DiretoriaTela } from './diretoria';
 import { ConvocacaoTela, SelecaoTela, SemSelecao, TorneiosSelecoes } from './selecao';
 import { TreinoTela } from './treino';
+import { ComissaoTela } from './comissao';
 import { ehSelecao } from '../aplicacao/selecoes';
 import { Emblema } from './logo';
 import { Configuracoes } from './configuracoes';
@@ -42,7 +44,9 @@ import { carregarPacote, MODO_PADRAO, PACOTE_PRINCIPAL } from './pacotes';
 
 
 /** Onde cada recado mora. */
-const telaDa = (m: Mensagem): Secao => (['importante', 'conselho'].includes(destinoMensagem(m)) ? 'caixa' : 'noticias');
+const telaDa = (m: Mensagem): Secao => (destinoMensagem(m) === 'noticia' ? 'noticias' : 'caixa');
+/** Telas que ocupam tudo, sem o menu do lado. */
+const telaCheia = (s: Secao) => s === 'caixa' || s === 'noticias';
 
 export function App() {
   const [jogo, setJogo] = useState<Jogo | null>(null);
@@ -109,7 +113,10 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
   const diaSalvo = useRef(jogo.estado.dia);
   /** Última aba aberta em cada área: o menu volta para onde você estava. */
   const ultimaAba = useRef<Record<string, Secao>>({});
-  ultimaAba.current[areaDe(secao).id] = secao;
+  const cheia = telaCheia(secao);
+  if (!cheia) ultimaAba.current[areaDe(secao).id] = secao;
+  /** Recado que o aviso no canto pediu para abrir. */
+  const [recado, setRecado] = useState<string | null>(null);
   const salvando = useRef(false);
   const clube = jogo.clubeDoGestor();
   const nomeSave = jogo.estado.arquivo ?? saves.nomeArquivo(jogo.estado.gestor.nome);
@@ -214,10 +221,11 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
   }
   const prox = diaDeJogo ?? jogo.proximaPartida(clube.id);
   const conta = pendencias(jogo);
+  const sairDaCentral = () => { setRecado(null); if (historicoSecoes.length) voltar(); else setSecao('painel'); };
   const props: PropsTela = { jogo, versao, atualizar, abrirJogador: setJogador, abrirPartida: setPartida, irPara: (s) => setSecao(s as Secao) };
 
   return (
-    <div className="app">
+    <div className={`app${cheia ? ' cheia' : ''}`}>
       <header className="placar-faixa">
         <div className="placar-marca">
           <button className="btn-voltar" onClick={voltar} disabled={historicoSecoes.length === 0} title="Voltar para a tela anterior (Esc)" aria-label="Voltar para a tela anterior">‹</button>
@@ -231,12 +239,13 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
             <span className="jogo">{prox ? `${jogo.clube(prox.mandanteId).nomeCurto} x ${jogo.clube(prox.visitanteId).nomeCurto} · ${formatarData(prox.dia)}` : 'Temporada encerrada'}</span>
           </div>
         </div>
+        <button className="btn-buscar btn-sino" aria-current={cheia ? 'page' : undefined} onClick={() => (cheia ? sairDaCentral() : setSecao('caixa'))} title={cheia ? 'Fechar notificações (Esc)' : 'Abrir notificações'} aria-label={`Notificações${conta.caixa ? `, ${conta.caixa} esperando` : ''}`}><Icone nome="caixa" />{!!conta.caixa && <b className="contador">{conta.caixa}</b>}</button>
         <button className="btn-buscar" onClick={() => setBuscando(true)} title="Achar jogador, tela ou função (Ctrl+K)"><Icone nome="buscar" /><span>Buscar</span><kbd>Ctrl K</kbd></button>
         <button className={`btn-continuar${ocupado ? ' correndo' : diaDeJogo ? ' vai-jogar' : ''}${jogo.estado.gestor.tutorial === PASSOS_GUIA.length - 1 ? ' guia-alvo' : ''}`} onClick={continuar} disabled={ocupado} title="Ctrl+Enter">
           {ocupado ? 'Simulando…' : diaDeJogo ? 'Jogar partida' : 'Continuar'}
         </button>
       </header>
-      <nav className="nav" aria-label="Seções">
+      {!cheia && <nav className="nav" aria-label="Seções">
         <div className="nav-marca"><Emblema tamanho={30} /><span>MANDANTE</span></div>
         {AREAS.filter((a) => areaAberta(jogo, a.id) || a.id === areaDe(secao).id).map((a) => {
           const total = a.itens.reduce((t, i) => t + (conta[i.id] ?? 0), 0), alvo = jogo.estado.gestor.tutorial !== undefined && a.itens.some((i) => i.id === PASSOS_GUIA[jogo.estado.gestor.tutorial!]?.secao);
@@ -252,16 +261,15 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
           <button onClick={() => void salvar(false)} title="Ctrl+S"><Icone nome="salvar" /><span className="nav-salvar">Salvar{salvo && <small>{salvo.auto ? 'Automático' : 'Salvo'} às {salvo.hora}</small>}</span></button>
           <button onClick={async () => { if (prefs().confirmarSaida && !confirm('Salvar e voltar ao menu principal?')) return; await salvar(true); aoSair(); }}><Icone nome="sair" /> Sair para o menu</button>
         </div>
-      </nav>
+      </nav>}
       <main className="conteudo">
-        <AbasDaArea secao={secao} aoIr={setSecao} conta={conta} />
+        {!cheia && <AbasDaArea secao={secao} aoIr={setSecao} conta={conta} />}
         {aviso && <div className="aviso">{aviso}</div>}
-        {diaDeJogo && <div className="aviso">Dia de jogo: {jogo.clube(diaDeJogo.mandanteId).nomeCurto} x {jogo.clube(diaDeJogo.visitanteId).nomeCurto}. Ajuste a tática se quiser e clique em Jogar partida.</div>}
+        {diaDeJogo && !cheia && <div className="aviso">Dia de jogo: {jogo.clube(diaDeJogo.mandanteId).nomeCurto} x {jogo.clube(diaDeJogo.visitanteId).nomeCurto}. Ajuste a tática se quiser e clique em Jogar partida.{(() => { const c = jogo.condicoesDe(diaDeJogo); return c ? <span className="dia-tempo"><strong>{resumoCondicoes(c)}.</strong> {lerCondicoes(c, diaDeJogo.mandanteId === jogo.estado.gestor.clubeId ? 0 : 1).join(' ')}</span> : null; })()}</div>}
         <ProtecaoErro key={secao} aoVoltar={() => setSecao('painel')}>
         <div className="secao">
         {secao === 'painel' && <PainelCarreira {...props} />}
         {secao === 'elenco' && <CentralElenco {...props} />}
-        {secao === 'noticias' && <NoticiasTela {...props} />}
         {secao === 'tatica' && <TaticaTela {...props} />}
         {secao === 'partidas' && <Partidas {...props} />}
         {secao === 'tabela' && <TabelaTela {...props} />}
@@ -273,10 +281,11 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
         {secao === 'gestor' && <GestorTela {...props} />}
         {secao === 'rapido' && <JogoRapido jogo={jogo} />}
         {secao === 'financas' && <Financas {...props} />}
-        {secao === 'caixa' && <CaixaTela {...props} />}
+        {cheia && <CentralTela {...props} jornal={secao === 'noticias'} recado={recado} aoSair={sairDaCentral} />}
         {secao === 'historico' && <HistoricoTela {...props} />}
         {secao === 'treino' && <TreinoTela {...props} />}
         {secao === 'base' && <BaseTela {...props} />}
+        {secao === 'comissao' && <ComissaoTela {...props} />}
         {secao === 'diretoria' && <DiretoriaTela {...props} />}
         {secao === 'selecao' && <SelecaoTela {...props} />}
         {secao === 'convocacao' && <ConvocacaoTela {...props} />}
@@ -290,11 +299,11 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
       {preJogo && diaDeJogo && entrada && <EntradaDiaDeJogo jogo={jogoDe(diaDeJogo)} partida={diaDeJogo} aoFim={fimEntrada} />}
       {preJogo && diaDeJogo && !entrada && <PreJogo jogo={jogoDe(diaDeJogo)} partida={diaDeJogo} aoJogar={jogar} aoTatica={() => { setPreJogo(false); setSecao(ehSelecao(diaDeJogo.mandanteId) ? 'selecao-tatica' : 'tatica'); }} aoFechar={() => setPreJogo(false)} />}
       {aoVivo && <AoVivo jogo={jogoDe(aoVivo.partida)} viva={aoVivo.viva} aoFim={() => { aoVivo.viva.concluir(); setPartida(aoVivo.partida); setAoVivo(null); setDiaDeJogo(null); colherConquistas(); salvarNoRitmo(true); atualizar(); }} />}
-      {config && <Configuracoes aoFechar={() => setConfig(false)} ultimoSave={salvo ? `às ${salvo.hora}` : null} />}
+      {config && <Configuracoes aoFechar={() => setConfig(false)} ultimoSave={salvo ? `às ${salvo.hora}` : null} condicoes={{ ligadas: !!jogo.estado.condicoesReais, mudar: (v) => { jogo.estado.condicoesReais = v; atualizar(); } }} />}
       <Guia jogo={jogo} secao={secao} irPara={(s) => setSecao(s as Secao)} atualizar={atualizar} />
       {buscando && <Busca jogo={jogo} aoIr={setSecao} aoJogador={setJogador} aoFechar={() => setBuscando(false)} />}
       {momentos.atual && !aoVivo && <CenaMomento key={`${momentos.atual.tipo}${'jogador' in momentos.atual ? momentos.atual.jogador.id : ''}`} jogo={jogo} m={momentos.atual} aoFechar={momentos.fechar} />}
-      {!aoVivo && !momentos.atual && <Avisos jogo={jogo} lista={avisos.lista} brindes={brindes} aoFechar={avisos.fechar} aoFecharBrinde={(id) => setBrindes((b) => b.filter((x) => x.id !== id))} aoAbrir={(m) => setSecao(telaDa(m))} />}
+      {!aoVivo && !momentos.atual && !cheia && <Avisos jogo={jogo} lista={avisos.lista} brindes={brindes} aoFechar={avisos.fechar} aoFecharBrinde={(id) => setBrindes((b) => b.filter((x) => x.id !== id))} aoAbrir={(m) => { setRecado(m.id); setSecao(telaDa(m)); }} />}
       {mensagens && mensagens.length > 0 && (
         <Janela estreita aoFechar={() => setMensagens(null)}>
           {mensagens.map((m) => { m.lida = true; return (
@@ -305,7 +314,7 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
             </div>
           ); })}
           <div className="linha-acoes">
-            {mensagens.some((m) => m.acao && m.acao.tipo !== 'evento' && !m.resolvida) && <button className="btn primario" onClick={() => { const m = mensagens.find((x) => x.acao && x.acao.tipo !== 'evento' && !x.resolvida)!; setMensagens(null); setSecao(telaDa(m)); }}>Responder</button>}
+            {mensagens.some((m) => m.acao && m.acao.tipo !== 'evento' && !m.resolvida) && <button className="btn primario" onClick={() => { const m = mensagens.find((x) => x.acao && x.acao.tipo !== 'evento' && !x.resolvida)!; setMensagens(null); setRecado(m.id); setSecao(telaDa(m)); }}>Responder</button>}
             <button className={`btn ${mensagens.some((m) => m.acao && !m.resolvida) ? '' : 'primario'}`} onClick={() => setMensagens(null)}>{mensagens.some((m) => m.acao && !m.resolvida) ? 'Decidir depois' : 'Entendi'}</button>
           </div>
         </Janela>

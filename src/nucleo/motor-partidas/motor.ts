@@ -11,12 +11,14 @@
 import { clamp, criarRng, type Rng } from '../aleatoriedade/rng';
 import { familiaridade, fatorFamiliaridade } from '../entidades/overall';
 import type { Caracteristica } from '../entidades/caracteristicas';
-import type { AtributoJogo, EstatTime, EventoPartida, GolPartida, Jogador, Tatica, TipoEvento } from '../entidades/tipos';
+import type { AtributoJogo, EstatTime, EventoPartida, GolPartida, Jogador, Ordem, Tatica, TipoEvento } from '../entidades/tipos';
 import type { Titular } from '../tatica/escalacao';
 import { valorNaVaga } from '../tatica/escalacao';
 import { qualidadeDaChance } from '../tatica/efeitos';
+import { type Condicoes, type EfeitoCondicoes, efeitoDasCondicoes } from './condicoes';
 import { vagasDaTatica, type Vaga } from '../tatica/formacoes';
 import { forcaDoCapitao, PESOS_BOLA_PARADA, type BolaParada } from '../tatica/especialistas';
+import { efeitoDaOrdem, MARCACAO, RIVAL, type EfeitoOrdem } from '../tatica/ordens';
 import { diferencaDeAtributos, forcaDaZebra } from './zebra';
 import { DURACAO_GRITO, efeitoGrito, opcoesGrito, type Grito } from './falas';
 import { PARAMETROS_MOTOR as P } from './parametros';
@@ -40,6 +42,8 @@ export interface EntradaPartida {
   neutro?: boolean;
   /** Substituições automáticas também para o mandante/visitante (o jogador pode desligar no futuro). */
   maxSubstituicoes?: number;
+  /** Chuva, calor, altitude, gramado e viagem. Ausente = condições iguais para todos. */
+  condicoes?: Condicoes;
   /** Rigor do árbitro: multiplica a chance de cartão (1 = médio). */
   rigorArbitro?: number;
 }
@@ -85,6 +89,10 @@ interface PJ {
   assist: number;
   titular: boolean;
   car: Set<Caracteristica>;
+  /** Efeito das ordens do treinador e, na marcação individual, quem ele segue. */
+  ord?: EfeitoOrdem; marca?: string;
+  /** Para a leitura do jogo: duelos ganhos e perdidos, bolas perdidas e toques. */
+  duG: number; duP: number; perdas: number; toques: number;
 }
 
 /** Quem costuma aparecer para concluir: sem isto o centroavante faria metade dos gols. */
@@ -102,7 +110,12 @@ interface Time {
   estat: EstatTime;
   vagas: Vaga[];
   lider: number;
+  /** Quem está sendo marcado de perto por este time, e por quem. */
+  colados: Map<string, PJ>;
 }
+
+/** Chegada ao último terço, para a leitura do jogo: segundo, corredor (0 direita, 1 meio, 2 esquerda de quem ataca) e se virou chute. */
+export interface Chegada { t: number; corredor: 0 | 1 | 2; chute: boolean }
 
 type Acao = 'curto' | 'longo' | 'conduzir' | 'driblar' | 'cruzar' | 'finalizar';
 
@@ -149,12 +162,16 @@ export class Motor {
   aoReagir: ((lado: 0 | 1, texto: string) => void) | null = null;
   private maxSubs: number;
   private terminou = false;
+  private amb: EfeitoCondicoes | null = null;
+  private paradas = { vermelho: 0, lesao: 0 };
   private penaltiPendente: { atk: Time; def: Time } | null = null;
   /** Lado controlado por uma pessoa: não faz substituições automáticas por cansaço e decide os próprios pênaltis. */
   humano: 0 | 1 | null = null;
   /** Quanto os gritos do gestor rendem (talento Motivador). */
   /** Pontos do talento de motivador do gestor. */
   talentoFala = 0;
+  private chegadas: [Chegada[], Chegada[]] = [[], []];
+  private janelasRival = [...RIVAL.minutos];
   private gritos: ({ bonus: number; ate: number } | null)[] = [null, null];
 
   constructor(private entrada: EntradaPartida) {
@@ -163,6 +180,7 @@ export class Motor {
     this.times = [this.criarTime(entrada.mandante, 0), this.criarTime(entrada.visitante, 1)];
     if (!entrada.neutro) this.times[0].bonus = P.vantagemCasa;
     this.nivelarExtremos();
+    if (entrada.condicoes) { this.amb = efeitoDasCondicoes(entrada.condicoes); for (const t of this.times) { const a = this.amb.time[t.lado]; t.bonus += a.bonus; if (a.folego) for (const p of t.emCampo) p.cond = Math.max(30, p.cond - a.folego); } }
   }
 
   /** Diferença grande demais pesa menos, conforme a tática, o mando, a moral, o cansaço e o dia (ver zebra.ts). */
@@ -176,14 +194,27 @@ export class Motor {
   private criarTime(te: TimeEntrada, lado: 0 | 1): Time {
     const vagas = vagasDaTatica(te.tatica);
     const emCampo = te.titulares.map(({ jogador, vaga }) => this.criarPJ(jogador, lado, vagas[vaga], 0, true));
-    const time: Time = { lado, tatica: te.tatica, emCampo, banco: [...te.banco], todos: [...emCampo], subs: 0, bonus: te.animo ?? 0, posseSeg: 0, estat: estatVazia(), vagas, lider: 0 };
+    const time: Time = { lado, tatica: te.tatica, emCampo, banco: [...te.banco], todos: [...emCampo], subs: 0, bonus: te.animo ?? 0, posseSeg: 0, estat: estatVazia(), vagas, lider: 0, colados: new Map() };
+    this.lerOrdens(time);
     this.atualizarLider(time);
     return time;
   }
 
   private criarPJ(j: Jogador, lado: 0 | 1, vaga: Vaga, min: number, titular: boolean): PJ {
     const forma = this.rng.normal(0, ((100 - j.ocultos.consistencia) / 100) * P.variacaoForma) + (j.moral - 65) / 12;
-    return { j, lado, vaga, fam: fatorFamiliaridade(familiaridade(j, vaga.pos)), cond: j.condicao, forma, nota: 0, minEntrada: min, minSaida: null, amarelos: 0, vermelho: false, lesionado: false, gols: 0, assist: 0, titular, car: new Set(j.caracteristicas ?? []) };
+    return { j, lado, vaga, fam: fatorFamiliaridade(familiaridade(j, vaga.pos)), cond: j.condicao, forma, nota: 0, minEntrada: min, minSaida: null, amarelos: 0, vermelho: false, lesionado: false, gols: 0, assist: 0, titular, car: new Set(j.caracteristicas ?? []), duG: 0, duP: 0, perdas: 0, toques: 0 };
+  }
+
+  /** Relê as ordens da tática: valem para quem está em campo, inclusive quem acabou de entrar. */
+  private lerOrdens(time: Time) {
+    time.colados = new Map();
+    for (const p of time.emCampo) { const o = time.tatica.ordens?.[p.j.id]; p.ord = efeitoDaOrdem(o); p.marca = o?.defesa === 'marcar' && p.vaga.pos !== 'GOL' ? o.marca : undefined; if (p.marca) time.colados.set(p.marca, p); p.cBx = undefined; }
+  }
+  /** Quanto a procura por um jogador cai quando alguém cola nele: depende de quem é melhor nisso. */
+  private marcado(p: PJ): number {
+    const m = this.times[1 - p.lado].colados.get(p.j.id); if (!m) return 1;
+    const foge = this.mix(p, { agilidade: 0.35, antecipacao: 0.35, aceleracao: 0.3 }), cola = this.mix(m, { marcacao: 0.5, antecipacao: 0.25, aceleracao: 0.25 });
+    return clamp(MARCACAO.procura + (foge - cola) * MARCACAO.porPonto, MARCACAO.limites[0], MARCACAO.limites[1]);
   }
 
   // ---------- atributos efetivos ----------
@@ -233,9 +264,13 @@ export class Motor {
         if (p.car.has('atacaEspaco')) x += 0.6;
         if (p.car.has('pivo')) x += 0.3;
       } else if (p.car.has('lateralApoiador')) x += 0.5;
+      if (p.ord) x += (ataca ? p.ord.x : p.ord.xDefesa) ?? 0;
     }
     let y = p.vaga.y + (bolaY - 3.5) * 0.3;
     if (ataca && p.car.has('caiPelasPontas')) y += p.vaga.y < 3.5 ? -1.5 : 1.5;
+    if (ataca && p.ord?.lado) y += (y < 3.5 ? -1 : 1) * (p.ord.lado > 0 ? p.ord.lado : Math.max(p.ord.lado, -Math.abs(y - 3.5)));
+    // colado em alguém: vai para onde ele vai, do lado do gol
+    if (!ataca && p.marca) { const alvo = this.times[1 - p.lado].emCampo.find((o) => o.j.id === p.marca); if (alvo) { const [ax, ay] = this.posicao(alvo); const k = MARCACAO.segue; x += (11 - ax - 0.35 - x) * k; y += (7 - ay - y) * k; } }
     x = clamp(x, 0, 11);
     y = clamp(y, 0, 7);
     return ataca ? [x, y] : [11 - x, 7 - y];
@@ -258,12 +293,13 @@ export class Motor {
   private pressao(): number {
     const def = this.times[1 - this.posse];
     let soma = 0;
-    for (const p of def.emCampo) if (p.vaga.pos !== 'GOL') soma += this.peso(p, this.bx, this.by);
+    for (const p of def.emCampo) if (p.vaga.pos !== 'GOL') soma += this.peso(p, this.bx, this.by) * (p.ord?.pressao ?? 1);
     const tat = def.tatica;
     let f = tat.pressao === 'alta' ? 1.25 : tat.pressao === 'baixa' ? 0.8 : 1;
     if (this.bx <= 4) f += tat.pressao === 'alta' ? 0.25 : tat.pressao === 'baixa' ? -0.3 : 0;
     if (this.bx >= 8) f += tat.linha === 'baixa' ? 0.25 : tat.linha === 'alta' ? -0.1 : 0;
     if (this.bx >= 9) f += 0.3;
+    const [sit, dif] = this.noPlacar(def.lado); f *= P.placar.pressao[sit][dif] * (1 - P.homemAMenos.pressao * (this.falta11(def) - 0.4 * this.falta11(this.times[this.posse])));
     let pr = clamp((soma * f) / 1.5, 0, 1.8);
     if (this.transicao > 0) pr *= 0.55;
     if (this.livre > 0) pr *= 0.5;
@@ -291,7 +327,7 @@ export class Motor {
 
   comecar() {
     this.ev('inicio', 0);
-    this.fimTempo = (45 + this.rng.int(1, 3)) * 60;
+    this.fimTempo = Infinity;
     this.saida(0);
   }
 
@@ -299,12 +335,13 @@ export class Motor {
   passo(): boolean {
     if (this.terminou) return false;
     if (this.penaltiPendente) { this.baterPenalti(); return true; }
+    const apito = this.tempo === 1 ? 2700 : 5400; if (this.t >= apito && this.fimTempo === Infinity) this.fimTempo = apito + Math.max(0.5, this.acrescimo()) * 60;
     if (this.t >= this.fimTempo) {
       if (this.tempo === 1) {
         this.ev('intervalo', 0);
         this.tempo = 2;
         this.t = 45 * 60;
-        this.fimTempo = (90 + this.rng.int(2, 6)) * 60;
+        this.fimTempo = Infinity; this.paradas = { vermelho: 0, lesao: 0 };
         for (const time of this.times) for (const p of time.emCampo) p.cond = Math.min(100, p.cond + 4);
         this.saida(1);
         return true;
@@ -315,6 +352,7 @@ export class Motor {
     }
     this.verificarSubstituicoes();
     this.reagirAoPlacar();
+    this.rivalColar();
     this.lance();
     return true;
   }
@@ -328,18 +366,24 @@ export class Motor {
     if (!this.penaltiPendente) return null;
     return { lado: this.penaltiPendente.atk.lado, cobrador: this.cobradorPenalti(this.penaltiPendente.atk).j };
   }
+  folegoDe(id: string): number | undefined { for (const t of this.times) for (const p of t.emCampo) if (p.j.id === id) return p.cond; return undefined; }
   /** Quem está em campo (com fôlego, nota parcial e cartões) e no banco. */
   situacao(lado: 0 | 1) {
     const t = this.times[lado];
     return {
-      emCampo: t.emCampo.map((p) => ({ jogador: p.j, vaga: p.vaga, cond: Math.round(p.cond), nota: Math.round(clamp(6 + p.nota, 3, 10) * 10) / 10, amarelos: p.amarelos, gols: p.gols, lesionado: p.lesionado })),
-      banco: [...t.banco], subsFeitas: t.subs, maxSubs: this.maxSubs, tatica: t.tatica, estat: t.estat, posseSeg: t.posseSeg,
+      emCampo: t.emCampo.map((p) => ({ jogador: p.j, vaga: p.vaga, cond: Math.round(p.cond), nota: Math.round(clamp(6 + p.nota, 3, 10) * 10) / 10, ordem: t.tatica.ordens?.[p.j.id], duelos: [p.duG, p.duP] as [number, number], perdas: p.perdas, toques: p.toques, coladoPor: this.times[1 - lado].colados.get(p.j.id)?.j, amarelos: p.amarelos, gols: p.gols, lesionado: p.lesionado })),
+      banco: [...t.banco], subsFeitas: t.subs, maxSubs: this.maxSubs, tatica: t.tatica, estat: t.estat, posseSeg: t.posseSeg, chegadas: this.chegadas[lado] as readonly Chegada[],
     };
   }
   /** Muda mentalidade, pressão, linha ou ritmo com a bola rolando. */
-  mudarTatica(lado: 0 | 1, m: Partial<Pick<Tatica, 'mentalidade' | 'pressao' | 'linha' | 'ritmo'>>) {
+  mudarTatica(lado: 0 | 1, m: Partial<Pick<Tatica, 'mentalidade' | 'pressao' | 'linha' | 'ritmo' | 'estilo'>>) {
     this.times[lado].tatica = { ...this.times[lado].tatica, ...m };
-    for (const p of this.times[lado].emCampo) p.cBx = undefined;
+    this.lerOrdens(this.times[lado]);
+  }
+  /** Ordem para um jogador com a bola rolando. `null` tira todas. */
+  ordenar(lado: 0 | 1, jogadorId: string, o: Ordem | null) {
+    const t = this.times[lado], ordens = { ...t.tatica.ordens }; if (!o) delete ordens[jogadorId]; else { const n = { ...ordens[jogadorId], ...o }; if (n.defesa !== 'marcar') delete n.marca; ordens[jogadorId] = n; }
+    t.tatica = { ...t.tatica, ordens }; this.lerOrdens(t);
   }
   trocar(lado: 0 | 1, saiId: string, entraId: string): boolean {
     const time = this.times[lado];
@@ -369,6 +413,15 @@ export class Motor {
     for (const l of [0, 1] as const) { const g = this.gritos[l]; if (g && g.ate <= this.t) { this.times[l].bonus -= g.bonus; this.gritos[l] = null; } }
   }
 
+  /** Quantos jogadores de linha faltam. */
+  private falta11(t: Time) { return 10 - t.emCampo.reduce((n, p) => n + (p.vaga.pos === 'GOL' ? 0 : 1), 0); }
+  /** Situação no placar: perde ou ganha, e por quanto (até 2). */
+  private noPlacar(l: 0 | 1): ['perde' | 'ganha', 0 | 1 | 2] { const s = this.placar[l] - this.placar[1 - l]; return [s < 0 ? 'perde' : 'ganha', Math.min(2, Math.abs(s)) as 0 | 1 | 2]; }
+  private acrescimo(): number {
+    const A = P.acrescimos, [b, r] = this.tempo === 1 ? A.primeiro : A.segundo, de = this.tempo === 1 ? 0 : 45, gols = this.gols.filter((g) => g.minuto > de).length, d = Math.abs(this.placar[0] - this.placar[1]);
+    return b + this.rng.range(0, r) + gols * A.gol + this.paradas.vermelho * A.vermelho + this.paradas.lesao * A.lesao - (this.tempo === 2 && d > 2 ? A.decidido : this.tempo === 2 && d === 2 ? A.decidido * 0.7 : 0);
+  }
+
   private saida(lado: 0 | 1) {
     this.posse = lado;
     this.bx = 5;
@@ -384,7 +437,7 @@ export class Motor {
   private avancar(seg: number) {
     const ritmo = this.times[this.posse].tatica.ritmo;
     const dt = seg * (ritmo === 'rapido' ? 0.85 : ritmo === 'lento' ? 1.15 : 1);
-    this.t += dt;
+    this.t += this.amb ? dt / this.amb.ritmo : dt;
     this.times[this.posse].posseSeg += dt;
     for (const time of this.times) {
       const def = time.lado !== this.posse;
@@ -392,7 +445,7 @@ export class Motor {
       const fRitmo = time.tatica.ritmo === 'normal' ? 1 : P.tatica.ritmo[time.tatica.ritmo].cansa;
       for (const p of time.emCampo) {
         const res = p.j.atr.resistencia;
-        const taxa = P.fadigaPorMinuto * (1.35 - res / 100) * fPress * fRitmo * (p.vaga.pos === 'GOL' ? 0.3 : 1);
+        const taxa = P.fadigaPorMinuto * (1.35 - res / 100) * fPress * fRitmo * (p.vaga.pos === 'GOL' ? 0.3 : 1) * (p.ord?.cansa ?? 1) * (this.amb?.time[p.lado].cansa ?? 1);
         p.cond = Math.max(5, p.cond - (taxa * dt) / 60);
       }
     }
@@ -442,10 +495,10 @@ export class Motor {
     const m = atk.tatica.mentalidade;
     const r = atk.tatica.ritmo;
     const w: Record<Acao, number> = {
-      curto: 5 * (1 - 0.15 * pr),
-      longo: (bx <= 3 ? 1.5 : bx <= 7 ? 0.9 : 0.25) * (1 + (bx <= 3 ? 0.5 * pr : 0)),
-      conduzir: 1.6,
-      driblar: bx >= 4 ? 0.3 + (this.ef(c, 'drible') / 100) * 1.4 : 0.15,
+      curto: P.vontade.curto * (1 - 0.15 * pr),
+      longo: P.vontade.longo * (bx <= 3 ? 1.5 : bx <= 7 ? 0.9 : 0.25) * (1 + (bx <= 3 ? 0.5 * pr : 0)),
+      conduzir: P.vontade.conduzir * (0.6 + this.ef(c, 'velocidade') / 160),
+      driblar: (bx >= 4 ? 0.25 + Math.pow(this.ef(c, 'drible') / 72, 3) * 1.25 : 0.12) * P.vontade.driblar,
       cruzar: bx >= 8 && !central ? 2.4 * (this.ef(c, 'cruzamento') / 60) : 0,
       finalizar: 0,
     };
@@ -468,7 +521,11 @@ export class Motor {
     const e = atk.tatica.estilo, T = P.tatica;
     if (e && e !== 'equilibrado') for (const [k, v] of Object.entries(T.acoes[e])) w[k as Acao] *= v;
     if (e === 'contra' && this.transicao > 0) { w.longo *= T.arrancada.longo; w.conduzir *= T.arrancada.conduzir; }
+    const [sit, dif] = this.noPlacar(atk.lado); if (dif) for (const [k, v] of Object.entries(P.placar.acoes[sit])) w[k as Acao] *= 1 + (v! - 1) * (dif === 1 ? 0.7 : 1);
+    if (this.amb) { for (const [k, v] of Object.entries(this.amb.vontade)) w[k as Acao] *= v!; if (bx <= 9 && w.finalizar) w.finalizar *= this.amb.chuteLonge; }
     if (c.vaga.pos === 'GOL') { w.driblar = 0; w.conduzir = 0; w.finalizar = 0; w.cruzar = 0; w.longo *= 1.6; }
+    if (c.ord?.acoes) for (const [k, v] of Object.entries(c.ord.acoes)) w[k as Acao] *= v;
+    c.toques++;
     const acoes = Object.keys(w) as Acao[];
     return this.rng.weighted(acoes, (a) => w[a]);
   }
@@ -479,8 +536,11 @@ export class Motor {
     return this.rng.weighted(cands, (p) => {
       let w = this.peso(p, tx, ty) + 0.01;
       if (tx >= 8) w *= PRESENCA_AREA[p.vaga.pos] ?? 1;
+      w *= 1 + P.procuraPorQualidade * ((this.ef(p, 'primeiroToque') + this.ef(p, 'decisoes')) / 2 - 60) / 60;
       if (longo && p.car.has('atacaEspaco')) w *= 1.8;
       if (longo && p.car.has('pivo')) w *= 1.5;
+      if (p.ord) w *= (p.ord.recebe ?? 1) * (longo ? p.ord.recebeLongo ?? 1 : 1);
+      w *= this.marcado(p);
       return w;
     });
   }
@@ -493,8 +553,8 @@ export class Motor {
       dx = this.rng.int(3, 5);
       dy = this.rng.int(-3, 3);
     } else {
-      const frente = (atk.tatica.mentalidade === 'ofensiva' ? 1.2 : 1) * (c.car.has('garcom') ? 1.4 : 1);
-      dx = this.rng.weighted([-1, 0, 1, 2], (d) => (d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 4 : 2) * (d > 0 ? frente : 1));
+      const frente = (atk.tatica.mentalidade === 'ofensiva' ? 1.2 : 1) * (c.car.has('garcom') ? 1.4 : 1) * (this.bx < 8 || atk.tatica.estilo !== 'posse' ? P.tatica.rumo[atk.tatica.estilo ?? ''] ?? 1 : 1.15); // paciência até o último terço; lá, procura a área
+      dx = this.rng.weighted([-1, 0, 1, 2], (d) => P.rumoDoPasse[d + 1] * (d > 0 ? frente : 1) * (this.transicao > 0 ? (d > 0 ? 1.8 : 0.5) : 1));
       dy = this.rng.int(-2, 2);
       if (atk.tatica.estilo === 'pontas' && bxDeCriacao(this.bx) && this.rng.chance(P.tatica.abrir)) dy = this.by >= 3.5 ? Math.abs(dy) : -Math.abs(dy);
     }
@@ -503,17 +563,17 @@ export class Motor {
     const marcador = this.escolherPerto(def, (this.bx + tx) / 2, (this.by + ty) / 2);
     const qa = this.mix(c, longo ? { passe: 0.5, visao: 0.3, tecnica: 0.2 } : { passe: 0.6, tecnica: 0.2, decisoes: 0.2 });
     const qd = this.mix(marcador, longo ? { posicionamento: 0.4, antecipacao: 0.3, cabeceio: 0.3 } : { antecipacao: 0.4, posicionamento: 0.3, marcacao: 0.3 });
-    let base = longo ? P.basePasseLongo : P.basePasseCurto - 0.015 * Math.max(0, dx);
+    let base = longo ? P.basePasseLongo : P.basePasseCurto - 0.03 * Math.max(0, dx);
     if (this.bx <= 4 && def.tatica.pressao === 'alta') base -= P.tatica.sufocoNaSaida;
     if (longo && def.tatica.linha === 'alta') base += 0.08;
     if (longo && def.tatica.linha === 'baixa') base -= 0.06;
     const prEf = c.car.has('cadenciador') ? pr * P.estilos.calmaSobPressao : pr;
-    const p = clamp(base + (P.fatorDiferenca * (qa - qd)) / 100 - (longo ? 0.05 : 0.07) * prEf - (tx >= 9 ? 0.05 : 0), 0.05, 0.97);
+    const p = clamp(base + (P.fatorDiferenca * (qa - qd)) / 100 - (longo ? 0.05 : 0.07) * P.pressaoNoPasse.comum - (longo ? P.pressaoNoPasse.longo : P.pressaoNoPasse.curto) * (prEf - P.pressaoNoPasse.comum) - (tx >= 9 ? 0.05 : 0) + (c.ord?.passe ?? 0) + (this.amb ? this.amb.curto * (longo ? 0.4 : 1) : 0) + P.homemAMenos.passe * (this.falta11(def) - this.falta11(atk)), 0.05, 0.97);
     atk.estat.passes++;
-    this.avancar(longo ? 6 : 4);
+    this.avancar(longo ? P.tempo.longo : P.tempo.curto * (P.tatica.calma[atk.tatica.estilo ?? ''] ?? 1));
     if (this.rng.chance(p)) {
       const rec = this.receptor(atk, tx, ty, c, longo);
-      if (longo && tx >= 9 && this.rng.chance(def.tatica.linha === 'alta' ? 0.14 : 0.05)) {
+      if (longo && tx >= 9 && this.rng.chance(P.tatica.impedimento[def.tatica.linha])) {
         atk.estat.impedimentos++;
         this.ev('passeErrado', atk.lado, c, undefined, { texto: 'impedimento' });
         const [nx, ny] = this.espelho(tx, ty);
@@ -522,17 +582,18 @@ export class Motor {
         return;
       }
       atk.estat.passesCertos++;
-      c.nota += dx > 0 ? 0.02 : 0.008;
+      c.nota += dx > 0 ? P.notaAcao.passeFrente : P.notaAcao.passe;
       this.ultimoPasse = c;
+      if (tx >= 8 && this.bx < 8) this.chegou(atk.lado, ty);
       this.bx = tx;
       this.by = ty;
       this.portador = rec;
       this.rebote = false;
-      this.arrancada = longo && tx >= 9 && this.ef(rec, 'velocidade') > this.ef(marcador, 'velocidade') + 4 && this.rng.chance((def.tatica.linha === 'alta' ? 0.6 : 0.2) * (rec.car.has('atacaEspaco') ? 1.6 : 1));
+      this.arrancada = longo && tx >= 9 && this.ef(rec, 'velocidade') > this.ef(marcador, 'velocidade') + 4 && this.rng.chance(P.tatica.costas[def.tatica.linha] * (rec.car.has('atacaEspaco') ? 1.6 : 1) * (rec.ord?.arrancada ?? 1));
       if (this.arrancada) atk.estat.nasCostas!++;
       this.ev('passe', atk.lado, c, rec);
     } else {
-      c.nota -= 0.03;
+      c.nota += P.notaAcao.passeErrado; c.perdas++;
       atk.estat.passes += 0;
       this.ev('passeErrado', atk.lado, c, marcador);
       if (longo && this.rng.chance(0.3)) {
@@ -540,33 +601,38 @@ export class Motor {
         this.trocarPosse(this.escolherPerto(def, nx, ny, undefined, true), Math.max(1, nx), ny, false);
         this.avancar(12);
       } else {
-        marcador.nota += 0.04;
+        marcador.nota += P.notaAcao.corte;
         const [nx, ny] = this.espelho(tx, ty);
         this.trocarPosse(marcador, nx, ny);
       }
     }
   }
 
+  /** Entrou no último terço: conta uma vez por ataque. */
+  private chegou(lado: 0 | 1, y: number) { const u = this.chegadas[lado].at(-1); if (!u || this.t - u.t > 25) this.chegadas[lado].push({ t: this.t, corredor: y <= 2 ? 0 : y >= 5 ? 2 : 1, chute: false }); }
+
   private duelo(c: PJ, atk: Time, pr: number, drible: boolean) {
     const def = this.times[1 - this.posse];
-    const marcador = this.escolherPerto(def, this.bx, this.by);
-    const pFalta = (drible ? P.chanceFaltaDrible : P.chanceFaltaConducao) * (this.ef(marcador, 'agressividade') / 60) * (def.tatica.pressao === 'alta' ? 1.2 : 1);
+    const cola = def.colados.get(c.j.id), marcador = cola && this.rng.chance(MARCACAO.chanceDuelo) ? cola : this.escolherPerto(def, this.bx, this.by);
+    const pFalta = (drible ? P.chanceFaltaDrible : P.chanceFaltaConducao) * (this.ef(marcador, 'agressividade') / 60) * (def.tatica.pressao === 'alta' ? 1.2 : 1) * (this.amb?.falta ?? 1);
     if (this.rng.chance(pFalta)) return this.falta(c, marcador, atk, def);
     const qa = this.mix(c, drible ? { drible: 0.5, agilidade: 0.25, aceleracao: 0.25 } : { tecnica: 0.4, velocidade: 0.3, equilibrio: 0.3 }) + (drible && c.car.has('driblador') ? P.estilos.drible : 0);
-    const qd = this.mix(marcador, drible ? { desarme: 0.4, marcacao: 0.3, posicionamento: 0.3 } : { marcacao: 0.5, desarme: 0.5 }) + (marcador.car.has('marcadorImplacavel') ? P.estilos.marcacao : 0);
+    const qd = this.mix(marcador, drible ? { desarme: 0.4, marcacao: 0.3, posicionamento: 0.3 } : { marcacao: 0.5, desarme: 0.5 }) + (marcador.car.has('marcadorImplacavel') ? P.estilos.marcacao : 0) + (marcador === cola ? MARCACAO.duelo : 0);
     const base = (drible ? P.baseDrible : P.baseConducao) + (!drible && c.car.has('pivo') ? 0.06 : 0);
-    const p = clamp(base + (P.fatorDiferenca * (qa - qd)) / 100 - (drible ? 0.08 : 0.12) * pr, 0.05, 0.95);
-    this.avancar(drible ? 4 : 5);
+    const p = clamp(base + ((drible ? P.fatorDuelo : (P.fatorDuelo + P.fatorDiferenca) / 2) * (qa - qd)) / 100 - (drible ? 0.08 : 0.12) * pr + (this.amb ? this.amb.conduzir - this.amb.time[atk.lado].duelo + this.amb.time[def.lado].duelo : 0) + P.homemAMenos.duelo * (this.falta11(def) - this.falta11(atk)), 0.05, 0.95);
+    this.avancar(drible ? P.tempo.driblar : P.tempo.conduzir);
     this.verificarLesao(c);
     this.verificarLesao(marcador);
     if (this.rng.chance(p)) {
       const dx = drible ? this.rng.int(1, 2) : this.rng.weighted([0, 1], (d) => (d === 1 ? 3 : 1));
+      c.duG++; marcador.duP++; if (this.bx < 8 && this.bx + dx >= 8) this.chegou(atk.lado, this.by);
       this.bx = clamp(this.bx + dx, 0, 11);
       this.by = clamp(this.by + this.rng.int(-1, 1), 0, 7);
       if (drible) { c.nota += 0.08; marcador.nota -= 0.03; this.livre = 1; }
       this.ev(drible ? 'drible' : 'conducao', atk.lado, c, marcador);
     } else {
-      marcador.nota += drible ? 0.07 : 0.05;
+      marcador.duG++; c.duP++; c.perdas++;
+      marcador.nota += drible ? P.notaAcao.desarme : P.notaAcao.desarmeConducao;
       c.nota -= drible ? 0.04 : 0.03;
       this.ev('desarme', def.lado, marcador, c);
       const [nx, ny] = this.espelho(this.bx, this.by);
@@ -608,8 +674,18 @@ export class Motor {
     p.vermelho = true;
     time.estat.vermelhos++;
     p.nota -= 1.5;
-    this.ev('vermelho', time.lado, p);
+    this.paradas.vermelho++;
+    const remaneja = this.recompor(p, time);
+    this.ev('vermelho', time.lado, p, undefined, remaneja ? { remaneja } : undefined);
     this.sairDeCampo(p, time);
+  }
+
+  /** Perdeu alguém da defesa ou da proteção: um companheiro mais adiantado recua para o lugar dele. */
+  private recompor(fora: PJ, time: Time): { id: string; vaga: number } | undefined {
+    if (!['ZAG', 'LD', 'LE', 'VOL'].includes(fora.vaga.pos)) return undefined;
+    const quem = time.emCampo.filter((p) => p !== fora && p.vaga.pos !== 'GOL' && p.vaga.x > fora.vaga.x + 0.5 && !p.marca).sort((a, b) => valorNaVaga(b.j, fora.vaga.pos) + b.vaga.x - valorNaVaga(a.j, fora.vaga.pos) - a.vaga.x)[0]; if (!quem) return undefined;
+    const vaga = time.vagas.indexOf(fora.vaga); if (vaga < 0) return undefined;
+    quem.vaga = fora.vaga; quem.fam = fatorFamiliaridade(familiaridade(quem.j, fora.vaga.pos)); quem.cBx = undefined; return { id: quem.j.id, vaga };
   }
 
   private atualizarLider(time: Time) {
@@ -620,7 +696,7 @@ export class Motor {
   private sairDeCampo(p: PJ, time: Time) {
     p.minSaida = Math.floor(this.t / 60);
     time.emCampo = time.emCampo.filter((x) => x !== p);
-    this.atualizarLider(time);
+    this.atualizarLider(time); this.lerOrdens(time);
     if (this.portador === p) {
       const outro = time.emCampo[0];
       if (outro) this.portador = outro;
@@ -653,7 +729,7 @@ export class Motor {
     if (this.rng.chance(p)) {
       const alvos = atk.emCampo.filter((x) => x !== c && x.vaga.pos !== 'GOL');
       const alto = this.rng.chance(bolaParada ? P.cruzamentoAlto.bolaParada : P.cruzamentoAlto.jogada);
-      const rec = this.rng.weighted(alvos, (x) => (this.peso(x, tx, ty) + 0.05) * (bolaParada ? 1 : PRESENCA_AREA[x.vaga.pos] ?? 1) * (!alto ? Math.pow(this.mix(x, { finalizacao: 0.6, antecipacao: 0.4 }) / 50, 2) : Math.pow(Math.max(0.2, this.mix(x, { cabeceio: 0.6, impulsao: 0.4 }) / 50 + (x.j.altura - 175) / 40), 2) * (x.car.has('cabeceador') ? 1.6 : 1) * (x.car.has('pivo') ? 1.3 : 1)));
+      const rec = this.rng.weighted(alvos, (x) => (this.peso(x, tx, ty) + 0.05) * this.marcado(x) * (bolaParada ? 1 : PRESENCA_AREA[x.vaga.pos] ?? 1) * (!alto ? Math.pow(this.mix(x, { finalizacao: 0.6, antecipacao: 0.4 }) / 50, 2) : Math.pow(Math.max(0.2, this.mix(x, { cabeceio: 0.6, impulsao: 0.4 }) / 50 + (x.j.altura - 175) / 40), 2) * (x.car.has('cabeceador') ? 1.6 : 1) * (x.car.has('pivo') ? 1.3 : 1)));
       this.ultimoPasse = c;
       this.bx = tx;
       this.by = ty;
@@ -723,6 +799,9 @@ export class Motor {
     }
   }
 
+  /** Com um a mais há espaço; perdendo, o time se joga e chega em melhor condição. */
+  private situacaoDaChance(atk: Time, def: Time): number { const [s, d] = this.noPlacar(atk.lado); return P.placar.cria[s][d] * P.homemAMenos.criaMenos ** this.falta11(atk) * P.homemAMenos.criaMais ** this.falta11(def); }
+
   private xgBase(bx: number, by: number): number {
     const d = 11 - bx;
     const lat = Math.abs(by - 3.5); // 0.5 central … 3.5 linha lateral
@@ -734,15 +813,17 @@ export class Motor {
   private finalizacao(c: PJ, atk: Time, pr: number, tipo: 'jogada' | 'primeira' | 'cabeca' | 'arrancada' | 'rebote' | 'falta') {
     const def = this.times[1 - this.posse];
     const gk = this.goleiro(def);
+    if (tipo !== 'falta' && def.colados.has(c.j.id)) pr += MARCACAO.aperto;
     const d = 11 - this.bx;
-    let xg = tipo === 'falta' ? 0.06 : this.xgBase(this.bx, this.by);
+    let xg = tipo === 'falta' ? P.xgFalta : this.xgBase(this.bx, this.by);
     if (tipo === 'cabeca' || tipo === 'primeira') xg *= 0.65;
     if (tipo === 'arrancada') xg *= 2.2;
     if (tipo === 'rebote') xg *= 1.3;
     if (tipo !== 'falta') xg *= 1 - 0.35 * Math.min(1, pr);
-    xg = clamp(xg * P.escalaXg * qualidadeDaChance(atk.tatica, def.tatica), 0.01, 0.7);
+    xg = clamp(xg * P.escalaXg * qualidadeDaChance(atk.tatica, def.tatica) * this.situacaoDaChance(atk, def), 0.01, 0.7);
     this.arrancada = false;
     this.rebote = false;
+    const uc = this.chegadas[atk.lado].at(-1); if (uc && this.t - uc.t < 40) uc.chute = true;
     atk.estat.finalizacoes++;
     atk.estat.xg += xg;
     if (this.ultimoPasse && this.ultimoPasse !== c) this.ultimoPasse.nota += 0.12;
@@ -764,7 +845,8 @@ export class Motor {
         : d >= 3
           ? this.mix(c, { chuteLonge: 0.55, tecnica: 0.25, compostura: 0.2 })
           : this.mix(c, { finalizacao: 0.55, compostura: 0.25, tecnica: 0.2 });
-    const estilo = tipo === 'cabeca' ? (c.car.has('cabeceador') || c.car.has('pivo') ? P.estilos.finalizacao : 0) : d >= 3 ? (c.car.has('chuteDeLonge') ? P.estilos.finalizacao : 0) : c.car.has('oportunista') || c.car.has('chegaNaArea') ? P.estilos.finalizacao : 0;
+    const cola = tipo !== 'falta' && def.colados.has(c.j.id) ? MARCACAO.chute : 0; // chuta com alguém no pé
+    const estilo = -cola + (tipo === 'cabeca' ? (c.car.has('cabeceador') || c.car.has('pivo') ? P.estilos.finalizacao : 0) : d >= 3 ? (c.car.has('chuteDeLonge') ? P.estilos.finalizacao : 0) : c.car.has('oportunista') || c.car.has('chegaNaArea') ? P.estilos.finalizacao : 0);
     const qg = gk ? this.mix(gk, tipo === 'arrancada' ? { umContraUm: 0.5, reflexos: 0.3, saidaGol: 0.2 } : { reflexos: 0.35, posicionamentoGol: 0.25, alcance: 0.2, tempoReacao: 0.2 }) : 10;
     const pGol = clamp(xg * P.conversao * Math.exp((qa + estilo - qg) / P.escalaFinalizacao), 0.004, 0.92);
     const r = this.rng.next();
@@ -781,7 +863,7 @@ export class Motor {
       this.ev('defesa', def.lado, gk ?? undefined, c, { xg });
       const s = this.rng.next();
       if (s < 0.2) return this.escanteio(atk);
-      if (s < 0.35) {
+      if (s < 0.2 + 0.15 * (this.amb?.rebote ?? 1)) {
         this.bx = 11;
         this.by = this.rng.int(2, 5);
         const cands = atk.emCampo.filter((p) => p.vaga.pos !== 'GOL');
@@ -815,12 +897,12 @@ export class Motor {
 
   private verificarLesao(p: PJ) {
     if (p.lesionado) return;
-    const risco = P.chanceLesaoPorDuelo * (p.j.ocultos.propensaoLesao / 50) * (p.cond < 60 ? 1.6 : 1);
+    const risco = P.chanceLesaoPorDuelo * (p.j.ocultos.propensaoLesao / 50) * (p.cond < 60 ? 1.6 : 1) * (this.amb?.lesao ?? 1);
     if (this.rng.chance(risco)) {
       p.lesionado = true;
       p.nota -= 0.1;
       const time = this.times[p.lado];
-      this.ev('lesao', p.lado, p);
+      this.ev('lesao', p.lado, p); this.paradas.lesao++;
       if (!this.substituir(time, p)) {
         p.cond = Math.min(p.cond, 25);
       }
@@ -861,6 +943,17 @@ export class Motor {
     }
   }
 
+  /** O técnico rival também olha o jogo: se um jogador seu está decidindo, manda o melhor marcador colar nele. */
+  private rivalColar() {
+    if (!this.janelasRival.length || this.t / 60 < this.janelasRival[0]) return; this.janelasRival.shift();
+    for (const lado of [0, 1] as const) {
+      const r = lado === 0 ? this.entrada.mandante.reage : this.entrada.visitante.reage; if (!r || lado === this.humano || this.times[lado].colados.size) continue;
+      const t = this.times[lado], alvo = this.times[1 - lado].emCampo.filter((p) => ['ATA', 'PD', 'PE', 'MEI', 'MC'].includes(p.vaga.pos)).sort((a, b) => b.nota - a.nota)[0]; if (!alvo || alvo.nota < RIVAL.notaMinima || !this.rng.chance(RIVAL.chance)) continue;
+      const quem = t.emCampo.filter((p) => ['VOL', 'MC', 'ZAG', 'LD', 'LE'].includes(p.vaga.pos)).sort((a, b) => this.ef(b, 'marcacao') + (b.vaga.pos === 'VOL' ? 8 : 0) - this.ef(a, 'marcacao') - (a.vaga.pos === 'VOL' ? 8 : 0))[0]; if (!quem) continue;
+      this.ordenar(lado, quem.j.id, { defesa: 'marcar', marca: alvo.j.id }); this.aoReagir?.(lado, `mandou ${quem.j.apelido} colar em ${alvo.j.apelido}`);
+    }
+  }
+
   private substituir(time: Time, sai: PJ, escolhido?: Jogador): boolean {
     if (time.subs >= this.maxSubs || time.banco.length === 0) return false;
     let melhor: Jogador | null = escolhido ?? null;
@@ -878,7 +971,7 @@ export class Motor {
     sai.minSaida = min;
     time.emCampo = time.emCampo.map((p) => (p === sai ? entra : p));
     time.todos.push(entra);
-    this.atualizarLider(time);
+    this.atualizarLider(time); this.lerOrdens(time);
     if (this.portador === sai) this.portador = entra;
     this.ev('substituicao', time.lado, entra, sai);
     return true;

@@ -1,0 +1,17 @@
+{
+  "_comentario": "Comissão técnica do gestor: seis cargos, de 1 a 5 estrelas. Vai junto quando ele troca de clube. Clube maior ou gestor mais conhecido atrai gente melhor, mas cinco estrelas aparecem para qualquer um de tempos em tempos.",
+  "salarios": [8000, 16000, 34000, 70000, 130000],
+  "luvas": 3,
+  "candidatos": 3,
+  "diasParaTrocar": 30,
+  "teto": { "base": 3, "reputacao": [45, 66] },
+  "chanceSurpresa": 0.14,
+  "cargos": [
+    { "id": "auxiliar", "nome": "Auxiliar técnico", "faz": "Ensina posição e característica", "efeito": "{n}% mais rápido", "porEstrela": 0.07 },
+    { "id": "fundamentos", "nome": "Treinador de campo", "faz": "Evolução de quem tem 22 anos ou mais", "efeito": "{n}% mais evolução", "porEstrela": 0.06 },
+    { "id": "jovens", "nome": "Treinador de jovens", "faz": "Evolução de quem tem até 21 anos", "efeito": "{n}% mais evolução", "porEstrela": 0.07 },
+    { "id": "preparador", "nome": "Preparador físico", "faz": "Recuperação do fôlego entre os jogos", "efeito": "{n}% mais rápida", "porEstrela": 0.08 },
+    { "id": "medico", "nome": "Médico", "faz": "Volta dos lesionados", "efeito": "{n}% menos tempo parado", "porEstrela": 0.05 },
+    { "id": "diretor", "nome": "Diretor de futebol", "faz": "Preço das contratações", "efeito": "{n}% mais barato", "porEstrela": 0.02 }
+  ]
+}

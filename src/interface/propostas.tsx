@@ -6,6 +6,7 @@ import { formatarDataCurta } from '../nucleo/tempo/datas';
 import { LeituraNegociacao } from './cartao-jogador';
 import { Escudo } from './componentes';
 import { Icone } from './icones';
+import { MesaEmprestimo } from './mesa-emprestimo';
 import { ConversaNegociacao, type TipoConversa } from './negociacao';
 
 function Acao({ icone, titulo, texto, destaque, bloqueio, aoClicar }: { icone: string; titulo: string; texto: string; destaque?: boolean; bloqueio?: string | null; aoClicar: () => void }) {
@@ -33,17 +34,21 @@ export function NegociacaoJogador({ jogo, j, aoMudar }: { jogo: Jogo; j: Jogador
         <Acao icone="devolver" titulo="Devolver agora" texto={`Volta já para o ${jogo.clube(emp.donoId).nomeCurto}`} aoClicar={() => agir(jogo.dispensar(j.id))} />
       </div>}
       {ehMeu && !emp && <>
+        {proposta?.emprestimo && <MesaEmprestimo key={proposta.id} jogo={jogo} p={proposta} aoMudar={(r) => { setCedendo(false); if (r.motivo) agir(r); else { setRetorno(null); aoMudar(); } }} />}
         <div className="acoes-neg">
-          {proposta && <Acao icone="caixa" destaque titulo={`${jogo.clube(proposta.clubeId).nomeCurto} oferece ${dinheiro(proposta.valor)}`} texto="Abrir a conversa para aceitar, pedir mais ou recusar" aoClicar={() => setConversa('venda')} />}
-          <Acao icone="contrato" destaque={!proposta} titulo="Renovar contrato" texto={`Pede cerca de ${dinheiro(jogo.demandaRenovacao(j))} por mês. Multa atual: ${dinheiro(n.multa(j))}`} aoClicar={() => setConversa('renovacao')} />
+          {proposta && !proposta.emprestimo && <Acao icone="caixa" destaque titulo={`${jogo.clube(proposta.clubeId).nomeCurto} oferece ${dinheiro(proposta.valor)}`} texto="Abrir a conversa para aceitar, pedir mais ou recusar" aoClicar={() => setConversa('venda')} />}
+          <Acao icone="contrato" destaque={!proposta} titulo="Renovar contrato" texto={`Combine papel, tempo e salário com o empresário. Multa atual: ${dinheiro(n.multa(j))}`} aoClicar={() => setConversa('renovacao')} />
           <Acao icone="vender" titulo={m.aVenda(j.id) ? 'Tirar da lista de venda' : 'Colocar à venda'} texto={m.aVenda(j.id) ? 'Os clubes param de receber a oferta' : `Vale ${dinheiro(m.valor(j))}. Clubes interessados mandam proposta`} aoClicar={() => { m.alternarAVenda(j.id); agir({ ok: true, motivo: m.aVenda(j.id) ? 'Colocado à venda: as propostas chegam nas janelas.' : 'Retirado da lista de venda.' }); }} />
-          <Acao icone="emprestimos" titulo="Emprestar" texto="Ganha minutos em outro clube e volta no fim da temporada" bloqueio={fechada} aoClicar={() => setCedendo((x) => !x)} />
+          <Acao icone="multa" titulo={m.bloqueado(j.id) ? 'Voltar a ouvir propostas' : 'Não ouvir propostas'} texto={m.bloqueado(j.id) ? 'Hoje ninguém manda oferta por ele. Só a multa tira ele daqui' : 'Vira inegociável: os clubes param de procurar'} aoClicar={() => { m.alternarBloqueio(j.id); aoMudar(); }} />
+          <Acao icone="emprestimos" titulo="Emprestar" texto="Escolha o clube e combine salário, taxa e opção de compra" bloqueio={fechada} aoClicar={() => setCedendo((x) => !x)} />
         </div>
         {cedendo && <div className="bloco ofertas-emp"><h3>Quem quer {j.apelido} emprestado</h3>
-          {interessados.length === 0 ? <p className="mudo">Nenhum clube se interessou agora.</p> : interessados.map((o) => <div key={o.clubeId} className="linha-emprestimo"><Escudo clube={jogo.clube(o.clubeId)} tamanho={38} /><strong>{jogo.clube(o.clubeId).nomeCurto}</strong><span className="mudo">paga {Math.round(o.paga * 100)}% do salário, {o.papel === 'titular' ? 'promete vaga de titular' : 'entra no rodízio'}</span><button className="btn primario" onClick={() => { agir(n.emprestar(j.id, o)); setCedendo(false); }}>Emprestar</button></div>)}</div>}
+          {interessados.length === 0 ? <p className="mudo">Nenhum clube se interessou agora.</p> : interessados.map((o) => <div key={o.clubeId} className="linha-emprestimo"><Escudo clube={jogo.clube(o.clubeId)} tamanho={38} /><strong>{jogo.clube(o.clubeId).nomeCurto}</strong><span className="mudo">paga {Math.round(o.paga * 100)}% do salário, {o.papel === 'titular' ? 'promete vaga de titular' : 'entra no rodízio'}</span><button className="btn primario" onClick={() => { n.abrirConversa(j.id, o); setCedendo(false); setRetorno(null); aoMudar(); }}>Negociar</button></div>)}</div>}
         <details className="outras-acoes"><summary>Outras ações</summary><button className="btn perigo" onClick={() => agir(jogo.dispensar(j.id))}>Rescindir o contrato (custa {dinheiro(jogo.custoRescisao(j))})</button></details>
       </>}
+      {(() => { const p = jogo.pre.de(j.id); return p ? <p className="aviso">{p.paraId === meu.id ? 'Já assinou pré-contrato com você e chega na virada da temporada.' : `Assinou pré-contrato com o ${jogo.clube(p.paraId).nomeCurto} e sai no fim da temporada.`}</p> : null; })()}
       {!ehMeu && !emp && <div className="acoes-neg">
+        {jogo.pre.livreParaAssinar(j) && <Acao icone="contrato" destaque titulo="Assinar pré-contrato" texto="Chega de graça na virada da temporada. Só salário e luvas" aoClicar={() => setConversa('pre')} />}
         {(livre || acordo) ? <Acao icone="contrato" destaque titulo="Acertar o contrato" texto={livre ? 'Sem clube: não há transferência a pagar' : `Valor fechado: ${dinheiro(acordo!.valor)}, vale até ${formatarDataCurta(acordo!.expira)}`} aoClicar={() => setConversa(livre ? 'livre' : 'compra')} />
           : <>
             <Acao icone="comprar" destaque titulo="Fazer proposta de compra" texto={`Vale cerca de ${dinheiro(m.valorVisto(j))}. Dá para parcelar, oferecer troca, bônus e venda futura`} bloqueio={fechada} aoClicar={() => setConversa('compra')} />

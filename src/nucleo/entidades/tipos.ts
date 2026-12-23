@@ -133,6 +133,8 @@ export interface Jogador {
   /** Estimativa do potencial vista pelo clube (faixa), recalculada pelo olheiro. */
   potEstimado: [number, number];
   aprendizado?: Aprendizado;
+  /** Passo da insatisfação (1 conversa, 2 pediu para sair, 3 ouve propostas) e o dia em que aconteceu. */
+  insatisfeito?: { passo: number; dia: number };
 }
 
 /** Treino em curso: uma posição ou uma característica. `feito` vai de 0 a 1; `de` é a familiaridade de partida. */
@@ -158,6 +160,9 @@ export type FormacaoId = '4-4-2' | '4-3-3' | '4-2-3-1' | '3-5-2' | '4-1-4-1';
 
 /** Modo de jogo com a bola. Ausente = equilibrado. */
 export type EstiloDeJogo = 'equilibrado' | 'posse' | 'pontas' | 'direto' | 'contra';
+/** Ordem individual (dados/ordens.json). `marca`: id do adversário em quem ele cola. */
+export interface Ordem { movimento?: string; decisao?: string; defesa?: string; marca?: string }
+
 export interface Tatica {
   formacao: FormacaoId;
   mentalidade: Mentalidade;
@@ -169,9 +174,13 @@ export interface Tatica {
   escalacao: (string | null)[] | null;
   /** Posições desenhadas pelo gestor (arrastando no campo). null = posições da formação. */
   posicoes?: { pos: Posicao; x: number; y: number }[] | null;
+  /** Quem o treinador quer no banco (ids). Sem escolha, ou se alguém não pode jogar, completa sozinho. */
+  banco?: string[] | null;
   /** Capitão e cobradores escolhidos (id do jogador). Sem escolha, ou fora de campo: o melhor em campo. */
   capitao?: string | null;
   cobradores?: { penalti?: string; falta?: string; escanteio?: string };
+  /** Ordens individuais por id do jogador. */
+  ordens?: Record<string, Ordem>;
 }
 
 export type PerfilIA = 'formador' | 'comprador' | 'vendedor' | 'conservador' | 'apostador';
@@ -216,6 +225,8 @@ export interface Clube {
   nomeCurto: string;
   sigla: string;
   cidade: string;
+  /** Latitude, longitude e altitude (m) da cidade; só para as condições realistas. */
+  lugar?: [number, number, number];
   cores: [string, string];
   /** Caminho da imagem do escudo no pacote de universo (opcional; sem ela o jogo desenha um escudo genérico). */
   escudo?: string;
@@ -335,6 +346,8 @@ export type TipoEvento =
   | 'falta' | 'amarelo' | 'vermelho' | 'escanteio' | 'penalti' | 'substituicao' | 'lesao';
 
 export interface EventoPartida {
+  /** Expulsão: quem recuou para cobrir o lugar do expulso, e qual vaga. */
+  remaneja?: { id: string; vaga: number };
   min: number;
   seg: number;
   tipo: TipoEvento;
@@ -397,6 +410,10 @@ export interface Gestor {
   classicos?: { v: number; e: number; d: number };
   invicto?: number;
   recordes?: Partial<Record<'maiorVitoria' | 'maiorSequencia' | 'maiorInvencibilidade' | 'maiorPublico' | 'maiorVenda' | 'maiorCompra', { valor: number; texto: string; temporada: number }>>;
+  /** Comissão contratada, por cargo: acompanha o gestor de um clube para outro. */
+  comissao?: Record<string, Membro>;
+  /** Meses seguidos com as contas em ordem (vale bônus). */
+  contasEmDia?: number;
   /** Experiência e talentos do gestor. */
   xp?: number;
   talentos?: Record<string, number>;
@@ -470,6 +487,9 @@ export type AcaoMensagem =
   | { tipo: 'pedidoJogador'; jogadorId: string; pedido: 'aumento' | 'minutos' | 'sair' };
 
 /** Proposta de um clube da IA por um jogador do gestor. */
+/** O que se combina num empréstimo: parte do salário que o outro clube paga (0 a 1), função, taxa à vista e preço de compra no fim. */
+export interface TermosEmprestimo { paga: number; papel: 'titular' | 'rodizio'; taxa?: number; opcao?: number }
+
 export interface PropostaRecebida {
   id: string;
   jogadorId: string;
@@ -484,7 +504,15 @@ export interface PropostaRecebida {
   interesse?: 'baixo' | 'medio' | 'alto';
   /** Porcentagem de venda futura que fica com o clube do gestor. */
   revenda?: number;
+  /** Pedido de empréstimo até o fim da temporada: parte do salário que o outro clube paga. */
+  emprestimo?: TermosEmprestimo;
+  /** O que o jogador acha da mudança. Quem prefere ficar pode travar o negócio; quem quer ir fica chateado com a recusa. */
+  vontade?: 'ir' | 'ficar';
 }
+
+/** Pessoa da comissão técnica do gestor. */
+export interface Membro { nome: string; semente: string; idade: number; feminino?: boolean; estrelas: number; daCasa?: boolean }
+export interface PreContrato { jogadorId: string; paraId: string; salario: number; anos: number; dia: number; papel?: PapelId }
 
 /** Boato da imprensa: pode virar negócio ou esfriar. */
 export interface Rumor { id: string; jogadorId: string; clubeId: string; dia: number; preco: number; verdadeiro: boolean }
@@ -559,12 +587,22 @@ export interface EstadoJogo {
   historico: ResumoTemporada[];
   proximoId: number;
   /** Datas-chave da temporada atual. */
-  calendario: { fimTemporada: number; viradaAno: number; temporadaEncerrada: boolean };
+  calendario: { fimTemporada: number; viradaAno: number; temporadaEncerrada: boolean; /** Dias mínimos entre jogos já aplicados a este calendário. */ descanso?: number };
   aposentados: { id: string; nome: string; temporada: number; idade: number; jogos: number; gols: number }[];
   /** Mercado de transferências (opcionais para saves antigos). */
   propostas?: PropostaRecebida[];
   acordos?: AcordoTransferencia[];
   observados?: string[];
+  /** Jogadores do gestor que não recebem propostas. */
+  bloqueados?: string[];
+  /** Empresários irritados: dia em que cada um volta a conversar. */
+  conversasFrias?: Record<string, number>;
+  /** Pacote de dados desta carreira. */
+  pacoteId?: string;
+  preContratos?: PreContrato[];
+  /** Verba de contratação que resta a cada clube da IA no ano. */
+  verbas?: Record<string, { temporada: number; verba: number }>;
+  vestiario?: { ultima: number; temporada: number; n: number };
   /** Nome do arquivo desta carreira (carreiras antigas usam o nome do gestor). */
   arquivo?: string;
   olheiros?: { clubeId: string; lista: Olheiro[]; contratados?: number; visto?: number };
@@ -572,7 +610,11 @@ export interface EstadoJogo {
   transferencias?: RegistroTransferencia[];
   rumores?: Rumor[];
   /** Compradores que vão voltar com proposta melhor. */
+  /** Chuva, calor, altitude, gramado e viagem mudam as partidas. Desligado = condições iguais para todos. */
+  condicoesReais?: boolean;
   retornos?: { jogadorId: string; clubeId: string; valor: number; dia: number }[];
+  /** Conversas para pegar alguém emprestado: quantas tentativas e quando foi a última. */
+  conversasEmprestimo?: Record<string, { dia: number; n: number }>;
   /** Recusas seguidas por clube na janela atual (clubeId -> quantidade). */
   recusas?: Record<string, number>;
   /** Categorias de base do clube do gestor: garotos que ainda não estão no elenco profissional. */
@@ -611,7 +653,7 @@ export interface EstadoSelecoes {
   convocados: Record<string, string[]>; extras: Record<string, Jogador[]>; campeoes: { torneio: string; ano: number; id: string; vice: string }[]; ano: number;
   /** Último dia em que cada seleção esteve reunida; se o gestor já fez a lista; suspensos por jogo de seleção. */
   reunidas?: Record<string, number>; escolhidos?: boolean; suspensos?: Record<string, number>;
-  carreira: { atual?: ContratoSelecao; proximo?: ContratoSelecao; convites: ConviteSelecao[]; recusadas?: Record<string, number>; checado?: number; historico: (ContratoSelecao & { fimReal: number; motivo: string })[] };
+  carreira: { atual?: ContratoSelecao; proximo?: ContratoSelecao; convites: ConviteSelecao[]; recusadas?: Record<string, number>; /** Seleções que o gestor disse que gostaria de treinar. */ interesse?: string[]; checado?: number; historico: (ContratoSelecao & { fimReal: number; motivo: string })[] };
 }
 
 /** Mesma forma de RegraCopa (núcleo/competicoes/copa), repetida aqui para o estado salvo não depender daquele módulo. */

@@ -1,0 +1,34 @@
+{
+  "_comentario": "Conversa com o empresário em etapas: papel no time, anos de contrato e, por fim, salário. Cada recusa gasta paciência; quando acaba, ele só volta a conversar depois de `esfria` dias.",
+  "paciencia": 5,
+  "esfria": 10,
+  "ambicaoExige": 58,
+  "anos": [
+    { "ate": 21, "ambicioso": [2, 3], "comum": [3, 5] },
+    { "ate": 28, "ambicioso": [2, 4], "comum": [3, 5] },
+    { "ate": 31, "ambicioso": [2, 3], "comum": [2, 4] },
+    { "ate": 34, "ambicioso": [1, 2], "comum": [1, 3] },
+    { "ate": 99, "ambicioso": [1, 1], "comum": [1, 2] }
+  ],
+  "pedida": [1.16, 1.08, 1.03, 1],
+  "ofensa": 0.6,
+  "falas": {
+    "papelAbre": ["Antes de falar de dinheiro: que papel ele teria no seu time?", "Primeira pergunta dele: ele vem para jogar?"],
+    "papelSim": ["Era o que ele queria ouvir.", "Combinado, ele gostou.", "Perfeito, seguimos."],
+    "papelDemais": ["Ele nem esperava tanto. Só não esqueça a promessa.", "Isso anima qualquer um. Ele vai cobrar os minutos."],
+    "papelMenos": ["Ele esperava jogar mais, mas topa conversar. Isso vai pesar no salário."],
+    "papelNao": ["Assim não. Ele só vem para ser {papel}.", "Nesse papel ele fica onde está. Ele quer ser {papel}."],
+    "anosAbre": ["E quanto tempo de contrato vocês pensam?", "Certo. De quantos anos seria o vínculo?"],
+    "anosSim": ["{n} está bom para ele.", "Fechado em {n}."],
+    "anosMuito": ["É tempo demais. Ele não quer se prender tanto.", "Longo demais para o momento dele."],
+    "anosPouco": ["É pouco. Ele quer mais segurança.", "Curto assim ele não arrisca a mudança."],
+    "anosDica": ["Ele aceita {faixa}."],
+    "salarioAbre": ["Então vamos ao que interessa. Qual é a oferta de salário?", "Agora o salário. Pode falar, eu levo para ele."],
+    "salarioLonge": ["Está bem longe do que ele imagina. Comece acima de {valor}.", "Com isso eu nem levo para ele. Abaixo de {valor} não tem conversa."],
+    "salarioMeio": ["Dá para melhorar. Ele pensava em algo perto de {valor} por mês.", "Ainda falta. A conta dele passa por {valor} por mês."],
+    "salarioPerto": ["Estamos quase lá. Chegue em {valor} e ele assina.", "Falta pouco: {valor} por mês e eu pego a caneta."],
+    "ofensa": ["Isso é brincadeira? Assim a conversa acaba."],
+    "fim": ["Vamos parar por aqui. Me procure daqui a uns dias."],
+    "frio": ["Ele ainda está chateado com a última conversa. Tente de novo em {n} dias."]
+  }
+}

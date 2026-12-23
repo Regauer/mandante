@@ -1,0 +1,27 @@
+{
+  "_comentario": "Ordens individuais, dadas na tática ou com a bola rolando. Cada uma ganha uma coisa e paga outra. `x` e `y` em casas da grade do motor (12 x 8), `acoes` multiplica o que o jogador tenta, `recebe` a procura por ele, `cansa` o desgaste. `cena` só orienta o movimento na tela.",
+  "movimento": [
+    { "id": "livre", "nome": "Seguir a tática", "texto": "Joga como a formação pede." },
+    { "id": "segurar", "nome": "Ficar atrás", "ganha": "protege contra o contra-ataque", "paga": "um a menos no ataque", "serve": ["LD", "LE", "ZAG", "VOL", "MC"], "motor": { "x": -1.3, "xDefesa": -0.4, "recebe": 0.9, "cansa": 0.92 } },
+    { "id": "subir", "nome": "Subir ao ataque", "ganha": "mais gente chegando na frente", "paga": "deixa espaço nas costas e cansa", "serve": ["LD", "LE", "VOL", "MC", "MEI"], "motor": { "x": 1.1, "xDefesa": 0.3, "recebe": 1.12, "cansa": 1.14, "acoes": { "cruzar": 1.2 } } },
+    { "id": "abrir", "nome": "Abrir na linha", "ganha": "estica a defesa e rende cruzamento", "paga": "some do meio", "serve": ["LD", "LE", "MC", "MEI", "PD", "PE", "ATA"], "motor": { "lado": 1.6, "acoes": { "cruzar": 1.35 } } },
+    { "id": "dentro", "nome": "Cair por dentro", "ganha": "soma no meio e chega para chutar", "paga": "o corredor fica vazio", "serve": ["LD", "LE", "PD", "PE", "MC", "MEI"], "motor": { "lado": -1.4, "x": 0.2, "acoes": { "cruzar": 0.5, "finalizar": 1.12 } } },
+    { "id": "buscar", "nome": "Vir buscar o jogo", "ganha": "ajuda a sair da pressão", "paga": "falta gente na área", "serve": ["MC", "MEI", "PD", "PE", "ATA"], "motor": { "x": -1.2, "recebe": 1.35, "acoes": { "finalizar": 0.85, "curto": 1.1 } } },
+    { "id": "costas", "nome": "Atacar as costas", "ganha": "corre atrás da linha alta", "paga": "participa menos da troca de passes", "serve": ["PD", "PE", "ATA", "MEI", "MC"], "motor": { "x": 0.8, "recebe": 0.85, "recebeLongo": 1.8, "arrancada": 1.5, "cansa": 1.1 } }
+  ],
+  "decisao": [
+    { "id": "normal", "nome": "Decidir sozinho", "texto": "Escolhe pelo lance e pelo próprio jeito de jogar." },
+    { "id": "simples", "nome": "Tocar simples", "ganha": "perde menos bolas", "paga": "cria menos", "motor": { "acoes": { "curto": 1.4, "longo": 0.6, "driblar": 0.35, "conduzir": 0.8 }, "passe": 0.02 } },
+    { "id": "arriscar", "nome": "Partir para cima", "ganha": "abre a defesa no drible", "paga": "perde mais bolas", "motor": { "acoes": { "driblar": 2, "conduzir": 1.35, "curto": 0.8 } } },
+    { "id": "lancar", "nome": "Lançar em profundidade", "ganha": "acha quem corre", "paga": "erra mais passes", "motor": { "acoes": { "longo": 2.1, "curto": 0.85 } } },
+    { "id": "chutar", "nome": "Chutar mais", "ganha": "mais finalizações", "paga": "chutes piores", "motor": { "acoes": { "finalizar": 1.9 } } }
+  ],
+  "defesa": [
+    { "id": "normal", "nome": "Defender com o time", "texto": "Guarda o lugar dele no bloco." },
+    { "id": "pressionar", "nome": "Caçar a bola", "ganha": "aperta quem tem a bola", "paga": "cansa e sai do lugar", "motor": { "xDefesa": 0.7, "pressao": 1.45, "cansa": 1.22 } },
+    { "id": "guardar", "nome": "Não sair do lugar", "ganha": "fecha o buraco e descansa", "paga": "aperta menos", "motor": { "xDefesa": -0.4, "pressao": 0.7, "cansa": 0.88 } },
+    { "id": "marcar", "nome": "Colar em alguém", "ganha": "tira esse jogador do jogo", "paga": "abre o lugar que era dele e cansa", "motor": { "cansa": 1.12 } }
+  ],
+  "marcacao": { "_comentario": "Marcação individual: quanto a procura pelo marcado cai entre iguais, o ajuste por ponto de diferença e o reforço no duelo.", "procura": 0.44, "porPonto": 0.006, "limites": [0.32, 0.9], "duelo": 4, "chanceDuelo": 0.7, "segue": 0.32, "aperto": 0.6, "chute": 8 },
+  "rival": { "_comentario": "O técnico adversário olha o jogo nesses minutos e manda alguém colar no seu melhor jogador, se ele estiver decidindo.", "minutos": [28, 55, 68], "notaMinima": 0.35, "chance": 0.7 }
+}

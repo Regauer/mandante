@@ -217,14 +217,14 @@ export function MercadoTela({ jogo, abrirJogador, atualizar, aba }: PropsTela & 
           </div>
           <div className="bloco">
             <h2>Propostas pelos seus jogadores</h2>
-            <p className="mudo" style={{ marginTop: 0 }}>Responda em Notícias, aba Negócios e ofertas, ou na ficha do jogador.</p>
+            <p className="mudo" style={{ marginTop: 0 }}>Responda em Notificações, seção Negócios, ou na ficha do jogador.</p>
             {propostas.length === 0 ? <p className="mudo">Nenhuma proposta aberta. Marque jogadores como "à venda" na ficha para atrair compradores.</p> : (
               <table><tbody>{propostas.map((p) => {
                 const j = jogo.estado.jogadores[p.jogadorId];
                 return j ? (
                   <tr key={p.id} className="clicavel" onClick={() => abrirJogador(j)}>
                     <td><span className="pos-tag">{j.posicao}</span> {j.nome}</td><td><NomeClube clube={jogo.clube(p.clubeId)} tamanho={16} curto /></td>
-                    <td className="n">{dinheiro(p.valor)}</td><td className="n mudo">até {formatarDataCurta(p.expira)}</td>
+                    <td className="n">{p.emprestimo ? 'Empréstimo' : dinheiro(p.valor)}</td><td className="n mudo">até {formatarDataCurta(p.expira)}</td>
                   </tr>
                 ) : null;
               })}</tbody></table>

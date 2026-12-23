@@ -1,21 +1,35 @@
-import { useEffect, useState } from 'react';
-import { conselhos, destinoMensagem } from '../aplicacao/conselhos';
+/** Central de notificações: ocupa a tela toda, com as seções do lado, a lista no meio e o recado aberto à direita. */
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { conselhos, pedeResposta, secaoDaMensagem, chamaAtencao, type Conselho, type SecaoCaixa } from '../aplicacao/conselhos';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
 import type { Mensagem, TipoMensagem } from '../nucleo/entidades/tipos';
-import { formatarData, formatarDataCurta } from '../nucleo/tempo/datas';
-import { Segmentado } from './componentes';
+import { formatarData, formatarDataCurta, partes } from '../nucleo/tempo/datas';
 import { FotoJogador } from './foto';
+import { Icone } from './icones';
+import { MesaEmprestimo } from './mesa-emprestimo';
+import { Jornal } from './noticias';
 import { Rosto } from './rosto';
+import { toque } from './sons';
 import type { PropsTela } from './telas';
 
 const NOME_TIPO: Record<TipoMensagem, string> = { diretoria: 'Diretoria', comissao: 'Comissão técnica', jogador: 'Jogadores', imprensa: 'Imprensa', sistema: 'Clube' };
-const pendente = (m: Mensagem) => !!m.acao && !m.resolvida;
+type Aba = 'entrada' | SecaoCaixa;
+const ABAS: { id: Aba; rotulo: string; icone: string; vazio: string }[] = [
+  { id: 'entrada', rotulo: 'Entrada', icone: 'caixa', vazio: 'Nenhum recado por enquanto. Avance os dias e eles chegam aqui.' },
+  { id: 'clube', rotulo: 'Clube', icone: 'diretoria', vazio: 'A diretoria não mandou nada neste mês.' },
+  { id: 'elenco', rotulo: 'Elenco', icone: 'elenco', vazio: 'Nenhum recado de jogador ou da comissão neste mês.' },
+  { id: 'negocios', rotulo: 'Negócios', icone: 'negociacoes', vazio: 'Nenhuma oferta por enquanto. Quando um clube quiser alguém do seu time, a proposta chega aqui.' },
+  { id: 'conselhos', rotulo: 'Conselhos', icone: 'treino', vazio: 'Tudo em ordem. Os auxiliares avisam quando tiverem uma sugestão.' },
+  { id: 'jornal', rotulo: 'Jornal', icone: 'noticias', vazio: '' },
+];
+/** Recado lido e resolvido há mais tempo que isto só aparece quando se pede. */
+const DIAS_NA_LISTA = 30;
 
 export function RostoRemetente({ jogo, m, tamanho = 40 }: { jogo: Jogo; m: Mensagem; tamanho?: number }) {
   const r = m.remetente;
   if (r?.jogadorId && jogo.estado.jogadores[r.jogadorId]) return <FotoJogador jogo={jogo} j={jogo.estado.jogadores[r.jogadorId]} tamanho={tamanho} />;
   const clube = r?.clubeId ? jogo.estado.clubes[r.clubeId] : null;
-  return <Rosto semente={r?.semente ?? m.tipo} idade={r?.idade ?? 45} feminino={r?.feminino} roupa={clube?.cores[0] ?? '#3a4a6b'} formal={m.tipo === 'diretoria'} tamanho={tamanho} />;
+  return <Rosto semente={r?.semente ?? m.tipo} idade={r?.idade ?? 45} feminino={r?.feminino} roupa={clube?.cores[0] ?? '#3a4a6b'} zoeira={clube ? (clube.reputacao < 60 ? 45 : 18) : 26} formal={m.tipo === 'diretoria'} tamanho={tamanho} />;
 }
 
 /** Botões de escolha de um acontecimento. Mostra o que aconteceu depois da resposta. */
@@ -24,132 +38,95 @@ export function EscolhasEvento({ jogo, m, aoResponder }: { jogo: Jogo; m: Mensag
   return <div className="escolhas">{jogo.vivencia.opcoes(m.acao.eventoId, m.acao.jogadorId).map((o, i) => <button key={o.rotulo} onClick={() => { jogo.vivencia.responder(m.id, i); aoResponder(); }}><strong>{o.rotulo}</strong>{o.arriscado && <small>Pode dar muito certo ou não</small>}</button>)}</div>;
 }
 
-/** Lista de mensagens com a carta aberta ao lado. */
-export function Correio({ jogo, atualizar, abrirJogador, irPara, msgs, vazio }: PropsTela & { msgs: Mensagem[]; vazio: string }) {
-  const [abertaId, setAberta] = useState<string | null>(msgs[0]?.id ?? null);
-  const aberta = msgs.find((m) => m.id === abertaId) ?? msgs[0] ?? null;
-  const [retorno, setRetorno] = useState<{ ok: boolean; motivo: string } | null>(null);
-  const [contra, setContra] = useState(0);
-  useEffect(() => { if (aberta && !aberta.lida) { aberta.lida = true; atualizar(); } }, [aberta, atualizar]);
-  const agir = (r: { ok: boolean; motivo: string }) => { setRetorno(r); atualizar(); };
-  const proposta = aberta?.acao?.tipo === 'propostaRecebida' && !aberta.resolvida ? jogo.mercado.propostaPorId(aberta.acao.propostaId) : null;
-  const jogadorProposta = proposta ? jogo.estado.jogadores[proposta.jogadorId] : null;
-  if (!msgs.length) return <p className="vazio">{vazio}</p>;
+interface Item { id: string; titulo: string; de: string; quando: string; m: Mensagem; nova: boolean; grupo: string; conselho?: Conselho }
+
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+export function grupoDoDia(dia: number, hoje: number): string {
+  const d = hoje - dia; if (d <= 0) return 'Hoje'; if (d <= 7) return 'Últimos sete dias'; if (d <= DIAS_NA_LISTA) return 'Este mês';
+  const p = partes(dia); return `${MESES[p.mes - 1]} de ${p.ano}`;
+}
+
+export function CentralTela({ jornal, recado, aoSair, ...props }: PropsTela & { jornal: boolean; recado: string | null; aoSair: () => void }) {
+  const { jogo, atualizar } = props, hoje = jogo.estado.dia, todas = [...jogo.estado.caixa].reverse(), alvo = recado ? todas.find((m) => m.id === recado) : undefined;
+  const [aba, setAba] = useState<Aba>(jornal ? 'jornal' : alvo && secaoDaMensagem(alvo) === 'conselhos' ? 'conselhos' : 'entrada');
+  const [escolhido, setEscolhido] = useState<string | null>(recado), [antigas, setAntigas] = useState(false), lista = useRef<HTMLDivElement>(null);
+  const mudar = (a: Aba) => { setAba(a); setEscolhido(null); setAntigas(false); };
+  const daAba = (m: Mensagem, a: Aba) => { const s = secaoDaMensagem(m); return a === 'entrada' ? s !== 'conselhos' && s !== 'jornal' : s === a; };
+  const novos = (a: Aba) => todas.filter((m) => daAba(m, a) && (a === 'conselhos' ? !m.lida && hoje - m.dia <= DIAS_NA_LISTA : chamaAtencao(m, hoje))).length;
+
+  const item = (m: Mensagem): Item => ({ id: m.id, titulo: m.titulo, de: m.remetente?.nome ?? NOME_TIPO[m.tipo], quando: formatarDataCurta(m.dia), m, nova: !m.lida, grupo: pedeResposta(m) ? 'Para resolver' : grupoDoDia(m.dia, hoje) });
+  const msgs = todas.filter((m) => daAba(m, aba)), recentes = msgs.filter((m) => pedeResposta(m) || !m.lida || m.id === escolhido || hoje - m.dia <= DIAS_NA_LISTA), escondidas = antigas ? 0 : msgs.length - recentes.length;
+  const sugestoes: Item[] = aba === 'conselhos' ? conselhos(jogo).map((c) => ({ id: `c-${c.id}`, titulo: c.titulo, de: c.de.nome, quando: '', nova: false, grupo: 'Sugestões de hoje', conselho: c, m: { id: c.id, dia: hoje, tipo: 'comissao', titulo: c.titulo, texto: c.texto, lida: true, importante: false, remetente: c.de } })) : [];
+  const itens = [...sugestoes, ...(antigas ? msgs : recentes).map(item).sort((a, b) => Number(b.grupo === 'Para resolver') - Number(a.grupo === 'Para resolver'))];
+  const aberto = itens.find((i) => i.id === escolhido) ?? itens[0] ?? null, pedidos = aba === 'clube' ? jogo.diretoria.abertos() : [];
+  const porLer = msgs.filter((m) => !m.lida), info = ABAS.find((a) => a.id === aba)!, proxima = todas.find((m) => pedeResposta(m) && m.id !== aberto?.id);
+
+  useEffect(() => { if (aberto && !aberto.m.lida && !aberto.conselho) { aberto.m.lida = true; atualizar(); } }, [aberto, atualizar]);
+  useEffect(() => { if (aba !== 'jornal') return; const l = jogo.estado.caixa.filter((m) => !m.lida && secaoDaMensagem(m) === 'jornal'); if (l.length) { l.forEach((m) => { m.lida = true; }); atualizar(); } }, [aba, jogo, atualizar]);
+  /** Setas para cima e para baixo andam pela lista. */
+  const setas = (e: React.KeyboardEvent) => {
+    const passo = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, b = [...(lista.current?.querySelectorAll<HTMLButtonElement>('.cx-item') ?? [])], k = b.indexOf(document.activeElement as HTMLButtonElement);
+    if (!passo || !b.length) return; e.preventDefault(); const alvo = b[Math.min(b.length - 1, Math.max(0, k + passo))]; alvo.focus(); alvo.click();
+  };
+
+  let grupo = '';
   return (
-    <div className="caixa">
-      <div className="caixa-lista" role="list">
-        {msgs.map((m) => (
-          <button key={m.id} role="listitem" className={`caixa-item ${pendente(m) ? 'pendente' : ''} ${m.id === aberta?.id ? 'ativa' : ''} ${m.lida ? '' : 'nova'}`} onClick={() => { setAberta(m.id); setRetorno(null); setContra(0); }}>
-            <RostoRemetente jogo={jogo} m={m} tamanho={36} />
-            <span className="caixa-texto">
-              <span className="caixa-titulo">{m.titulo}</span>
-              <span className="mudo">{m.remetente?.nome ?? NOME_TIPO[m.tipo]} · {formatarDataCurta(m.dia)}{m.acao && !m.resolvida ? ' · aguarda resposta' : ''}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      {aberta ? (
-        <article className="bloco caixa-aberta" key={aberta.id}>
-          <header className="carta-cab">
-            <RostoRemetente jogo={jogo} m={aberta} tamanho={64} />
-            <div>
-              <div className="carta-de">{aberta.remetente?.nome ?? NOME_TIPO[aberta.tipo]}</div>
-              <div className="mudo">{aberta.remetente?.cargo ?? NOME_TIPO[aberta.tipo]}</div>
-              <div className="mudo" style={{ fontSize: 14 }}>{formatarData(aberta.dia)}</div>
-            </div>
-          </header>
-          <h2>{aberta.titulo}</h2>
-          <p className="texto-msg">{aberta.texto}</p>
-          {aberta.remetente?.jogadorId && jogo.estado.jogadores[aberta.remetente.jogadorId] && (
-            <button className="btn" onClick={() => abrirJogador(jogo.estado.jogadores[aberta.remetente!.jogadorId!])}>Ver ficha do jogador</button>
-          )}
-          {proposta && jogadorProposta && (
-            <div className="acoes-carta">
-              <button className="btn primario" onClick={() => agir(jogo.mercado.aceitarProposta(proposta.id))}>Aceitar {dinheiro(proposta.valor)}</button>
-              <button className="btn" onClick={() => agir(jogo.mercado.recusarProposta(proposta.id))}>Recusar</button>
-              <span className="contra">
-                <input type="number" step={100000} value={contra || Math.round(proposta.valor * 1.25 / 100000) * 100000} onChange={(e) => setContra(Number(e.target.value))} aria-label="Valor a pedir" />
-                <button className="btn" onClick={() => agir(jogo.mercado.contrapropor(proposta.id, contra || proposta.valor * 1.25))}>Pedir mais</button>
-              </span>
-              <button className="btn" onClick={() => abrirJogador(jogadorProposta)}>Ver {jogadorProposta.apelido}</button>
-            </div>
-          )}
-          {aberta.acao?.tipo === 'conviteSelecao' && !aberta.resolvida && <button className="btn primario" onClick={() => irPara?.('selecao')}>Ver convite</button>}
-          <EscolhasEvento jogo={jogo} m={aberta} aoResponder={atualizar} />
-          {aberta.resolvida && <p className="selo-resolvida">{aberta.resolvida}</p>}
-          {retorno && <p className={retorno.ok ? 'pos' : 'neg'}>{retorno.motivo}</p>}
-        </article>
-      ) : <p className="vazio">Escolha uma notificação.</p>}
+    <div className="central">
+      <aside className="cx-lado">
+        <button className="cx-sair" onClick={aoSair} title="Fechar (Esc)">‹ Voltar ao jogo</button>
+        <h1>Notificações</h1>
+        <nav aria-label="Seções das notificações">
+          {ABAS.map((a) => { const n = a.id === 'jornal' ? 0 : novos(a.id); return <button key={a.id} aria-current={aba === a.id ? 'page' : undefined} onClick={() => mudar(a.id)}><Icone nome={a.icone} /><span>{a.rotulo}</span>{n > 0 && <b className={`contador${a.id === 'entrada' ? '' : ' neutro'}`}>{n}</b>}</button>; })}
+        </nav>
+      </aside>
+      {aba === 'jornal' ? <div className="cx-jornal"><Jornal {...props} /></div> : <>
+        <section className="cx-lista" aria-label={info.rotulo} ref={lista} onKeyDown={setas}>
+          <header><h2>{info.rotulo}</h2>{porLer.length > 1 && <button className="link" onClick={() => { porLer.forEach((m) => { m.lida = true; }); atualizar(); }}>Marcar tudo como lido</button>}</header>
+          {pedidos.length > 0 && <div className="cx-pedidos"><h3>Pedidos da diretoria</h3>{pedidos.map((p) => <div key={p.id} className={p.obrigatorio ? 'exige' : ''}><strong>{p.titulo}</strong><span>{jogo.diretoria.progresso(p).texto}</span><small>{p.obrigatorio ? 'Obrigatório, até' : 'Até'} {formatarDataCurta(p.prazo)}</small></div>)}</div>}
+          {itens.map((i) => { const cab = i.grupo !== grupo ? (grupo = i.grupo) : null; return (
+            <div key={i.id}>
+              {cab && <h3 className={cab === 'Para resolver' ? 'resolver' : ''}>{cab}</h3>}
+              <button className={`cx-item${i.id === aberto?.id ? ' ativa' : ''}${i.nova ? ' nova' : ''}`} aria-current={i.id === aberto?.id ? 'true' : undefined} onClick={() => { if (i.id !== aberto?.id) toque('abrir'); setEscolhido(i.id); }}>
+                <RostoRemetente jogo={jogo} m={i.m} tamanho={42} /><span><strong>{i.titulo}</strong><small>{i.de}</small></span>{i.quando && <time>{i.quando}</time>}
+              </button>
+            </div>); })}
+          {!itens.length && <p className="cx-vazio">{info.vazio}</p>}
+          {escondidas > 0 && <button className="btn cx-antigas" onClick={() => setAntigas(true)}>Ver {escondidas === 1 ? 'uma mais antiga' : `${escondidas} mais antigas`}</button>}
+        </section>
+        {aberto ? <Carta key={aberto.id} {...props} item={aberto} seguinte={proxima ? <button className="btn" onClick={() => { if (!daAba(proxima, aba)) setAba('entrada'); setEscolhido(proxima.id); }}>Próxima para resolver</button> : null} /> : <section className="cx-carta" />}
+      </>}
     </div>
   );
 }
 
-/** O que os auxiliares e olheiros sugerem hoje e os relatórios que já mandaram. */
-function Conselhos({ jogo, irPara, abrirJogador }: PropsTela) {
-  const hoje = conselhos(jogo), relatorios = [...jogo.estado.caixa].reverse().filter((m) => destinoMensagem(m) === 'conselho').slice(0, 24);
+/** O recado aberto, com o que dá para fazer a respeito. */
+function Carta({ jogo, atualizar, abrirJogador, irPara, item: { m, conselho }, seguinte }: PropsTela & { item: Item; seguinte: ReactNode }) {
+  const [retorno, setRetorno] = useState<{ ok: boolean; motivo: string } | null>(null), [contra, setContra] = useState(0);
+  const agir = (r: { ok: boolean; motivo: string }) => { setRetorno(r); atualizar(); }, jogadorDe = (id?: string) => (id ? jogo.estado.jogadores[id] : undefined);
+  const proposta = m.acao?.tipo === 'propostaRecebida' && !m.resolvida ? jogo.mercado.propostaPorId(m.acao.propostaId) : null, alvo = jogadorDe(proposta?.jogadorId), pedidoId = m.acao?.tipo === 'pedidoDiretoria' ? m.acao.pedidoId : null, pedido = pedidoId ? jogo.diretoria.abertos().find((p) => p.id === pedidoId) : null;
+  const autor = jogadorDe(m.remetente?.jogadorId), citado = jogadorDe(conselho?.jogadorId);
   return (
-    <>
-      {hoje.length === 0 ? <p className="vazio">Tudo em ordem. Os auxiliares avisam quando tiverem uma sugestão.</p> : (
-        <div className="conselhos">{hoje.map((c) => (
-          <article key={c.id} className="conselho">
-            <header><RostoRemetente jogo={jogo} m={{ id: c.id, dia: 0, tipo: 'comissao', titulo: '', texto: '', lida: true, importante: false, remetente: c.de }} tamanho={52} /><span><strong>{c.de.nome}</strong><small>{c.de.cargo}</small></span></header>
-            <h3>{c.titulo}</h3><p>{c.texto}</p>
-            <footer><button className="btn primario" onClick={() => irPara?.(c.irPara)}>{c.botao}</button>{c.jogadorId && <button className="btn" onClick={() => abrirJogador(jogo.estado.jogadores[c.jogadorId!])}>Ver jogador</button>}</footer>
-          </article>
-        ))}</div>
-      )}
-      {relatorios.length > 0 && <><h2>Relatórios da comissão</h2><div className="relatorios">{relatorios.map((m) => (
-        <details key={m.id}><summary><RostoRemetente jogo={jogo} m={m} tamanho={34} /><span><strong>{m.titulo}</strong><small>{m.remetente?.nome}, {formatarData(m.dia)}</small></span></summary><p className="texto-msg">{m.texto}</p></details>
-      ))}</div></>}
-    </>
-  );
-}
-
-/** Dois lados de uma mesma tela, com o que há de novo em cada um. */
-export function Lados<T extends string>({ valor, aoMudar, opcoes }: { valor: T; aoMudar: (v: T) => void; opcoes: { v: T; rotulo: string; resumo: string; novos: number }[] }) {
-  return (
-    <div className="lados" role="tablist">
-      {opcoes.map((o) => <button key={o.v} role="tab" aria-selected={valor === o.v} onClick={() => aoMudar(o.v)}><strong>{o.rotulo}{o.novos > 0 && <b className="contador neutro">{o.novos}</b>}</strong><small>{o.resumo}</small></button>)}
-    </div>
-  );
-}
-
-/** Notificações: o que é importante ou pede decisão e, na outra aba, os conselhos. Negócios e notícias ficam em Notícias. */
-export function CaixaTela(props: PropsTela) {
-  const { jogo, atualizar } = props, todas = [...jogo.estado.caixa].reverse();
-  const importantes = todas.filter((m) => destinoMensagem(m) === 'importante'), aResponder = importantes.filter(pendente);
-  const conselhosNovos = todas.filter((m) => !m.lida && destinoMensagem(m) === 'conselho').length, novas = importantes.filter((m) => !m.lida || pendente(m)).length;
-  const [lado, setLado] = useState<'importantes' | 'conselhos'>(novas === 0 && conselhosNovos > 0 ? 'conselhos' : 'importantes');
-  const [filtro, setFiltro] = useState<'todas' | 'responder' | TipoMensagem>('todas');
-  const msgs = filtro === 'responder' ? aResponder : filtro === 'todas' ? [...aResponder, ...importantes.filter((m) => !pendente(m))] : importantes.filter((m) => m.tipo === filtro);
-  const pedidos = jogo.diretoria.abertos();
-  useEffect(() => {
-    if (lado !== 'conselhos') return;
-    const l = jogo.estado.caixa.filter((m) => !m.lida && destinoMensagem(m) === 'conselho');
-    if (l.length) { l.forEach((m) => { m.lida = true; }); atualizar(); }
-  }, [lado, jogo, atualizar]);
-  return (
-    <>
-      <div className="cabecalho"><div><h1>Notificações</h1></div></div>
-      <Lados valor={lado} aoMudar={setLado} opcoes={[{ v: 'importantes', rotulo: 'Importantes', resumo: 'O que pede atenção ou decisão', novos: novas }, { v: 'conselhos', rotulo: 'Conselhos', resumo: 'Sugestões de auxiliares e olheiros', novos: conselhosNovos }]} />
-      {lado === 'conselhos' ? <Conselhos {...props} /> : <>
-      <div className="filtros-linha"><Segmentado opcoes={[{ v: 'todas', rotulo: 'Todas' }, { v: 'responder', rotulo: `Responder${aResponder.length ? ` (${aResponder.length})` : ''}` }, { v: 'diretoria', rotulo: 'Diretoria' }, { v: 'comissao', rotulo: 'Comissão' }, { v: 'jogador', rotulo: 'Jogadores' }]} valor={filtro} aoMudar={setFiltro} /></div>
-      {pedidos.length > 0 && (
-        <div className="pedidos">
-          {pedidos.map((p) => {
-            const pr = jogo.diretoria.progresso(p);
-            return (
-              <div key={p.id} className={`pedido ${p.obrigatorio ? 'exige' : ''}`}>
-                <span className="pedido-tag">{p.obrigatorio ? 'Exigência' : 'Pedido'}</span>
-                <strong>{p.titulo}</strong>
-                <span className="mudo">{pr.texto} · até {formatarDataCurta(p.prazo)}</span>
-              </div>
-            );
-          })}
+    <article className="cx-carta">
+      <header><RostoRemetente jogo={jogo} m={m} tamanho={64} /><div><strong>{m.remetente?.nome ?? NOME_TIPO[m.tipo]}</strong><span>{m.remetente?.cargo ?? NOME_TIPO[m.tipo]}</span></div><time>{conselho ? 'Hoje' : formatarData(m.dia)}</time></header>
+      <h2>{m.titulo}</h2>
+      <p className="texto-msg">{m.texto}</p>
+      {pedido && <p className="cx-andamento"><strong>Andamento</strong>{jogo.diretoria.progresso(pedido).texto}</p>}
+      {proposta?.emprestimo && alvo && <MesaEmprestimo key={proposta.id} jogo={jogo} p={proposta} aoMudar={(r) => { if (r.motivo) agir(r); else atualizar(); }} />}
+      {proposta && !proposta.emprestimo && alvo && (
+        <div className="cx-proposta">
+          <div className="linha-acoes"><button className="btn primario" onClick={() => agir(jogo.mercado.aceitarProposta(proposta.id))}>{proposta.emprestimo ? 'Emprestar' : `Aceitar ${dinheiro(proposta.valor)}`}</button><button className="btn" onClick={() => agir(jogo.mercado.recusarProposta(proposta.id))}>Recusar</button></div>
+          {!proposta.emprestimo && <label>Pedir outro valor<span><input type="number" step={100000} value={contra || Math.round(proposta.valor * 1.25 / 100000) * 100000} onChange={(e) => setContra(Number(e.target.value))} /><button className="btn" onClick={() => agir(jogo.mercado.contrapropor(proposta.id, contra || proposta.valor * 1.25))}>Pedir {dinheiro(contra || Math.round(proposta.valor * 1.25 / 100000) * 100000)}</button></span></label>}
         </div>
       )}
-      <Correio key={filtro} {...props} msgs={msgs} vazio="Nada pendente por aqui." />
-      </>}
-    </>
+      <EscolhasEvento jogo={jogo} m={m} aoResponder={atualizar} />
+      {m.resolvida && <p className="desfecho">{m.resolvida}</p>}
+      {retorno && <p className={retorno.ok ? 'pos' : 'neg'} role="status">{retorno.motivo}</p>}
+      <footer>
+        {conselho && <button className="btn primario" onClick={() => irPara?.(conselho.irPara)}>{conselho.botao}</button>}
+        {m.acao?.tipo === 'conviteSelecao' && !m.resolvida && <button className="btn primario" onClick={() => irPara?.('selecao')}>Ver convite</button>}
+        {(alvo ?? citado ?? autor) && <button className="btn" onClick={() => abrirJogador((alvo ?? citado ?? autor)!)}>Ver ficha de {(alvo ?? citado ?? autor)!.apelido}</button>}
+        {(m.resolvida || retorno?.ok) && seguinte}
+      </footer>
+    </article>
   );
 }

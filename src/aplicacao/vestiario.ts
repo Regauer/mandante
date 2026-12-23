@@ -1,0 +1,30 @@
+/** Vestiário: quem está infeliz conversa, depois pede para sair e, em último caso, passa a ouvir propostas. Sempre com tempo para você reagir. */
+import regras from '../../dados/vestiario.json';
+import { clamp } from '../nucleo/aleatoriedade/rng';
+import type { Jogador } from '../nucleo/entidades/tipos';
+import type { Jogo } from './jogo';
+
+export class Vestiario {
+  constructor(private jogo: Jogo) {}
+  private get e() { return this.jogo.estado; }
+
+  mensal() {
+    const meu = this.jogo.clubeDoGestor(), hoje = this.e.dia; if (!meu || this.e.modo.simplificado) return;
+    const elenco = this.jogo.elenco(meu.id).filter((j) => !j.emprestimo), jogos = Math.max(0, ...elenco.map((j) => j.temporada.jogos));
+    for (const j of elenco) {
+      if (j.insatisfeito && j.moral >= regras.moralCurada) delete j.insatisfeito;
+      // só quem é importante estranha o banco, e lesão não conta
+      if (jogos >= regras.minimoJogos && j.lesaoDias <= 0 && this.jogo.mercado.importancia(j) >= 1 && this.jogo.idade(j) >= 21 && j.temporada.jogos < jogos * regras.poucosMinutos) j.moral = clamp(j.moral - regras.quedaPorBanco, 0, 100);
+    }
+    const st = (this.e.vestiario ??= { ultima: -999, temporada: this.e.temporada, n: 0 }); if (st.temporada !== this.e.temporada) { st.temporada = this.e.temporada; st.n = 0; }
+    if (hoje - st.ultima < regras.respiro || st.n >= regras.maxPorTemporada) return;
+    const j = elenco.filter((x) => x.moral < regras.moralBaixa && this.jogo.mercado.importancia(x) >= 0 && hoje - (x.insatisfeito?.dia ?? -999) >= regras.entrePassos && (x.insatisfeito?.passo ?? 0) < 3 && !this.jogo.pre.de(x.id)).sort((a, b) => (b.insatisfeito?.passo ?? 0) - (a.insatisfeito?.passo ?? 0) || a.moral - b.moral)[0];
+    if (!j) return; st.ultima = hoje; st.n++; const passo = (j.insatisfeito?.passo ?? 0) + 1; j.insatisfeito = { passo, dia: hoje };
+    if (passo === 3) { this.ouvirPropostas(j); this.jogo.mensagem('jogador', `${j.apelido} não vê mais volta`, `${j.nome} esperou, conversou e decidiu: quer jogar em outro clube. O nome dele foi para a lista de saída, mas quem escolhe a proposta e o preço é você.`, true, j.id); return; }
+    const motivo = (j.promessa && j.temporada.jogos < jogos * 0.5 && passo > 1 ? regras.motivos.promessa : jogos >= regras.minimoJogos && j.temporada.jogos < jogos * 0.5 ? regras.motivos.banco : regras.motivos.geral).replace('{n}', `${j.temporada.jogos}`).replace('{t}', `${jogos}`);
+    this.jogo.vivencia.conversar(`insatisfeito-${passo}`, j, motivo);
+  }
+  ouvirPropostas(j: Jogador) { if (!this.jogo.mercado.aVenda(j.id)) this.jogo.mercado.alternarAVenda(j.id); }
+  aumentar(j: Jogador) { if (j.contrato) j.contrato.salario = Math.round((j.contrato.salario * (1 + regras.aumento)) / 500) * 500; }
+}
+export const CONVERSAS = regras.conversas;

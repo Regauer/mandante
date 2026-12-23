@@ -9,6 +9,18 @@
   "revenda": { "opcoes": [0, 0.1, 0.2, 0.3], "pesoJovem": 0.9, "pesoMeio": 0.55, "pesoVelho": 0.2 },
   "bonus": { "peso": 0.5, "jogos": 15, "gols": 8 },
   "troca": { "precisa": 0.92, "sobra": 0.55 },
-  "emprestimo": { "aceita": 0.8, "maxElencoEmprestados": 6, "opcaoMult": 1.15 },
+  "emprestimo": {
+    "aceita": 0.8,
+    "maxElencoEmprestados": 6,
+    "opcaoMult": 1.15,
+    "rodadas": { "baixo": 2, "medio": 3, "alto": 4 },
+    "folgaSalario": { "baixo": 0.1, "medio": 0.25, "alto": 0.45 },
+    "taxaMaxima": { "baixo": 0.005, "medio": 0.02, "alto": 0.05 },
+    "abuso": 1.7,
+    "opcaoAgrada": 0.03,
+    "minutosCusta": 0.12,
+    "tentativas": 4,
+    "esfria": 10
+  },
   "ultimoDia": 0.92
 }

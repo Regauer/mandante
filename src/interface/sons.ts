@@ -72,3 +72,19 @@ export function tocar(grupo: string, o: { volume?: number; atraso?: number; part
   };
 }
 
+
+/**
+ * Toques curtos e graves para quem mexe na tela, feitos na hora: bola tocando a grama ao pegar e soltar um jogador, prancheta ao aplicar.
+ * Ficam bem abaixo do volume geral, para não brigar com a música de quem joga ouvindo alguma coisa.
+ */
+const TOQUES = { pegar: [{ de: 150, para: 95, dura: 0.05, forca: 0.1, sopro: 0 }], soltar: [{ de: 120, para: 58, dura: 0.09, forca: 0.2, sopro: 0.05 }], aplicar: [{ de: 190, para: 150, dura: 0.06, forca: 0.12, sopro: 0.02 }, { de: 250, para: 205, dura: 0.08, forca: 0.12, sopro: 0.02 }], abrir: [{ de: 90, para: 80, dura: 0.05, forca: 0.02, sopro: 0.045 }] };
+let ruido: AudioBuffer | null = null;
+export function toque(tipo: keyof typeof TOQUES) {
+  const p = prefs(); if (!p.sonsMenu || p.volume === 0) return; const c = abrir(); if (!c) return;
+  if (!ruido) { ruido = c.createBuffer(1, Math.round(c.sampleRate * 0.12), c.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (proximo() % 2000) / 1000 - 1; }
+  TOQUES[tipo].forEach((n, i) => {
+    const t = c.currentTime + i * 0.085, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(n.de, t); o.frequency.exponentialRampToValueAtTime(n.para, t + n.dura);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(n.forca, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + n.dura + 0.05); o.connect(g).connect(saida!); o.start(t); o.stop(t + n.dura + 0.07);
+    if (n.sopro) { const s = c.createBufferSource(), f = c.createBiquadFilter(), h = c.createGain(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.7; h.gain.setValueAtTime(n.sopro, t); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); s.connect(f).connect(h).connect(saida!); s.start(t); s.stop(t + 0.11); }
+  });
+}
