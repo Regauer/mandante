@@ -300,7 +300,7 @@ export class Mercado {
     this.e.transferencias = [reg, ...(this.e.transferencias ?? [])].slice(0, 250);
     this.jogo.conquistas.aposTransferencia(reg);
     if (de) this.jogo.negocios.aplicarRevenda(j, de, valor);
-    delete j.multa; delete j.promessa; delete j.bonusPendente;
+    delete j.multa; delete j.promessa; delete j.bonusPendente; delete j.aprendizado; delete j.numero;
     j.clubeId = para.id; this.jogo.invalidarElencos();
     j.desdeClube = this.e.temporada; if (j.clubesNaCarreira) j.clubesNaCarreira++;
     j.contrato = contrato;

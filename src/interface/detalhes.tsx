@@ -12,6 +12,7 @@ import { NegociacaoJogador } from './propostas';
 import { Icone } from './icones';
 import { FotoJogador } from './foto';
 import { SeletorPlano } from './plano';
+import { TreinoJogador } from './treino';
 
 const N: Record<string, string> = {
   passe: 'Passe', finalizacao: 'Finalização', drible: 'Drible', primeiroToque: 'Primeiro toque', cruzamento: 'Cruzamento', cabeceio: 'Cabeceio',
@@ -65,7 +66,7 @@ function LinhaAtributo({ nome, v }: { nome: string; v: number }) {
   );
 }
 
-type AbaFicha = 'atributos' | 'mentalidade' | 'perfil' | 'contrato' | 'carreira';
+type AbaFicha = 'treino' | 'atributos' | 'mentalidade' | 'perfil' | 'contrato' | 'carreira';
 
 export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: Jogo; jogador: Jogador; aoFechar: () => void; aoMudar: () => void }) {
   const [aba, setAba] = useState<AbaFicha>('atributos');
@@ -76,7 +77,7 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
   const categorias = categoriasDa(j.posicao).map((c) => ({ c, nota: notaCategoria(c, ler) }));
   const melhoresPos = POSICOES.filter((p) => familiaridade(j, p) >= 50).map((p) => ({ p, o: jogo.overallVisto(j, p) })).sort((a, b) => b.o - a.o);
   const aproximado = !jogo.conheceBem(j);
-  const ABAS: [AbaFicha, string][] = [['atributos', 'Atributos'], ['mentalidade', 'Mentalidade'], ['perfil', 'Estilo'], ['contrato', meu ? 'Contrato e negociação' : 'Contrato'], ['carreira', 'Carreira']];
+  const ABAS: [AbaFicha, string][] = [['atributos', 'Atributos'], ['mentalidade', 'Mentalidade'], ['perfil', 'Estilo'], ...(meu && j.clubeId === meu.id && jogo.estado.jogadores[j.id] ? [['treino', 'Treino'] as [AbaFicha, string]] : []), ['contrato', meu ? 'Contrato e negociação' : 'Contrato'], ['carreira', 'Carreira']];
 
   return (
     <aside className="gaveta ficha" aria-label={`Ficha de ${j.nome}`}>
@@ -134,6 +135,8 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
           <div className="posicoes-geral">{melhoresPos.map((x) => <span key={x.p} className="pos-geral"><b>{x.p}</b><Nota v={x.o} /></span>)}</div>
         </>
       )}
+
+      {aba === 'treino' && <TreinoJogador jogo={jogo} j={j} aoMudar={aoMudar} />}
 
       {aba === 'mentalidade' && (
         <section className="cartao-categoria largo">

@@ -2,6 +2,9 @@
  * Camada de aplicação: casos de uso da carreira (novo jogo, continuar, jogar, mercado, salvar).
  * Coordena o núcleo; não calcula futebol e não conhece a interface.
  */
+import { atualizarDoPacote } from './atualizar-pacote';
+import { Treino } from './treino';
+import { vagasDaTatica } from '../nucleo/tatica/formacoes';
 import { efeitoPrelecao, opcoesPrelecao, type Prelecao } from '../nucleo/motor-partidas/falas';
 import { estiloDe } from './comeco';
 import { clamp, criarRng, derivarSemente, type Rng, hashString } from '../nucleo/aleatoriedade/rng';
@@ -80,6 +83,7 @@ export class Jogo {
   readonly vivencia = new Vivencia(this);
   readonly vidaDoClube = new VidaDoClube(this);
   readonly seletiva = new Seletiva(this);
+  readonly treino = new Treino(this);
   readonly selecoes = new Selecoes(this);
   readonly metas = new Metas(this);
   readonly olheiros = new Olheiros(this);
@@ -100,7 +104,7 @@ export class Jogo {
     const erros = validarPacote(pacote);
     if (erros.length) throw new Error(`Pacote de universo inválido:\n${erros.join('\n')}`);
     const estado: EstadoJogo = {
-      versao: 1, modo: { ...modo }, semente, rng: semente, dia: diaDe(TEMPORADA_INICIAL, 1, 10), temporada: TEMPORADA_INICIAL, pais: pacote.pais,
+      versao: 1, revisaoPacote: pacote.revisao, modo: { ...modo }, semente, rng: semente, dia: diaDe(TEMPORADA_INICIAL, 1, 10), temporada: TEMPORADA_INICIAL, pais: pacote.pais,
       clubes: {}, jogadores: {}, competicoes: {}, partidas: [],
       gestor: { nome: nomeGestor, clubeId: null, reputacao: 35, confianca: 60, objetivo: null, historico: [], titulos: [], demissoes: 0, ofertas: [] },
       caixa: [], historico: [], proximoId: 0,
@@ -108,7 +112,7 @@ export class Jogo {
       aposentados: [],
     };
     const jogo = new Jogo(estado, pacote);
-    jogo.gerarUniverso();
+    jogo.gerarUniverso(); atualizarDoPacote(estado, pacote);
     return jogo;
   }
 
@@ -740,6 +744,7 @@ export class Jogo {
     this.vivencia.diario();
     this.vidaDoClube.diario();
     this.seletiva.diario();
+    this.treino.diario();
     if (e.gestor.clubeId && !e.gestor.metas) this.metas.definir();
     else if (e.dia % 7 === 0) this.metas.verificar();
     this.olheiros.diario();
@@ -1280,6 +1285,7 @@ export class Jogo {
   }
 
   private aplicarResultado(p: Partida, r: ResultadoPartida, m: TimeEntrada, v: TimeEntrada, detalhada: boolean) {
+    const meuTime = [m, v].find((t) => t.clubeId === this.estado.gestor.clubeId); if (meuTime) { const vagas = vagasDaTatica(meuTime.tatica); this.treino.aposJogo(new Map(meuTime.titulares.map((t) => [t.jogador.id, vagas[t.vaga]?.pos ?? t.jogador.posicao]))); }
     const e = this.estado;
     p.jogada = true;
     p.placar = r.placar;
@@ -1831,7 +1837,7 @@ export class Jogo {
     if (estado.versao !== 1) throw new Error(`Versão de save não suportada: ${estado.versao}`);
     if (!estado.modo) estado.modo = { ...modoPadrao };
     for (const [k, v] of Object.entries(MODO_EXTRAS_PADRAO)) if ((estado.modo as unknown as Record<string, unknown>)[k] === undefined) (estado.modo as unknown as Record<string, unknown>)[k] = v;
-    Jogo.atualizarFotos(estado, pacote);
+    atualizarDoPacote(estado, pacote);
     Jogo.arrumarMandos(estado);
     return new Jogo(estado, pacote);
   }
@@ -1849,17 +1855,6 @@ export class Jogo {
       const nova = gerarConfrontos(comp.clubes, comp.turnos, criarRng(derivarSemente(estado.semente, 'mandos', estado.temporada, id)));
       if (nova.flat().length !== ps.length) continue;
       nova.forEach((rod, i) => { const vagas = ps.filter((p) => p.rodada === i + 1); if (vagas.length === rod.length) rod.forEach(([m, v], k) => { vagas[k].mandanteId = m; vagas[k].visitanteId = v; }); });
-    }
-  }
-
-  /** Saves antigos: traz as fotos mais novas do pacote (o id do jogador é sorteado, então liga pelo nome completo). */
-  private static atualizarFotos(estado: EstadoJogo, pacote: PacoteUniverso) {
-    const fotos = new Map<string, string>();
-    for (const c of pacote.clubesReais ?? []) for (const r of c.jogadores ?? []) if (r.foto) fotos.set(`${r.nome}|${r.nacionalidade ?? pacote.nacionalidade}`, r.foto);
-    if (fotos.size === 0) return;
-    for (const j of Object.values(estado.jogadores)) {
-      const f = fotos.get(`${j.nome}|${j.nacionalidade}`);
-      if (f) j.foto = f;
     }
   }
 

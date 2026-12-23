@@ -10,6 +10,7 @@ export interface Preferencias {
   momentos: 'todos' | 'titulos' | 'nenhum';
   /** Recados novos aparecem no canto da tela. */
   avisos: boolean;
+  versao?: number;
   vel: number; modo: 'momentos' | 'corrido'; camera: 'campo' | 'perto';
   // avançadas
   animacoes: boolean; entrada: boolean; replay: boolean; cursor: boolean; confirmarSaida: boolean;
@@ -17,7 +18,7 @@ export interface Preferencias {
   chances: 'grandes' | 'normal' | 'todas';
 }
 export const PADRAO: Preferencias = {
-  salvarAuto: 'partida', texto: 'normal', som: true, sonsMenu: true, momentos: 'todos', avisos: true, volume: 70, vel: 1, modo: 'momentos', camera: 'campo',
+  salvarAuto: 'partida', texto: 'normal', som: true, sonsMenu: true, momentos: 'todos', avisos: true, volume: 70, vel: 1, modo: 'corrido', camera: 'campo',
   animacoes: true, entrada: true, replay: true, cursor: true, confirmarSaida: false, nomes: 'bola', rastro: true, pecas: 'medias', chances: 'normal',
 };
 const CHAVE = 'mandante-config', ANTIGA = 'mandante-partida';
@@ -25,7 +26,9 @@ const CHAVE = 'mandante-config', ANTIGA = 'mandante-partida';
 function ler(): Preferencias {
   try {
     const p = { ...PADRAO, ...JSON.parse(localStorage.getItem(ANTIGA) ?? '{}'), ...JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } as Preferencias;
-    return { ...p, vel: Math.min(3, Math.max(1, Math.round(p.vel) || 1)), camera: p.camera === 'perto' ? 'perto' : 'campo' };
+    // a partir da versão 2 das preferências o jogo corrido é o padrão; quem escolher outro modo depois disso fica com a escolha
+    if ((p.versao ?? 1) < 2) { p.modo = 'corrido'; p.versao = 2; }
+    return { ...p, vel: p.vel >= 3 ? 4 : p.vel === 2 ? 2 : 1, camera: p.camera === 'perto' ? 'perto' : 'campo' };
   } catch { return PADRAO; }
 }
 let atual = ler();

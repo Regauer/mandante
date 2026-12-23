@@ -121,6 +121,9 @@ export type { Grito } from './falas';
 /** Escolhas do gestor num pênalti a favor: canto e tipo de batida. */
 export interface EscolhaPenalti { canto: 'esq' | 'meio' | 'dir'; batida: 'colocada' | 'forte' }
 
+/** Faixa do campo em que a jogada é aberta para os lados. */
+const bxDeCriacao = (x: number) => x >= 4 && x <= 9;
+
 export class Motor {
   private rng: Rng;
   private times: [Time, Time];
@@ -409,7 +412,7 @@ export class Motor {
     if (contra && this.bx >= 8) this.times[this.posse].estat.roubadasNoAtaque!++;
     if (contra && this.bx >= 3 && this.bx <= 7) {
       const exposto = perdeu.tatica.mentalidade === 'ofensiva' || perdeu.tatica.pressao === 'alta' || perdeu.tatica.linha === 'alta';
-      this.transicao = exposto ? 3 : 1;
+      this.transicao = (exposto ? 3 : 1) + (this.times[this.posse].tatica.estilo === 'contra' ? P.tatica.arrancada.lances : 0);
     } else this.transicao = 0;
   }
 
@@ -462,6 +465,9 @@ export class Motor {
     if (r === 'rapido') { w.longo *= 1.25; w.conduzir *= 1.1; }
     if (r === 'lento') { w.curto *= 1.25; w.longo *= 0.85; }
     if (this.transicao > 0) { w.longo *= 1.6; w.conduzir *= 1.3; }
+    const e = atk.tatica.estilo, T = P.tatica;
+    if (e && e !== 'equilibrado') for (const [k, v] of Object.entries(T.acoes[e])) w[k as Acao] *= v;
+    if (e === 'contra' && this.transicao > 0) { w.longo *= T.arrancada.longo; w.conduzir *= T.arrancada.conduzir; }
     if (c.vaga.pos === 'GOL') { w.driblar = 0; w.conduzir = 0; w.finalizar = 0; w.cruzar = 0; w.longo *= 1.6; }
     const acoes = Object.keys(w) as Acao[];
     return this.rng.weighted(acoes, (a) => w[a]);
@@ -490,6 +496,7 @@ export class Motor {
       const frente = (atk.tatica.mentalidade === 'ofensiva' ? 1.2 : 1) * (c.car.has('garcom') ? 1.4 : 1);
       dx = this.rng.weighted([-1, 0, 1, 2], (d) => (d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 4 : 2) * (d > 0 ? frente : 1));
       dy = this.rng.int(-2, 2);
+      if (atk.tatica.estilo === 'pontas' && bxDeCriacao(this.bx) && this.rng.chance(P.tatica.abrir)) dy = this.by >= 3.5 ? Math.abs(dy) : -Math.abs(dy);
     }
     const tx = clamp(this.bx + dx, 0, 11);
     const ty = clamp(this.by + dy, 0, 7);

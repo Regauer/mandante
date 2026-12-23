@@ -7,6 +7,10 @@ export interface JogadorReal extends DadosReais {
   anoNascimento: number;
   nivel: number;
   numero?: number;
+  /** Nome usado em versões anteriores do pacote. */
+  nomeAntigo?: string;
+  /** Entrou depois da primeira versão do elenco: carreiras no começo também recebem. */
+  completado?: boolean;
 }
 
 /** Clube de um pacote de dados reais. */
@@ -50,6 +54,8 @@ export interface RegraEstadual {
 
 /** Formato do pacote de universo (dados/universos/<id>/universo.json). */
 export interface PacoteUniverso {
+  /** Sobe quando GER, potencial ou idade são revistos: carreiras na primeira temporada recebem os números novos. */
+  revisao?: number;
   esquema: number;
   id: string;
   nome: string;

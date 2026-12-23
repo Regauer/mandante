@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Jogo } from '../../aplicacao/jogo';
 import type { PartidaViva } from '../../aplicacao/partida-viva';
-import type { EventoPartida } from '../../nucleo/entidades/tipos';
+import type { EventoPartida, Tatica } from '../../nucleo/entidades/tipos';
 import type { EscolhaPenalti, Grito } from '../../nucleo/motor-partidas/motor';
-import { vagasDaTatica } from '../../nucleo/tatica/formacoes';
+import { NOMES_TATICA, vagasDaTatica } from '../../nucleo/tatica/formacoes';
 import { Escudo } from '../componentes';
 import { FotoJogador } from '../foto';
 import { Cena, type Lado, type Som } from './cena';
@@ -14,15 +14,18 @@ import { MedidorTatica } from '../medidor-tatica';
 import { TROCA_TATICA, type EscolhaTatica } from '../../nucleo/tatica/efeitos';
 import { narrar } from './narracao';
 import { SomPartida } from './som';
+import { Condutor } from './condutor';
 
 interface Lance { id: number; min: string; texto: string; tipo: string; lado: Lado }
 interface Num { chutes: number; alvo: number; xg: number; esc: number; faltas: number; passes: number }
 type Pausa = 'usuario' | 'intervalo' | 'penalti' | 'fim' | null;
-/** Segundos de jogo por segundo de tela no jogo corrido em 1x. */
+/** Velocidades da partida: valem para o relógio e para os jogadores. */
+const VELOCIDADES = [1, 2, 4];
 const NIVEIS: [string, string][] = [['baixa', 'Baixa'], ['media', 'Média'], ['alta', 'Alta']];
-const AJUSTES: [EscolhaTatica, string, [string, string][]][] = [['mentalidade', 'Postura', [['defensiva', 'Defensiva'], ['equilibrada', 'Normal'], ['ofensiva', 'Ofensiva']]], ['pressao', 'Pressão', NIVEIS], ['linha', 'Linha', NIVEIS], ['ritmo', 'Ritmo', [['lento', 'Lento'], ['normal', 'Normal'], ['rapido', 'Rápido']]]];
+const AJUSTES: [EscolhaTatica, string, [string, string][]][] = [['estilo', 'Modo de jogo', Object.entries(NOMES_TATICA.estilo)], ['mentalidade', 'Postura', [['defensiva', 'Defensiva'], ['equilibrada', 'Normal'], ['ofensiva', 'Ofensiva']]], ['pressao', 'Pressão', NIVEIS], ['linha', 'Linha', NIVEIS], ['ritmo', 'Ritmo', [['lento', 'Lento'], ['normal', 'Normal'], ['rapido', 'Rápido']]]];
 
-const RITMO_CORRIDO = 12;
+/** O jeito do adversário em uma linha; muda quando ele reage no meio do jogo. */
+const descreverTatica = (t: Tatica) => [t.formacao, NOMES_TATICA.estilo[t.estilo ?? 'equilibrado'].toLowerCase(), `postura ${NOMES_TATICA.mentalidade[t.mentalidade].toLowerCase()}`, `pressão ${NOMES_TATICA.pressao[t.pressao].toLowerCase()}`, NOMES_TATICA.linha[t.linha].toLowerCase()].join(', ');
 
 const zero = (): Num => ({ chutes: 0, alvo: 0, xg: 0, esc: 0, faltas: 0, passes: 0 });
 const seg = (e: EventoPartida) => (e.min - 1) * 60 + e.seg;
@@ -53,21 +56,24 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   const meu = viva.meuLado;
 
   // tudo que muda a cada quadro fica fora do React
-  const r = useRef({ i: 0, t: 0, mostra: 0, tempo: 1, placar: [0, 0] as [number, number], num: [zero(), zero()] as [Num, Num], ritmo: new Array<number>(20).fill(0), aberto: false, pendente: null as EventoPartida | null, ultimo: null as EventoPartida | null, pulo: false, ambiente: -999, vivo: 0, ate: 0, repete: false, seq: 0 });
-  const ctl = useRef({ pausa: null as Pausa, prefs });
-  ctl.current = { pausa, prefs };
+  const r = useRef({ t: 0, tempo: 1, placar: [0, 0] as [number, number], num: [zero(), zero()] as [Num, Num], ritmo: new Array<number>(20).fill(0), ambiente: -999, repete: false, seq: 0, repetido: null as EventoPartida | null });
+  // toda partida abre no modo escolhido nas preferências (jogo corrido, de fábrica); trocar aqui vale só para este jogo
+  const [modo, setModo] = useState(prefs.modo);
+  const ctl = useRef({ pausa: null as Pausa, prefs, modo });
+  ctl.current = { pausa, prefs, modo };
   const uni = useMemo(() => uniformes(viva.mandante.cores, viva.visitante.cores), [viva]);
-  const cena = useMemo(() => new Cena(([0, 1] as const).map((l) => { const vagas = vagasDaTatica(viva.entradas[l].tatica); return { clube: viva.clube(l), jogadores: viva.inicial[l].map((t) => ({ jogador: t.jogador, vaga: vagas[t.vaga] })) }; })), [viva]);
+  const cena = useMemo(() => new Cena(([0, 1] as const).map((l) => { const vagas = vagasDaTatica(viva.entradas[l].tatica); return { clube: viva.clube(l), jogadores: viva.inicial[l].map((t) => ({ jogador: t.jogador, vaga: vagas[t.vaga], i: t.vaga })), tatica: () => viva.motor.situacao(l).tatica }; })), [viva]);
+  const guia = useRef<Condutor | null>(null);
 
   const relogio = () => { const x = r.current, m = Math.floor(x.t / 60) + 1, teto = x.tempo === 1 ? 45 : 90; return m > teto ? `${teto}+${m - teto}'` : `${m}'`; };
   /** Relógio do placar: anda sem parar, em minutos e segundos, no ritmo da velocidade escolhida. */
   const cronometro = useRef<HTMLSpanElement>(null);
-  const hora = () => { const s = Math.max(0, Math.floor(r.current.mostra)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const hora = () => { const s = Math.max(0, Math.floor(guia.current?.relogio ?? 0)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 
   /** O lance aconteceu: narração, placar e números. */
   const registrar = useCallback((e: EventoPartida, mudo = false) => {
     const x = r.current;
-    x.t = Math.max(x.tempo === 2 ? 2700 : 0, seg(e)); x.ultimo = e;
+    x.t = Math.max(x.tempo === 2 ? 2700 : 0, seg(e));
     if (e.tipo === 'intervalo') { x.tempo = 2; }
     const n = x.num[e.lado], faixa = Math.min(19, Math.floor(x.t / 300) + (x.tempo === 2 ? 1 : 0)), sinal = (l: number) => (l === 0 ? 1 : -1);
     if (CHUTE.has(e.tipo)) { const l = (e.tipo === 'defesa' || e.tipo === 'bloqueio' ? 1 - e.lado : e.lado) as Lado; x.num[l].chutes++; x.num[l].xg += e.xg ?? 0; if (e.tipo === 'gol' || e.tipo === 'defesa') x.num[l].alvo++; x.ritmo[faixa] += sinal(l) * (2 + (e.xg ?? 0) * 6); }
@@ -85,8 +91,8 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
   const encerrar = useCallback(() => { viva.concluir(); setGol(null); setRepetindo(false); setPulando(false); setPausa('fim'); setAba('numeros'); pintar(); }, [viva]);
 
   const direto = () => {
-    const x = r.current; viva.terminar(); if (x.pendente) registrar(x.pendente, true); x.pendente = null; x.repete = false;
-    while (x.i < viva.eventos.length) { const e = viva.eventos[x.i++]; cena.aplicarSemMostrar(e, viva.jogador); registrar(e, true); }
+    const x = r.current, c = guia.current!; viva.terminar(); if (c.pendente) registrar(c.pendente, true); c.pendente = null; x.repete = false;
+    while (c.i < viva.eventos.length) { const e = viva.eventos[c.i++]; cena.aplicarSemMostrar(e, viva.jogador); registrar(e, true); }
     encerrar();
   };
 
@@ -95,64 +101,25 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
     const pintor = new Pintor(cv, uni, [...viva.mandante.cores, ...viva.visitante.cores]);
     const espelho = Object.assign(Object.create(Object.getPrototypeOf(cena)), cena) as Cena;
     const x = r.current;
-    let quadro = 0, antes = performance.now(), contagem = 0;
+    let quadro = 0, antes = performance.now(), pintado = 0;
+    const c = guia.current ??= new Condutor(viva, cena, {
+      momento, corrido: () => ctl.current.modo === 'corrido', pulo: (v) => { setPulando(v); replay.limpar(); }, penalti: () => setPausa('penalti'),
+      registrar: (e, mudo) => {
+        registrar(e, mudo); if (mudo) return;
+        if (e.tipo === 'intervalo') setPausa('intervalo');
+        if ((e.tipo === 'amarelo' || e.tipo === 'vermelho') && e.lado === 0) som.reclamar();
+        if (e.tipo === 'fim') { som.fim(x.placar[0] - x.placar[1]); encerrar(); }
+        if (e.tipo !== 'gol') setGol(null);
+      },
+    });
     cena.aoSom = (s: Som) => {
-      { const q = x.pendente; som.tocar(s, q ? (q.tipo === 'defesa' ? 1 - q.lado : q.lado) === 0 : true); }
-      if (x.pendente && (s === 'gol' || s === 'defesa' || s === 'quase' || s === 'trave')) { const e = x.pendente; x.pendente = null; registrar(e); }
+      { const q = c.pendente; som.tocar(s, q ? (q.tipo === 'defesa' ? 1 - q.lado : q.lado) === 0 : true); }
+      if (s === 'gol' || s === 'defesa' || s === 'quase' || s === 'trave') c.confirmar();
     };
 
     viva.motor.aoReagir = (lado, texto) => { if (lado !== meu) setRecado(`${viva.clube(lado).nomeCurto} ${texto}`); };
 
-    const mostrar = (e: EventoPartida) => {
-      if (e.tipo === 'inicio') cena.saida(0);
-      if (x.ultimo?.tipo === 'gol' && !x.aberto) cena.saida((1 - x.ultimo.lado) as Lado);
-      if (x.ultimo?.tipo === 'intervalo') cena.saida(1);
-      x.aberto = false;
-      cena.executar(e, viva.eventos.slice(x.i, x.i + 4), viva.jogador);
-      if (CHUTE.has(e.tipo) && e.tipo !== 'bloqueio') x.pendente = e; else registrar(e);
-      if (e.tipo === 'intervalo') setPausa('intervalo');
-      if ((e.tipo === 'amarelo' || e.tipo === 'vermelho') && e.lado === 0) som.reclamar();
-      if (e.tipo === 'fim') { som.fim(x.placar[0] - x.placar[1]); encerrar(); }
-      if (e.tipo !== 'gol') setGol(null);
-    };
-
-    /** Escolhe o próximo lance a mostrar. Em "melhores momentos", o relógio corre até a próxima chance. */
-    const proximo = (dt: number) => {
-      if (x.pendente) { const e = x.pendente; x.pendente = null; registrar(e); }
-      viva.preparar(x.i);
-      let e = viva.eventos[x.i];
-      if (!e) { if (viva.motor.esperandoPenalti) setPausa('penalti'); return; }
-      const limite = x.t + dt * 75;
-      const corrido = ctl.current.prefs.modo === 'corrido';
-      if (corrido) {
-        if (!x.pulo && seg(e) < x.vivo * RITMO_CORRIDO - 50) x.ate = seg(e) + 260;
-        if (!(x.pulo || x.ate > seg(e)) || seg(e) >= x.ate) { if (x.pulo) { x.pulo = false; setPulando(false); cena.abrir(e); x.aberto = true; replay.limpar(); } x.ate = 0; x.i++; mostrar(e); return; }
-      }
-      for (;;) {
-        if (corrido && seg(e) >= x.ate) return;
-        let alvo = -1;
-        for (let k = x.i; k < Math.min(x.i + 9, viva.eventos.length); k++) if (momento(viva.eventos[k])) { alvo = k; break; }
-        const inicio = alvo < 0 ? Infinity : ['intervalo', 'fim', 'inicio', 'vermelho', 'lesao'].includes(viva.eventos[alvo].tipo) ? alvo : alvo - 5;
-        if (x.i >= inicio) {
-          x.ate = 0;
-          if (x.pulo) { x.pulo = false; setPulando(false); if (!['intervalo', 'fim'].includes(e.tipo)) { cena.abrir(e); x.aberto = true; replay.limpar(); } }
-          x.i++; mostrar(e); return;
-        }
-        if (!x.pulo) { x.pulo = true; setPulando(true); }
-        if (seg(e) > limite && x.ultimo?.tipo !== 'intervalo') { x.t = limite; cena.seguir(e.lado); if (++contagem % 6 === 0) pintar(); return; }
-        cena.aplicarSemMostrar(e, viva.jogador); registrar(e, true); x.i++;
-        viva.preparar(x.i); e = viva.eventos[x.i];
-        if (!e) return;
-      }
-    };
-
-    /** Leva o relógio até a hora do próximo lance, de forma contínua. `dt` já vem multiplicado pela velocidade. */
-    const andarRelogio = (dt: number) => {
-      const e = viva.eventos[x.i], alvo = Math.max(x.t, e && e.tipo !== 'fim' ? seg(e) : x.t);
-      if (x.mostra < x.t - 90 || x.mostra > alvo + 30) x.mostra = x.t; // o jogo adiantou ou mudou de tempo
-      x.mostra = Math.min(Math.max(alvo, x.mostra), x.mostra + Math.max(dt, (alvo - x.mostra) * (1 - Math.exp(-dt / 1.6))));
-      const h = hora(); if (cronometro.current && cronometro.current.textContent !== h) cronometro.current.textContent = h;
-    };
+    const mostrarHora = () => { const h = hora(); if (cronometro.current && cronometro.current.textContent !== h) cronometro.current.textContent = h; };
 
     const laco = (agora: number) => {
       quadro = requestAnimationFrame(laco);
@@ -166,15 +133,15 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
       }
       if (ps && ps !== 'penalti') { pintor.desenhar(cena, real); return; }
       let resta = real * pf.vel;
-      x.vivo += resta; andarRelogio(resta);
       while (resta > 0) { const d = Math.min(1 / 45, resta); cena.passo(d); replay.gravar(cena, d); resta -= d; }
-      if (!cena.ocupada && ps !== 'penalti') {
-        if (x.ultimo?.tipo === 'gol' && !x.pendente && pf.vel === 1 && pf.replay && !x.aberto && x.ultimo !== ultimoRepetido && replay.iniciar()) { ultimoRepetido = x.ultimo; x.repete = true; setRepetindo(true); }
-        else proximo(real * pf.vel);
+      if (ps !== 'penalti') {
+        const u = c.ultimo;
+        if (!cena.ocupada && u?.tipo === 'gol' && !c.pendente && pf.vel === 1 && pf.replay && !c.aberto && u !== x.repetido && replay.iniciar()) { x.repetido = u; x.repete = true; setRepetindo(true); }
+        else c.passo(real * pf.vel);
       }
+      mostrarHora(); if (agora - pintado > 500) { pintado = agora; pintar(); }
       pintor.desenhar(cena, real * pf.vel);
     };
-    let ultimoRepetido: EventoPartida | null = null;
     quadro = requestAnimationFrame(laco);
     return () => { cancelAnimationFrame(quadro); som.fechar(); cena.aoSom = () => {}; };
   }, [cena, viva, uni, registrar, encerrar]);
@@ -183,7 +150,7 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
     const t = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       if (e.key === ' ') { e.preventDefault(); setPausa((p) => (p === 'usuario' ? null : p === null ? 'usuario' : p)); }
-      if (['1', '2', '3'].includes(e.key)) mudar({ vel: Number(e.key) });
+      if (['1', '2', '3'].includes(e.key)) mudar({ vel: VELOCIDADES[Number(e.key) - 1] });
       if (e.key === 'Escape') e.stopPropagation();
     };
     window.addEventListener('keydown', t, true); return () => window.removeEventListener('keydown', t, true);
@@ -256,7 +223,8 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
         {aba === 'lances' && <div className="jv-lances">{lances.map((l) => <div key={l.id} className={`lance-vivo ev-${l.tipo} ${l.tipo === 'gol' ? (meu === null || l.lado === meu ? 'meu' : 'deles') : ''}`}><span className="min num">{l.min}</span><span>{l.texto}</span></div>)}</div>}
         {aba === 'time' && sit && (
           <div className="jv-time">
-            {AJUSTES.map(([k, rotulo, valores]) => <div key={k} className="jv-ajuste"><span className="mudo">{rotulo}</span><div className="chips">{valores.map(([v, nome]) => <button key={v} className={`chip ${sit.tatica[k] === v ? 'ativo' : ''}`} onClick={() => ajustar(k, v)}>{nome}</button>)}</div></div>)}
+            {AJUSTES.map(([k, rotulo, valores]) => <div key={k} className="jv-ajuste"><span className="mudo">{rotulo}</span><div className="chips">{valores.map(([v, nome]) => <button key={v} className={`chip ${(sit.tatica[k] ?? 'equilibrado') === v ? 'ativo' : ''}`} onClick={() => ajustar(k, v)}>{nome}</button>)}</div></div>)}
+            <p className="jv-dica">O {viva.clube((1 - meu!) as Lado).nomeCurto} joga assim: {descreverTatica(viva.motor.situacao((1 - meu!) as Lado).tatica)}.</p>
             <MedidorTatica tatica={sit.tatica} />
             <p className="jv-dica">{sit.subsFeitas >= sit.maxSubs ? 'Você já fez todas as trocas.' : sai ? `Quem entra no lugar de ${viva.jogador(sai)?.apelido}?` : `Toque em quem vai sair. Restam ${sit.maxSubs - sit.subsFeitas} trocas.`}</p>
             {sai && sit.subsFeitas < sit.maxSubs
@@ -276,8 +244,8 @@ export function AoVivo({ jogo, viva, aoFim }: { jogo: Jogo; viva: PartidaViva; a
 
       <footer className="jv-controles">
         <button className="jv-play" onClick={() => setPausa((p) => (p === 'usuario' ? null : p === null ? 'usuario' : p))} disabled={!!pausa && pausa !== 'usuario'} aria-label={pausa === 'usuario' ? 'Continuar' : 'Pausar'} title="Espaço">{pausa === 'usuario' ? '▶' : '❚❚'}</button>
-        <div className="segmento" role="group" aria-label="Velocidade">{[1, 2, 3].map((v) => <button key={v} aria-pressed={prefs.vel === v} onClick={() => mudar({ vel: v })}>{v}x</button>)}</div>
-        <div className="segmento" role="group" aria-label="O que mostrar"><button aria-pressed={prefs.modo === 'momentos'} onClick={() => mudar({ modo: 'momentos' })}>Momentos</button><button aria-pressed={prefs.modo === 'corrido'} onClick={() => mudar({ modo: 'corrido' })}>Jogo corrido</button></div>
+        <div className="segmento" role="group" aria-label="Velocidade">{VELOCIDADES.map((v) => <button key={v} aria-pressed={prefs.vel === v} onClick={() => mudar({ vel: v })}>{v}x</button>)}</div>
+        <div className="segmento" role="group" aria-label="O que mostrar"><button aria-pressed={modo === 'corrido'} onClick={() => setModo('corrido')}>Jogo corrido</button><button aria-pressed={modo === 'momentos'} onClick={() => setModo('momentos')}>Só os momentos</button></div>
         <div className="segmento" role="group" aria-label="Câmera"><button aria-pressed={prefs.camera === 'campo'} onClick={() => mudar({ camera: 'campo' })}>Campo todo</button><button aria-pressed={prefs.camera === 'perto'} onClick={() => mudar({ camera: 'perto' })}>Perto da bola</button></div>
         <button className="chip" aria-pressed={prefs.som} onClick={() => mudar({ som: !prefs.som })}>{prefs.som ? 'Som ligado' : 'Som desligado'}</button>
         <span className="espaco" />

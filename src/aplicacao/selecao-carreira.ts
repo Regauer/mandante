@@ -29,6 +29,9 @@ export class CarreiraSelecao {
     const g = this.e.gestor.clubeId; if (!g) return 0.3; const l = this.jogo.partidasDoClube(g).filter((p) => p.jogada && p.placar).slice(-12); if (l.length < 6) return 0.4;
     return l.reduce((s, p) => { const d = (p.placar![0] - p.placar![1]) * (p.mandanteId === g ? 1 : -1); return s + (d > 0 ? 3 : d === 0 ? 1 : 0); }, 0) / (l.length * 3);
   }
+  /** A área da seleção só existe com convite na mesa, contrato acertado ou cargo ocupado. */
+  get aberta(): boolean { return !!(this.st.atual || this.st.proximo || this.st.convites.length); }
+  private responder(conviteId: string, texto: string) { for (const m of this.e.caixa) if (m.acao?.tipo === 'conviteSelecao' && m.acao.conviteId === conviteId) m.resolvida ??= texto; }
   chanceDeConvite(): number { return clamp(C.chanceBase + (this.aproveitamento() - 0.42) * C.porAproveitamento + this.titulosRecentes() * C.porTitulo, 0.03, 0.75); }
   /** Seleções que hoje chamariam o gestor. */
   interessadas(): string[] {
@@ -40,7 +43,7 @@ export class CarreiraSelecao {
     const st = this.st, d = this.e.dia, inicio = diaDe(2027, 1, 10);
     if (st.atual && d >= st.atual.fim) this.terminar('Contrato cumprido', true);
     if (st.proximo && d >= st.proximo.inicio) { if (st.atual) this.terminar('Saiu para outra seleção', false); this.assumir(st.proximo); st.proximo = undefined; }
-    for (const c of st.convites.filter((x) => x.expira < d)) (st.recusadas ??= {})[c.selecaoId] = d;
+    for (const c of st.convites.filter((x) => x.expira < d)) { (st.recusadas ??= {})[c.selecaoId] = d; this.responder(c.id, 'O prazo passou e o convite expirou.'); }
     st.convites = st.convites.filter((x) => x.expira >= d);
     st.checado ??= d; if (d - st.checado < C.intervalo || !this.e.gestor.clubeId) return; st.checado = d;
     if (d - Math.min(this.e.gestor.desde ?? inicio, inicio) < C.diasMinimos || st.convites.length >= C.maximoAbertos || st.proximo) return;
@@ -49,8 +52,10 @@ export class CarreiraSelecao {
   }
   convidar(id: string, renovacao = false) {
     const rng = criarRng(derivarSemente(this.e.semente, 'termos', id, this.e.dia)), termos: TermosSelecao = { inicio: renovacao ? 'agora' : rng.pick(['agora', 'janela', 'janela', 'ano'] as const), duracao: rng.pick(['torneio', 'copa', 'copa', 'dois'] as const), meta: 'normal' }, r = this.s.posicao(id);
-    this.st.convites.push({ id: this.jogo.novoId('cs'), selecaoId: id, dia: this.e.dia, expira: this.e.dia + C.validade, termos, paciencia: C.paciencia, renovacao, fala: renovacao ? 'Gostamos do trabalho e queremos continuar com você.' : 'Acompanhamos o seu trabalho no clube e queremos você no comando da seleção.' });
-    this.jogo.mensagem('diretoria', renovacao ? `${this.nome(id)} quer renovar` : `Convite: seleção de ${this.nome(id)}`, `${renovacao ? `A federação de ${this.nome(id)} propõe um novo contrato.` : `A federação de ${this.nome(id)} (${r}ª no ranking mundial) convida você para treinar a seleção sem deixar o clube.`}\nA resposta vale até ${formatarDataCurta(this.e.dia + C.validade)}. Em Seleção dá para aceitar, recusar ou negociar início, duração e meta.`, true);
+    const conviteId = this.jogo.novoId('cs');
+    this.st.convites.push({ id: conviteId, selecaoId: id, dia: this.e.dia, expira: this.e.dia + C.validade, termos, paciencia: C.paciencia, renovacao, fala: renovacao ? 'Gostamos do trabalho e queremos continuar com você.' : 'Acompanhamos o seu trabalho no clube e queremos você no comando da seleção.' });
+    this.jogo.mensagem('diretoria', renovacao ? `${this.nome(id)} quer renovar` : `Convite: seleção de ${this.nome(id)}`, `${renovacao ? `A federação de ${this.nome(id)} propõe um novo contrato.` : `A federação de ${this.nome(id)} (${r}ª no ranking mundial) convida você para treinar a seleção sem deixar o clube.`}\nA resposta vale até ${formatarDataCurta(this.e.dia + C.validade)}. Abra o convite para aceitar, recusar ou negociar início, duração e meta.`, true);
+    this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'conviteSelecao', conviteId };
   }
 
   // negociação
@@ -64,11 +69,11 @@ export class CarreiraSelecao {
     const c = this.st.convites.find((x) => x.id === id); if (!c) return { ok: false, motivo: 'O convite expirou.' };
     const rng = criarRng(derivarSemente(this.e.semente, 'resposta', id, c.paciencia, t.inicio, t.duracao, t.meta));
     if (rng.chance(this.chance(c, t))) { this.fechar(c, t); return { ok: true, motivo: `Fechado. Você assume ${this.nome(c.selecaoId)} em ${formatarDataCurta(this.diaInicio(t.inicio))}.` }; }
-    if (--c.paciencia <= 0) { this.recusar(id); return { ok: false, motivo: 'A federação cansou de negociar e retirou o convite.' }; }
+    if (--c.paciencia <= 0) { this.recusar(id, 'A federação cansou de negociar e retirou o convite.'); return { ok: false, motivo: 'A federação cansou de negociar e retirou o convite.' }; }
     const q = c.termos, muda = [t.meta === 'leve' ? 'a meta' : '', t.duracao !== q.duracao ? 'a duração' : '', t.inicio !== q.inicio ? 'a data de início' : ''].filter(Boolean)[0] ?? 'os termos';
     c.fala = `Do jeito que está não dá. Reveja ${muda}. ${c.paciencia === 1 ? 'É a última conversa.' : `Ainda conversamos mais ${c.paciencia} vezes.`}`; return { ok: false, motivo: c.fala };
   }
-  recusar(id: string) { const c = this.st.convites.find((x) => x.id === id); if (!c) return; (this.st.recusadas ??= {})[c.selecaoId] = this.e.dia; this.st.convites = this.st.convites.filter((x) => x !== c); }
+  recusar(id: string, motivo = 'Você recusou o convite.') { const c = this.st.convites.find((x) => x.id === id); if (!c) return; this.responder(id, motivo); (this.st.recusadas ??= {})[c.selecaoId] = this.e.dia; this.st.convites = this.st.convites.filter((x) => x !== c); }
   diaInicio(i: InicioSelecao): number {
     const d = this.e.dia, p = partes(d); if (i === 'agora') return d + 1; if (i === 'ano') return diaDe(p.ano + 1, 1, 9);
     for (const ano of [p.ano, p.ano + 1]) for (const j of Object.values(regras.janelas)) { const x = diasDaJanela(ano, j)[0] - 8; if (x > d) return x; } return d + 1;
@@ -78,7 +83,7 @@ export class CarreiraSelecao {
     for (let y = a; y < a + 6; y++) if (tem(y) && diaDe(y, 7, 28) > inicio + 60) return diaDe(y, 7, 28); return inicio + 730;
   }
   private fechar(c: ConviteSelecao, t: TermosSelecao) {
-    const inicio = this.diaInicio(t.inicio); this.st.convites = this.st.convites.filter((x) => x !== c);
+    const inicio = this.diaInicio(t.inicio); this.st.convites = this.st.convites.filter((x) => x !== c); this.responder(c.id, `Convite aceito. Você assume em ${formatarDataCurta(inicio)}.`);
     this.st.proximo = { selecaoId: c.selecaoId, inicio, fim: this.diaFim(t.duracao, inicio, c.selecaoId), termos: t, confianca: A.inicial, jogos: 0, vitorias: 0, empates: 0, derrotas: 0 };
   }
   private assumir(c: ContratoSelecao) {

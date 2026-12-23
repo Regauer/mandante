@@ -15,11 +15,18 @@ export const PARAMETROS_MOTOR = {
     pressao: { alta: { cria: 1.02, cede: 1.02, cansa: 1.25 }, baixa: { cria: 1.02, cede: 0.92, cansa: 0.88 } },
     linha: { alta: { cria: 1.08, cede: 0.9 }, baixa: { cria: 0.95, cede: 0.96 } },
     ritmo: { rapido: { cria: 0.97, cede: 1.12, cansa: 1.1 }, lento: { cria: 1.02, cede: 0.96, cansa: 0.93 } },
+    /** Modo de jogo: muda o que o time tenta com a bola (pesos das ações) e, de leve, a qualidade do que cria e cede. */
+    estilo: { posse: { cria: 1.27, cede: 0.94 }, pontas: { cria: 1.04, cede: 1 }, direto: { cria: 0.82, cede: 1.03 }, contra: { cria: 0.92, cede: 0.96 } },
+    acoes: { posse: { curto: 1.35, longo: 0.55, cruzar: 0.8 }, pontas: { cruzar: 1.45, driblar: 1.15 }, direto: { curto: 0.8, longo: 1.75 }, contra: { curto: 1.05, longo: 0.95 } },
+    /** Contra-ataque: quanto a mais o time acelera nos lances logo depois de roubar a bola. */
+    arrancada: { longo: 1.5, conduzir: 1.35, lances: 2 },
+    /** Pelas pontas: chance de o passe curto procurar o lado do campo. */
+    abrir: 0.4,
     /** Quanto a pressão alta piora o passe de quem sai jogando do próprio campo. */
     sufocoNaSaida: 0.045,
     medidores: {
-      ataque: { mentalidade: { ofensiva: 0.35, defensiva: -0.35 }, pressao: { alta: 0.15, baixa: -0.1 }, linha: { alta: 0.2, baixa: -0.15 }, ritmo: { rapido: 0.3, lento: -0.3 } },
-      risco: { mentalidade: { ofensiva: 0.35, defensiva: -0.3 }, pressao: { alta: 0.1, baixa: -0.1 }, linha: { alta: 0.25, baixa: -0.15 }, ritmo: { rapido: 0.3, lento: -0.25 } },
+      ataque: { mentalidade: { ofensiva: 0.35, defensiva: -0.35 }, pressao: { alta: 0.15, baixa: -0.1 }, linha: { alta: 0.2, baixa: -0.15 }, ritmo: { rapido: 0.3, lento: -0.3 }, estilo: { pontas: 0.1, direto: 0.05, contra: -0.1 } },
+      risco: { mentalidade: { ofensiva: 0.35, defensiva: -0.3 }, pressao: { alta: 0.1, baixa: -0.1 }, linha: { alta: 0.25, baixa: -0.15 }, ritmo: { rapido: 0.3, lento: -0.25 }, estilo: { posse: -0.05, pontas: 0.1, contra: -0.15 } },
       cansaco: { pressao: { alta: 0.6, baixa: -0.4 }, ritmo: { rapido: 0.4, lento: -0.3 } },
     },
   },

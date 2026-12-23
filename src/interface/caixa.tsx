@@ -25,7 +25,7 @@ export function EscolhasEvento({ jogo, m, aoResponder }: { jogo: Jogo; m: Mensag
 }
 
 /** Lista de mensagens com a carta aberta ao lado. */
-export function Correio({ jogo, atualizar, abrirJogador, msgs, vazio }: PropsTela & { msgs: Mensagem[]; vazio: string }) {
+export function Correio({ jogo, atualizar, abrirJogador, irPara, msgs, vazio }: PropsTela & { msgs: Mensagem[]; vazio: string }) {
   const [abertaId, setAberta] = useState<string | null>(msgs[0]?.id ?? null);
   const aberta = msgs.find((m) => m.id === abertaId) ?? msgs[0] ?? null;
   const [retorno, setRetorno] = useState<{ ok: boolean; motivo: string } | null>(null);
@@ -74,6 +74,7 @@ export function Correio({ jogo, atualizar, abrirJogador, msgs, vazio }: PropsTel
               <button className="btn" onClick={() => abrirJogador(jogadorProposta)}>Ver {jogadorProposta.apelido}</button>
             </div>
           )}
+          {aberta.acao?.tipo === 'conviteSelecao' && !aberta.resolvida && <button className="btn primario" onClick={() => irPara?.('selecao')}>Ver convite</button>}
           <EscolhasEvento jogo={jogo} m={aberta} aoResponder={atualizar} />
           {aberta.resolvida && <p className="selo-resolvida">{aberta.resolvida}</p>}
           {retorno && <p className={retorno.ok ? 'pos' : 'neg'}>{retorno.motivo}</p>}

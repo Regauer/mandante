@@ -30,6 +30,12 @@ describe('regras das seleções', () => {
 });
 
 describe('carreira na seleção', () => {
+  it('a área só abre com convite, e a notificação acompanha a resposta', () => {
+    const j = novo(), C = j.selecoes.carreira, aviso = () => j.estado.caixa.filter((m) => m.acao?.tipo === 'conviteSelecao').at(-1)!; expect(C.aberta).toBe(false);
+    C.convidar('sel:PAN'); expect(C.aberta).toBe(true); expect(aviso().resolvida).toBeUndefined(); C.recusar(C.st.convites[0].id); expect(C.aberta).toBe(false); expect(aviso().resolvida).toContain('recusou');
+    C.convidar('sel:PER'); C.st.convites[0].expira = j.estado.dia - 1; C.diario(); expect(C.aberta).toBe(false); expect(aviso().resolvida).toContain('expirou');
+    C.convidar('sel:CHI'); C.propor(C.st.convites[0].id, C.st.convites[0].termos); expect(C.aberta).toBe(true); expect(aviso().resolvida).toContain('aceito');
+  });
   it('convite: aceitar os termos dela fecha sempre, e a paciência acaba', () => {
     const j = novo(), C = j.selecoes.carreira; C.convidar('sel:PAN'); const c = C.st.convites[0];
     expect(C.chance(c, c.termos)).toBe(1); expect(C.chance(c, { ...c.termos, meta: 'leve' })).toBeLessThan(1);

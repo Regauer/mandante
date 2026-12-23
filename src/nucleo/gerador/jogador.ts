@@ -164,6 +164,7 @@ export interface DadosReais {
   /** Procedência do dado (ex.: wd:Q123, en:Página da Wikipedia). */
   ref?: string;
   foto?: string;
+  numero?: number;
   auge?: number; desdeClube?: number; clubesNaCarreira?: number;
 }
 
@@ -176,7 +177,7 @@ export function aplicarFortesFracos(atr: Atributos, pos: Posicao, fortes: string
 }
 
 /** Atributos que cada característica exige: o estilo real puxa esses atributos para cima. */
-const BASE_CARAC: Record<Caracteristica, (keyof Atributos)[]> = {
+export const ATRIBUTOS_DA_CARACTERISTICA: Record<Caracteristica, (keyof Atributos)[]> = {
   caiPelasPontas: ['cruzamento', 'velocidade'], chegaNaArea: ['finalizacao', 'antecipacao'], armadorRecuado: ['passe', 'visao'],
   pivo: ['forca', 'cabeceio', 'primeiroToque'], atacaEspaco: ['velocidade', 'aceleracao', 'antecipacao'], driblador: ['drible', 'agilidade'],
   chuteDeLonge: ['chuteLonge', 'tecnica'], cabeceador: ['cabeceio', 'impulsao'], lateralApoiador: ['cruzamento', 'resistencia'],
@@ -187,7 +188,7 @@ const BASE_CARAC: Record<Caracteristica, (keyof Atributos)[]> = {
 /** Garante que os atributos ligados a cada característica fiquem acima da média do jogador. */
 export function reforcarCaracteristicas(atr: Atributos, pos: Posicao, car: Caracteristica[]) {
   const media = overallAtributos(atr, pos) - 3;
-  for (const c of car) for (const a of BASE_CARAC[c]) atr[a] = Math.round(clamp(Math.max(atr[a], media + 6), 1, 99));
+  for (const c of car) for (const a of ATRIBUTOS_DA_CARACTERISTICA[c]) atr[a] = Math.round(clamp(Math.max(atr[a], media + 6), 1, 99));
 }
 
 /** Físico, estilo e pontos fortes mudam o DESENHO do jogador, não o GER: desloca por igual os atributos que pesam na posição. */
@@ -249,7 +250,7 @@ export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
     ...(real?.atributosFortes?.length ? { fortes: real.atributosFortes } : {}),
     ...(real?.atributosFracos?.length ? { fracos: real.atributosFracos } : {}),
     ...(real?.confianca ? { confiancaDados: real.confianca } : {}),
-    ...(real?.foto ? { foto: real.foto } : {}),
+    ...(real?.foto ? { foto: real.foto } : {}), ...(real?.numero ? { numero: real.numero } : {}),
     ...(real?.auge ? { auge: real.auge } : {}),
     ...(real?.desdeClube ? { desdeClube: real.desdeClube } : {}),
     ...(real?.clubesNaCarreira ? { clubesNaCarreira: real.clubesNaCarreira } : {}),

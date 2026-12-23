@@ -10,6 +10,7 @@ import { Especialistas } from './especialistas';
 import { capitaoNatural } from '../nucleo/tatica/especialistas';
 import { MedidorTatica, TrocaTatica } from './medidor-tatica';
 import { faixaNota } from '../nucleo/entidades/categorias';
+import { usePuxar } from './puxar';
 import type { PropsTela } from './telas';
 
 // conversão entre a grade do motor (x 0–11, y 0–7) e a porcentagem do campo desenhado (gol embaixo)
@@ -47,6 +48,15 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
     const r = campo.current!.getBoundingClientRect();
     return { left: limitar(((e.clientX - r.left) / r.width) * 100, 4, 96), top: limitar(((e.clientY - r.top) / r.height) * 100, 4, 97) };
   };
+
+  /** Vaga mais perto do ponteiro, se ele estiver em cima do campo. */
+  const vagaSob = (p: { x: number; y: number } | null) => {
+    const r = campo.current?.getBoundingClientRect(); if (!p || !r || p.x < r.left - 10 || p.x > r.right + 10 || p.y < r.top - 10 || p.y > r.bottom + 10) return -1;
+    const q = pontoNoCampo({ clientX: p.x, clientY: p.y }), l = vagas.map((v, i) => ({ i, d: Math.hypot(paraTela(v).left - q.left, paraTela(v).top - q.top) })).sort((a, b) => a.d - b.d)[0];
+    return l && l.d < 14 ? l.i : -1;
+  };
+  const { puxando, comecar, foiArrasto } = usePuxar<Jogador>((j, p) => { const v = vagaSob(p); if (v >= 0) colocar(v, j); });
+  const alvoPuxado = vagaSob(puxando);
 
   const soltar = (vaga: number, left: number, top: number) => {
     const alvo = vagas.findIndex((v, i) => {
@@ -97,23 +107,14 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
               else setSelecionada(arrasto.vaga === selecionada ? null : arrasto.vaga);
               setArrasto(null); inicio.current = null;
             }}
-            onPointerLeave={() => { setArrasto(null); inicio.current = null; }}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              const id = e.dataTransfer.getData('text/jogador');
-              const j = elenco.find((x) => x.id === id);
-              if (!j) return;
-              const p = pontoNoCampo(e);
-              const alvo = vagas.map((v, i) => ({ i, d: Math.hypot(paraTela(v).left - p.left, paraTela(v).top - p.top) })).sort((a, b) => a.d - b.d)[0];
-              if (alvo && alvo.d < 12) colocar(alvo.i, j);
-            }}>
+            onPointerLeave={() => { setArrasto(null); inicio.current = null; }}>
             <div className="area cima" /><div className="area baixo" />
             {vagas.map((v, i) => {
               const j = titularPorVaga.get(i);
               const pos = arrasto?.vaga === i ? { left: arrasto.left, top: arrasto.top } : paraTela(v);
               const funcao = arrasto?.vaga === i && v.pos !== 'GOL' ? posicaoPorLugar(limitar(daTela(pos.left, pos.top).x, 1.4, 10), limitar(daTela(pos.left, pos.top).y, 0.2, 6.8)) : v.pos;
               return (
-                <button key={i} className={`peca${selecionada === i ? ' selecionada' : ''}${arrasto?.vaga === i ? ' segurando' : ''}`} style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+                <button key={i} className={`peca${selecionada === i ? ' selecionada' : ''}${arrasto?.vaga === i ? ' segurando' : ''}${alvoPuxado === i ? ' alvo' : ''}`} style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
                   onPointerDown={(e) => { (e.target as HTMLElement).releasePointerCapture?.(e.pointerId); inicio.current = { x: e.clientX, y: e.clientY, moveu: false }; setArrasto({ vaga: i, ...paraTela(v) }); }}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelecionada(i === selecionada ? null : i); } }}
                   onMouseEnter={(e) => { if (!j || arrasto) return; const r = e.currentTarget.getBoundingClientRect(); setCartao({ x: r.right + 8, y: r.top, j }); }}
@@ -136,8 +137,8 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
               {elenco.filter((j) => !esc.titulares.some((x) => x.jogador.id === j.id)).sort((a, b) => overall(b) - overall(a)).map((j) => {
                 const fora = !disponivel(j);
                 return (
-                  <div key={j.id} onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setCartao({ x: r.right + 8, y: r.top, j }); }} onMouseLeave={() => setCartao(null)} className={`ficha-res${fora ? ' fora' : ''}`} draggable={!fora} onDragStart={(e) => e.dataTransfer.setData('text/jogador', j.id)}
-                    onClick={() => (selecionada !== null && !fora ? colocar(selecionada, j) : abrirJogador(j))} title={fora ? (j.naSelecao ? 'Com a seleção' : j.lesaoDias > 0 ? 'Lesionado' : 'Suspenso') : 'Arraste para o campo'}>
+                  <div key={j.id} onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setCartao({ x: r.right + 8, y: r.top, j }); }} onMouseLeave={() => setCartao(null)} className={`ficha-res${fora ? ' fora' : ''}${puxando?.item.id === j.id ? ' saindo' : ''}`} onPointerDown={(e) => { if (!fora) comecar(j, e); }}
+                    onClick={() => { if (foiArrasto()) return; if (selecionada !== null && !fora) colocar(selecionada, j); else abrirJogador(j); }} title={fora ? (j.naSelecao ? 'Com a seleção' : j.lesaoDias > 0 ? 'Lesionado' : 'Suspenso') : 'Arraste para o campo'}>
                     <FotoJogador jogo={jogo} j={j} tamanho={40} />
                     <span className="pos-mini">{j.posicao}</span><span className="nm">{j.apelido}{fora && <small className="neg">{j.naSelecao ? 'Na seleção' : j.lesaoDias > 0 ? `Lesionado, ${j.lesaoDias} dias` : j.suspensoJogos === 1 ? 'Suspenso' : `Suspenso, ${j.suspensoJogos} jogos`}</small>}</span><strong>{overall(j)}</strong>
                   </div>
@@ -163,11 +164,11 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
               <div className="campo" style={{ marginBottom: 14 }}><label>Formação base</label>
                 <Segmentado opcoes={LISTA_FORMACOES.map((f) => ({ v: f, rotulo: f }))} valor={t.formacao} aoMudar={(f) => mudar({ formacao: f, escalacao: null, posicoes: null })} />
               </div>
-              {(['mentalidade', 'pressao', 'linha', 'ritmo'] as const).map((k) => (
+              {(['estilo', 'mentalidade', 'pressao', 'linha', 'ritmo'] as const).map((k) => (
                 <div key={k} className="campo" style={{ marginBottom: 14 }}>
-                  <label>{{ mentalidade: 'Mentalidade', pressao: 'Pressão sem a bola', linha: 'Altura da linha defensiva', ritmo: 'Ritmo' }[k]}</label>
-                  <Segmentado opcoes={Object.entries(NOMES_TATICA[k]).map(([v, rotulo]) => ({ v, rotulo }))} valor={t[k]} aoMudar={(v) => mudar({ [k]: v } as Partial<Tatica>)} />
-                  <TrocaTatica escolha={k} valor={t[k]} />
+                  <label>{{ estilo: 'Modo de jogo', mentalidade: 'Mentalidade', pressao: 'Pressão sem a bola', linha: 'Altura da linha defensiva', ritmo: 'Ritmo' }[k]}</label>
+                  <Segmentado opcoes={Object.entries(NOMES_TATICA[k]).map(([v, rotulo]) => ({ v, rotulo }))} valor={t[k] ?? 'equilibrado'} aoMudar={(v) => mudar({ [k]: v } as Partial<Tatica>)} />
+                  <TrocaTatica escolha={k} valor={t[k] ?? 'equilibrado'} />
                 </div>
               ))}
               <h3>O que essa tática muda</h3>
@@ -198,7 +199,8 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
           )}
         </div>
       </div>
-      {cartao && !arrasto && <CartaoRapido jogo={jogo} j={cartao.j} x={cartao.x} y={cartao.y} />}
+      {puxando && <div className="ficha-res puxada" style={{ left: puxando.x, top: puxando.y }}><FotoJogador jogo={jogo} j={puxando.item} tamanho={40} /><span className="pos-mini">{puxando.item.posicao}</span><span className="nm">{puxando.item.apelido}</span><strong>{overall(puxando.item)}</strong></div>}
+      {cartao && !arrasto && !puxando && <CartaoRapido jogo={jogo} j={cartao.j} x={cartao.x} y={cartao.y} />}
     </>
   );
 }

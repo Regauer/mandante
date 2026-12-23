@@ -119,7 +119,7 @@ export function NovaCarreira({ aoSair, aoComecar }: { aoSair: () => void; aoCome
               {PACOTES.length > 1 && <Opcoes rotulo="Clubes e jogadores" ajuda="No mundo inventado, os times têm a mesma força, com nomes e escudos criados para o jogo." valor={pacoteId} opcoes={PACOTES.map((x) => [x.id, x.nome] as [string, string])} aoMudar={setPacoteId} />}
               <Opcoes rotulo="Guia passo a passo" ajuda="Mostra onde fica cada coisa nos primeiros dias." valor={guia} opcoes={[[true, 'Sim'], [false, 'Não']]} aoMudar={setGuia} />
               <Opcoes rotulo="Salvamento automático" ajuda="Também salva sempre ao sair e na virada da temporada." valor={p.salvarAuto} opcoes={[['partida', 'A cada partida'], ['semana', 'Toda semana'], ['mes', 'Todo mês'], ['nunca', 'Desligado']]} aoMudar={(v) => mudarPrefs({ salvarAuto: v })} />
-              <Opcoes rotulo="Partida ao vivo" ajuda="Dá para trocar durante o jogo." valor={p.modo} opcoes={[['momentos', 'Melhores momentos'], ['corrido', 'Jogo corrido']]} aoMudar={(v) => mudarPrefs({ modo: v })} />
+              <Opcoes rotulo="Partida ao vivo" ajuda="Dá para trocar durante o jogo." valor={p.modo} opcoes={[['corrido', 'Jogo corrido'], ['momentos', 'Só os momentos']]} aoMudar={(v) => mudarPrefs({ modo: v })} />
             </div>
             <details className="nc-fino"><summary>Mundo do jogo</summary>
               <div className="nc-mundo">

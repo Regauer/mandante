@@ -22,12 +22,13 @@ import { EntradaDiaDeJogo } from './entrada';
 import { NoticiasTela } from './noticias';
 import { PainelCarreira } from './painel';
 import { Icone } from './icones';
-import { AbasDaArea, areaDe, AREAS, Busca, pendencias, type Secao } from './navegacao';
+import { AbasDaArea, areaAberta, areaDe, AREAS, Busca, pendencias, type Secao } from './navegacao';
 import { GestorTela } from './gestor';
 import { JogoRapido } from './jogo-rapido';
 import { BaseTela } from './base';
 import { DiretoriaTela } from './diretoria';
 import { ConvocacaoTela, SelecaoTela, SemSelecao, TorneiosSelecoes } from './selecao';
+import { TreinoTela } from './treino';
 import { ehSelecao } from '../aplicacao/selecoes';
 import { Emblema } from './logo';
 import { Configuracoes } from './configuracoes';
@@ -79,9 +80,9 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
   const [secao, setSecaoBruta] = useState<Secao>('painel');
   const [historicoSecoes, setHistoricoSecoes] = useState<Secao[]>([]);
   /** Troca de seção guardando a anterior, para o botão Voltar. */
-  const setSecao = (s: Secao) => setSecaoBruta((atual) => { if (atual !== s) setHistoricoSecoes((h) => [...h.slice(-19), atual]); return s; });
+  const setSecao = (pedida: Secao) => setSecaoBruta((atual) => { const s = areaAberta(jogo, areaDe(pedida).id) ? pedida : 'caixa'; if (atual !== s) setHistoricoSecoes((h) => [...h.slice(-19), atual]); return s; });
   useEffect(() => { document.querySelector('.conteudo')?.scrollTo(0, 0); window.scrollTo(0, 0); }, [secao]);
-  const voltar = () => setHistoricoSecoes((h) => { const ant = h[h.length - 1]; if (ant) setSecaoBruta(ant); return h.slice(0, -1); });
+  const voltar = () => setHistoricoSecoes((todas) => { const h = todas.filter((s) => areaAberta(jogo, areaDe(s).id)), ant = h[h.length - 1]; if (ant) setSecaoBruta(ant); return h.slice(0, -1); });
   const [jogador, setJogador] = useState<Jogador | null>(null);
   const [partida, setPartida] = useState<Partida | null>(null);
   const [diaDeJogo, setDiaDeJogo] = useState<Partida | null>(null);
@@ -237,7 +238,7 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
       </header>
       <nav className="nav" aria-label="Seções">
         <div className="nav-marca"><Emblema tamanho={30} /><span>MANDANTE</span></div>
-        {AREAS.map((a) => {
+        {AREAS.filter((a) => areaAberta(jogo, a.id) || a.id === areaDe(secao).id).map((a) => {
           const total = a.itens.reduce((t, i) => t + (conta[i.id] ?? 0), 0), alvo = jogo.estado.gestor.tutorial !== undefined && a.itens.some((i) => i.id === PASSOS_GUIA[jogo.estado.gestor.tutorial!]?.secao);
           return (
             <button key={a.id} aria-current={areaDe(secao).id === a.id ? 'page' : undefined} onClick={() => setSecao(ultimaAba.current[a.id] ?? a.itens[0].id)} className={`nav-area${a.id === 'rapido' ? ' nav-rapido' : ''}${alvo && areaDe(secao).id !== a.id ? ' guia-alvo' : ''}`}>
@@ -274,6 +275,7 @@ function Carreira({ jogo, versao, atualizar, aoSair }: { jogo: Jogo; versao: num
         {secao === 'financas' && <Financas {...props} />}
         {secao === 'caixa' && <CaixaTela {...props} />}
         {secao === 'historico' && <HistoricoTela {...props} />}
+        {secao === 'treino' && <TreinoTela {...props} />}
         {secao === 'base' && <BaseTela {...props} />}
         {secao === 'diretoria' && <DiretoriaTela {...props} />}
         {secao === 'selecao' && <SelecaoTela {...props} />}

@@ -37,8 +37,8 @@ export function Configuracoes({ aoFechar, ultimoSave }: { aoFechar: () => void; 
           <Escolha chave="momentos" valor={p.momentos} rotulo="Cenas dos grandes momentos" ajuda="Título, contratação e balanço da temporada." opcoes={[['todos', 'Todas'], ['titulos', 'Só títulos'], ['nenhum', 'Nenhuma']]} />
           <Escolha chave="avisos" valor={p.avisos} rotulo="Avisos no canto da tela" ajuda="Recados novos aparecem por alguns segundos." opcoes={LIGA} />
           <h2>Partida ao vivo</h2>
-          <Escolha chave="vel" valor={p.vel} rotulo="Velocidade ao começar" ajuda="Dá para trocar durante o jogo com as teclas 1, 2 e 3." opcoes={[[1, '1x'], [2, '2x'], [3, '3x']]} />
-          <Escolha chave="modo" valor={p.modo} rotulo="O que mostrar" ajuda="Só os lances de perigo, ou o jogo rolando." opcoes={[['momentos', 'Melhores momentos'], ['corrido', 'Jogo corrido']]} />
+          <Escolha chave="vel" valor={p.vel} rotulo="Velocidade ao começar" ajuda="Em 1x o jogo inteiro leva uns 10 minutos; em 2x, 5; em 4x, 2 e meio. As teclas 1, 2 e 3 trocam durante a partida." opcoes={[[1, '1x'], [2, '2x'], [4, '4x']]} />
+          <Escolha chave="modo" valor={p.modo} rotulo="O que mostrar" ajuda="Como toda partida começa. Durante o jogo dá para trocar." opcoes={[['corrido', 'Jogo corrido'], ['momentos', 'Só os momentos']]} />
           <Escolha chave="camera" valor={p.camera} rotulo="Câmera" ajuda="De perto, ela acompanha a bola." opcoes={[['campo', 'Campo todo'], ['perto', 'Perto da bola']]} />
         </> : <>
           <h2>Partida ao vivo</h2>

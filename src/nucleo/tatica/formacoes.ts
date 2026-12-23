@@ -65,6 +65,7 @@ export function taticaPadrao(formacao: FormacaoId = '4-4-2'): Tatica {
 }
 
 export const NOMES_TATICA = {
+  estilo: { equilibrado: 'Equilibrado', posse: 'Toque de bola', pontas: 'Pelas pontas', direto: 'Jogo direto', contra: 'Contra-ataque' },
   mentalidade: { defensiva: 'Defensiva', equilibrada: 'Equilibrada', ofensiva: 'Ofensiva' },
   pressao: { baixa: 'Baixa', media: 'Média', alta: 'Alta' },
   linha: { baixa: 'Bloco baixo', media: 'Linha média', alta: 'Linha alta' },

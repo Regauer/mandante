@@ -7,18 +7,18 @@ import { Escudo } from './componentes';
 import { FotoJogador } from './foto';
 import { Icone } from './icones';
 
-export type Secao = 'painel' | 'caixa' | 'noticias' | 'tatica' | 'elenco' | 'base' | 'partidas' | 'tabela' | 'mercado' | 'observados' | 'negociacoes' | 'emprestimos' | 'transferencias' | 'diretoria' | 'financas' | 'gestor' | 'historico' | 'rapido' | 'selecao' | 'convocacao' | 'selecao-tatica' | 'selecao-torneios';
+export type Secao = 'painel' | 'caixa' | 'noticias' | 'tatica' | 'elenco' | 'treino' | 'base' | 'partidas' | 'tabela' | 'mercado' | 'observados' | 'negociacoes' | 'emprestimos' | 'transferencias' | 'diretoria' | 'financas' | 'gestor' | 'historico' | 'rapido' | 'selecao' | 'convocacao' | 'selecao-tatica' | 'selecao-torneios';
 export interface Area { id: string; rotulo: string; resumo: string; itens: { id: Secao; rotulo: string; dica: string }[] }
 export const AREAS: Area[] = [
   { id: 'inicio', rotulo: 'Início', resumo: 'Painel e notícias', itens: [
     { id: 'painel', rotulo: 'Painel', dica: 'Próximo jogo, desafios e alertas' }, { id: 'caixa', rotulo: 'Notificações', dica: 'O que é importante e os conselhos dos auxiliares' }, { id: 'noticias', rotulo: 'Notícias', dica: 'Jornal, negócios e ofertas de outros clubes' }] },
   { id: 'time', rotulo: 'Meu time', resumo: 'Escalação e contratos', itens: [
-    { id: 'tatica', rotulo: 'Escalação e tática', dica: 'Formação, titulares e estilo de jogo' }, { id: 'elenco', rotulo: 'Jogadores e contratos', dica: 'Salários, renovação e venda' }, { id: 'base', rotulo: 'Categorias de base', dica: 'Garotos para promover' }] },
+    { id: 'tatica', rotulo: 'Escalação e tática', dica: 'Formação, titulares e estilo de jogo' }, { id: 'elenco', rotulo: 'Jogadores e contratos', dica: 'Salários, renovação e venda' }, { id: 'treino', rotulo: 'Treino', dica: 'Ensinar posição ou característica' }, { id: 'base', rotulo: 'Categorias de base', dica: 'Garotos para promover' }] },
   { id: 'mercado', rotulo: 'Mercado', resumo: 'Contratar, vender e emprestar', itens: [
     { id: 'mercado', rotulo: 'Procurar jogador', dica: 'Achados dos olheiros e pesquisa' }, { id: 'observados', rotulo: 'Observação', dica: 'Quem você marcou com estrela' }, { id: 'negociacoes', rotulo: 'Negociações', dica: 'Acordos e propostas abertas' }, { id: 'emprestimos', rotulo: 'Empréstimos', dica: 'Pedir e ceder jogadores' }, { id: 'transferencias', rotulo: 'Transferências', dica: 'Quem foi para onde' }] },
   { id: 'jogos', rotulo: 'Competições', resumo: 'Calendário e tabelas', itens: [
     { id: 'partidas', rotulo: 'Calendário', dica: 'Jogos passados e futuros' }, { id: 'tabela', rotulo: 'Classificação', dica: 'Tabelas, chaves e artilharia' }] },
-  { id: 'selecao', rotulo: 'Seleção', resumo: 'Convites e Copa do Mundo', itens: [
+  { id: 'selecao', rotulo: 'Seleção', resumo: 'Convites e convocação', itens: [
     { id: 'selecao', rotulo: 'Visão geral', dica: 'Convites, contrato e próximos jogos' }, { id: 'convocacao', rotulo: 'Convocação', dica: 'Quem você chama' }, { id: 'selecao-tatica', rotulo: 'Escalação e tática', dica: 'Como a seleção joga' }, { id: 'selecao-torneios', rotulo: 'Torneios e ranking', dica: 'Copa, continentais, eliminatórias e ranking' }] },
   { id: 'clube', rotulo: 'Clube', resumo: 'Diretoria e dinheiro', itens: [
     { id: 'diretoria', rotulo: 'Diretoria', dica: 'Metas, verba e estrutura' }, { id: 'financas', rotulo: 'Finanças', dica: 'Receitas, gastos e dívidas' }] },
@@ -26,6 +26,8 @@ export const AREAS: Area[] = [
     { id: 'gestor', rotulo: 'Metas e desafios', dica: 'Metas da temporada, desafios do mês e talentos' }, { id: 'historico', rotulo: 'Troféus e recordes', dica: 'Sua história e as conquistas' }] },
   { id: 'rapido', rotulo: 'Jogo rápido', resumo: 'Amistoso e copa', itens: [{ id: 'rapido', rotulo: 'Jogo rápido', dica: 'Amistoso e copa relâmpago' }] },
 ];
+/** A área da seleção só aparece depois de um convite. */
+export const areaAberta = (jogo: Jogo, id: string) => id !== 'selecao' || jogo.selecoes.carreira.aberta;
 export const areaDe = (s: Secao) => AREAS.find((a) => a.itens.some((i) => i.id === s)) ?? AREAS[0];
 
 /** Quantas coisas pedem atenção em cada tela. */
@@ -56,6 +58,7 @@ const FUNCOES: { secao: Secao; nome: string; termos: string }[] = [
   { secao: 'tatica', nome: 'Mudar a formação', termos: 'formacao esquema 442 433 titular escalar banco' },
   { secao: 'elenco', nome: 'Renovar contrato', termos: 'renovar contrato salario multa rescisoria' },
   { secao: 'elenco', nome: 'Colocar jogador à venda', termos: 'vender venda lista dispensar rescindir' },
+  { secao: 'treino', nome: 'Treinar nova posição', termos: 'treino treinar aprender posicao funcao caracteristica estilo ct' },
   { secao: 'emprestimos', nome: 'Pedir ou ceder emprestado', termos: 'emprestimo emprestar emprestado' },
   { secao: 'mercado', nome: 'Olheiros', termos: 'olheiro observador indicacao achados' },
   { secao: 'mercado', nome: 'Contratar jogador', termos: 'comprar contratar reforco proposta livre' },
@@ -76,8 +79,8 @@ export function Busca({ jogo, aoIr, aoJogador, aoFechar }: { jogo: Jogo; aoIr: (
   const lista = useRef<HTMLDivElement>(null);
   const achados = useMemo(() => {
     const q = simples(t.trim());
-    const telas = AREAS.flatMap((a) => a.itens.map((i) => ({ chave: `t${i.id}`, tipo: a.rotulo, nome: i.rotulo, info: i.dica, icone: <Icone nome={i.id} tamanho={24} />, agir: () => aoIr(i.id), texto: simples(`${i.rotulo} ${i.dica}`) })));
-    const funcoes = FUNCOES.map((f) => ({ chave: `f${f.nome}`, tipo: 'Função', nome: f.nome, info: `Em ${areaDe(f.secao).rotulo}`, icone: <Icone nome={f.secao} tamanho={24} />, agir: () => aoIr(f.secao), texto: `${simples(f.nome)} ${f.termos}` }));
+    const telas = AREAS.filter((a) => areaAberta(jogo, a.id)).flatMap((a) => a.itens.map((i) => ({ chave: `t${i.id}`, tipo: a.rotulo, nome: i.rotulo, info: i.dica, icone: <Icone nome={i.id} tamanho={24} />, agir: () => aoIr(i.id), texto: simples(`${i.rotulo} ${i.dica}`) })));
+    const funcoes = FUNCOES.filter((f) => areaAberta(jogo, areaDe(f.secao).id)).map((f) => ({ chave: `f${f.nome}`, tipo: 'Função', nome: f.nome, info: `Em ${areaDe(f.secao).rotulo}`, icone: <Icone nome={f.secao} tamanho={24} />, agir: () => aoIr(f.secao), texto: `${simples(f.nome)} ${f.termos}` }));
     if (!q) return [...funcoes.slice(0, 5), ...telas].slice(0, 12);
     const palavras = q.split(/\s+/), bate = (s: string) => palavras.every((p) => s.includes(p));
     const jogadores = q.length < 2 ? [] : Object.values(jogo.estado.jogadores).filter((j) => bate(simples(`${j.nome} ${j.apelido}`))).map((j) => ({ j, o: jogo.overallVisto(j) + (j.clubeId === jogo.estado.gestor.clubeId ? 100 : 0) })).sort((a, b) => b.o - a.o).slice(0, 8)

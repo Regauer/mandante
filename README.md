@@ -7,7 +7,9 @@ Jogo de carreira no futebol para Windows, feito com **TypeScript, React e Tauri 
 ## O que tem no jogo
 
 **Em campo**
-- Partida ao vivo com os 22 jogadores se movendo por conta própria (passe, marcação, desmarque, impedimento), em 1x, 2x, 3x ou direto para o resultado.
+- Partida ao vivo com os 22 jogadores se movendo por conta própria (passe, marcação, desmarque, impedimento), em 1x, 2x, 4x ou direto para o resultado. O relógio acompanha a velocidade.
+- Cinco modos de jogo (equilibrado, toque de bola, pelas pontas, jogo direto e contra-ataque), para você e para os adversários: triângulos, tabelas, ultrapassagens, viradas e pressão mudam conforme a tática e a formação.
+- Treino individual para aprender posição ou característica, com prazo conforme a distância, a idade e o que o jogador já conhece.
 - Motor de partidas que usa só os atributos e o estilo de cada jogador, nunca o nível geral.
 - Preleção e gritos com a chance de dar certo ou errado à vista, uma opção recomendada e o resultado na hora. É um empurrão, não o que decide o jogo.
 - A força do elenco manda, mas a zebra existe: tática, mando, moral e cansaço aproximam ou afastam os times, sempre com um limite.

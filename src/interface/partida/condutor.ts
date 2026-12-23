@@ -1,0 +1,94 @@
+/**
+ * Condutor da partida: o relógio manda. Ele anda num ritmo fixo, multiplicado pela velocidade escolhida, e a cena acompanha:
+ * a bola rola solta com a posse que o motor indica, e só os lances que contam são encenados, começando um pouco antes da hora deles.
+ */
+import type { EventoPartida, Jogador } from '../../nucleo/entidades/tipos';
+import type { Cena, Lado } from './cena';
+
+/** Segundos de jogo por segundo de tela em 1x: noventa minutos em cerca de nove. */
+export const RITMO = 10;
+/** Ritmo entre um lance e outro em "melhores momentos". */
+const SALTO = 75;
+/** Quantos segundos de jogo antes da hora o lance começa a ser montado. */
+const ANTES = 55;
+const CHUTE = new Set(['gol', 'defesa', 'fora', 'bloqueio']), PAUSA = new Set(['inicio', 'intervalo', 'fim']);
+export const hora = (e: EventoPartida) => (e.min - 1) * 60 + e.seg;
+/** Quem finaliza: na defesa e no bloqueio, o lance está no nome de quem impediu. */
+const autor = (e: EventoPartida) => (e.tipo === 'defesa' || e.tipo === 'bloqueio' ? e.outroId : e.jogadorId);
+
+export interface Fonte { readonly eventos: readonly EventoPartida[]; preparar(i: number): void; jogador: (id?: string) => Jogador | undefined; motor: { esperandoPenalti: unknown } }
+export interface Ganchos { registrar(e: EventoPartida, mudo: boolean): void; pulo(v: boolean): void; penalti(): void; momento(e: EventoPartida): boolean; corrido(): boolean }
+
+export class Condutor {
+  i = 0; relogio = 0; pulando = false; pendente: EventoPartida | null = null; ultimo: EventoPartida | null = null;
+  /** o lance atual foi aberto com corte de imagem (sem começo para repetir) */
+  aberto = false;
+  private ate = -1; private bola: Lado = 0; private quieto = 0; private reinicia: Lado | null = null; private encenado: EventoPartida | null = null;
+  constructor(private viva: Fonte, private cena: Cena, private g: Ganchos) {}
+
+  /** Quanto o relógio passou do lance que está sendo mostrado. */
+  get atraso() { return this.encenado ? this.relogio - hora(this.encenado) : 0; }
+
+  registrar(e: EventoPartida, mudo = false) {
+    this.ultimo = e; if (e.tipo === 'gol') this.reinicia = (1 - e.lado) as Lado;
+    if (e.tipo === 'intervalo') { this.reinicia = 1; this.relogio = 2700; }
+    this.g.registrar(e, mudo);
+  }
+  /** O desfecho apareceu na tela (rede, defesa, trave): agora conta no placar. */
+  confirmar() { const e = this.pendente; if (e) { this.pendente = null; this.registrar(e); } }
+
+  private calado(e: EventoPartida) {
+    if (['passe', 'conducao', 'drible', 'cruzamento', 'desarme', 'escanteio'].includes(e.tipo)) this.bola = e.lado; else if (e.tipo === 'passeErrado' || e.tipo === 'falta') this.bola = (1 - e.lado) as Lado;
+    this.cena.aplicarSemMostrar(e, this.viva.jogador as (id: string) => Jogador | undefined); this.registrar(e, true); this.i++;
+  }
+  private importa(e: EventoPartida, folga: number): boolean {
+    // atrasou demais: chance pequena vira só narração, para o relógio não descolar do lance
+    if (e.tipo !== 'gol' && CHUTE.has(e.tipo) && folga > ((e.xg ?? 0) > 0.2 ? 100 : 55)) return false;
+    if (PAUSA.has(e.tipo) || this.g.momento(e)) return true;
+    if (!this.g.corrido()) return false;
+    if (e.tipo === 'amarelo') return folga < 60;
+    if (CHUTE.has(e.tipo)) return folga < 35;
+    return e.tipo === 'falta' && folga < 15 && this.quieto > 16;
+  }
+  private ligado(a: EventoPartida, b: EventoPartida): boolean {
+    if (a.tipo === 'passe') return CHUTE.has(b.tipo) && a.outroId === autor(b);
+    if (a.tipo === 'escanteio') return b.tipo === 'cruzamento' || CHUTE.has(b.tipo);
+    if (a.tipo === 'cruzamento' || a.tipo === 'penalti') return CHUTE.has(b.tipo);
+    return (a.tipo === 'falta' || a.tipo === 'amarelo') && (CHUTE.has(b.tipo) || ['cruzamento', 'penalti', 'amarelo', 'vermelho', 'lesao'].includes(b.tipo));
+  }
+  private mostrar() {
+    const e = this.viva.eventos[this.i++]; this.encenado = e; this.quieto = 0; this.reinicia = null; if (e.tipo === 'inicio') this.cena.saida(0);
+    if (CHUTE.has(e.tipo)) this.bola = (e.tipo === 'gol' ? 1 - e.lado : e.tipo === 'fora' ? 1 - e.lado : e.lado) as Lado; else if (e.tipo === 'falta') this.bola = (1 - e.lado) as Lado; else this.bola = e.lado;
+    this.cena.corrido = this.g.corrido(); this.cena.executar(e, this.viva.eventos.slice(this.i, this.i + 4), this.viva.jogador as (id: string) => Jogador | undefined);
+    if (CHUTE.has(e.tipo) && e.tipo !== 'bloqueio') this.pendente = e; else this.registrar(e);
+  }
+  private pular(v: boolean) { if (this.pulando !== v) { this.pulando = v; this.g.pulo(v); } }
+
+  /** Um quadro. `dt` já vem multiplicado pela velocidade: o relógio e os jogadores aceleram juntos. */
+  passo(dt: number) {
+    const { viva, cena } = this;
+    viva.preparar(this.i);
+    if (cena.ocupada) { this.relogio += dt * RITMO * (this.atraso > 130 ? 0.5 : 1); return; }
+    this.confirmar(); viva.preparar(this.i);
+    if (!viva.eventos[this.i]) { if (viva.motor.esperandoPenalti) this.g.penalti(); return; }
+    if (this.i <= this.ate) { this.mostrar(); return; }
+    this.quieto += dt; this.relogio += dt * (this.pulando ? SALTO : RITMO);
+    if (this.reinicia !== null) { cena.corrido = this.g.corrido(); cena.saida(this.reinicia, this.ultimo?.tipo === 'gol' || cena.corrido && this.relogio > 2760); this.bola = this.reinicia; this.reinicia = null; }
+
+    const ev = viva.eventos; let achou = -1;
+    for (let k = this.i; k < ev.length; k++) {
+      if (this.importa(ev[k], this.relogio - hora(ev[k]))) { achou = k; break; }
+      if (PAUSA.has(ev[k].tipo)) break;
+    }
+    const alvo = achou < 0 ? null : ev[achou], falta = alvo ? hora(alvo) - this.relogio : Infinity;
+    if (alvo && falta <= (PAUSA.has(alvo.tipo) ? 0 : this.pulando ? 25 : ANTES)) {
+      let s = achou; while (s > this.i && this.ligado(ev[s - 1], ev[s])) s--;
+      while (this.i < s) this.calado(ev[this.i]);
+      const corta = this.pulando && !PAUSA.has(alvo.tipo); if (corta) cena.abrir(ev[s]); this.aberto = corta && s === achou; this.pular(false);
+      this.ate = achou; this.mostrar(); return;
+    }
+    while (this.i < ev.length && hora(ev[this.i]) <= this.relogio && this.i !== achou) this.calado(ev[this.i]);
+    if (!this.g.corrido() && (!alvo || falta > ANTES)) this.pular(true); else if (this.g.corrido()) this.pular(false);
+    cena.encaminhar(alvo && !PAUSA.has(alvo.tipo) && falta < ANTES + 40 ? alvo : null); cena.seguir(alvo && !PAUSA.has(alvo.tipo) && falta < ANTES + 25 ? ((alvo.tipo === 'defesa' || alvo.tipo === 'bloqueio' || alvo.tipo === 'falta' ? 1 - alvo.lado : alvo.lado) as Lado) : this.bola);
+  }
+}

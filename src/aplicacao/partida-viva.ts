@@ -5,7 +5,7 @@ import { Motor, type EscolhaPenalti, type Grito, type ResultadoPartida, type Tim
 import type { Jogo } from './jogo';
 
 /** Quantos lances à frente a tela conhece: o bastante para saber que vem chance, pouco para a interferência valer logo. */
-const FOLGA = 10;
+const FOLGA = 24;
 
 export class PartidaViva {
   readonly motor: Motor;

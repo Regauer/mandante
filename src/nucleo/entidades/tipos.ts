@@ -78,6 +78,10 @@ export interface Jogador {
   confiancaDados?: 'alta' | 'média' | 'baixa';
   /** Foto no pacote de universo (ex.: real/fotos/gre-fulano.jpg). */
   foto?: string;
+  /** Pessoa real sem foto confirmada: a tela mostra uma silhueta, nunca um rosto inventado. */
+  semFoto?: boolean;
+  /** Número da camisa no clube atual, quando se sabe. */
+  numero?: number;
   /** Maior nível da carreira (quando já foi melhor do que é), temporada em que chegou ao clube e quantos clubes já defendeu. */
   auge?: number; desdeClube?: number; clubesNaCarreira?: number;
   pers: Personalidade;
@@ -128,7 +132,11 @@ export interface Jogador {
   historico: HistoricoJogador[];
   /** Estimativa do potencial vista pelo clube (faixa), recalculada pelo olheiro. */
   potEstimado: [number, number];
+  aprendizado?: Aprendizado;
 }
+
+/** Treino em curso: uma posição ou uma característica. `feito` vai de 0 a 1; `de` é a familiaridade de partida. */
+export interface Aprendizado { posicao?: Posicao; caracteristica?: Caracteristica; dias: number; feito: number; de?: number }
 
 export type PapelId = 'estrela' | 'titular' | 'rodizio' | 'aposta';
 /** O que vai além do dinheiro numa proposta de compra. */
@@ -148,12 +156,15 @@ export type Nivel3 = 'baixa' | 'media' | 'alta';
 export type Ritmo = 'lento' | 'normal' | 'rapido';
 export type FormacaoId = '4-4-2' | '4-3-3' | '4-2-3-1' | '3-5-2' | '4-1-4-1';
 
+/** Modo de jogo com a bola. Ausente = equilibrado. */
+export type EstiloDeJogo = 'equilibrado' | 'posse' | 'pontas' | 'direto' | 'contra';
 export interface Tatica {
   formacao: FormacaoId;
   mentalidade: Mentalidade;
   pressao: Nivel3;
   linha: Nivel3;
   ritmo: Ritmo;
+  estilo?: EstiloDeJogo;
   /** Escalação manual: id do jogador por vaga da formação (11). null = automática. */
   escalacao: (string | null)[] | null;
   /** Posições desenhadas pelo gestor (arrastando no campo). null = posições da formação. */
@@ -455,6 +466,7 @@ export type AcaoMensagem =
   | { tipo: 'propostaRecebida'; propostaId: string }
   | { tipo: 'evento'; eventoId: string; jogadorId?: string }
   | { tipo: 'pedidoDiretoria'; pedidoId: string }
+  | { tipo: 'conviteSelecao'; conviteId: string }
   | { tipo: 'pedidoJogador'; jogadorId: string; pedido: 'aumento' | 'minutos' | 'sair' };
 
 /** Proposta de um clube da IA por um jogador do gestor. */
@@ -529,6 +541,8 @@ export interface PremiosTemporada {
 
 export interface EstadoJogo {
   versao: 1;
+  /** Revisão do pacote de dados que os jogadores já receberam. */
+  revisaoPacote?: number;
   /** Modo de jogo escolhido (copiado para o save). */
   modo: ModoJogo;
   semente: number;

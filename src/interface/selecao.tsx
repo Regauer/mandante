@@ -72,7 +72,7 @@ export function SelecaoTela({ jogo, atualizar, abrirPartida, irPara }: PropsTela
   const S = jogo.selecoes, C = S.carreira, st = S.st, a = st.carreira.atual, prox = st.carreira.proximo, eu = C.meuId, [recado, setRecado] = useState(''), [saindo, setSaindo] = useState(false);
   const meus = eu ? st.partidas.filter((p) => p.mandanteId === eu || p.visitanteId === eu) : [], vem = meus.filter((p) => !p.jogada).slice(0, 5), foi = meus.filter((p) => p.jogada).slice(-6).reverse();
   const torneio = eu ? [...st.torneios].reverse().find((t) => !t.encerrado && t.grupos.some((g) => st.competicoes[g].clubes.includes(eu))) : undefined, grupo = torneio?.grupos.find((g) => st.competicoes[g].clubes.includes(eu!));
-  const interessadas = C.interessadas().slice(0, 6), mudou = (t: string) => { setRecado(t); atualizar(); };
+  const mudou = (t: string) => { setRecado(t); atualizar(); };
   return (
     <>
       <CabecalhoCena lugar="estadio" cores={eu ? st.times[eu].cores : ['#2f6fb5', '#ffffff']}><div><h1>Seleção</h1><p className="lead" style={{ margin: 0 }}>Você treina uma seleção sem deixar o clube. Os jogos caem nas datas de seleções e nos torneios do meio do ano.</p></div></CabecalhoCena>
@@ -96,9 +96,7 @@ export function SelecaoTela({ jogo, atualizar, abrirPartida, irPara }: PropsTela
               {saindo ? <><button className="btn perigo" onClick={() => { C.sair(); setSaindo(false); mudou('Você deixou a seleção.'); }}>Confirmar saída</button><button className="btn" onClick={() => setSaindo(false)}>Continuar no cargo</button></> : <button className="btn" onClick={() => setSaindo(true)}>Pedir para sair</button>}</div></div>
         </div>
       ) : !st.carreira.convites.length && !prox && (
-        <div className="bloco"><h2>Nenhum convite por enquanto</h2>
-          <p>Seu prestígio é <strong>{C.prestigio()}</strong>. Ele junta reputação e títulos recentes. Com o aproveitamento atual, a chance de alguma federação ligar neste mês é de <strong>{pct(C.chanceDeConvite())}</strong>. Os convites começam depois de uns cinco meses de carreira.</p>
-          <p className="mudo">Quem hoje repara no seu trabalho:</p><div className="sel-lista">{interessadas.map((id) => <span key={id}><Escudo clube={st.times[id]} tamanho={34} />{st.times[id].nome}<small>exige {C.exigencia(id)}</small></span>)}</div></div>
+        <div className="bloco"><h2>Nenhum convite aberto</h2><p>Esta área fecha quando você sair dela. O próximo convite chega em Notificações.</p></div>
       )}
       {st.carreira.historico.length > 0 && <div className="bloco" style={{ marginTop: 16 }}><h2>Seleções que você treinou</h2><table><tbody>{[...st.carreira.historico].reverse().map((h, i) => <tr key={i}><td><NomeClube clube={st.times[h.selecaoId]} tamanho={22} /></td><td>{partes(h.inicio).ano} a {partes(h.fimReal).ano}</td><td>{h.vitorias} vitórias, {h.empates} empates, {h.derrotas} derrotas</td><td className="mudo">{h.motivo}</td></tr>)}</tbody></table></div>}
     </>
@@ -106,7 +104,7 @@ export function SelecaoTela({ jogo, atualizar, abrirPartida, irPara }: PropsTela
 }
 
 function SemSelecao({ irPara }: { irPara?: (s: string) => void }) {
-  return <div className="vazio"><p>Você ainda não treina nenhuma seleção. Os convites chegam conforme seus resultados no clube.</p><button className="btn" onClick={() => irPara?.('selecao')}>Ver minha situação</button></div>;
+  return <div className="vazio"><p>Esta parte abre quando você assumir a seleção.</p><button className="btn" onClick={() => irPara?.('selecao')}>Ver convite e contrato</button></div>;
 }
 
 export function ConvocacaoTela({ jogo, atualizar, abrirJogador, irPara }: PropsTela) {
