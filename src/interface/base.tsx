@@ -1,4 +1,5 @@
 /** Categorias de base: garotos que ainda não estão no profissional. O gestor promove, dispensa e define o foco do treino. */
+import { CabecalhoCena } from './ambiente';
 import { useState } from 'react';
 import { dinheiro } from '../aplicacao/jogo';
 import { faixaNota, notasCategorias } from '../nucleo/entidades/categorias';
@@ -15,12 +16,12 @@ export function BaseTela({ jogo, atualizar }: PropsTela) {
   const agir = (r: { ok: boolean; motivo: string }) => { setAviso(r.motivo); atualizar(); };
   return (
     <>
-      <div className="cabecalho">
+      <CabecalhoCena lugar="treino" cores={jogo.clubeDoGestor()!.cores}>
         <div>
           <h1>Categorias de base</h1>
           <p className="lead" style={{ margin: 0 }}>Garotos que treinam no clube e ainda não estão no elenco profissional. Nível da base: {clube.nivelBase}/95 · CT: {clube.nivelTreino}/95.</p>
         </div>
-      </div>
+      </CabecalhoCena>
       <p className="mudo" style={{ marginTop: 0 }}>Uma nova geração chega no começo de cada temporada, e os olheiros às vezes trazem garotos no meio do ano. Quem faz 19 anos sem ser promovido é liberado. Investir na base (Finanças) melhora a qualidade de quem chega.</p>
       {aviso && <p className="retorno pos">{aviso}</p>}
       {base.length === 0 ? <p className="vazio">A base está vazia no momento. A próxima geração chega no começo da temporada.</p> : (

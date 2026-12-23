@@ -1,0 +1,46 @@
+{
+  "classico": {
+    "_comentario": "Clássico: rivais listados no pacote ou clubes da mesma cidade com força parecida.",
+    "diferencaMaxima": 15,
+    "publico": 1.3,
+    "moralVitoria": 4,
+    "moralDerrota": -3,
+    "confiancaVitoria": 1.5,
+    "confiancaDerrota": -1,
+    "xp": 15
+  },
+  "obras": {
+    "_comentario": "Ampliação do estádio. O custo por lugar acompanha o preço do ingresso: com casa cheia, a obra se paga em cerca de 4 anos.",
+    "opcoes": [
+      {
+        "id": "setor",
+        "nome": "Abrir um setor novo",
+        "aumento": 0.08,
+        "dias": 75
+      },
+      {
+        "id": "arquibancada",
+        "nome": "Nova arquibancada",
+        "aumento": 0.18,
+        "dias": 150
+      },
+      {
+        "id": "reforma",
+        "nome": "Reforma completa",
+        "aumento": 0.35,
+        "dias": 270
+      }
+    ],
+    "custoPorLugarEmIngressos": 75,
+    "minimoPorLugar": 2500,
+    "fechadoDuranteObra": 0.07,
+    "capacidadeMaxima": 110000,
+    "ocupacaoParaRecomendar": 0.93
+  },
+  "seletiva": {
+    "_comentario": "Clubes sem divisão nacional: jogam o estadual e, no segundo semestre, a seletiva em grupos regionais. Sobem os campeões de grupo e as melhores campanhas estaduais; caem os últimos da Série D.",
+    "pelosGrupos": 1,
+    "peloEstadual": 8,
+    "maximoPorEstado": 2
+  }
+}

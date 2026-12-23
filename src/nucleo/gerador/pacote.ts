@@ -18,9 +18,10 @@ export interface ClubeReal {
   cores: [string, string];
   reputacao: number;
   torcida: number; // milhares de torcedores
-  estadio: { nome: string; capacidade: number };
+  estadio: { nome: string; capacidade: number; foto?: string };
   natureza?: 'saf' | 'associativo';
   escudo?: string;
+  desenho?: string;
   competicao: string;
   /** Dívida total em milhões de reais e receita anual em milhões (pesquisa; 0 = desconhecido). */
   dividaMilhoes?: number;
@@ -66,8 +67,18 @@ export interface PacoteUniverso {
   arbitros?: { nome: string; uf: string; elite?: boolean }[];
   /** Campeonatos estaduais (clubes pelo nome curto). Jogados de janeiro a março. */
   estaduais?: RegraEstadual[];
+  /** Pares de rivais, pelo nome curto. */
+  classicos?: [string, string][];
   /** Logos das competições (id da competição ou da copa → caminho da imagem no pacote). */
   logosCompeticoes?: Record<string, string>;
+  /** Nomes próprios das copas neste pacote: id → [nome, nome curto]. Sem isso valem os nomes de dados/. */
+  nomesCompeticoes?: Record<string, [string, string]>;
+  /** Foto da taça de cada competição (id → caminho no pacote). */
+  trofeus?: Record<string, string>;
+  /** Fotos discretas de ambiente (lugar → caminho no pacote). */
+  ambientes?: Record<string, string>;
+  /** Imagem de cada seleção, pelo nome do país. */
+  selecoes?: Record<string, { escudo?: string; desenho?: string }>;
   /** Se presente, os clubes e elencos vêm daqui em vez de serem gerados. */
   clubesReais?: ClubeReal[];
 }
@@ -78,7 +89,6 @@ export function validarPacote(p: PacoteUniverso): string[] {
   const ids = new Set(p.competicoes.map((c) => c.id));
   for (const c of p.competicoes) {
     if (c.acesso && !ids.has(c.acesso.para)) erros.push(`${c.id}: acesso aponta para ${c.acesso.para}, que não existe`);
-    // rebaixamento pode apontar para uma competição de grupos (ex.: serie-d → ligas nac-dXX com grupo.de = serie-d)
     if (c.rebaixamento && !ids.has(c.rebaixamento.para) && !p.competicoes.some((x) => (x as { grupo?: { de: string } }).grupo?.de === c.rebaixamento!.para)) erros.push(`${c.id}: rebaixamento aponta para ${c.rebaixamento.para}, que não existe`);
     if (c.premioPorPosicao.length < c.clubes) erros.push(`${c.id}: faltam prêmios por posição`);
   }

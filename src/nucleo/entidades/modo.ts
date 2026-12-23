@@ -44,6 +44,8 @@ export interface ModoJogo {
   pedidosDiretoria: boolean;
   /** Potencial muda com o desempenho em campo. */
   potencialDinamico: boolean;
+  /** Multiplica o prêmio das metas da temporada (1 quando ausente). */
+  multMetas?: number;
   /** Interface enxuta: esconde dívidas, empréstimos e detalhes de gestão. */
   simplificado: boolean;
 }

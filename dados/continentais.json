@@ -1,17 +1,13 @@
 {
-  "_comentario": "Copas continentais: 8 grupos de 4 (ida e volta) e mata-mata em jogo único. Vagas por país (código de 3 letras) vêm da tabela final da liga principal; a primeira temporada usa a reputação. prioridade: ordem de preenchimento dentro da confederação (quem está numa não entra na seguinte). diaSemana: 0=domingo. Datas no mesmo ano da temporada (simplificação do calendário).",
+  "_comentario": "Copas continentais: 8 grupos de 4 (4 grupos quando total = 16) (ida e volta) e mata-mata em jogo único. Vagas por país (código de 3 letras) vêm da tabela final da liga principal; a primeira temporada usa a reputação. prioridade: ordem de preenchimento dentro da confederação (quem está numa não entra na seguinte). diaSemana: 0=domingo. Datas no mesmo ano da temporada (simplificação do calendário).",
   "copas": [
     {
       "chave": "lib",
-      "nome": "Copa Libertadores",
-      "curto": "Libertadores",
-      "confed": "CONMEBOL",
+      "nome": "Taça Libertação",
+      "curto": "Libertação",
+      "confed": "CSUL",
       "prioridade": 1,
       "campeaoGaranteVaga": true,
-      "vagaPeloCampeaoDaCopa": {
-        "pais": "BRA",
-        "copa": "copa-br"
-      },
       "vagas": {
         "BRA": 7,
         "ARG": 7,
@@ -66,13 +62,17 @@
           },
           "premio": 25000000
         }
-      ]
+      ],
+      "vagasPorCopa": {
+        "BRA": "copa-br",
+        "ARG": "copa-arg"
+      }
     },
     {
       "chave": "sul",
-      "nome": "Copa Sul-Americana",
-      "curto": "Sul-Americana",
-      "confed": "CONMEBOL",
+      "nome": "Copa do Continente Sul",
+      "curto": "Continente Sul",
+      "confed": "CSUL",
       "prioridade": 2,
       "vagas": {
         "BRA": 6,
@@ -132,27 +132,28 @@
     },
     {
       "chave": "ucl",
-      "nome": "UEFA Champions League",
-      "curto": "Champions League",
-      "confed": "UEFA",
+      "nome": "Liga Europeia dos Campeões",
+      "curto": "Liga Europeia",
+      "confed": "CEUR",
       "prioridade": 1,
       "campeaoGaranteVaga": true,
       "vagas": {
-        "ENG": 4,
-        "ESP": 4,
+        "ENG": 5,
+        "ESP": 5,
         "ITA": 4,
         "GER": 4,
-        "FRA": 3,
-        "POR": 2,
+        "FRA": 4,
         "NED": 2,
+        "POR": 2,
         "BEL": 2,
         "TUR": 1,
+        "CZE": 1,
         "SCO": 1,
         "AUT": 1,
         "SUI": 1,
         "GRE": 1,
-        "CZE": 1,
-        "DEN": 1
+        "DEN": 1,
+        "CRO": 1
       },
       "diaSemana": 2,
       "inicio": {
@@ -166,6 +167,14 @@
       "premioGrupo": 15000000,
       "premioCampeao": 120000000,
       "fases": [
+        {
+          "nome": "Repescagem",
+          "data": {
+            "mes": 6,
+            "dia": 16
+          },
+          "premio": 6000000
+        },
         {
           "nome": "Oitavas de final",
           "data": {
@@ -198,13 +207,19 @@
           },
           "premio": 35000000
         }
-      ]
+      ],
+      "total": 36,
+      "faseDeLiga": {
+        "rodadas": 8,
+        "direto": 8,
+        "repescagem": 16
+      }
     },
     {
       "chave": "uel",
-      "nome": "UEFA Europa League",
-      "curto": "Europa League",
-      "confed": "UEFA",
+      "nome": "Copa da Europa",
+      "curto": "Copa da Europa",
+      "confed": "CEUR",
       "prioridade": 2,
       "vagas": {
         "ENG": 2,
@@ -216,15 +231,15 @@
         "NED": 2,
         "BEL": 2,
         "TUR": 2,
+        "CZE": 2,
         "SCO": 2,
-        "AUT": 1,
-        "SUI": 1,
+        "AUT": 2,
+        "SUI": 2,
         "GRE": 2,
-        "CZE": 1,
-        "DEN": 1,
-        "CRO": 2,
+        "DEN": 2,
+        "CRO": 1,
         "UKR": 2,
-        "POL": 2
+        "POL": 3
       },
       "diaSemana": 4,
       "inicio": {
@@ -238,6 +253,14 @@
       "premioGrupo": 4000000,
       "premioCampeao": 30000000,
       "fases": [
+        {
+          "nome": "Repescagem",
+          "data": {
+            "mes": 6,
+            "dia": 18
+          },
+          "premio": 1500000
+        },
         {
           "nome": "Oitavas de final",
           "data": {
@@ -270,13 +293,31 @@
           },
           "premio": 10000000
         }
-      ]
+      ],
+      "total": 36,
+      "faseDeLiga": {
+        "rodadas": 8,
+        "direto": 8,
+        "repescagem": 16
+      },
+      "vagasPorCopa": {
+        "ENG": "copa-eng",
+        "ESP": "copa-esp",
+        "ITA": "copa-ita",
+        "GER": "copa-ger",
+        "FRA": "copa-fra",
+        "POR": "copa-por",
+        "NED": "copa-ned",
+        "TUR": "copa-tur",
+        "BEL": "copa-bel",
+        "SCO": "copa-sco"
+      }
     },
     {
       "chave": "uecl",
-      "nome": "UEFA Conference League",
-      "curto": "Conference League",
-      "confed": "UEFA",
+      "nome": "Taça das Nações Europeias",
+      "curto": "Taça das Nações",
+      "confed": "CEUR",
       "prioridade": 3,
       "vagas": {
         "ENG": 1,
@@ -294,9 +335,9 @@
         "GRE": 2,
         "CZE": 2,
         "DEN": 2,
-        "CRO": 2,
-        "UKR": 2,
-        "POL": 3
+        "CRO": 3,
+        "UKR": 4,
+        "POL": 4
       },
       "diaSemana": 4,
       "inicio": {
@@ -310,6 +351,14 @@
       "premioGrupo": 2000000,
       "premioCampeao": 15000000,
       "fases": [
+        {
+          "nome": "Repescagem",
+          "data": {
+            "mes": 6,
+            "dia": 25
+          },
+          "premio": 800000
+        },
         {
           "nome": "Oitavas de final",
           "data": {
@@ -342,7 +391,281 @@
           },
           "premio": 5000000
         }
+      ],
+      "total": 36,
+      "faseDeLiga": {
+        "rodadas": 6,
+        "direto": 8,
+        "repescagem": 16
+      },
+      "vagasPorCopa": {
+        "ENG": "copa-eng-liga"
+      }
+    },
+    {
+      "chave": "cafcl",
+      "nome": "Liga Africana dos Campeões",
+      "curto": "Liga Africana",
+      "confed": "CAF",
+      "prioridade": 1,
+      "total": 16,
+      "campeaoGaranteVaga": true,
+      "vagas": {
+        "EGY": 4,
+        "MAR": 4,
+        "TUN": 4,
+        "RSA": 4
+      },
+      "diaSemana": 2,
+      "inicio": {
+        "mes": 3,
+        "dia": 9
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 27
+      },
+      "premioGrupo": 2000000,
+      "premioCampeao": 20000000,
+      "fases": [
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 22
+          },
+          "premio": 2000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 20
+          },
+          "premio": 3500000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 10
+          },
+          "premio": 8000000
+        }
       ]
+    },
+    {
+      "chave": "cafcc",
+      "nome": "Copa Africana",
+      "curto": "Copa Africana",
+      "confed": "CAF",
+      "prioridade": 2,
+      "total": 16,
+      "vagas": {
+        "EGY": 4,
+        "MAR": 4,
+        "TUN": 4,
+        "RSA": 4
+      },
+      "diaSemana": 4,
+      "inicio": {
+        "mes": 3,
+        "dia": 11
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 29
+      },
+      "premioGrupo": 800000,
+      "premioCampeao": 8000000,
+      "fases": [
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 24
+          },
+          "premio": 800000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 22
+          },
+          "premio": 1500000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 12
+          },
+          "premio": 3000000
+        }
+      ]
+    },
+    {
+      "chave": "afccl",
+      "nome": "Liga Asiática dos Campeões",
+      "curto": "Liga Asiática",
+      "confed": "AFC",
+      "prioridade": 1,
+      "total": 16,
+      "campeaoGaranteVaga": true,
+      "vagas": {
+        "KSA": 4,
+        "JPN": 4,
+        "KOR": 3,
+        "QAT": 2,
+        "UAE": 3
+      },
+      "diaSemana": 2,
+      "inicio": {
+        "mes": 3,
+        "dia": 9
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 27
+      },
+      "premioGrupo": 4000000,
+      "premioCampeao": 50000000,
+      "fases": [
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 22
+          },
+          "premio": 4000000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 20
+          },
+          "premio": 7000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 10
+          },
+          "premio": 18000000
+        }
+      ]
+    },
+    {
+      "chave": "afc2",
+      "nome": "Copa Asiática",
+      "curto": "Copa Asiática",
+      "confed": "AFC",
+      "prioridade": 2,
+      "total": 16,
+      "vagas": {
+        "KSA": 3,
+        "JPN": 3,
+        "KOR": 3,
+        "QAT": 4,
+        "UAE": 3
+      },
+      "diaSemana": 4,
+      "inicio": {
+        "mes": 3,
+        "dia": 11
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 29
+      },
+      "premioGrupo": 1500000,
+      "premioCampeao": 12000000,
+      "fases": [
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 24
+          },
+          "premio": 1500000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 22
+          },
+          "premio": 2500000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 12
+          },
+          "premio": 5000000
+        }
+      ],
+      "vagasPorCopa": {
+        "KSA": "copa-ksa",
+        "JPN": "copa-jpn"
+      }
+    },
+    {
+      "chave": "ccc",
+      "nome": "Copa Norte-Americana",
+      "curto": "Copa Norte-Americana",
+      "confed": "CNOR",
+      "prioridade": 1,
+      "total": 16,
+      "campeaoGaranteVaga": true,
+      "vagas": {
+        "USA": 8,
+        "MEX": 8
+      },
+      "diaSemana": 2,
+      "inicio": {
+        "mes": 3,
+        "dia": 9
+      },
+      "fim": {
+        "mes": 5,
+        "dia": 27
+      },
+      "premioGrupo": 2500000,
+      "premioCampeao": 25000000,
+      "fases": [
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 9,
+            "dia": 22
+          },
+          "premio": 2500000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 10,
+            "dia": 20
+          },
+          "premio": 4000000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 10
+          },
+          "premio": 9000000
+        }
+      ],
+      "vagasPorCopa": {
+        "USA": "copa-usa"
+      }
     }
   ]
 }

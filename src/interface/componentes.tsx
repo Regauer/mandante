@@ -1,15 +1,14 @@
 import { Component, useEffect, useReducer, useState, type ErrorInfo, type ReactNode } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
-import { CARACTERISTICAS } from '../nucleo/entidades/caracteristicas';
+import { EmblemaEstilo } from './estilo-jogo';
 import { para20 } from '../nucleo/entidades/overall';
 import type { Clube, Jogador } from '../nucleo/entidades/tipos';
+import { urlEscudoDesenhado } from './escudo-desenhado';
 
-// Imagens de escudo dos pacotes de universo (dados/universos/<pacote>/escudos/*)
 // Escudos do pacote são servidos pelo caminho (dados/universos/<pacote>/escudos*/...); sem arquivo, cai no escudo desenhado.
 const urlEscudo = (caminho?: string) => (caminho ? `/dados/universos/${caminho}` : undefined);
 const escudosQuebrados = new Set<string>();
 
-/** Escudo gerado a partir das cores e da sigla. O pacote de dados reais pode substituir por imagem. */
 // Escudos SVG pesados são desenhados uma vez em 128 px e reaproveitados nas listas (leve em PC fraco).
 const rasters = new Map<string, string>();
 const pendentes = new Set<string>();
@@ -20,7 +19,6 @@ function rasterizar(url: string) {
   const img = new Image();
   img.onload = () => {
     try {
-      // desenha em 256 px (ou mais em telas com escala alta) para não borrar
       const alvo = Math.max(256, Math.round(128 * (window.devicePixelRatio || 1) * 1.5));
       const k = alvo / Math.max(img.naturalWidth || 128, img.naturalHeight || 128);
       const cv = document.createElement('canvas');
@@ -47,23 +45,9 @@ export function Escudo({ clube, tamanho = 28 }: { clube: Clube; tamanho?: number
     rasterizar(urlBruta!);
     return () => { ouvintes.delete(redesenhar); };
   }, [usaRaster, urlBruta]);
-  const [c1, c2] = clube.cores;
-  const id = `e${clube.id}`;
   const url = usaRaster ? rasters.get(urlBruta!) ?? urlBruta : urlBruta;
   if (url) return <img className="escudo" src={url} alt="" decoding="async" draggable={false} style={{ width: tamanho, height: tamanho, objectFit: 'contain' }} onError={() => { escudosQuebrados.add(url); redesenhar(); }} />;
-  return (
-    <svg width={tamanho} height={tamanho * 1.15} viewBox="0 0 40 46" aria-hidden="true">
-      <defs>
-        <clipPath id={id}><path d="M20 1 L38 6 V22 C38 34 30 41 20 45 C10 41 2 34 2 22 V6 Z" /></clipPath>
-      </defs>
-      <g clipPath={`url(#${id})`}>
-        <rect width="40" height="46" fill={c1} />
-        <rect x="14" width="12" height="46" fill={c2} opacity="0.9" />
-      </g>
-      <path d="M20 1 L38 6 V22 C38 34 30 41 20 45 C10 41 2 34 2 22 V6 Z" fill="none" stroke="rgba(0,0,0,.45)" strokeWidth="2" />
-      <text x="20" y="27" textAnchor="middle" fontFamily="Bahnschrift, sans-serif" fontWeight="700" fontSize="11" fill={c1 === '#ffffff' ? '#111' : '#fff'} stroke="rgba(0,0,0,.5)" strokeWidth="0.6">{clube.sigla}</text>
-    </svg>
-  );
+  return <img className="escudo" src={urlEscudoDesenhado(clube, tamanho >= 44)} alt="" decoding="async" draggable={false} style={{ width: tamanho, height: tamanho, objectFit: 'contain' }} />;
 }
 
 export function NomeClube({ clube, tamanho = 22, curto = false }: { clube: Clube; tamanho?: number; curto?: boolean }) {
@@ -100,10 +84,11 @@ export function EtiquetasJogador({ j }: { j: Jogador }) {
   return (
     <>
       {j.caracteristicas.map((c) => (
-        <span key={c} className="etiqueta estilo" title={CARACTERISTICAS[c].descricao}>{CARACTERISTICAS[c].nome}</span>
+        <EmblemaEstilo key={c} c={c} tamanho={30} rotulo />
       ))}
       {j.lesaoDias > 0 && <span className="etiqueta lesao">{j.lesaoNome} ({j.lesaoDias}d)</span>}
       {j.suspensoJogos > 0 && <span className="etiqueta lesao">Suspenso</span>}
+      {!!j.naSelecao && <span className="etiqueta">Na seleção</span>}
     </>
   );
 }
@@ -167,16 +152,24 @@ export function TabelaOrdenavel<T>({ linhas, colunas, chave, aoClicar, ordemInic
   );
 }
 
+/** Quanto o GER subiu ou caiu na temporada; a dica traz também o último mês. */
+export function GanhoGeral({ jogo, j, detalhe }: { jogo: Jogo; j: Jogador; detalhe?: boolean }) {
+  const { temporada, mes } = jogo.ganhoGeral(j), sinal = (n: number) => (n > 0 ? `+${n}` : `${n}`), seta = (n: number) => (n > 0 ? `▲${n}` : n < 0 ? `▼${-n}` : 'igual'), tom = (n: number) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'mudo');
+  if (detalhe) return <span className="ganho-detalhe"><span className={tom(temporada)}>{seta(temporada)} na temporada</span>{mes !== temporada && <span className={tom(mes)}>{seta(mes)} no último mês</span>}</span>;
+  if (!temporada && !mes) return null;
+  return <span className={`ganho ${tom(temporada || mes)}`} title={`Geral na temporada: ${sinal(temporada)}. No último mês: ${sinal(mes)}.`}>{temporada ? seta(temporada) : `${seta(mes)} mês`}</span>;
+}
+
 export function colunasJogador(jogo: Jogo, extra: Coluna<Jogador>[] = []): Coluna<Jogador>[] {
   return [
     { id: 'pos', rotulo: 'Pos', valor: (j) => ['GOL', 'LD', 'ZAG', 'LE', 'VOL', 'MC', 'MEI', 'PD', 'PE', 'ATA'].indexOf(j.posicao), render: (j) => <span className="pos-tag">{j.posicao}</span> },
     { id: 'nome', rotulo: 'Nome', valor: (j) => j.nome, render: (j) => (
-      <span>{j.nome}{j.lesaoDias > 0 && <span className="neg" title={j.lesaoNome ?? ''}> ✚</span>}{j.suspensoJogos > 0 && <span className="neg" title="Suspenso"> ■</span>}</span>
+      <span>{j.nome}{j.lesaoDias > 0 && <span className="neg" title={j.lesaoNome ?? ''}> ✚</span>}{!!j.naSelecao && <span className="etiqueta" style={{ marginLeft: 6 }}>Na seleção</span>}{j.suspensoJogos > 0 && <span className="neg" title="Suspenso"> ■</span>}</span>
     ) },
     { id: 'idade', rotulo: 'Idade', valor: (j) => jogo.idade(j), num: true },
-    { id: 'ovr', rotulo: 'Geral', valor: (j) => jogo.overallVisto(j), render: (j) => <span title={jogo.conheceBem(j) ? undefined : 'Avaliação do olheiro: pode ter erro'}>{jogo.overallVisto(j)}{jogo.conheceBem(j) ? '' : '*'}</span>, num: true, titulo: 'Geral na posição principal (resumo; o motor usa os atributos). * = avaliação do olheiro' },
+    { id: 'ovr', rotulo: 'Geral', valor: (j) => jogo.overallVisto(j), render: (j) => <span title={jogo.conheceBem(j) ? undefined : 'Avaliação do olheiro: pode ter erro'}>{jogo.overallVisto(j)}{jogo.conheceBem(j) ? '' : '*'}<GanhoGeral jogo={jogo} j={j} /></span>, num: true, titulo: 'Geral na posição principal (resumo; o motor usa os atributos). * = avaliação do olheiro' },
     { id: 'pot', rotulo: 'Potencial', valor: (j) => j.potEstimado[1], render: (j) => <span>{j.potEstimado[0]}–{j.potEstimado[1]}</span>, num: true, titulo: 'Estimativa do olheiro' },
-    { id: 'estilo', rotulo: 'Estilo de jogo', valor: (j) => j.caracteristicas.length, render: (j) => <span className="mudo">{j.caracteristicas.map((c) => CARACTERISTICAS[c].nome).join(', ')}</span> },
+    { id: 'estilo', rotulo: 'Estilo de jogo', valor: (j) => j.caracteristicas.length, render: (j) => <span className="estilos-linha">{j.caracteristicas.map((c) => <EmblemaEstilo key={c} c={c} tamanho={32} rotulo={j.caracteristicas.length === 1} />)}</span> },
     { id: 'cond', rotulo: 'Cond.', valor: (j) => j.condicao, render: (j) => <span className={j.condicao < 70 ? 'neg' : ''}>{Math.round(j.condicao)}%</span>, num: true },
     ...extra,
   ];

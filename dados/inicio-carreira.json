@@ -1,0 +1,53 @@
+{
+  "perfis": [
+    { "id": "exjogador", "nome": "Ex-jogador", "texto": "O vestiário te respeita desde o primeiro dia.", "reputacao": 45, "talentos": { "motivador": 1 } },
+    { "id": "base", "nome": "Vindo da base", "texto": "Seus jovens evoluem mais rápido.", "reputacao": 34, "talentos": { "formador": 1 } },
+    { "id": "mercado", "nome": "Negociador", "texto": "Os clubes pedem menos quando você compra.", "reputacao": 38, "talentos": { "negociador": 1 } },
+    { "id": "administrador", "nome": "Administrador", "texto": "O clube arrecada um pouco mais.", "reputacao": 36, "talentos": { "financista": 1 } },
+    { "id": "preparador", "nome": "Preparador físico", "texto": "As lesões do elenco duram menos.", "reputacao": 34, "talentos": { "preparador": 1 } },
+    { "id": "zero", "nome": "Começando do zero", "texto": "Quase ninguém te conhece, mas você aprende 30% mais rápido.", "reputacao": 22, "talentos": {}, "xp": 1.3 }
+  ],
+  "estilos": [
+    { "id": "clube", "nome": "Manter o do clube", "texto": "Fica a formação que o time já usa." },
+    { "id": "posse", "nome": "Posse de bola", "texto": "4-3-3, toque cadenciado e linha alta.", "tatica": { "formacao": "4-3-3", "mentalidade": "equilibrada", "pressao": "media", "linha": "alta", "ritmo": "lento" } },
+    { "id": "pressao", "nome": "Pressão alta", "texto": "4-2-3-1, marcação na saída e jogo acelerado.", "tatica": { "formacao": "4-2-3-1", "mentalidade": "ofensiva", "pressao": "alta", "linha": "alta", "ritmo": "rapido" } },
+    { "id": "contra", "nome": "Contra-ataque", "texto": "4-4-2, espera atrás e sai em velocidade.", "tatica": { "formacao": "4-4-2", "mentalidade": "equilibrada", "pressao": "baixa", "linha": "baixa", "ritmo": "rapido" } },
+    { "id": "retranca", "nome": "Defesa forte", "texto": "4-1-4-1, bloco baixo e pouco risco.", "tatica": { "formacao": "4-1-4-1", "mentalidade": "defensiva", "pressao": "baixa", "linha": "baixa", "ritmo": "normal" } },
+    { "id": "alas", "nome": "Pelos lados", "texto": "3-5-2, com alas apoiando o ataque.", "tatica": { "formacao": "3-5-2", "mentalidade": "ofensiva", "pressao": "media", "linha": "media", "ritmo": "normal" } }
+  ],
+  "aportes": [0, 5000000, 20000000, 50000000, 100000000, 300000000],
+  "ajustes": [
+    { "id": "dinheiro", "rotulo": "Dinheiro do clube", "ajuda": "Caixa na chegada e receitas do ano.", "opcoes": [
+      { "nome": "Real", "valores": { "saldoInicialGestor": "sorteado", "multReceitaGestor": 1 } },
+      { "nome": "No azul", "valores": { "saldoInicialGestor": "positivo", "multReceitaGestor": 1.08 } },
+      { "nome": "Folgado", "valores": { "saldoInicialGestor": "reforcado", "multReceitaGestor": 1.25 } },
+      { "nome": "De sobra", "valores": { "saldoInicialGestor": "reforcado", "multReceitaGestor": 1.5 } } ] },
+    { "id": "emprego", "rotulo": "Seu emprego", "ajuda": "Quanto a diretoria aguenta de maus resultados.", "opcoes": [
+      { "nome": "Seguro", "valores": { "confiancaInicial": 85, "multPerdaConfianca": 0.4, "multGanhoConfianca": 1.3, "limiteDemissaoJogo": 0, "limiteDemissaoFim": 8 } },
+      { "nome": "Paciente", "valores": { "confiancaInicial": 75, "multPerdaConfianca": 0.6, "multGanhoConfianca": 1.2, "limiteDemissaoJogo": 3, "limiteDemissaoFim": 20 } },
+      { "nome": "Normal", "valores": { "confiancaInicial": 65, "multPerdaConfianca": 1, "multGanhoConfianca": 1, "limiteDemissaoJogo": 6, "limiteDemissaoFim": 30 } },
+      { "nome": "Por um fio", "valores": { "confiancaInicial": 55, "multPerdaConfianca": 1.25, "multGanhoConfianca": 0.9, "limiteDemissaoJogo": 10, "limiteDemissaoFim": 35 } } ] },
+    { "id": "contratar", "rotulo": "Contratar jogadores", "ajuda": "Salário pedido e quanto o seu clube atrai.", "opcoes": [
+      { "nome": "Muito fácil", "valores": { "multSalarioPedido": 0.75, "folgaAceitacao": 15 } },
+      { "nome": "Fácil", "valores": { "multSalarioPedido": 0.85, "folgaAceitacao": 10 } },
+      { "nome": "Normal", "valores": { "multSalarioPedido": 1, "folgaAceitacao": 4 } },
+      { "nome": "Difícil", "valores": { "multSalarioPedido": 1.1, "folgaAceitacao": 0 } } ] },
+    { "id": "lesoes", "rotulo": "Duração das lesões", "ajuda": "Tempo que os seus jogadores ficam fora.", "opcoes": [
+      { "nome": "Curtas", "valores": { "multLesoes": 0.4 } },
+      { "nome": "Médias", "valores": { "multLesoes": 0.6 } },
+      { "nome": "Normais", "valores": { "multLesoes": 0.9 } },
+      { "nome": "Reais", "valores": { "multLesoes": 1 } } ] },
+    { "id": "informacao", "rotulo": "Números dos outros times", "ajuda": "Se o que você vê de jogadores de fora é exato.", "opcoes": [
+      { "nome": "Exatos", "valores": { "neblina": 0 } },
+      { "nome": "Quase certos", "valores": { "neblina": 0.4 } },
+      { "nome": "Incertos", "valores": { "neblina": 1 } } ] },
+    { "id": "falencia", "rotulo": "Se o dinheiro acabar", "ajuda": "O que acontece quando o clube quebra.", "opcoes": [
+      { "nome": "Renegocia", "valores": { "falencia": "renegociar" } },
+      { "nome": "Diretoria salva", "valores": { "falencia": "resgate" } },
+      { "nome": "Fim da carreira", "valores": { "falencia": "fimDeCarreira" } } ] },
+    { "id": "pedidos", "rotulo": "Pedidos da diretoria", "ajuda": "Metas extras ao longo da temporada.", "opcoes": [
+      { "nome": "Sim", "valores": { "pedidosDiretoria": true } }, { "nome": "Não", "valores": { "pedidosDiretoria": false } } ] },
+    { "id": "financas", "rotulo": "Finanças", "ajuda": "Simples esconde dívidas e empréstimos.", "opcoes": [
+      { "nome": "Simples", "valores": { "simplificado": true } }, { "nome": "Completas", "valores": { "simplificado": false } } ] }
+  ]
+}

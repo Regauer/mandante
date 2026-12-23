@@ -5,7 +5,7 @@ import type { Jogador, Partida, POSICOES, PremioJogador, PremiosTemporada, Regis
 import { dinheiro, type Jogo } from './jogo';
 
 export interface Conquista { id: string; nome: string; descricao: string; nivel: 'bronze' | 'prata' | 'ouro' | 'lenda' }
-export const CONQUISTAS = conquistasJson.conquistas as Conquista[];
+const CONQUISTAS = conquistasJson.conquistas as Conquista[];
 
 type Pos = (typeof POSICOES)[number];
 
@@ -16,14 +16,18 @@ export class Conquistas {
   private get e() { return this.jogo.estado; }
   private get g() { return this.jogo.estado.gestor; }
 
+  /** Todas, com o nome da copa nacional do pacote em uso. */
+  todas(): Conquista[] { const copa = this.jogo.nomeCopa('copa-br'); return CONQUISTAS.map((c) => ({ ...c, descricao: c.descricao.replace('Copa Nacional', copa) })); }
+
   tem(id: string) { return (this.g.conquistas ?? []).some((c) => c.id === id); }
 
   desbloquear(id: string) {
     if (this.tem(id)) return;
-    const c = CONQUISTAS.find((x) => x.id === id);
+    const c = this.todas().find((x) => x.id === id);
     if (!c) return;
     this.g.conquistas = [...(this.g.conquistas ?? []), { id, dia: this.e.dia, temporada: this.e.temporada, clubeId: this.g.clubeId }];
     this.recentes.push(c);
+    this.jogo.vivencia.ganhar(25);
     this.jogo.mensagem('sistema', `Conquista desbloqueada: ${c.nome}`, `${c.descricao}\nNível: ${c.nivel}.`, false);
   }
 
@@ -39,7 +43,6 @@ export class Conquistas {
     const lado = p.mandanteId === gid ? 0 : 1;
     const meus = p.placar[lado], deles = p.placar[1 - lado];
     const adv = this.jogo.clube(lado === 0 ? p.visitanteId : p.mandanteId);
-    // melhor em campo
     if (p.notas) {
       const melhor = Object.entries(p.notas).sort((a, b) => b[1] - a[1])[0];
       if (melhor) p.melhorId = melhor[0];
@@ -101,7 +104,6 @@ export class Conquistas {
     const garcom = [...elenco].sort((a, b) => b.temporada.assistencias - a.temporada.assistencias || b.temporada.gols - a.temporada.gols)[0];
     const revelacao = porNota.find((j) => this.jogo.idade(j) <= 21);
     const goleiro = porNota.find((j) => j.posicao === 'GOL');
-    // seleção: 1 GOL, 4 defensores, 3 meias, 3 atacantes
     const grupos: [Pos[], number][] = [[['GOL'], 1], [['LD', 'ZAG', 'LE'], 4], [['VOL', 'MC', 'MEI'], 3], [['PD', 'PE', 'ATA'], 3]];
     const selecao: PremioJogador[] = [];
     for (const [posicoes, n] of grupos) {
@@ -134,11 +136,11 @@ export class Conquistas {
     const titulosTemp = this.g.titulos.filter((t) => t.temporada === resumo.temporada);
     if (titulosTemp.length) this.desbloquear('titulo');
     if (titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1)) this.desbloquear('liga');
-    if (titulosTemp.some((t) => t.competicaoId === 'copa-br')) this.desbloquear('copa');
-    const estadual = titulosTemp.some((t) => this.jogo.copas.regra(t.competicaoId)?.estadual);
+    if (titulosTemp.some((t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'))) this.desbloquear('copa');
+    const estadual = titulosTemp.some((t) => this.jogo.copas.regra(t.competicaoId)?.estadual || t.competicaoId.endsWith('-liga'));
     if (estadual) this.desbloquear('estadual');
-    if (estadual && titulosTemp.some((t) => t.competicaoId === 'copa-br') && titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1)) this.desbloquear('triplice');
-    if (titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1) && titulosTemp.some((t) => t.competicaoId === 'copa-br')) this.desbloquear('dobradinha');
+    if (estadual && titulosTemp.some((t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga')) && titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1)) this.desbloquear('triplice');
+    if (titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1) && titulosTemp.some((t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'))) this.desbloquear('dobradinha');
     if (resumo.acessos.includes(gid)) this.desbloquear('acesso');
     const pr = resumo.premios?.[compId];
     if (pr?.artilheiro?.clubeId === gid) this.desbloquear('artilheiro');

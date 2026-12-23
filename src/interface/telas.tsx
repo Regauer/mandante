@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
+import { ObrasEstadio } from './obras';
 import { LogoCompeticao } from './logo-competicao';
+import { Trofeu } from './trofeu';
 import { CalendarioMes } from './calendario';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
-import { overall } from '../nucleo/entidades/overall';
 import { type Jogador, type Partida } from '../nucleo/entidades/tipos';
 import { folhaSalarial } from '../nucleo/gerador/universo';
 import { formatarData, formatarDataCurta } from '../nucleo/tempo/datas';
@@ -27,16 +28,16 @@ function resultadoPara(jogo: Jogo, p: Partida, clubeId: string): 'V' | 'E' | 'D'
   return meu > deles ? 'V' : meu === deles ? 'E' : 'D';
 }
 
-// ============================================================ Painel
+// Painel
 
-// ============================================================ Elenco
+// Elenco
 export function Elenco({ jogo, abrirJogador }: PropsTela) {
   const clube = jogo.clubeDoGestor()!;
   const [aba, setAba] = useState<'geral' | 'temporada' | 'contratos'>('geral');
   const elenco = jogo.elenco(clube.id);
   const evolucao = { id: 'evo', rotulo: 'Evol.', titulo: 'Variação do geral desde o início da temporada', num: true,
-    valor: (j: Jogador) => Math.round(overall(j)) - (j.ovrTemporada ?? Math.round(overall(j))),
-    render: (j: Jogador) => { const d = Math.round(overall(j)) - (j.ovrTemporada ?? Math.round(overall(j))); return d > 0 ? <span className="pos">▲ {d}</span> : d < 0 ? <span className="neg">▼ {-d}</span> : <span className="mudo">–</span>; } };
+    valor: (j: Jogador) => jogo.ganhoGeral(j).temporada,
+    render: (j: Jogador) => { const d = jogo.ganhoGeral(j).temporada; return d > 0 ? <span className="pos">▲ {d}</span> : d < 0 ? <span className="neg">▼ {-d}</span> : <span className="mudo">–</span>; } };
   const extra = aba === 'temporada'
     ? [
         { id: 'j', rotulo: 'J', valor: (j: Jogador) => j.temporada.jogos, num: true },
@@ -61,9 +62,9 @@ export function Elenco({ jogo, abrirJogador }: PropsTela) {
   );
 }
 
-// ============================================================ Tática
+// Tática
 
-// ============================================================ Partidas
+// Partidas
 export function Partidas({ jogo, abrirPartida }: PropsTela) {
   const clube = jogo.clubeDoGestor()!;
   const lista = jogo.partidasDoClube(clube.id);
@@ -95,33 +96,38 @@ export function Partidas({ jogo, abrirPartida }: PropsTela) {
   );
 }
 
-// ============================================================ Tabela
+// Tabela
 export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
   const meu = jogo.estado.gestor.clubeId;
   const comps = jogo.ligas().sort((a, b) => a.nivel - b.nivel);
-  const grupos = comps.filter((c) => c.grupo);
+  const grupos = comps.filter((c) => c.grupo?.de === 'serie-d'), seletivas = jogo.seletiva.grupos();
   const brasileiras = comps.filter((c) => (c.pais ?? 'BRA') === 'BRA' && !c.grupo);
   const exterior = comps.filter((c) => (c.pais ?? 'BRA') !== 'BRA').sort((a, b) => (a.nomePais ?? '').localeCompare(b.nomePais ?? '') || a.nivel - b.nivel);
   const paisesExterior = [...new Set(exterior.map((c) => c.nomePais ?? c.pais ?? ''))];
   const gruposCont = (chave: string) => Object.values(jogo.estado.competicoes).filter((c) => c.continental?.copa === chave).sort((a, b) => a.id.localeCompare(b.id, 'pt-BR', { numeric: true }));
   const temCont = (chave: string) => gruposCont(chave).length > 0;
-  const ORDEM_CONT = ['lib', 'sul', 'ucl', 'uel', 'uecl', 'mundial', 'intercontinental'];
+  const ORDEM_CONT = ['lib', 'sul', 'ucl', 'uel', 'uecl', 'cafcl', 'cafcc', 'afccl', 'afc2', 'ccc', 'mundial', 'intercontinental'];
   const contChaves = ORDEM_CONT.filter((k) => temCont(k) || !!jogo.estado.copas?.[k]);
   const estaduais = Object.values(jogo.estado.competicoes).filter((c) => c.estadual).sort((a, b) => a.nomeCurto.localeCompare(b.nomeCurto));
   const [compId, setCompId] = useState(meu ? jogo.competicaoDoClube(meu).id : comps[0].id);
   const [copaAberta, setCopaAberta] = useState<string | null>(null);
   const comp = jogo.estado.competicoes[compId];
+  const copasDe = (pais?: string) => jogo.copas.regras().filter((r) => r.preliminar && r.pais === pais && jogo.estado.copas?.[r.id]);
+  const copaNacional = copaAberta ? jogo.copas.regras().find((r) => r.id === copaAberta && r.preliminar) ?? null : null;
   const contAberta = copaAberta && contChaves.includes(copaAberta) ? copaAberta : comp.continental?.copa ?? null;
-  const topo = copaAberta === 'copa-br' ? 'copa-br' : contAberta ? contAberta : comp.estadual ? 'estaduais' : comp.grupo || copaAberta === 'serie-d' ? 'serie-d' : (comp.pais ?? 'BRA') !== 'BRA' ? 'exterior' : compId;
-  const opcoesTopo = [...brasileiras.map((c) => ({ v: c.id, rotulo: c.nomeCurto })), ...(grupos.length ? [{ v: 'serie-d', rotulo: 'Série D' }] : []), ...(jogo.estado.copas?.['copa-br'] ? [{ v: 'copa-br', rotulo: 'Copa do Brasil' }] : []), ...(estaduais.length ? [{ v: 'estaduais', rotulo: 'Estaduais' }] : []), ...contChaves.map((k) => ({ v: k, rotulo: jogo.copas.regra(k)?.nomeCurto ?? k })), ...(exterior.length ? [{ v: 'exterior', rotulo: 'Exterior' }] : [])];
-  const grupoDe = (v: string) => (contChaves.includes(v) ? 'cont' : v === 'exterior' ? 'ext' : 'br');
+  const minhaDeForaId = meu && (jogo.competicaoDoClube(meu).pais ?? 'BRA') !== 'BRA' ? jogo.competicaoDoClube(meu).id : null;
+  const topo = copaAberta === 'copa-br' ? 'copa-br' : contAberta ? contAberta : comp.estadual ? 'estaduais' : comp.grupo?.de === 'seletiva' ? 'seletiva' : comp.grupo || copaAberta === 'serie-d' ? 'serie-d' : minhaDeForaId === compId ? compId : (comp.pais ?? 'BRA') !== 'BRA' ? 'exterior' : compId;
+  const minhaLiga = meu ? jogo.competicaoDoClube(meu) : null, minhaDeFora = minhaLiga && (minhaLiga.pais ?? 'BRA') !== 'BRA' ? minhaLiga : null;
+  const opcoesTopo = [...(minhaDeFora ? [{ v: minhaDeFora.id, rotulo: minhaDeFora.nomeCurto }] : []), ...brasileiras.map((c) => ({ v: c.id, rotulo: c.nomeCurto })), ...(grupos.length ? [{ v: 'serie-d', rotulo: 'Série D' }] : []), ...(seletivas.length ? [{ v: 'seletiva', rotulo: 'Seletiva' }] : []), ...(jogo.estado.copas?.['copa-br'] ? [{ v: 'copa-br', rotulo: jogo.nomeCopa('copa-br', true) }] : []), ...(estaduais.length ? [{ v: 'estaduais', rotulo: 'Estaduais' }] : []), ...contChaves.map((k) => ({ v: k, rotulo: jogo.copas.regra(k)?.nomeCurto ?? k })), ...(exterior.length ? [{ v: 'exterior', rotulo: 'Exterior' }] : [])];
+  const grupoDe = (v: string) => (contChaves.includes(v) ? 'cont' : v === minhaDeFora?.id ? 'meu' : v === 'exterior' ? 'ext' : 'br');
   const irTopo = (v: string) => {
     if (v === 'copa-br') { setCopaAberta('copa-br'); return; }
     setCopaAberta(null);
     if (contChaves.includes(v)) { const gs = gruposCont(v); if (!gs.length) { setCopaAberta(v); return; } setCompId((meu && gs.find((g) => g.clubes.includes(meu))?.id) || gs[0].id); return; }
     if (v === 'exterior') { setCompId(exterior[0].id); return; }
     if (v === 'estaduais') { setCompId((meu && jogo.estadualDo(meu)?.id) || estaduais[0].id); return; }
-    if (v === 'serie-d') { const meuGrupo = meu && jogo.competicaoDoClube(meu).grupo ? jogo.competicaoDoClube(meu).id : grupos[0].id; setCompId(meuGrupo); } else setCompId(v);
+    if (v === 'seletiva') { setCompId((meu && seletivas.find((g) => g.clubes.includes(meu))?.id) || seletivas[0].id); return; }
+    if (v === 'serie-d') { const meuGrupo = meu && jogo.competicaoDoClube(meu).grupo?.de === 'serie-d' ? jogo.competicaoDoClube(meu).id : grupos[0].id; setCompId(meuGrupo); } else setCompId(v);
   };
   const tab = jogo.tabela(compId);
   const [vista, setVista] = useState<'tab' | 'rod' | 'art'>('tab');
@@ -136,13 +142,13 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
       <div className="faixa-competicoes" role="tablist" aria-label="Competição">
         {opcoesTopo.map((o, i) => (
           <button key={o.v} role="tab" aria-selected={topo === o.v} className={i > 0 && grupoDe(o.v) !== grupoDe(opcoesTopo[i - 1].v) ? 'novo-grupo' : ''} onClick={() => irTopo(o.v)}>
-            {o.v !== 'exterior' && o.v !== 'estaduais' ? <LogoCompeticao jogo={jogo} id={o.v} tamanho={26} rotulo={o.rotulo} /> : <span className="logo-comp sigla" style={{ width: 26, height: 26, fontSize: 11 }}>{o.v === 'exterior' ? 'EXT' : 'UF'}</span>}
+            {o.v !== 'exterior' && o.v !== 'estaduais' ? <LogoCompeticao jogo={jogo} id={o.v} tamanho={26} rotulo={o.rotulo} /> : <span className="logo-comp sigla" style={{ width: 26, height: 26, fontSize: 14 }}>{o.v === 'exterior' ? 'EXT' : 'UF'}</span>}
             <span>{o.rotulo}</span>
           </button>
         ))}
       </div>
       <div className="cabecalho">
-        <h1>{copaAberta ? jogo.copas.nome(copaAberta) + (comp.estadual || contAberta ? ' · mata-mata' : '') : comp.continental ? comp.nome : (comp.pais ?? 'BRA') !== 'BRA' ? `${comp.nome} · ${comp.nomePais ?? ''}` : comp.grupo ? `Série D · ${comp.grupo.rotulo}` : comp.estadual ? `${comp.nome} · primeira fase` : comp.nome}</h1>
+        <h1>{copaAberta ? jogo.copas.nome(copaAberta) + (comp.estadual || contAberta ? ' · mata-mata' : '') : comp.continental ? comp.nome : (comp.pais ?? 'BRA') !== 'BRA' ? (comp.nome.includes(comp.nomePais ?? '') ? comp.nome : `${comp.nome} · ${comp.nomePais ?? ''}`) : comp.grupo ? `${comp.grupo.de === 'seletiva' ? 'Seletiva da Série D' : 'Série D'} · ${comp.grupo.rotulo}` : comp.estadual ? `${comp.nome} · primeira fase` : comp.nome}</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
 
           {comp.estadual && (
@@ -159,14 +165,19 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
               <option value="mata">Mata-mata</option>
             </select>
           )}
-          {topo === 'exterior' && (
-            <select aria-label="Liga do exterior" value={compId} onChange={(e) => { setCopaAberta(null); setCompId(e.target.value); }}>
+          {(topo === 'exterior' || topo === minhaDeForaId) && (
+            <select aria-label="Liga do exterior" value={copaNacional?.id ?? compId} onChange={(e) => { const v = e.target.value; if (jogo.estado.competicoes[v]) { setCopaAberta(null); setCompId(v); } else { setCompId(exterior.find((c) => c.pais === jogo.copas.regra(v)?.pais)!.id); setCopaAberta(v); } }}>
               {paisesExterior.map((pais) => (
-                <optgroup key={pais} label={pais}>{exterior.filter((c) => (c.nomePais ?? c.pais) === pais).map((c) => <option key={c.id} value={c.id}>{c.nomeCurto}</option>)}</optgroup>
+                <optgroup key={pais} label={pais}>{exterior.filter((c) => (c.nomePais ?? c.pais) === pais).map((c) => <option key={c.id} value={c.id}>{c.nomeCurto}</option>)}{copasDe(exterior.find((c) => (c.nomePais ?? c.pais) === pais)?.pais).map((c) => <option key={c.id} value={c.id}>{c.nomeCurto}</option>)}</optgroup>
               ))}
             </select>
           )}
-          {(comp.grupo || copaAberta === 'serie-d') && !(copaAberta === 'copa-br') && (
+          {topo === 'seletiva' && (
+            <select aria-label="Grupo da seletiva" value={compId} onChange={(e) => setCompId(e.target.value)}>
+              {seletivas.map((g) => <option key={g.id} value={g.id}>{g.grupo!.rotulo}</option>)}
+            </select>
+          )}
+          {topo === 'serie-d' && (
             <select aria-label="Grupo da Série D" value={copaAberta === 'serie-d' ? 'mata' : compId} onChange={(e) => { if (e.target.value === 'mata') setCopaAberta('serie-d'); else { setCopaAberta(null); setCompId(e.target.value); } }}>
               {grupos.map((g) => <option key={g.id} value={g.id}>{g.grupo!.rotulo}</option>)}
               <option value="mata">Mata-mata</option>
@@ -175,6 +186,7 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
           {!copaAberta && <Segmentado opcoes={[{ v: 'tab', rotulo: 'Classificação' }, { v: 'rod', rotulo: 'Rodadas' }, { v: 'art', rotulo: 'Artilharia' }]} valor={vista} aoMudar={setVista} />}
         </div>
       </div>
+      {meu && (compId === jogo.competicaoDoClube(meu).id && !copaAberta || contAberta) && <CaminhoMundial jogo={jogo} clubeId={meu} />}
       {copaAberta ? <ChaveCopa jogo={jogo} copaId={copaAberta} abrirPartida={abrirPartida} /> : vista === 'rod' ? (
         <div className="bloco">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
@@ -205,16 +217,15 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
           <thead><tr><th className="n">#</th><th>Clube</th><th className="n">P</th><th className="n">J</th><th className="n">V</th><th className="n">E</th><th className="n">D</th><th className="n">GP</th><th className="n">GC</th><th className="n">SG</th><th>Últimos</th></tr></thead>
           <tbody>
             {tab.map((l, i) => {
-              const acesso = (comp.acesso && i < comp.acesso.vagas) || (comp.grupo && i < 4) || (comp.continental && i < 2) || (comp.estadual && i < (jogo.copas.regra(comp.estadual.copa)?.grupos?.classificados ?? 0));
-              const queda = comp.rebaixamento && i >= tab.length - comp.rebaixamento.vagas;
-              // vagas continentais na primeira divisão sul-americana (Brasil: G6 Libertadores, 7º–12º Sul-Americana)
+              const acesso = (comp.acesso && i < comp.acesso.vagas) || (comp.grupo && i < (comp.grupo.de === 'seletiva' ? 1 : 4)) || (comp.continental && i < (comp.rodadasDaFase ? 8 : 2)) || (comp.estadual && i < (jogo.copas.regra(comp.estadual.copa)?.grupos?.classificados ?? 0));
+              const queda = (comp.rebaixamento && i >= tab.length - comp.rebaixamento.vagas) || (comp.grupo?.de === 'serie-d' && seletivas.length > 0 && i === tab.length - 1);
               const zonas = jogo.zonasContinentais(comp);
               const zi = zonas.findIndex((z) => i < z.ate);
               const vagasLib = zonas[0]?.ate ?? 0;
               const zonaCont = zi === 0 ? 'zona-lib' : zi === 1 ? 'zona-sul' : zi === 2 ? 'zona-conf' : '';
               return (
-                <tr key={l.clubeId} className={`${l.clubeId === meu ? 'destaque' : ''} ${acesso || (comp.nivel === 1 && i === 0 && !vagasLib) ? 'zona-acesso' : ''} ${zonaCont} ${queda ? 'zona-queda' : ''}`} title={zi >= 0 ? `Vaga na ${zonas[zi].curto}` : undefined}>
-                  <td className="n">{i + 1}</td><td><NomeClube clube={jogo.clube(l.clubeId)} tamanho={18} />{comp.estadual && i < jogo.vagasCopaPeloEstadual(comp) && <span className="selo-vaga" title="Os primeiros da primeira fase e o campeão do estadual jogam a Copa do Brasil do ano seguinte">vaga na Copa do Brasil</span>}</td>
+                <tr key={l.clubeId} className={`${l.clubeId === meu ? 'destaque' : ''} ${comp.rodadasDaFase && i >= 8 && i < 24 ? 'zona-sul' : ''} ${acesso || (comp.nivel === 1 && i === 0 && !vagasLib) ? 'zona-acesso' : ''} ${zonaCont} ${queda ? 'zona-queda' : ''}`} title={zi >= 0 ? `Vaga na ${zonas[zi].curto}` : undefined}>
+                  <td className="n">{i + 1}</td><td><NomeClube clube={jogo.clube(l.clubeId)} tamanho={18} />{comp.estadual && i < jogo.vagasCopaPeloEstadual(comp) && <span className="selo-vaga" title={`Os primeiros da primeira fase e o campeão do estadual jogam a ${jogo.nomeCopa('copa-br')} do ano seguinte`}>vaga na {jogo.nomeCopa('copa-br')}</span>}</td>
                   <td className="n" style={{ fontWeight: 700 }}>{l.pontos}</td><td className="n">{l.jogos}</td><td className="n">{l.vitorias}</td><td className="n">{l.empates}</td><td className="n">{l.derrotas}</td>
                   <td className="n">{l.golsPro}</td><td className="n">{l.golsContra}</td><td className="n">{l.saldo}</td><td><Forma ultimos={l.ultimos} /></td>
                 </tr>
@@ -225,9 +236,10 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
       )}
       {!copaAberta && vista === 'tab' && (
         <p className="legenda-tabela mudo">
-          {comp.estadual ? `Os ${jogo.copas.regra(comp.estadual.copa)?.grupos?.classificados ?? 0} primeiros vão ao mata-mata. Os ${jogo.vagasCopaPeloEstadual(comp)} primeiros e o campeão jogam a Copa do Brasil do ano seguinte.`
-            : comp.continental ? 'Os dois primeiros do grupo vão às oitavas de final.'
-            : jogo.zonasContinentais(comp).length ? `${jogo.zonasContinentais(comp).map((z, k, l) => `${['Verde', 'Azul', 'Roxo'][k]}: ${z.curto} (${(k ? l[k - 1].ate : 0) + 1}º a ${z.ate}º)`).join('. ')}.${(comp.pais ?? 'BRA') === 'BRA' ? ' O campeão da Copa do Brasil também vai à Libertadores.' : ''}${comp.rebaixamento ? ` Os ${comp.rebaixamento.vagas} últimos caem.` : ''}`
+          {comp.estadual ? `Os ${jogo.copas.regra(comp.estadual.copa)?.grupos?.classificados ?? 0} primeiros vão ao mata-mata. Os ${jogo.vagasCopaPeloEstadual(comp)} primeiros e o campeão jogam a ${jogo.nomeCopa('copa-br')} do ano seguinte.`
+            : comp.grupo ? (comp.grupo.de === 'seletiva' ? 'O primeiro de cada grupo sobe para a Série D. As 8 melhores campanhas de clubes sem divisão nos estaduais também sobem.' : `Os 4 primeiros vão ao mata-mata, e os semifinalistas sobem para a Série C.${seletivas.length ? ' O último do grupo perde a vaga na Série D.' : ''}`)
+            : comp.rodadasDaFase ? 'Os 8 primeiros vão direto às oitavas. Do 9º ao 24º, repescagem. Do 25º em diante, eliminados.' : comp.continental ? 'Os dois primeiros do grupo vão às oitavas de final.'
+            : jogo.zonasContinentais(comp).length ? `${jogo.zonasContinentais(comp).map((z, k, l) => `${['Verde', 'Azul', 'Roxo'][k]}: ${z.curto} (${(k ? l[k - 1].ate : 0) + 1}º a ${z.ate}º)`).join('. ')}.${jogo.vagasPorCopa(comp.pais ?? 'BRA').map((v) => ` O título da ${v.copa} também vale vaga: ${v.destino}.`).join('')}${comp.rebaixamento ? ` Os ${comp.rebaixamento.vagas} últimos caem.` : ''}`
             : comp.acesso || comp.rebaixamento ? `${comp.acesso ? `Os ${comp.acesso.vagas} primeiros sobem.` : ''} ${comp.rebaixamento ? `Os ${comp.rebaixamento.vagas} últimos caem.` : ''}` : ''}
         </p>
       )}
@@ -235,8 +247,7 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
   );
 }
 
-
-// ============================================================ Finanças
+// Finanças
 export function Financas({ jogo, atualizar }: PropsTela) {
   const clube = jogo.clubeDoGestor()!;
   const f = clube.financas;
@@ -317,6 +328,7 @@ export function Financas({ jogo, atualizar }: PropsTela) {
           })}
         </div>
       </div>
+      <ObrasEstadio jogo={jogo} avisar={(m) => { setMsg(m); atualizar(); }} />
       {f.saldo < 0 && <p className={f.saldo < credito ? 'aviso' : 'mudo'} style={{ marginTop: 16 }}>Cheque especial em uso. Limite antes da insolvência: {dinheiro(credito)}{(f.mesesNoVermelho ?? 0) > 0 ? ` · ${f.mesesNoVermelho} mês(es) acima do limite` : ''}.</p>}
       {!jogo.estado.modo.simplificado && <div className="grade-dividas" style={{ marginTop: 16 }}>
         <div className="bloco">
@@ -360,8 +372,6 @@ export function Financas({ jogo, atualizar }: PropsTela) {
   );
 }
 
-
-
 /** Chaveamento de uma copa em mata-mata, fase por fase. */
 function ChaveCopa({ jogo, copaId, abrirPartida }: { jogo: Jogo; copaId: string; abrirPartida: (p: Partida) => void }) {
   const copa = jogo.estado.copas?.[copaId];
@@ -383,7 +393,7 @@ function ChaveCopa({ jogo, copaId, abrirPartida }: { jogo: Jogo; copaId: string;
   };
   return (
     <div className="chave">
-      {copa.campeao && <div className="campeao-copa"><span className="trofeu">🏆</span><div><small className="mudo">Campeão {copa.temporada}</small><NomeClube clube={jogo.clube(copa.campeao)} tamanho={28} /></div></div>}
+      {copa.campeao && <div className="campeao-copa"><Trofeu jogo={jogo} id={copaId} tamanho={84} /><div><small className="mudo">Campeão {copa.temporada}</small><NomeClube clube={jogo.clube(copa.campeao)} tamanho={28} /></div></div>}
       <div className="chave-arvore">
         {fases.map(({ f, i }, k) => {
           const partidas = f.partidas.map((id) => jogo.estado.partidas.find((p) => p.id === id)).filter((p): p is Partida => !!p);
@@ -406,4 +416,20 @@ function ChaveCopa({ jogo, copaId, abrirPartida }: { jogo: Jogo; copaId: string;
   );
 }
 
-
+/** Guia curto: da liga do clube até o Mundial de Clubes, com o que já foi cumprido. */
+function CaminhoMundial({ jogo, clubeId }: { jogo: Jogo; clubeId: string }) {
+  const c = jogo.caminhoMundial(clubeId);
+  if (!c) return null;
+  const passos = [
+    { id: jogo.competicaoDoClube(clubeId).id, feito: c.naCopa, titulo: c.naCopa ? 'Vaga conquistada' : c.liga.principal ? `Fique entre os ${c.liga.vagas} primeiros` : 'Suba até a primeira divisão', texto: c.liga.nome },
+    { id: c.copa.id, feito: c.classificado, titulo: c.classificado ? 'Campeão do continente' : 'Seja campeão', texto: `${c.copa.nome}, até ${c.ano}` },
+    { id: 'mundial', feito: false, titulo: c.classificado ? 'Classificado!' : `${c.vagas} vagas do continente`, texto: `Mundial de Clubes ${c.ano}` },
+  ];
+  return (
+    <div className="caminho-mundial" aria-label="Caminho até o Mundial de Clubes">
+      <LogoCompeticao jogo={jogo} id={jogo.pacote.logosCompeticoes?.fifa ? 'fifa' : 'mundial'} tamanho={54} />
+      {passos.map((p) => <div key={p.id} className={p.feito ? 'feito' : ''}><LogoCompeticao jogo={jogo} id={p.id} tamanho={34} /><span><strong>{p.titulo}</strong><small>{p.texto}</small></span></div>)}
+      {c.campeoes.length > 0 && <p className="mudo">Já garantidos: {[...new Set(c.campeoes.map((x) => jogo.clube(x.id).nomeCurto))].join(', ')}</p>}
+    </div>
+  );
+}

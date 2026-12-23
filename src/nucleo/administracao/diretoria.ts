@@ -1,22 +1,5 @@
 import type { Clube, Objetivo } from '../entidades/tipos';
 
-/**
- * Objetivo da temporada a partir do ranking de reputação do clube dentro da divisão.
- * @param rankReputacao 1 = clube de maior reputação da divisão
- */
-export function definirObjetivo(rankReputacao: number, totalClubes: number, nivel: number, vagasRebaixamento: number, vagasAcesso: number): Objetivo {
-  const limiteRebaixamento = totalClubes - vagasRebaixamento;
-  if (nivel === 1) {
-    if (rankReputacao <= 3) return { posicaoMaxima: 3, texto: 'Brigar pelo título (terminar no G3)' };
-    if (rankReputacao <= 7) return { posicaoMaxima: 6, texto: 'Vaga continental (terminar no G6)' };
-    if (rankReputacao <= 13) return { posicaoMaxima: 12, texto: 'Campanha segura (até o 12º lugar)' };
-    return { posicaoMaxima: limiteRebaixamento, texto: `Evitar o rebaixamento (até o ${limiteRebaixamento}º lugar)` };
-  }
-  if (rankReputacao <= 4 && vagasAcesso > 0) return { posicaoMaxima: vagasAcesso, texto: `Conquistar o acesso (terminar no G${vagasAcesso})` };
-  if (rankReputacao <= 10) return { posicaoMaxima: 8, texto: 'Brigar pelo acesso (até o 8º lugar)' };
-  return { posicaoMaxima: limiteRebaixamento, texto: `Permanecer na divisão (até o ${limiteRebaixamento}º lugar)` };
-}
-
 /** Pontos esperados numa partida, pela diferença de reputação e mando. */
 export function pontosEsperados(rep: number, repAdv: number, emCasa: boolean): number {
   const diff = (rep - repAdv) / 25 + (emCasa ? 0.35 : -0.35);
@@ -35,6 +18,12 @@ export function variacaoConfiancaTabela(posicao: number, objetivo: Objetivo): nu
   const diff = objetivo.posicaoMaxima - posicao;
   if (diff >= 0) return Math.min(1, 0.3 + diff * 0.1);
   return Math.max(-2, diff * 0.25);
+}
+
+/** Até onde vai a confiança com o time abaixo do objetivo: a diretoria não fica satisfeita com quem luta para não cair. */
+export function tetoConfianca(posicao: number, objetivo: Objetivo): number {
+  const falta = posicao - objetivo.posicaoMaxima;
+  return falta <= 2 ? 100 : Math.max(35, 84 - falta * 5);
 }
 
 export function avaliacaoFinal(posicao: number, objetivo: Objetivo): { delta: number; texto: string } {

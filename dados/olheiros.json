@@ -1,0 +1,21 @@
+{
+  "maximo": 3,
+  "diasEntreRelatorios": 7,
+  "validade": 90,
+  "maxAchados": 24,
+  "niveis": [
+    { "nivel": 1, "nome": "Iniciante", "achados": 2, "inicio": 5, "erro": 7, "salario": 6000 },
+    { "nivel": 2, "nome": "Regional", "achados": 3, "inicio": 6, "erro": 5, "salario": 14000 },
+    { "nivel": 3, "nome": "Experiente", "achados": 3, "inicio": 8, "erro": 3.5, "salario": 32000 },
+    { "nivel": 4, "nome": "Nacional", "achados": 4, "inicio": 9, "erro": 2.2, "salario": 70000 },
+    { "nivel": 5, "nome": "Elite", "achados": 5, "inicio": 10, "erro": 1.2, "salario": 150000 }
+  ],
+  "nivelPorReputacao": [40, 55, 68, 82],
+  "perfis": [
+    { "id": "equilibrado", "nome": "Que o clube consiga trazer", "idade": [18, 33], "pesoGeral": 1, "pesoPotencial": 0.25, "pesoPreco": 0.5, "difMax": 3 },
+    { "id": "pronto", "nome": "Para jogar já", "idade": [22, 35], "pesoGeral": 1.4, "pesoPotencial": 0, "pesoPreco": 0.3, "difMax": 4 },
+    { "id": "promessa", "nome": "Promessas", "idade": [15, 21], "pesoGeral": 0.4, "pesoPotencial": 1.2, "pesoPreco": 0.4, "difMax": 4 },
+    { "id": "barato", "nome": "Baratos ou sem contrato", "idade": [18, 35], "pesoGeral": 1, "pesoPotencial": 0.2, "pesoPreco": 1.4, "difMax": 2 },
+    { "id": "estrela", "nome": "Um grande nome", "idade": [20, 36], "pesoGeral": 2, "pesoPotencial": 0, "pesoPreco": 0, "difMax": 5 }
+  ]
+}

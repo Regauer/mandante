@@ -4,11 +4,16 @@ Instalador/
 src-tauri/target/
 src-tauri/gen/
 .claude/
-# Pacote com dados reais (jogadores, escudos, fotos): uso pessoal, nunca vai para o repositório
+# Dados reais e gravações de terceiros: uso pessoal, nunca vão para o repositório
 dados/universos/real/
+dados/sons/
 ferramentas/pacote-real/
+ferramentas/pacote-inventado/
 ferramentas/internacional/
 ferramentas/fotos/
 ferramentas/api-football/
+ferramentas/sons/
+src-tauri/.cargo/
+CLAUDE.md
 *.docx
 chave*.txt

@@ -108,7 +108,6 @@ describe('modos de jogo', () => {
     expect(modos.map((m) => m.id)).toEqual(['casual', 'dinamico', 'equilibrado', 'realista']);
     const r = Jogo.novo(pacote, 5, 'R', modo('realista'));
     const d = Jogo.novo(pacote, 5, 'D', modo('dinamico'));
-    // mesmo mundo: o modo não muda a geração dos clubes
     const id = r.estado.competicoes['nac-b'].clubes[3];
     expect(d.estado.competicoes['nac-b'].clubes[3]).toBe(id);
     const saldoAntes = r.clube(id).financas.saldo;
@@ -127,5 +126,46 @@ describe('modos de jogo', () => {
     delete estado.modo;
     const c = Jogo.carregar(JSON.stringify(estado), pacote, modo('equilibrado'));
     expect(c.estado.modo.id).toBe('equilibrado');
+  });
+});
+
+describe('partida ao vivo', () => {
+  const mundo = () => { const j = Jogo.novo(pacote, 11, 'Teste', modo('equilibrado')); j.escolherClube(Object.keys(j.estado.clubes)[0]); return j; };
+  const ateOJogo = (j: Jogo) => { for (let i = 0; i < 400; i++) { const p = j.continuar(); if (p.tipo === 'jogo') return p.partida; } throw new Error('sem jogo'); };
+
+  it('jogar lance a lance, sem interferir e sem lado humano, dá o mesmo resultado da simulação direta', async () => {
+    const { Motor, simularPartida } = await import('./motor-partidas/motor');
+    const j = mundo(); const [a, b] = Object.keys(j.estado.clubes);
+    const ent = { mandante: j.entradaTime(a), visitante: j.entradaTime(b), semente: 77, registrarEventos: true };
+    const m = new Motor(ent); m.comecar(); while (m.passo());
+    expect(m.finalizar()).toEqual(simularPartida(ent));
+  });
+
+  it('só entra no mundo ao concluir, com trocas, gritos e pênaltis funcionando', () => {
+    const j = mundo(); const p = ateOJogo(j);
+    const { viva, partida } = j.iniciarAoVivo('motivar')!;
+    expect(partida.id).toBe(p.id); expect(partida.jogada).toBe(false);
+    expect(partida.prelecao?.tom).toBe('motivar'); expect(j.falar(partida, 'cobrar')).toBe(partida.prelecao);
+    const lado = viva.meuLado!;
+    viva.preparar(100);
+    const s = viva.motor.situacao(lado);
+    const sai = s.emCampo.find((x) => x.vaga.pos !== 'GOL')!.jogador.id, entra = s.banco.find((x) => x.posicao !== 'GOL')!.id;
+    expect(viva.motor.trocar(lado, sai, entra)).toBe(true);
+    expect(viva.motor.situacao(lado).emCampo.some((x) => x.jogador.id === entra)).toBe(true);
+    expect(viva.gritosAgora().filter((x) => x.recomendada)).toHaveLength(1); expect(viva.gritar('incentivar')?.texto).toBeTruthy();
+    const r = viva.concluir(); viva.concluir();
+    expect(partida.jogada).toBe(true); expect(partida.placar).toEqual(r.placar);
+    expect(j.continuar().tipo).toBeTruthy();
+  });
+
+  it('o grito perde o efeito depois de alguns minutos e o amistoso não muda a carreira', async () => {
+    const { criarAmistoso } = await import('../aplicacao/partida-viva');
+    const j = mundo(); const ids = Object.keys(j.estado.clubes);
+    const antes = j.serializar();
+    const v = criarAmistoso(j, ids[2], ids[3], 0, 1);
+    const g = (v.motor as unknown as { gritos: unknown[] });
+    v.gritar('incentivar'); expect(g.gritos[0]).not.toBeNull();
+    v.concluir(); expect(g.gritos[0]).toBeNull();
+    expect(j.serializar()).toBe(antes);
   });
 });

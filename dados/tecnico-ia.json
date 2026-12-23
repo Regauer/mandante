@@ -1,0 +1,21 @@
+{
+  "importancia": {
+    "fases": [["^final", 1], ["semi", 0.92], ["quartas", 0.78], ["oitavas", 0.62]],
+    "copaInicio": 0.45, "estadual": 0.28, "grupoContinental": 0.6, "liga": 0.5,
+    "retaFinal": 0.35, "distanciaTitulo": 6, "distanciaQueda": 4, "decisaoMin": 0.72, "decisaoMax": 0.95, "semObjetivo": 0.24, "rodadasSemObjetivo": 5
+  },
+  "rodizio": {
+    "diasAteDecisao": 4, "diferencaMinima": 0.28, "chanceBase": 0.4, "reservasAte": 0.32,
+    "condicaoCansada": 74, "chanceCansaco": 0.5, "misto": [4, 6], "reservas": [8, 10], "pesoMisto": 0.8, "pesoReservas": 0.7, "pesoCansado": 0.9
+  },
+  "variacao": { "escalacao": 0.035, "bonusJovemSemObjetivo": 0.07, "idadeJovem": 21 },
+  "formacao": { "chance": 0.16, "chanceMaFase": 0.5, "derrotasMaFase": 2, "chanceAzarao": 0.45, "encaixeMinimo": 0.95, "azarao": ["4-1-4-1", "3-5-2"] },
+  "postura": { "diferenca": 5, "chance": 0.6, "surpresa": 0.14, "mando": 2 },
+  "perfis": [
+    { "id": "posse", "nome": "gosta da posse de bola", "tatica": { "ritmo": "lento", "linha": "alta" } },
+    { "id": "intenso", "nome": "marca em cima e acelera o jogo", "tatica": { "pressao": "alta", "ritmo": "rapido" } },
+    { "id": "contra", "nome": "espera atrás e sai no contra-ataque", "tatica": { "linha": "baixa", "ritmo": "rapido" } },
+    { "id": "equilibrado", "nome": "joga de forma equilibrada", "tatica": {} }
+  ],
+  "chancePerfil": 0.7
+}

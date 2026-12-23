@@ -23,4 +23,3 @@ export const CARACTERISTICAS = {
 } as const satisfies Record<string, { nome: string; descricao: string; posicoes: readonly Posicao[] }>;
 
 export type Caracteristica = keyof typeof CARACTERISTICAS;
-export const LISTA_CARACTERISTICAS = Object.keys(CARACTERISTICAS) as Caracteristica[];

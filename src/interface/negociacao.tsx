@@ -6,16 +6,17 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
-import type { Jogador } from '../nucleo/entidades/tipos';
+import type { Extras, Jogador, PapelId } from '../nucleo/entidades/tipos';
+import { NEGOCIOS, PAPEIS, papel } from '../aplicacao/negocios';
 import { Escudo } from './componentes';
 import { FotoJogador } from './foto';
-import { LeituraNegociacao } from './mercado';
+import { Dificuldade, LeituraNegociacao } from './cartao-jogador';
 import { custoNaTemporada } from '../nucleo/mercado/valor';
 
-export type TipoConversa = 'compra' | 'livre' | 'renovacao' | 'venda';
+export type TipoConversa = 'compra' | 'livre' | 'renovacao' | 'venda' | 'emprestimo';
 type Lado = 'eu' | 'eles' | 'aviso';
 interface Msg { de: Lado; texto: string; destaque?: boolean }
-type Etapa = 'valor' | 'contrato' | 'venda' | 'fim';
+type Etapa = 'emprestimo' | 'valor' | 'contrato' | 'venda' | 'fim';
 
 const passo = (v: number) => (v >= 10e6 ? 500000 : v >= 1e6 ? 100000 : 10000);
 const arred = (v: number, p = passo(v)) => Math.max(p, Math.round(v / p) * p);
@@ -27,9 +28,24 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
   const proposta = tipo === 'venda' ? (jogo.estado.propostas ?? []).find((p) => p.jogadorId === j.id) ?? null : null;
   const comprador = proposta ? jogo.clube(proposta.clubeId) : null;
   const acordoInicial = tipo === 'compra' ? m.acordo(j.id) : null;
-  const etapaInicial: Etapa = tipo === 'venda' ? 'venda' : tipo === 'compra' && !acordoInicial ? 'valor' : 'contrato';
+  const etapaInicial: Etapa = tipo === 'venda' ? 'venda' : tipo === 'emprestimo' ? 'emprestimo' : tipo === 'compra' && !acordoInicial ? 'valor' : 'contrato';
   const [etapa, setEtapa] = useState<Etapa>(etapaInicial);
-  const pedeSalario = tipo === 'renovacao' ? jogo.demandaRenovacao(j) : m.salarioPedido(j);
+  const [funcao, setFuncao] = useState<PapelId>(j.promessa?.papel ?? 'rodizio');
+  const [multaOp, setMultaOp] = useState(1);
+  const [trocaId, setTrocaId] = useState('');
+  const [revenda, setRevenda] = useState(0);
+  const [bonus, setBonus] = useState(0);
+  const [meta, setMeta] = useState<'jogos' | 'gols'>('jogos');
+  const [parte, setParte] = useState(60);
+  const [taxa, setTaxa] = useState(0);
+  const [opcao, setOpcao] = useState(true);
+  const extras: Extras = { trocaId: trocaId || undefined, revenda: revenda || undefined, bonus: bonus > 0 ? { valor: bonus, meta, alvo: NEGOCIOS.bonus[meta] } : undefined };
+  const multa = NEGOCIOS.multa.opcoes[multaOp];
+  /** O que ele pede muda com a função prometida e, na renovação, com o tamanho da multa. */
+  const salarioPara = (f: PapelId, mu: number) => (tipo === 'renovacao' ? Math.round((jogo.demandaRenovacao(j) * NEGOCIOS.multa.opcoes[mu].salario * papel(f).salario) / 500) * 500 : m.pedida(j, tipo === 'livre' ? 'rodizio' : f).salario);
+  const contrata = tipo === 'compra' || tipo === 'livre';
+  const pedida = contrata ? m.pedida(j, tipo === 'livre' ? 'rodizio' : funcao) : null;
+  const pedeSalario = salarioPara(funcao, multaOp);
   const valorVisto = outro ? m.valorVisto(j) : 0;
   const [oferta, setOferta] = useState(arred(valorVisto || 100000));
   const [entradaPct, setEntradaPct] = useState(100);
@@ -38,12 +54,15 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
   const plano = { entrada: entradaPct / 100, parcelas: entradaPct >= 100 ? 0 : parcelas, adiar: entradaPct < 100 && adiar };
   const [salario, setSalario] = useState(Math.round(pedeSalario / 500) * 500);
   const [anos, setAnos] = useState(3);
+  const [luvas, setLuvas] = useState(pedida?.luvas ?? 0);
+  const pedeTexto = () => { const p = m.pedida(j, tipo === 'livre' ? 'rodizio' : funcao); return `${p.nivel.texto} Pede ${dinheiro(p.salario)} por mês${p.luvas ? ` e ${dinheiro(p.luvas)} de luvas` : ''}.`; };
   const [pedir, setPedir] = useState(proposta ? arred(proposta.valor * 1.2) : 0);
   const [digitando, setDigitando] = useState(false);
   const [contra, setContra] = useState<number | null>(null);
   const fim = useRef<HTMLDivElement>(null);
 
   const abertura = (): Msg[] => {
+    if (tipo === 'emprestimo' && outro) return [{ de: 'eles', texto: `Olá, diretoria do ${outro.nomeCurto}. ${j.apelido} emprestado até o fim da temporada? Diga quanto do salário vocês assumem.` }];
     if (tipo === 'venda' && proposta && comprador) return [
       { de: 'eles', texto: `Boa tarde! Aqui é a diretoria do ${comprador.nomeCurto}. Queremos o ${j.apelido} e oferecemos ${dinheiro(proposta.valor)}.`, destaque: true },
     ];
@@ -53,12 +72,9 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
     if (tipo === 'renovacao') return [
       { de: 'eles', texto: `Oi, sou o empresário do ${j.apelido}. Ele gosta do clube e topa conversar sobre a renovação. Hoje ele pede em torno de ${dinheiro(pedeSalario)} por mês.` },
     ];
-    const topa = m.jogadorTopa(j);
     return [
       acordoInicial ? { de: 'aviso', texto: `Valor acertado com o ${jogo.clube(acordoInicial.clubeId).nomeCurto}: ${dinheiro(acordoInicial.valor)}${acordoInicial.parcelado ? ' (parcelado)' : ''}. Agora é com o jogador.` } : null,
-      { de: 'eles', texto: topa
-        ? `Oi, sou o empresário do ${j.apelido}. Ele vê com bons olhos o ${meu.nomeCurto}. Para assinar, pede cerca de ${dinheiro(pedeSalario)} por mês.${tipo === 'livre' ? ' Como está livre, as luvas são duas vezes o salário.' : ''}`
-        : `Oi, sou o empresário do ${j.apelido}. Sinceramente, ele não pensa em ir para o ${meu.nomeCurto} agora. Mas pode ouvir uma proposta.` },
+      { de: 'eles', texto: `Oi, sou o empresário do ${j.apelido}. ${pedeTexto()}` },
     ].filter(Boolean) as Msg[];
   };
   const [msgs, setMsgs] = useState<Msg[]>(abertura);
@@ -77,23 +93,35 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
     setTimeout(() => { const r = responder(); setMsgs((x) => [...x, ...r]); setDigitando(false); aoMudar(); }, 650);
   };
 
-  const enviarValor = (valor: number) => conversar(`Oferecemos ${dinheiro(valor)}${descreverPlano(valor)}.`, () => {
-    const r = m.proporCompra(j.id, valor, plano);
+  const enviarValor = (valor: number) => conversar(`Oferecemos ${valor > 0 ? `${dinheiro(valor)}${descreverPlano(valor)}` : 'uma troca'}${descreverExtras()}.`, () => {
+    const r = m.proporCompra(j.id, valor, plano, extras);
     setContra(r.resposta?.tipo === 'contraproposta' ? r.resposta.valor : null);
     if (r.ok) {
       setEtapa('contrato');
       return [{ de: 'eles', texto: `Fechado: ${dinheiro(valor)}. Pode conversar com o jogador.`, destaque: true },
         { de: 'aviso', texto: `Acordo com o ${outro!.nomeCurto}. O empresário do ${j.apelido} entrou na conversa.` },
-        { de: 'eles', texto: `Oi, sou o empresário do ${j.apelido}. Para assinar, ele pede cerca de ${dinheiro(pedeSalario)} por mês.` }];
+        { de: 'eles', texto: `Oi, sou o empresário do ${j.apelido}. ${pedeTexto()}` }];
     }
     return [{ de: 'eles', texto: r.motivo }];
   });
 
-  const enviarContrato = () => conversar(`Proponho ${dinheiro(salario)} por mês, contrato de ${anos} ano${anos > 1 ? 's' : ''}.`, () => {
-    const r = tipo === 'renovacao' ? jogo.renovar(j.id, salario, anos) : tipo === 'livre' ? jogo.contratar(j.id, salario, anos) : m.fecharCompra(j.id, salario, anos);
+  const enviarContrato = () => conversar(`Proponho ${dinheiro(salario)} por mês${luvas > 0 && contrata ? `, ${dinheiro(luvas)} de luvas` : ''}, contrato de ${anos} ano${anos > 1 ? 's' : ''}${tipo === 'livre' ? '' : `, como ${papel(funcao).nome.toLowerCase()}`}.`, () => {
+    const r = tipo === 'renovacao' ? jogo.renovar(j.id, salario, anos, multa, funcao) : tipo === 'livre' ? jogo.contratar(j.id, salario, anos, luvas) : m.fecharCompra(j.id, salario, anos, funcao, luvas);
     if (r.ok) { setEtapa('fim'); return [{ de: 'eles', texto: 'Temos um acordo. Ele assina!', destaque: true }, { de: 'aviso', texto: r.motivo }]; }
     return [{ de: 'eles', texto: r.motivo }];
   });
+
+  const pedirEmprestado = () => conversar(`Pagamos ${parte}% do salário${taxa > 0 ? ` e uma taxa de ${dinheiro(taxa)}` : ''}${opcao ? ', com opção de compra no fim' : ''}.`, () => {
+    const r = jogo.negocios.pedirEmprestado(j.id, parte / 100, taxa, opcao);
+    if (r.ok) setEtapa('fim');
+    return [{ de: 'eles', texto: r.motivo, destaque: r.ok }];
+  });
+  const pagarMulta = () => conversar(`Vamos pagar a multa de ${dinheiro(jogo.negocios.multa(j))}.`, () => {
+    const r = jogo.negocios.pagarMulta(j.id);
+    if (r.ok) { setEtapa('contrato'); return [{ de: 'aviso', texto: r.motivo }, { de: 'eles', texto: `Oi, sou o empresário do ${j.apelido}. ${pedeTexto()}` }]; }
+    return [{ de: 'aviso', texto: r.motivo }];
+  });
+  const querRevenda = (pct: number) => proposta && conversar(`Fechamos se ficarmos com ${Math.round(pct * 100)}% da próxima venda dele.`, () => { const r = m.pedirRevenda(proposta.id, pct); return [{ de: 'eles', texto: r.motivo, destaque: r.ok }]; });
 
   const responderVenda = (acao: 'aceitar' | 'pedir' | 'recusar') => {
     if (!proposta) return;
@@ -105,6 +133,16 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
     });
   };
 
+  function descreverExtras() {
+    const p = [trocaId && `mais ${jogo.estado.jogadores[trocaId].apelido}`, revenda && `${Math.round(revenda * 100)}% de uma venda futura`, bonus > 0 && `bônus de ${dinheiro(bonus)} aos ${NEGOCIOS.bonus[meta]} ${meta}`].filter(Boolean);
+    return p.length ? `, ${p.join(', ')}` : '';
+  }
+  const nExtras = [trocaId, revenda, bonus].filter(Boolean).length;
+  const valeExtras = tipo === 'compra' && etapa === 'valor' ? jogo.negocios.valorExtras(j, extras) : 0;
+  const meus = tipo === 'compra' && etapa === 'valor' ? jogo.elenco(meu.id).filter((x) => !x.emprestimo).sort((a, b) => m.valor(b) - m.valor(a)) : [];
+  const mudarFuncao = (f: PapelId) => { setFuncao(f); setSalario(salarioPara(f, multaOp)); if (contrata) setLuvas(m.pedida(j, f).luvas); };
+  const mudarMulta = (i: number) => { setMultaOp(i); setSalario(salarioPara(funcao, i)); };
+
   function descreverPlano(valor: number) {
     if (plano.entrada >= 1) return ' à vista';
     return `: ${dinheiro(valor * plano.entrada)} agora e ${plano.parcelas}x de ${dinheiro((valor * (1 - plano.entrada)) / plano.parcelas)}${plano.adiar ? ' a partir da próxima temporada' : ''}`;
@@ -112,7 +150,7 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
   const naTemporada = custoNaTemporada(oferta, plano, jogo.mesesRestantesTemporada());
   const verba = jogo.verbaRestante();
 
-  const comQuem = etapa === 'valor' || etapa === 'venda' ? 'clube' : 'jogador';
+  const comQuem = etapa === 'valor' || etapa === 'emprestimo' || etapa === 'venda' ? 'clube' : 'jogador';
   const clubeConversa = etapa === 'venda' ? comprador : outro;
   const janela = m.janelaAtual();
   const propostaViva = proposta ? (jogo.estado.propostas ?? []).find((p) => p.id === proposta.id) : null;
@@ -149,6 +187,13 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
                 <button className="btn" onClick={() => setOferta((v) => v + passo(v))} aria-label="Aumentar">+</button>
                 <button className="btn primario" disabled={digitando} onClick={() => enviarValor(oferta)}>Enviar proposta</button>
               </div>
+              <details className="plano-pagamento" open={nExtras > 0}>
+                <summary>Melhorar a proposta sem pagar mais: <b>{nExtras ? `extras valem ${dinheiro(valeExtras)} para eles` : 'troca, venda futura ou bônus'}</b></summary>
+                <label className="linha-extra"><span>Incluir um jogador seu</span><select value={trocaId} onChange={(e) => setTrocaId(e.target.value)}><option value="">Ninguém</option>{meus.map((x) => <option key={x.id} value={x.id}>{x.apelido} ({x.posicao}, {dinheiro(m.valor(x))})</option>)}</select></label>
+                {trocaId && (() => { const l = jogo.negocios.leituraTroca(trocaId, j); return <p className={`plano-resumo ${l.ok ? 'mudo' : 'neg'}`}>{l.texto}</p>; })()}
+                <div className="linha-extra"><span>Parte deles na próxima venda</span><div className="chips">{NEGOCIOS.revenda.opcoes.map((x) => <button key={x} className={`chip ${revenda === x ? 'ativo' : ''}`} onClick={() => setRevenda(x)}>{x ? `${Math.round(x * 100)}%` : 'Nada'}</button>)}</div></div>
+                <div className="linha-extra"><span>Bônus se ele render</span><div className="chips"><input type="number" min={0} step={50000} value={bonus || ''} placeholder="R$ 0" onChange={(e) => setBonus(Math.max(0, Number(e.target.value) || 0))} aria-label="Valor do bônus" />{(['jogos', 'gols'] as const).map((k) => <button key={k} className={`chip ${meta === k ? 'ativo' : ''}`} onClick={() => setMeta(k)}>aos {NEGOCIOS.bonus[k]} {k}</button>)}</div></div>
+              </details>
               <details className="plano-pagamento" open={entradaPct < 100}>
                 <summary>Forma de pagamento: <b>{entradaPct >= 100 ? 'à vista' : `${entradaPct}% agora + ${parcelas}x${adiar ? ' (na próxima temporada)' : ''}`}</b></summary>
                 <div className="plano-linha">
@@ -174,14 +219,26 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
                   {plano.entrada < 1 && ' Parcelar vale um pouco menos para o vendedor.'}
                 </p>
               </details>
+              <button className="link" disabled={digitando} onClick={pagarMulta}>Pagar a multa de {dinheiro(jogo.negocios.multa(j))} e pular esta conversa</button>
             </>)}
 
+          {etapa === 'emprestimo' && (!janela ? <p className="mudo">A janela está fechada. Abre em {m.proximaJanela().nome.toLowerCase()}.</p> : <>
+            <div className="plano-linha"><label>Você paga do salário: {dinheiro((j.contrato?.salario ?? 0) * parte / 100)}/mês <input type="range" min={0} max={100} step={10} value={parte} onChange={(e) => setParte(Number(e.target.value))} /></label><b>{parte}%</b><span /></div>
+            <div className="compositor"><label className="valor-oferta"><span className="mudo">Taxa (opcional)</span><input type="number" min={0} step={50000} value={taxa} onChange={(e) => setTaxa(Math.max(0, Number(e.target.value) || 0))} /><b>{dinheiro(taxa)}</b></label><button className="btn primario" disabled={digitando} onClick={pedirEmprestado}>Pedir emprestado</button></div>
+            <label className="marcar"><input type="checkbox" checked={opcao} onChange={(e) => setOpcao(e.target.checked)} /> Com opção de compra no fim</label>
+          </>)}
+
           {etapa === 'contrato' && <>
+            {pedida && <div className="linha-extra"><Dificuldade nivel={pedida.nivel} /><span className="mudo">Luvas são pagas na assinatura. Aumente o salário para pagar menos luvas, ou o contrário.</span></div>}
+            {tipo !== 'livre' && <div className="escolha-funcao" role="radiogroup" aria-label="Função no time">{PAPEIS.map((p) => <button key={p.id} role="radio" aria-checked={funcao === p.id} title={p.texto} onClick={() => mudarFuncao(p.id)}><strong>{p.nome}</strong><small>{dinheiro(salarioPara(p.id, multaOp))}</small></button>)}</div>}
+            {tipo !== 'livre' && <p className="mudo plano-resumo">{papel(funcao).texto}</p>}
+            {tipo === 'renovacao' && <div className="linha-extra"><span>Multa rescisória</span><div className="chips">{NEGOCIOS.multa.opcoes.map((o, i) => <button key={o.nome} className={`chip ${multaOp === i ? 'ativo' : ''}`} onClick={() => mudarMulta(i)}>{o.nome}: {dinheiro(m.valor(j) * o.mult)}</button>)}</div></div>}
             <div className="chips">
               {[0.9, 1, 1.1].map((x) => <button key={x} className="chip" onClick={() => setSalario(Math.round(pedeSalario * x / 500) * 500)}>{x === 1 ? 'O que ele pede' : `${Math.round(x * 100)}%`}</button>)}
             </div>
             <div className="compositor">
               <label className="valor-oferta"><span className="mudo">Salário/mês</span><input type="number" step={500} value={salario} onChange={(e) => setSalario(Number(e.target.value))} /><b>{dinheiro(salario)}</b></label>
+              {contrata && <label className="valor-oferta"><span className="mudo">Luvas</span><input type="number" min={0} step={passo(Math.max(luvas, 1))} value={luvas} onChange={(e) => setLuvas(Math.max(0, Number(e.target.value) || 0))} /><b>{dinheiro(luvas)}</b></label>}
               <label className="valor-oferta curto"><span className="mudo">Anos</span><select value={anos} onChange={(e) => setAnos(Number(e.target.value))}>{[1, 2, 3, 4, 5].map((a) => <option key={a}>{a}</option>)}</select></label>
               <button className="btn primario" disabled={digitando} onClick={enviarContrato}>Oferecer contrato</button>
             </div>
@@ -194,6 +251,7 @@ export function ConversaNegociacao({ jogo, j, tipo, aoFechar, aoMudar }: { jogo:
               <button className="btn" disabled={digitando} onClick={() => responderVenda('pedir')}>Pedir mais</button>
               <button className="btn perigo" disabled={digitando} onClick={() => responderVenda('recusar')}>Recusar</button>
             </div>
+            {!propostaViva.revenda && <div className="linha-extra"><span>Ganhar menos agora e ficar com parte da próxima venda</span><div className="chips">{[0.1, 0.2, 0.3].map((x) => <button key={x} className="chip" disabled={digitando} onClick={() => querRevenda(x)}>{Math.round(x * 100)}%</button>)}</div></div>}
           </>}
 
           {etapa === 'fim' && <button className="btn primario" onClick={aoFechar}>Encerrar conversa</button>}

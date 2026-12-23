@@ -18,31 +18,26 @@ export const PESOS_POSICAO: Record<Posicao, Partial<Record<AtributoJogo, number>
   ATA: { finalizacao: 3, compostura: 2, primeiroToque: 1.5, cabeceio: 1.5, antecipacao: 1.5, velocidade: 1.5, aceleracao: 1.5, forca: 1, tecnica: 1, decisoes: 1, drible: 1 },
 };
 
-const SOMA_PESOS: Record<Posicao, number> = Object.fromEntries(
-  Object.entries(PESOS_POSICAO).map(([p, w]) => [p, Object.values(w).reduce((a, b) => a + (b ?? 0), 0)]),
-) as Record<Posicao, number>;
+const TABELA_PESOS = Object.fromEntries(Object.entries(PESOS_POSICAO).map(([p, w]) => {
+  const pesos = Object.values(w) as number[];
+  return [p, { atributos: Object.keys(w) as AtributoJogo[], pesos, soma: pesos.reduce((a, b) => a + b, 0) }];
+})) as Record<Posicao, { atributos: AtributoJogo[]; pesos: number[]; soma: number }>;
 
 /** Overall "cru" dos atributos para uma posição (sem familiaridade). */
 export function overallAtributos(atr: Atributos, pos: Posicao): number {
-  const pesos = PESOS_POSICAO[pos];
+  const t = TABELA_PESOS[pos];
   let soma = 0;
-  for (const k in pesos) {
-    const a = k as AtributoJogo;
-    soma += atr[a] * (pesos[a] ?? 0);
-  }
-  return soma / SOMA_PESOS[pos];
+  for (let i = 0; i < t.pesos.length; i++) soma += atr[t.atributos[i]] * t.pesos[i];
+  return soma / t.soma;
 }
 
 /** Familiaridade do jogador com a posição (0–100). */
 export function familiaridade(j: Jogador, pos: Posicao): number {
   if (j.posicao === pos) return 100;
-  return j.secundarias[pos] ?? (proximas(j.posicao, pos) ? 45 : 15);
+  return j.secundarias[pos] ?? (PROXIMAS.has(j.posicao + pos) ? 45 : 15);
 }
 
-function proximas(a: Posicao, b: Posicao): boolean {
-  const grupos: Posicao[][] = [['LD', 'LE'], ['PD', 'PE'], ['VOL', 'MC'], ['MC', 'MEI'], ['MEI', 'ATA'], ['ZAG', 'VOL'], ['LD', 'PD'], ['LE', 'PE']];
-  return grupos.some((g) => g.includes(a) && g.includes(b));
-}
+const PROXIMAS = new Set(['LDLE', 'PDPE', 'VOLMC', 'MCMEI', 'MEIATA', 'ZAGVOL', 'LDPD', 'LEPE', 'LELD', 'PEPD', 'MCVOL', 'MEIMC', 'ATAMEI', 'VOLZAG', 'PDLD', 'PELE']);
 
 /** Fator de rendimento fora da posição: 1.0 na posição principal, até ~0.7 em posição estranha. */
 export function fatorFamiliaridade(fam: number): number {

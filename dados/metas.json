@@ -1,0 +1,35 @@
+{
+  "liga": {
+    "semAcesso": [
+      { "ate": 0.1, "texto": "Defender o título (ficar entre os {n} primeiros)", "premio": 1.3, "verba": 1.2 },
+      { "ate": 0.15, "texto": "Brigar pelo título (terminar no G{n})", "premio": 1.1, "verba": 1 },
+      { "ate": 0.3, "texto": "Vaga continental (terminar no G{n})", "premio": 0.9, "verba": 0.8 },
+      { "ate": 0.45, "texto": "Terminar na metade de cima (até o {n}º lugar)", "premio": 0.7, "verba": 0.6 },
+      { "ate": 0.6, "texto": "Campanha segura (até o {n}º lugar)", "premio": 0.55, "verba": 0.5 },
+      { "ate": 1, "texto": "Evitar o rebaixamento (até o {n}º lugar)", "premio": 0.6, "verba": 0.5 }
+    ],
+    "comAcesso": [
+      { "ate": 0, "texto": "Conquistar o acesso (terminar no G{n})", "premio": 1.1, "verba": 1 },
+      { "ate": 0.4, "texto": "Brigar pelo acesso (até o {n}º lugar)", "premio": 0.7, "verba": 0.6 },
+      { "ate": 0.55, "texto": "Terminar no meio da tabela (até o {n}º lugar)", "premio": 0.55, "verba": 0.5 },
+      { "ate": 1, "texto": "Permanecer na divisão (até o {n}º lugar)", "premio": 0.6, "verba": 0.5 }
+    ],
+    "rankSemAcesso": [0, 0.15, 0.35, 0.5, 0.65, 1],
+    "rankComAcesso": [0.2, 0.5, 0.65, 1]
+  },
+  "copa": { "premio": 0.35, "verba": 0.3, "premioTitulo": 0.8 },
+  "estadual": { "premio": 0.15, "verba": 0.1, "premioTitulo": 0.3 },
+  "extras": [
+    { "id": "artilheiro", "titulo": "Um goleador de respeito", "texto": "Ter um jogador com {n} gols na temporada", "alvos": [18, 15, 12], "premio": 0.3, "verba": 0.2 },
+    { "id": "garotos", "titulo": "Lugar para a garotada", "texto": "Somar {n} jogos de atletas de até 21 anos", "alvos": [60, 60, 50], "premio": 0.3, "verba": 0.2 },
+    { "id": "vitorias", "titulo": "Time vencedor", "texto": "Vencer {n} jogos no ano, em todas as competições", "porJogo": [0.52, 0.42, 0.33], "premio": 0.3, "verba": 0.2 },
+    { "id": "casa", "titulo": "Caldeirão", "texto": "Vencer {n} jogos em casa", "porJogo": [0.31, 0.27, 0.22], "premio": 0.25, "verba": 0.2 },
+    { "id": "goleadas", "titulo": "Noites de gala", "texto": "Vencer {n} jogos por 3 gols ou mais", "porJogo": [0.13, 0.09, 0.06], "premio": 0.3, "verba": 0.2 },
+    { "id": "revelacao", "titulo": "Talento lapidado", "texto": "Fazer um jogador do elenco subir {n} pontos de geral no ano", "alvos": [4, 4, 4], "premio": 0.25, "verba": 0.2 },
+    { "id": "defesa", "titulo": "Defesa de campeão", "texto": "Terminar a liga com até {n} gols sofridos", "porRodada": [0.85, 1.1, 1.35], "premio": 0.3, "verba": 0.2 },
+    { "id": "caixa", "titulo": "Contas em dia", "texto": "Fechar o ano com mais dinheiro em caixa do que no começo", "premio": 0.25, "verba": 0.3 }
+  ],
+  "quantosExtras": 2,
+  "confianca": { "copa": 4, "extra": 2, "falhouCopa": -2 },
+  "xp": { "liga": 120, "copa": 80, "extra": 50 }
+}

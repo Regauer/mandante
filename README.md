@@ -1,43 +1,65 @@
 # Mandante
 
-Simulador de gestão de futebol sul-americano para Windows, feito com **TypeScript, React e Tauri v2**. Funciona offline: você assume um clube como gestor e cuida de elenco, táticas, mercado de transferências, finanças e diretoria, temporada após temporada.
+Jogo de carreira no futebol para Windows, feito com **TypeScript, React e Tauri v2**. Funciona offline: você assume um clube e cuida de elenco, tática, negociações, olheiros, dinheiro e diretoria, temporada após temporada.
 
-> Projeto pessoal em desenvolvimento. Este repositório traz o código do jogo e um **universo fictício** (clubes, jogadores e cidades gerados). O pacote com dados reais que uso no meu computador fica fora do repositório.
+> Este repositório traz um **mundo inventado**: 1.085 clubes e mais de 22 mil jogadores com nomes, escudos, taças e cenários criados para o jogo. Não há fotos, escudos nem nomes de atletas reais; nas seleções, só o nome do país é de verdade. O projeto não tem ligação com clubes, ligas, federações ou outros jogos.
 
-## O que já funciona
+## O que tem no jogo
 
-- Motor de partidas por zonas (grade 12 × 8), que usa os atributos dos jogadores e 14 características de estilo de jogo, sem depender de um "overall".
-- Partida ao vivo em campo de botão e tática desenhada arrastando os jogadores.
-- Ligas com acesso e rebaixamento, copa nacional, copas continentais e torneios mundiais definidos em arquivos de dados.
-- Mercado de transferências com janelas, preço pela importância do jogador no elenco, propostas recebidas e compra parcelada.
-- Finanças com cotas de TV, prêmios, salários, empréstimos, dívida e risco de falência.
-- Três modos de jogo (Realista total, Equilibrado e Dinâmico) que mudam só a vida do gestor, nunca a força dos adversários.
-- "Neblina do olheiro": no modo Realista os números de jogadores de outros clubes têm uma margem de erro.
-- Saves gravados pelo Rust com gravação atômica e cópias de segurança.
+**Em campo**
+- Partida ao vivo com os 22 jogadores se movendo por conta própria (passe, marcação, desmarque, impedimento), em 1x, 2x, 3x ou direto para o resultado.
+- Motor de partidas que usa só os atributos e o estilo de cada jogador, nunca o nível geral.
+- Preleção e gritos com a chance de dar certo ou errado à vista, uma opção recomendada e o resultado na hora. É um empurrão, não o que decide o jogo.
+- A força do elenco manda, mas a zebra existe: tática, mando, moral e cansaço aproximam ou afastam os times, sempre com um limite.
+- Catorze características com emblema próprio (garçom, cadeado da defesa, ampulheta do meio), cada uma com um bônus pequeno.
+- Capitão, cobradores e clássicos que pesam na moral.
+- Tática desenhada arrastando os jogadores; os técnicos adversários mudam a escalação conforme o jogo.
+
+**Na carreira**
+- Objetivos do mês em três níveis (normal, médio e difícil) e objetivos da temporada, que mudam conforme o ano anterior e as copas.
+- Negociação por conversa com clube, jogador e empresário; empréstimos, parcelas e trocas de proposta.
+- Convites para treinar uma seleção sem largar o clube: negocie início, duração e meta, convoque 26 jogadores e dispute eliminatórias, torneios continentais e a copa.
+- Obras no estádio, com prazo e custo.
+- Olheiros que você contrata e manda observar regiões.
+- Notificações separadas das notícias, com uma aba para os conselhos de auxiliares e olheiros.
+- Evolução, auge e queda por idade e posição, com nível que acompanha a fase do jogador e o ganho da temporada sempre à vista.
+- Conquistas, nível de gestor, cenas de troféu, reforço e fim de temporada (dá para desligar).
+- Três modos de jogo, que mudam a vida do gestor e nunca a força dos adversários.
+
+**No mundo**
+- Ligas de dezenas de países com acesso e rebaixamento (quatro divisões na Inglaterra e no Brasil), estaduais, copas nacionais, continentais com fase de liga e mundial de clubes a cada quatro anos.
+- Clubes que só jogam o estadual podem subir: uma seletiva dá vaga na quarta divisão.
+- 177 seleções com ranking e calendário próprio. As ligas param nas datas de seleções quando cabe.
+- Todos os outros confrontos são simulados, com tabelas, artilharia e transferências entre clubes.
+
+## Instalar
+
+Baixe o `Instalar.Mandante.Livre.exe` na página de [versões](https://github.com/Regauer/mandante/releases) e siga as quatro telas. O instalador não é assinado, então o Windows pode mostrar um aviso na primeira vez: clique em **Mais informações** e depois em **Executar assim mesmo**.
 
 ## Como o código é organizado
 
 | Pasta | Papel |
 |---|---|
 | `src/nucleo/` | Regras do jogo em TypeScript puro (motor, gerador, entidades). Não importa React nem Tauri. |
-| `src/aplicacao/` | Coordena os casos de uso: rodadas, mercado, finanças. |
+| `src/aplicacao/` | Coordena os casos de uso: rodadas, mercado, finanças, metas, conselhos. |
 | `src/interface/` | Telas em React. Só mostra e recebe ações. |
 | `src/laboratorio/` | Simula milhares de partidas e várias temporadas para calibrar o equilíbrio. |
-| `dados/` | Regras de competição, modos, lesões e nomes em JSON, não no código. |
-| `src-tauri/` | Aplicativo desktop (Rust) e gravação dos saves. |
+| `dados/` | Regras de competição, modos, metas, sons e universos em JSON, não no código. |
+| `src-tauri/` | Aplicativo desktop (Rust), gravação das carreiras e instalador. |
 
-Toda aleatoriedade passa por um gerador com semente: a mesma semente sempre produz o mesmo resultado, o que deixa os testes determinísticos.
+Toda aleatoriedade passa por um gerador com semente: a mesma semente produz o mesmo resultado, o que deixa os testes determinísticos.
 
 ## Rodar
 
 ```bash
 npm install
-npm test               # testes (Vitest)
-npm run typecheck      # checagem de tipos
-npm run lab:partidas   # milhares de partidas comparadas com faixas de referência
-npm run app:dev        # abre o aplicativo desktop (precisa do Rust instalado)
+npm test                 # testes (Vitest)
+npm run typecheck        # checagem de tipos
+npm run lab:partidas     # milhares de partidas comparadas com faixas de referência
+npm run app:dev          # abre o aplicativo desktop (precisa do Rust instalado)
+npm run app:instalador   # gera o instalador
 ```
 
-O histórico de decisões do projeto está em [`documentacao/decisoes.md`](documentacao/decisoes.md).
+O histórico de decisões está em [`documentacao/decisoes.md`](documentacao/decisoes.md). Os sons de interface `confirma` e `aviso` vêm do [Kenney Interface Sounds](https://github.com/Calinou/kenney-interface-sounds) (CC0); os outros foram sintetizados para o jogo.
 
 Feito por Nícolas Regauer de Souza.

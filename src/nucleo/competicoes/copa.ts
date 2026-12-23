@@ -6,6 +6,8 @@ export interface RegraCopa {
   nome: string;
   nomeCurto: string;
   entramDireto: number;
+  /** A chave se ajusta ao número de clubes: os mais fortes entram na segunda fase disputada. */
+  preliminar?: boolean;
   /** Só clubes de ligas com nível até este entram (ausente = todos). */
   nivelMaximo?: number;
   /** 'grupos': a copa nasce quando terminam as ligas de grupo indicadas em `grupos` (mata-mata da Série D). */

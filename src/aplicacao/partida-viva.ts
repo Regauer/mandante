@@ -1,0 +1,70 @@
+/** Partida jogada lance a lance: o motor avança aos poucos e o gestor pode interferir (gritos, trocas, tática e pênaltis). */
+import { derivarSemente } from '../nucleo/aleatoriedade/rng';
+import type { Clube, Jogador, Partida } from '../nucleo/entidades/tipos';
+import { Motor, type EscolhaPenalti, type Grito, type ResultadoPartida, type TimeEntrada } from '../nucleo/motor-partidas/motor';
+import type { Jogo } from './jogo';
+
+/** Quantos lances à frente a tela conhece: o bastante para saber que vem chance, pouco para a interferência valer logo. */
+const FOLGA = 10;
+
+export class PartidaViva {
+  readonly motor: Motor;
+  readonly inicial: [{ jogador: Jogador; vaga: number }[], { jogador: Jogador; vaga: number }[]];
+  private jogadores = new Map<string, Jogador>();
+  private feito: ResultadoPartida | null = null;
+
+  constructor(
+    readonly mandante: Clube, readonly visitante: Clube, readonly titulo: string,
+    readonly entradas: [TimeEntrada, TimeEntrada], semente: number,
+    /** Lado comandado pelo usuário; null = só assistir. */
+    readonly meuLado: 0 | 1 | null,
+    opcoes: { neutro?: boolean; rigor?: number } = {},
+    private aoConcluir: (r: ResultadoPartida) => void = () => {},
+    /** Outros jogos da mesma competição no dia (já simulados), para o placar paralelo. */
+    readonly outros: Partida[] = [],
+  ) {
+    this.motor = new Motor({ mandante: entradas[0], visitante: entradas[1], semente, registrarEventos: true, neutro: opcoes.neutro, rigorArbitro: opcoes.rigor });
+    this.motor.humano = meuLado;
+    this.inicial = [entradas[0].titulares, entradas[1].titulares];
+    for (const t of entradas) for (const j of [...t.titulares.map((x) => x.jogador), ...t.banco]) this.jogadores.set(j.id, j);
+    this.motor.comecar();
+  }
+
+  clube(lado: 0 | 1) { return lado === 0 ? this.mandante : this.visitante; }
+  jogador = (id?: string) => (id ? this.jogadores.get(id) : undefined);
+  get eventos() { return this.motor.listaEventos; }
+
+  /** Garante lances simulados um pouco à frente do que já foi mostrado. Para quando há pênalti para o usuário bater. */
+  preparar(indice: number) {
+    while (!this.motor.acabou && !this.motor.esperandoPenalti && this.motor.listaEventos.length < indice + FOLGA) if (!this.motor.passo()) break;
+  }
+  gritosAgora() { return this.meuLado === null ? [] : this.motor.gritosAgora(this.meuLado); }
+  gritar(tom: Grito) { return this.meuLado === null ? null : this.motor.gritar(this.meuLado, tom); }
+  bater(e: EscolhaPenalti) { this.motor.baterPenalti(e); }
+
+  /** Vai direto ao apito final (pênalti pendente é batido sozinho). */
+  terminar() { while (this.motor.passo()); }
+
+  concluir(): ResultadoPartida {
+    if (!this.feito) { this.terminar(); this.feito = this.motor.finalizar(); this.aoConcluir(this.feito); }
+    return this.feito;
+  }
+}
+
+/** Todos inteiros e de bom humor: usado nos amistosos, para nada da carreira interferir nem ser alterado. */
+function descansado(t: TimeEntrada): TimeEntrada {
+  const novo = (j: Jogador): Jogador => ({ ...j, condicao: 100, moral: 70 });
+  return { ...t, titulares: t.titulares.map((x) => ({ ...x, jogador: novo(x.jogador) })), banco: t.banco.map(novo) };
+}
+
+/** Amistoso entre dois clubes quaisquer do mundo. Não mexe na carreira. `numero` muda o jogo a cada partida. */
+export function criarAmistoso(jogo: Jogo, mandanteId: string, visitanteId: string, meuLado: 0 | 1 | null, numero: number, titulo = 'Amistoso', neutro = false, aoConcluir?: (r: ResultadoPartida) => void): PartidaViva {
+  const m = jogo.clube(mandanteId), v = jogo.clube(visitanteId), ids = [mandanteId, visitanteId];
+  const entrada = (lado: 0 | 1): TimeEntrada => {
+    if (lado === meuLado) return descansado(jogo.entradaTime(ids[lado]));
+    const a = jogo.tecnico.avulso(ids[lado], ids[1 - lado], `amistoso:${numero}`);
+    return a.titulares.length < 11 ? descansado(jogo.entradaTime(ids[lado])) : descansado({ clubeId: ids[lado], tatica: a.tatica, titulares: a.titulares, banco: a.banco, reage: a.reage });
+  };
+  return new PartidaViva(m, v, titulo, [entrada(0), entrada(1)],
+    derivarSemente(jogo.estado.semente, `amistoso:${mandanteId}:${visitanteId}:${numero}`), meuLado, { neutro }, aoConcluir);
+}

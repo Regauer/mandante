@@ -6,7 +6,6 @@ const R = regras.barganha as RegrasBarganha;
 
 describe('barganha do clube vendedor', () => {
   it('cede até um meio-termo quando a oferta passa do piso', () => {
-    // alvo ~3,15 mi: pede ~3,4 mi, piso ~2,9 mi
     let b = iniciarBarganha(3.15e6, false, R);
     expect(b.pedido).toBe(3.4e6);
     const r1 = barganhar(b, 3.2e6, R);

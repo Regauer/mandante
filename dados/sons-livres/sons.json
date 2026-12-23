@@ -1,0 +1,142 @@
+{
+ "fontes": {
+  "sintese": "Feitos por ferramentas/sons/sintetizar.mjs, livres",
+  "interface": "confirma e aviso: Kenney Interface Sounds, CC0, https://github.com/Calinou/kenney-interface-sounds"
+ },
+ "sons": {
+  "torcidaGrande": [
+   {
+    "arquivo": "torcida-1.wav",
+    "volume": 0.6
+   },
+   {
+    "arquivo": "torcida-2.wav",
+    "volume": 0.6
+   }
+  ],
+  "torcidaPequena": [
+   {
+    "arquivo": "torcida-pequena.wav",
+    "volume": 0.6
+   }
+  ],
+  "antes": [
+   {
+    "arquivo": "antes-do-jogo.wav",
+    "volume": 0.5
+   }
+  ],
+  "gol": [
+   {
+    "arquivo": "gol-1.wav",
+    "volume": 0.95
+   },
+   {
+    "arquivo": "gol-2.wav",
+    "volume": 0.95
+   },
+   {
+    "arquivo": "gol-3.wav",
+    "volume": 0.95
+   }
+  ],
+  "golPequeno": [
+   {
+    "arquivo": "gol-pequeno.wav",
+    "volume": 0.9
+   }
+  ],
+  "golFora": [
+   {
+    "arquivo": "gol-fora.wav",
+    "volume": 0.8
+   }
+  ],
+  "quase": [
+   {
+    "arquivo": "quase-1.wav",
+    "volume": 0.9
+   },
+   {
+    "arquivo": "quase-2.wav",
+    "volume": 0.9
+   }
+  ],
+  "vaia": [
+   {
+    "arquivo": "vaia.wav",
+    "volume": 0.6
+   }
+  ],
+  "apito": [
+   {
+    "arquivo": "apito-curto.wav",
+    "volume": 0.45
+   }
+  ],
+  "apitoDuplo": [
+   {
+    "arquivo": "apito-duplo.wav",
+    "volume": 0.45
+   }
+  ],
+  "apitoLongo": [
+   {
+    "arquivo": "apito-longo.wav",
+    "volume": 0.45
+   }
+  ],
+  "apitoFinal": [
+   {
+    "arquivo": "apito-final.wav",
+    "volume": 0.45
+   }
+  ],
+  "chute": [
+   {
+    "arquivo": "chute-1.wav",
+    "volume": 0.8
+   },
+   {
+    "arquivo": "chute-2.wav",
+    "volume": 0.8
+   }
+  ],
+  "aplauso": [
+   {
+    "arquivo": "aplauso.wav",
+    "volume": 0.9
+   }
+  ],
+  "aplausoCurto": [
+   {
+    "arquivo": "aplauso-curto.wav",
+    "volume": 0.6
+   }
+  ],
+  "titulo": [
+   {
+    "arquivo": "festa.wav",
+    "volume": 1
+   }
+  ],
+  "fotografos": [
+   {
+    "arquivo": "cameras.wav",
+    "volume": 0.4
+   }
+  ],
+  "confirma": [
+   {
+    "arquivo": "confirma.wav",
+    "volume": 0.16
+   }
+  ],
+  "aviso": [
+   {
+    "arquivo": "aviso.wav",
+    "volume": 0.12
+   }
+  ]
+ }
+}

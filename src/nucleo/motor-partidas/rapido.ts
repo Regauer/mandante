@@ -6,14 +6,18 @@
 import { clamp, criarRng } from '../aleatoriedade/rng';
 import { overall } from '../entidades/overall';
 import type { EstatTime, GolPartida, Jogador, Posicao } from '../entidades/tipos';
+import { forcaDaZebra } from './zebra';
 import type { ParticipacaoJogador, ResultadoPartida, TimeEntrada } from './motor';
 
-const PESO_GOL: Record<Posicao, number> = { GOL: 0, ZAG: 0.35, LD: 0.4, LE: 0.4, VOL: 0.7, MC: 1.4, MEI: 2.6, PD: 2.8, PE: 2.8, ATA: 5 };
+const PESO_GOL: Record<Posicao, number> = { GOL: 0, ZAG: 0.35, LD: 0.4, LE: 0.4, VOL: 0.7, MC: 1.4, MEI: 2.6, PD: 2.9, PE: 2.9, ATA: 3.4 };
 
 function forca(t: TimeEntrada): number {
   const l = t.titulares.map((x) => overall(x.jogador) * (0.8 + 0.2 * clamp(x.jogador.condicao / 100, 0, 1)));
   return l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
 }
+
+/** Time ofensivo abre o jogo (para os dois lados); time fechado trava. */
+const abertura = (t: TimeEntrada) => (t.tatica.mentalidade === 'ofensiva' ? 1.08 : t.tatica.mentalidade === 'defensiva' ? 0.9 : 1);
 
 function poisson(lambda: number, u: () => number): number {
   const L = Math.exp(-lambda);
@@ -27,8 +31,12 @@ export function simularRapido(mandante: TimeEntrada, visitante: TimeEntrada, sem
   const u = () => rng.range(0, 1);
   const fm = forca(mandante), fv = forca(visitante);
   const casa = neutro ? 1 : 1.12;
-  const lm = clamp(1.3 * Math.exp((fm - fv) / 13) * casa, 0.2, 4.2);
-  const lv = clamp(1.3 * Math.exp((fv - fm) / 13) / casa, 0.15, 4);
+  const ab = abertura(mandante) * abertura(visitante);
+  // diferença grande pesa menos conforme a tática, o mando, a moral, o cansaço e o dia (zebra.ts)
+  const bruta = fm - fv, menorEmCasa = bruta < 0, excesso = Math.max(0, Math.abs(bruta) - 7);
+  const d = Math.sign(bruta) * (Math.abs(bruta) - excesso * forcaDaZebra(menorEmCasa ? mandante : visitante, menorEmCasa ? visitante : mandante, menorEmCasa && !neutro, u() * 2 - 1));
+  const lm = clamp(1.3 * Math.exp(d / 16.4) * casa * ab, 0.2, 4.2);
+  const lv = clamp(1.3 * Math.exp(-d / 16.4) / casa * ab, 0.15, 4);
   const placar: [number, number] = [poisson(lm, u), poisson(lv, u)];
   const gols: GolPartida[] = [];
   const parts: ParticipacaoJogador[] = [];

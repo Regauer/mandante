@@ -3,13 +3,15 @@
  * Escala do jogo: um titular de Série A vale alguns milhões; um craque, dezenas.
  */
 import { clamp } from '../aleatoriedade/rng';
-import type { Clube, Jogador, PerfilIA } from '../entidades/tipos';
+import type { Clube, PerfilIA } from '../entidades/tipos';
 
 export interface ParametrosMercado {
   /** Multiplicador sobre o salário-base anual para chegar no valor. */
   multValor: number;
   /** Peso do teto (potencial) no valor de jovens. */
   pesoPotencial: number;
+  /** Craques custam desproporcionalmente mais (opcional). */
+  premioCraque?: { apartir: number; teto: number; mult: number; expoente: number };
 }
 
 export const PARAMETROS_PADRAO: ParametrosMercado = { multValor: 2.4, pesoPotencial: 0.55 };
@@ -32,6 +34,8 @@ export function valorMercado(ovr: number, idade: number, potencial: number, anos
   let v = salarioReferencia(efetivo) * 12 * p.multValor;
   const fatorIdade = idade <= 21 ? 1.15 : idade <= 27 ? 1 : idade <= 29 ? 0.85 : idade <= 31 ? 0.6 : idade <= 33 ? 0.35 : 0.15;
   const fatorContrato = anosContrato <= 0 ? 0.45 : anosContrato === 1 ? 0.8 : 1;
+  const c = p.premioCraque;
+  if (c && efetivo > c.apartir) v *= 1 + (c.mult - 1) * Math.pow(Math.min(1.2, (efetivo - c.apartir) / (c.teto - c.apartir)), c.expoente);
   v *= fatorIdade * fatorContrato;
   return arredondarValor(v);
 }
@@ -84,15 +88,6 @@ export function precoMinimoVenda(valor: number, importancia: Importancia, perfil
 
 export type RespostaVenda = { tipo: 'aceita' } | { tipo: 'contraproposta'; valor: number } | { tipo: 'recusa'; motivo: string };
 
-/** Resposta do clube a uma proposta. `ruido` entre -1 e 1 (fixo por jogador e janela, para não virar loteria de cliques). */
-export function responderProposta(oferta: number, minimo: number, ruido: number, intocavel: boolean): RespostaVenda {
-  if (intocavel) return { tipo: 'recusa', motivo: 'O clube considera o jogador inegociável.' };
-  const alvo = minimo * (1 + ruido * 0.08);
-  if (oferta >= alvo) return { tipo: 'aceita' };
-  if (oferta >= alvo * 0.72) return { tipo: 'contraproposta', valor: arredondarValor(alvo * 1.04) };
-  return { tipo: 'recusa', motivo: 'A proposta ficou muito abaixo do que o clube espera.' };
-}
-
 /**
  * Barganha do clube vendedor (uma por jogador e janela). O clube começa pedindo acima do alvo e tem um piso
  * que nunca mostra. Ofertas acima do piso fazem o clube ceder até o meio do caminho; ofertas razoáveis abaixo do
@@ -120,7 +115,6 @@ export function barganhar(b: Barganha, oferta: number, r: RegrasBarganha): { res
     return { resposta: { tipo: 'aceita' }, barganha: nova, esgotou: false };
   }
   if (oferta >= b.piso) {
-    // meio-termo entre a oferta e o pedido atual
     nova.pedido = Math.max(arredondarValor(b.piso), arredondarValor((oferta + b.pedido) / 2));
     if (nova.pedido <= oferta) return { resposta: { tipo: 'aceita' }, barganha: nova, esgotou: false };
     nova.paciencia -= 0.5;
@@ -163,14 +157,6 @@ export function custoNaTemporada(valor: number, plano: { entrada: number; parcel
 /** Quanto um clube pode gastar numa compra sem comprometer o caixa. */
 export function orcamentoTransferencias(clube: Clube, receitaMensal: number): number {
   return Math.max(0, Math.round(clube.financas.saldo - receitaMensal * 1.5));
-}
-
-/** O jogador aceita trocar de clube? Compara reputações e ambição. */
-export function jogadorAceitaTransferencia(j: Jogador, ovr: number, repAtual: number, repNovo: number, folga = 0): boolean {
-  const ambicao = j.pers.ambicao / 100;
-  if (repNovo + folga >= repAtual - 4) return repNovo + folga >= ovr - 32;
-  // Clube menor: só aceita se for bem pouco menor e ele for pouco ambicioso
-  return repNovo + folga >= repAtual - 10 + ambicao * 8 && repNovo + folga >= ovr - 32;
 }
 
 /** Fator que pede a mais de salário para trocar de clube. */

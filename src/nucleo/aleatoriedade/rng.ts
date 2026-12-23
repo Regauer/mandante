@@ -52,7 +52,6 @@ export function criarRng(semente: number): Rng {
     next,
     int: (min, max) => min + Math.floor(next() * (max - min + 1)),
     range: (min, max) => min + next() * (max - min),
-    // Sem cache do segundo valor: assim o estado salvo (um inteiro) basta para reproduzir tudo.
     normal(media, desvio) {
       let u = 0;
       while (u === 0) u = next();
@@ -62,15 +61,12 @@ export function criarRng(semente: number): Rng {
     chance: (p) => next() < p,
     pick: (arr) => arr[Math.floor(next() * arr.length)],
     weighted(itens, peso) {
+      const n = itens.length, pesos = new Array<number>(n);
       let total = 0;
-      const pesos = itens.map((i) => {
-        const w = Math.max(0, peso(i));
-        total += w;
-        return w;
-      });
-      if (total <= 0) return itens[Math.floor(next() * itens.length)];
+      for (let i = 0; i < n; i++) total += pesos[i] = Math.max(0, peso(itens[i]));
+      if (total <= 0) return itens[Math.floor(next() * n)];
       let r = next() * total;
-      for (let i = 0; i < itens.length; i++) {
+      for (let i = 0; i < n; i++) {
         r -= pesos[i];
         if (r <= 0) return itens[i];
       }

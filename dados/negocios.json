@@ -1,0 +1,14 @@
+{
+  "multa": { "comum": 2.6, "destaque": 3.4, "opcoes": [ { "mult": 1.6, "salario": 0.94, "nome": "Baixa" }, { "mult": 2.6, "salario": 1, "nome": "Normal" }, { "mult": 4.5, "salario": 1.08, "nome": "Alta" }, { "mult": 8, "salario": 1.18, "nome": "Blindagem" } ], "chanceAmeacaDia": 0.0012, "diasAviso": 4 },
+  "papeis": [
+    { "id": "estrela", "nome": "Estrela do time", "salario": 0.9, "folga": 6, "jogos": 0.8, "texto": "Joga quase tudo. Aceita ganhar menos, mas cobra se ficar no banco." },
+    { "id": "titular", "nome": "Titular", "salario": 0.95, "folga": 4, "jogos": 0.6, "texto": "Começa a maioria dos jogos." },
+    { "id": "rodizio", "nome": "Rodízio", "salario": 1, "folga": 0, "jogos": 0.25, "texto": "Entra conforme o calendário pede." },
+    { "id": "aposta", "nome": "Aposta para o futuro", "salario": 1.05, "folga": -3, "jogos": 0, "texto": "Sem promessa de minutos." }
+  ],
+  "revenda": { "opcoes": [0, 0.1, 0.2, 0.3], "pesoJovem": 0.9, "pesoMeio": 0.55, "pesoVelho": 0.2 },
+  "bonus": { "peso": 0.5, "jogos": 15, "gols": 8 },
+  "troca": { "precisa": 0.92, "sobra": 0.55 },
+  "emprestimo": { "aceita": 0.8, "maxElencoEmprestados": 6, "opcaoMult": 1.15 },
+  "ultimoDia": 0.92
+}

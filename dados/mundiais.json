@@ -1,16 +1,16 @@
 {
-  "_comentario": "Torneios da FIFA em dezembro, depois das ligas. Mundial de Clubes a cada 4 anos (a partir de anoBase); Intercontinental nos outros anos. Representantes: campeões da copa principal de cada confederação (últimos 4 anos para o Mundial) e, sem copa no jogo (AFC, CAF, CONCACAF, OFC), os campeões das ligas principais; o resto por reputação, no máximo 2 por país.",
+  "_comentario": "Torneios mundiais em dezembro, depois das ligas. Mundial de Clubes a cada 4 anos (a partir de anoBase); Intercontinental nos outros anos. Representantes: campeões da copa principal de cada confederação (últimos 4 anos para o Mundial) ; vagas que sobram ficam com os campeões das ligas principais (na OFC, sem copa no jogo, sempre); o resto por reputação, no máximo 2 por país.",
   "mundial": {
     "anoBase": 2029,
     "intervalo": 4,
-    "nome": "Copa do Mundo de Clubes da FIFA",
+    "nome": "Copa do Mundo de Clubes",
     "curto": "Mundial de Clubes",
     "vagas": {
-      "UEFA": 12,
-      "CONMEBOL": 6,
+      "CEUR": 12,
+      "CSUL": 6,
       "AFC": 4,
       "CAF": 4,
-      "CONCACAF": 4,
+      "CNOR": 4,
       "OFC": 2
     },
     "maxPorPais": 2,
@@ -66,7 +66,7 @@
     ]
   },
   "intercontinental": {
-    "nome": "Copa Intercontinental da FIFA",
+    "nome": "Copa Intercontinental",
     "curto": "Intercontinental",
     "premioCampeao": 30000000,
     "fases": [

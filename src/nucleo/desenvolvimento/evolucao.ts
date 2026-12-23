@@ -1,20 +1,59 @@
 import { clamp, type Rng } from '../aleatoriedade/rng';
 import { overallAtributos, PESOS_POSICAO } from '../entidades/overall';
-import { ATR_FISICOS, type AtributoJogo, type Jogador } from '../entidades/tipos';
+import { ATR_FISICOS, ATR_GOLEIRO, ATR_JOGO, ATR_MENTAIS, type AtributoJogo, type Jogador, type Posicao } from '../entidades/tipos';
 import { CATEGORIAS_GOLEIRO, CATEGORIAS_LINHA } from '../entidades/categorias';
+import regrasJson from '../../../dados/evolucao.json';
 
-const FISICOS_DECLINAM: AtributoJogo[] = ['velocidade', 'aceleracao', 'agilidade', 'resistencia', 'impulsao'];
+/** Limite de 1 a 99 com três casas: mais que isso não muda o futebol e só engorda o arquivo salvo. */
+const atributo = (v: number, min: number, max: number) => Math.round(clamp(v, min, max) * 1000) / 1000;
+
+const R = regrasJson as Omit<typeof regrasJson, 'inicioDeclinio'> & { inicioDeclinio: Record<Posicao, number> };
 const MENTAIS_AMADURECEM: AtributoJogo[] = ['decisoes', 'compostura'];
+
+const pertence = (l: readonly string[], a: string) => l.includes(a);
+const PESO_QUEDA = Object.fromEntries(ATR_JOGO.map((a) => [a, pertence(ATR_FISICOS, a) ? R.pesoQueda.fisico : pertence(ATR_MENTAIS, a) ? R.pesoQueda.mental : pertence(ATR_GOLEIRO, a) ? R.pesoQueda.goleiro : R.pesoQueda.tecnico])) as Record<AtributoJogo, number>;
+/** Corrige os pesos para o GER da posição cair exatamente o previsto na tabela. */
+const ESCALA_QUEDA = Object.fromEntries(Object.entries(PESOS_POSICAO).map(([p, w]) => {
+  const l = Object.entries(w) as [AtributoJogo, number][];
+  return [p, l.reduce((s, [, v]) => s + v, 0) / l.reduce((s, [a, v]) => s + v * PESO_QUEDA[a], 0)];
+})) as Record<Posicao, number>;
+
+/** Quanto o GER cai num ano nesta idade, antes de contar a fase. */
+export function quedaAnual(pos: Posicao, idade: number): number {
+  const anos = idade - R.inicioDeclinio[pos];
+  return anos < 0 ? 0 : R.quedaPorAno[Math.min(anos, R.quedaPorAno.length - 1)];
+}
+
+/**
+ * A fase muda o GER em qualquer idade: quem joga muito bem sobe, quem vai mal cai.
+ * O saldo da fase tem limite, para ninguém virar craque só por um bom semestre.
+ */
+export function aplicarFase(rng: Rng, j: Jogador, idade: number, jogosMes: number, media: number) {
+  const f = R.forma;
+  const saldo = j.saldoFase ?? 0;
+  // sem jogar, ou depois que a fase passa, o GER volta aos poucos para o normal do jogador
+  const alvo = jogosMes < f.jogosMinimos ? 0 : media >= f.otima ? f.ganho[1] : media >= f.boa ? f.ganho[0] : media <= f.ruim ? -f.perda : 0;
+  if (!alvo && !saldo) return;
+  const atual = overallAtributos(j.atr, j.posicao);
+  // perto do topo da escala fica mais difícil subir
+  const d = clamp(saldo * (1 - f.esfria) + alvo * rng.range(0.7, 1.3) * (alvo > 0 ? clamp((f.tetoDificil - atual) / 25, 0.05, 1) * (idade >= 24 ? 1 : 0.5) : 1), f.limite[0], f.limite[1]) - saldo;
+  if (!d) return;
+  j.saldoFase = saldo + d;
+  for (const a in PESOS_POSICAO[j.posicao]) j.atr[a as AtributoJogo] = atributo(j.atr[a as AtributoJogo] + d, 1, 99);
+}
 
 /**
  * Evolução mensal (cap. 14.2): depende de idade, potencial oculto, profissionalismo, minutos jogados
  * e qualidade do treino. Jovens que não jogam evoluem menos — empréstimo vira decisão estratégica.
  * @param minutosMes minutos jogados no último mês
+ * @param mediaMes nota média do mês (0 = não jogou)
  */
-export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: number, minutosMes: number) {
+export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: number, minutosMes: number, mediaMes = 0) {
   const pesos = PESOS_POSICAO[j.posicao];
   const atual = overallAtributos(j.atr, j.posicao);
-  const margem = j.ocultos.potencial - atual;
+  // nem toda promessa chega lá: quanto mais alto o teto, mais a dedicação pesa
+  const desconto = Math.max(0, j.ocultos.potencial - R.promessa.apartirDe) * (1 - (j.pers.profissionalismo + j.ocultos.consistencia) / 200) * R.promessa.peso;
+  const margem = j.ocultos.potencial - desconto - atual;
   const prof = 0.6 + (j.pers.profissionalismo / 100) * 0.8;
   const minutos = 0.55 + Math.min(1, minutosMes / 270) * 0.75;
   const treino = 0.75 + (nivelTreino / 100) * 0.5;
@@ -24,19 +63,19 @@ export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: 
   const categoria = plano && plano.foco !== 'equilibrado' && plano.foco !== 'posicao' ? [...CATEGORIAS_LINHA, ...CATEGORIAS_GOLEIRO].find((c) => c.id === plano.foco) : undefined;
   const emFoco = new Set(categoria ? Object.keys(categoria.pesos) : []);
   if (margem > 0 && idade <= 29) {
-    const taxaIdade = idade <= 20 ? 0.034 : idade <= 23 ? 0.026 : idade <= 26 ? 0.011 : 0.004;
-    const ganho = margem * taxaIdade * prof * minutos * treino * rng.range(0.5, 1.5) * (plano?.foco === 'posicao' ? 0.85 : 1);
+    const taxaIdade = R.crescimento.find(([ate]) => idade <= ate)![1];
+    const ganho = margem * clamp((R.tetoCrescimento - atual) / 16, 0.12, 1) * taxaIdade * prof * minutos * treino * rng.range(0.5, 1.5) * (plano?.foco === 'posicao' ? 0.85 : 1);
     for (const a of new Set([...Object.keys(pesos), ...emFoco]) as Set<AtributoJogo>) {
       const fator = !categoria ? 1 : emFoco.has(a) ? 1.8 : 0.7;
-      j.atr[a] = clamp(j.atr[a] + ganho * fator * rng.range(0.5, 1.5), 1, 99);
+      j.atr[a] = atributo(j.atr[a] + ganho * fator * rng.range(0.5, 1.5), 1, 99);
     }
-    if (idade <= 22) j.atr.forca = clamp(j.atr.forca + rng.range(0, 0.4), 1, 99);
+    if (idade <= 22) j.atr.forca = atributo(j.atr.forca + rng.range(0, 0.4), 1, 99);
   }
-  if (idade >= 30) {
-    const perda = (idade - 29) * 0.15 * (1.3 - prof * 0.4);
-    for (const a of FISICOS_DECLINAM) j.atr[a] = clamp(j.atr[a] - perda * rng.range(0.4, 1.6), 1, 99);
-    const fatorGeral = idade >= 34 ? 0.75 : idade >= 32 ? 0.45 : 0.25;
-    for (const k in pesos) j.atr[k as AtributoJogo] = clamp(j.atr[k as AtributoJogo] - perda * fatorGeral * rng.range(0.5, 1.5), 1, 99);
+  const queda = quedaAnual(j.posicao, idade);
+  if (queda) {
+    const fase = !mediaMes ? 1 : mediaMes >= R.forma.boa ? R.forma.alivioNaQueda : mediaMes <= R.forma.ruim ? R.forma.pioraNaQueda : 1;
+    const perda = (queda / 12) * ESCALA_QUEDA[j.posicao] * (1.45 - prof * 0.45) * fase;
+    for (const a of new Set([...Object.keys(pesos), ...ATR_FISICOS]) as Set<AtributoJogo>) j.atr[a] = atributo(j.atr[a] - perda * PESO_QUEDA[a] * rng.range(0.4, 1.6), 1, 99);
   }
   // Aprender uma posição nova: a familiaridade sobe todo mês (mais rápido para jovens e profissionais)
   if (plano?.foco === 'posicao' && plano.posicao && plano.posicao !== j.posicao) {
@@ -45,7 +84,7 @@ export function evoluirMensal(rng: Rng, j: Jogador, idade: number, nivelTreino: 
     j.secundarias[plano.posicao] = Math.round(clamp(atualFam + passo, 0, 95));
   }
   if (idade >= 24 && idade <= 32) {
-    for (const a of MENTAIS_AMADURECEM) j.atr[a] = clamp(j.atr[a] + rng.range(0, 0.06), 1, 99);
+    for (const a of MENTAIS_AMADURECEM) j.atr[a] = atributo(j.atr[a] + rng.range(0, 0.06), 1, 99);
   }
   // Os atributos ficam guardados com decimais internamente; a interface arredonda.
 }
@@ -65,8 +104,8 @@ export function chanceAposentadoria(j: Jogador, idade: number, semClube: boolean
 
 /** Recuperação diária de condição física. */
 export function recuperarDia(j: Jogador) {
-  const r = 5 + j.atr.resistencia / 25;
-  j.condicao = Math.min(100, j.condicao + r);
+  if (j.condicao < 100) j.condicao = Math.min(100, j.condicao + 5 + j.atr.resistencia / 25);
+  if (j.naSelecao) j.naSelecao--;
   if (j.lesaoDias > 0) {
     j.lesaoDias--;
     if (j.lesaoDias === 0) { j.lesaoNome = null; j.condicao = Math.min(j.condicao, 70); }
@@ -96,7 +135,7 @@ export function ajustarPotencial(rng: Rng, j: Jogador, idade: number, jogosMes: 
   // titular regular bem jovem ganha um empurrão a mais
   if (idade <= 20 && jogosMes >= 4 && mediaNota >= 7.2) d += 0.3;
   // quanto mais alto o teto, mais difícil subir (evita uma geração inteira de craques)
-  const raridade = clamp((84 - j.ocultos.potencial) / 20, 0.15, 1);
+  const raridade = clamp((84 - j.ocultos.potencial) / 20, 0.03, 1);
   d *= d > 0 ? fatorIdade * raridade : 1;
   if (d === 0) return 0;
   const novo = clamp(j.ocultos.potencial + d, Math.max(ovrAtual, base - 6), Math.min(97, base + teto));

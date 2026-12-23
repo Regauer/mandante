@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
-import { CARACTERISTICAS } from '../nucleo/entidades/caracteristicas';
+import { FichaEstilo } from './estilo-jogo';
 import { familiaridade } from '../nucleo/entidades/overall';
 import { categoriasDa, faixaNota, MENTALIDADE, notaCategoria } from '../nucleo/entidades/categorias';
 import type { AtributoJogo } from '../nucleo/entidades/tipos';
 import { NOME_POSICAO, POSICOES, type EventoPartida, type Jogador, type Partida } from '../nucleo/entidades/tipos';
+import { taticaNoJogo } from '../nucleo/tatica/efeitos';
 import { formatarData } from '../nucleo/tempo/datas';
-import { Escudo, EtiquetasJogador, Janela, NomeClube } from './componentes';
-import { NegociacaoJogador } from './mercado';
+import { Escudo, EtiquetasJogador, GanhoGeral, Janela, NomeClube } from './componentes';
+import { NegociacaoJogador } from './propostas';
+import { Icone } from './icones';
 import { FotoJogador } from './foto';
 import { SeletorPlano } from './plano';
 
@@ -74,7 +76,7 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
   const categorias = categoriasDa(j.posicao).map((c) => ({ c, nota: notaCategoria(c, ler) }));
   const melhoresPos = POSICOES.filter((p) => familiaridade(j, p) >= 50).map((p) => ({ p, o: jogo.overallVisto(j, p) })).sort((a, b) => b.o - a.o);
   const aproximado = !jogo.conheceBem(j);
-  const ABAS: [AbaFicha, string][] = [['atributos', 'Atributos'], ['mentalidade', 'Mentalidade'], ['perfil', 'Estilo'], ['contrato', meu ? 'Contrato e proposta' : 'Contrato'], ['carreira', 'Carreira']];
+  const ABAS: [AbaFicha, string][] = [['atributos', 'Atributos'], ['mentalidade', 'Mentalidade'], ['perfil', 'Estilo'], ['contrato', meu ? 'Contrato e negociação' : 'Contrato'], ['carreira', 'Carreira']];
 
   return (
     <aside className="gaveta ficha" aria-label={`Ficha de ${j.nome}`}>
@@ -91,13 +93,14 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
           <span className="rotulo">Geral</span>
           <Nota v={geral} grande />
           <span className="sigla-pos">{j.posicao}</span>
+          <GanhoGeral jogo={jogo} j={j} detalhe />
           {aproximado && <span className="mudo pequeno">aprox.</span>}
         </div>
       </header>
       <div className="ficha-resumo">
         <div><span className="rotulo">Potencial</span><strong>{j.potEstimado[0]}–{j.potEstimado[1]}</strong></div>
         <div><span className="rotulo">Valor</span><strong>{j.clubeId ? dinheiro(jogo.conheceBem(j) ? jogo.mercado.valor(j) : jogo.mercado.valorVisto(j)) : '—'}</strong></div>
-        <div><span className="rotulo">Salário</span><strong>{j.contrato ? `${dinheiro(j.contrato.salario)}/mês` : '—'}</strong></div>
+        <div><span className="rotulo">Salário mensal</span><strong>{j.contrato ? dinheiro(j.contrato.salario) : '—'}</strong></div>
         <div><span className="rotulo">Condição</span><strong>{Math.round(j.condicao)}%</strong></div>
         <div><span className="rotulo">Moral</span><strong>{Math.round(j.moral)}</strong></div>
       </div>
@@ -107,6 +110,10 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
         ))}
       </div>
       {j.lesaoDias > 0 && <DepartamentoMedico jogo={jogo} j={j} aoMudar={aoMudar} />}
+      {meu && aba !== 'contrato' && <div className="ficha-atalhos">
+        <button className="btn primario" onClick={() => setAba('contrato')}><Icone nome="contrato" /> {j.clubeId === meu.id ? 'Renovar, vender ou emprestar' : 'Negociar'}</button>
+        {j.clubeId !== meu.id && <button className="btn" onClick={() => { jogo.mercado.alternarObservado(j.id); aoMudar(); }}><Icone nome="observados" /> {jogo.mercado.observado(j.id) ? 'Em observação' : 'Observar'}</button>}
+      </div>}
       <nav className="ficha-abas" role="tablist">
         {ABAS.map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)}>{rotulo}</button>)}
       </nav>
@@ -146,10 +153,10 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
             </p>
           ) : null}
           <h3>Estilo de jogo</h3>
-          <p className="mudo" style={{ margin: '0 0 6px', fontSize: 12 }}>{j.estiloReal ? 'Baseado em descrições públicas de como ele joga.' : 'Estimado pelo olheiro a partir dos atributos.'} Cada estilo muda o que ele faz em campo.</p>
+          <p className="mudo" style={{ margin: '0 0 6px', fontSize: 14 }}>{j.estiloReal ? 'Baseado em descrições públicas de como ele joga.' : 'Estimado pelo olheiro a partir dos atributos.'} Cada estilo dá um bônus pequeno no gesto dele. O geral continua pesando mais.</p>
           {j.caracteristicas.length === 0 && <p className="mudo">Sem característica marcante.</p>}
           {j.caracteristicas.map((c) => (
-            <div key={c} style={{ marginBottom: 6 }}><span className="etiqueta estilo">{CARACTERISTICAS[c].nome}</span> <span className="mudo">{CARACTERISTICAS[c].descricao}</span></div>
+            <FichaEstilo key={c} c={c} />
           ))}
           <EtiquetasJogador j={{ ...j, caracteristicas: [] }} />
         </>
@@ -164,12 +171,12 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar }: { jogo: J
 
       {aba === 'carreira' && (
         <table>
-          <thead><tr><th>Temporada</th><th>Clube</th><th className="n">J</th><th className="n">Gols</th><th className="n">Assist.</th><th className="n">Nota</th></tr></thead>
+          <thead><tr><th>Temporada</th><th>Clube</th><th className="n">Geral</th><th className="n">J</th><th className="n">Gols</th><th className="n">Assist.</th><th className="n">Nota</th></tr></thead>
           <tbody>
-            {[...j.historico, { temporada: jogo.estado.temporada, clubeId: j.clubeId, ...j.temporada }].filter((h) => h.jogos > 0).reverse().map((h) => (
+            {[...j.historico, { temporada: jogo.estado.temporada, clubeId: j.clubeId, ...j.temporada, geral }].filter((h) => h.jogos > 0).reverse().map((h, i, l) => (
               <tr key={h.temporada}>
                 <td>{h.temporada}</td><td>{h.clubeId ? jogo.estado.clubes[h.clubeId]?.nomeCurto : '—'}</td>
-                <td className="n">{h.jogos}</td><td className="n">{h.gols}</td><td className="n">{h.assistencias}</td><td className="n">{(h.notaSoma / h.jogos).toFixed(2)}</td>
+                <td className="n">{h.geral ?? '—'}{h.geral && l[i + 1]?.geral && h.geral !== l[i + 1].geral ? <span className={`ganho ${h.geral > l[i + 1].geral! ? 'pos' : 'neg'}`}>{h.geral > l[i + 1].geral! ? '▲' : '▼'}{Math.abs(h.geral - l[i + 1].geral!)}</span> : null}</td><td className="n">{h.jogos}</td><td className="n">{h.gols}</td><td className="n">{h.assistencias}</td><td className="n">{(h.notaSoma / h.jogos).toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -185,15 +192,16 @@ const ICONE: Partial<Record<EventoPartida['tipo'], string>> = {
 
 function textoEvento(jogo: Jogo, e: EventoPartida): string | null {
   const nome = (id?: string) => (id ? jogo.estado.jogadores[id]?.apelido ?? 'jogador' : '');
+  if (e.penalti && e.tipo !== 'gol') return e.tipo === 'defesa' ? `${nome(e.jogadorId)} defende o pênalti de ${nome(e.outroId)}` : `${nome(e.jogadorId)} perde o pênalti`;
   switch (e.tipo) {
-    case 'gol': return `GOL! ${nome(e.jogadorId)}${e.outroId ? ` (assistência de ${nome(e.outroId)})` : ''}`;
+    case 'gol': return `GOL!${e.penalti ? ' De pênalti,' : ''} ${nome(e.jogadorId)}${e.outroId ? ` (assistência de ${nome(e.outroId)})` : ''}`;
     case 'amarelo': return `Cartão amarelo para ${nome(e.jogadorId)}`;
     case 'vermelho': return `Expulso: ${nome(e.jogadorId)}`;
     case 'lesao': return `${nome(e.jogadorId)} se machuca`;
     case 'substituicao': return `Entra ${nome(e.jogadorId)}, sai ${nome(e.outroId)}`;
     case 'penalti': return `Pênalti! ${nome(e.jogadorId)} vai para a cobrança`;
-    case 'defesa': return (e.xg ?? 0) >= 0.15 ? `Grande defesa de ${nome(e.jogadorId)} em chute de ${nome(e.outroId)}` : null;
-    case 'fora': return (e.xg ?? 0) >= 0.2 ? `${nome(e.jogadorId)} perde chance clara` : null;
+    case 'defesa': return (e.xg ?? 0) >= 0.12 ? `Grande defesa de ${nome(e.jogadorId)} em chute de ${nome(e.outroId)}` : null;
+    case 'fora': return (e.xg ?? 0) >= 0.16 ? `${nome(e.jogadorId)} perde chance clara` : null;
     case 'intervalo': return 'Fim do primeiro tempo';
     case 'fim': return 'Fim de jogo';
     default: return null;
@@ -205,6 +213,8 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
   const v = jogo.clube(p.visitanteId);
   const [gm, gv] = p.placar ?? [0, 0];
   const [em, ev] = p.estat ?? [];
+  const gestor = jogo.estado.gestor.clubeId, jogou = p.mandanteId === gestor || p.visitanteId === gestor;
+  const analise = jogou && em && ev && p.taticaGestor ? taticaNoJogo(p.taticaGestor, p.mandanteId === gestor ? em : ev, p.mandanteId === gestor ? ev : em) : [];
   const lances = (p.eventos ?? []).map((e) => ({ e, t: textoEvento(jogo, e) })).filter((x) => x.t);
   const notas = p.notas ? Object.entries(p.notas) : [];
   const meuLado = p.mandanteId === jogo.estado.gestor.clubeId ? 0 : 1;
@@ -217,6 +227,7 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
     ['Escanteios', em.escanteios, ev.escanteios, String],
     ['Faltas', em.faltas, ev.faltas, String],
     ['Cartões amarelos', em.amarelos, ev.amarelos, String],
+    ...(em.roubadasNoAtaque !== undefined && ev.roubadasNoAtaque !== undefined ? [['Roubadas perto do gol', em.roubadasNoAtaque, ev.roubadasNoAtaque, String], ['Saídas na cara do gol', em.nasCostas ?? 0, ev.nasCostas ?? 0, String]] as [string, number, number, (n: number) => string][] : []),
     ['Passes certos', em.passesCertos, ev.passesCertos, String],
   ] : [];
   return (
@@ -230,6 +241,7 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
       {p.melhorId && jogo.estado.jogadores[p.melhorId] && (
         <div className="melhor-campo"><FotoJogador jogo={jogo} j={jogo.estado.jogadores[p.melhorId]} tamanho={44} /><div><small>Melhor em campo</small><strong>{jogo.estado.jogadores[p.melhorId].nome}</strong><span className="mudo"> · nota {p.notas?.[p.melhorId]?.toFixed(1)}</span></div></div>
       )}
+      {analise.length > 0 && <div className="tatica-no-jogo"><strong>Sua tática no jogo</strong>{analise.map((x) => <p key={x}>{x}</p>)}</div>}
       <div className="grade grade-2">
         <div>
           <h2>Gols</h2>

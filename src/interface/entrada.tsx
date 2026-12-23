@@ -3,12 +3,15 @@ import { useEffect } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
 import type { Partida } from '../nucleo/entidades/tipos';
 import { formatarData } from '../nucleo/tempo/datas';
+import { FundoEstadio } from './ambiente';
 import { Escudo } from './componentes';
 import { LogoCompeticao } from './logo-competicao';
+import { tocar } from './sons';
 
 export function EntradaDiaDeJogo({ jogo, partida: p, aoFim }: { jogo: Jogo; partida: Partida; aoFim: () => void }) {
   const mand = jogo.clube(p.mandanteId);
   const vis = jogo.clube(p.visitanteId);
+  useEffect(() => { const s = tocar('antes', { partida: true, volume: 0.8 }); return () => s.parar(1.5); }, []);
   useEffect(() => {
     const curto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = setTimeout(aoFim, curto ? 900 : 2900);
@@ -18,6 +21,7 @@ export function EntradaDiaDeJogo({ jogo, partida: p, aoFim }: { jogo: Jogo; part
   }, [aoFim]);
   return (
     <div className="entrada" role="dialog" aria-label={`Dia de jogo: ${mand.nome} x ${vis.nome}`} onClick={aoFim}>
+      <FundoEstadio jogo={jogo} clube={mand} />
       <div className="entrada-luz esq" /><div className="entrada-luz dir" />
       <div className="entrada-gramado" />
       <div className="entrada-logo"><LogoCompeticao jogo={jogo} id={p.competicaoId} tamanho={64} /></div>

@@ -6,11 +6,12 @@ import { Jogo } from '../aplicacao/jogo';
 import { overall } from '../nucleo/entidades/overall';
 import type { PacoteUniverso } from '../nucleo/gerador/pacote';
 import ficticio from '../../dados/universos/ficticio/universo.json';
+import { lerPacote } from './pacote';
 import modosJson from '../../dados/modos.json';
 import type { ModoJogo } from '../nucleo/entidades/modo';
 
-// npm run lab:temporadas -- <n> <semente> - [realista|equilibrado|dinamico]
-const pacote = ficticio as unknown as PacoteUniverso;
+// npm run lab:temporadas -- <n> <semente> [ficticio|completo] [realista|equilibrado|dinamico]
+const pacote = process.argv[4] === 'ficticio' || !process.argv[4] ? (ficticio as unknown as PacoteUniverso) : lerPacote();
 
 export function jogarTemporadas(jogo: Jogo, n: number, aoFim?: (jogo: Jogo) => void) {
   const alvo = jogo.estado.temporada + n;

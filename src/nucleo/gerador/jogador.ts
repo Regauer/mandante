@@ -4,6 +4,7 @@ import {
   ATR_FISICOS, ATR_GOLEIRO, ATR_JOGO, ATR_OCULTOS, ATR_PERSONALIDADE,
   type AtributoJogo, type Atributos, type Jogador, type Personalidade, type Posicao, type Ocultos,
 } from '../entidades/tipos';
+import { PERFIL_POSICAO } from '../entidades/perfis';
 import { CARACTERISTICAS, type Caracteristica } from '../entidades/caracteristicas';
 import type { PacoteUniverso } from './pacote';
 
@@ -52,22 +53,21 @@ export function gerarAtributos(rng: Rng, pos: Posicao, alvo: number, idade: numb
     const ehGol = ATR_GOL_SET.has(a);
     let v: number;
     if (pos !== 'GOL' && ehGol) v = rng.normal(14, 5);
-    else if (pos === 'GOL' && !ehGol && imp[a] === 0) v = rng.normal(alvo * 0.55, 8);
-    else if (imp[a] > 0) v = alvo + (imp[a] - 0.35) * 22 + rng.normal(0, 7);
-    else v = alvo - 8 + rng.normal(0, 9);
-    // Idade: jovens mais fracos fisicamente em força; veteranos perdem velocidade.
+    else if (imp[a] > 0) v = alvo + (imp[a] - 0.35) * 18 + rng.normal(0, 5.5);
+    else v = Math.max(9 + rng.next() * 8, alvo * (1 + (PERFIL_POSICAO[pos][a] ?? -8) / 75) + rng.normal(0, 6.5));
     if (a === 'forca' && idade < 21) v -= (21 - idade) * 2;
     if (FISICOS_RAPIDOS.has(a) && idade > 30) v -= (idade - 30) * 2;
     if ((a === 'decisoes' || a === 'posicionamento' || a === 'compostura') && idade > 27) v += (idade - 27) * 0.8;
     atr[a] = v;
   }
   // Ajuste fino: desloca os atributos relevantes para o overall bater o alvo.
-  const ovr = overallAtributos(atr, pos);
-  const delta = alvo - ovr;
-  for (const a of ATR_JOGO) {
-    if (imp[a] > 0) atr[a] += delta;
-    atr[a] = Math.round(clamp(atr[a], 1, 99));
+  // Acima de 88 cada ponto custa o dobro: ninguém tem 99 em tudo, nem os craques.
+  for (const a of ATR_JOGO) if (atr[a] > 88) atr[a] = 88 + (atr[a] - 88) * 0.5;
+  for (let i = 0; i < 4; i++) {
+    const delta = alvo - overallAtributos(atr, pos);
+    for (const a of ATR_JOGO) if (imp[a] > 0) atr[a] = clamp(atr[a] + delta, 1, 97);
   }
+  for (const a of ATR_JOGO) atr[a] = Math.round(clamp(atr[a], 1, 99));
   return atr;
 }
 
@@ -91,7 +91,28 @@ export function gerarOcultos(rng: Rng, alvo: number, idade: number, bonusPotenci
   return o;
 }
 
-export function nomeAleatorio(rng: Rng, pacote: PacoteUniverso): { nome: string; apelido: string } {
+/** Nomes e sobrenomes por nacionalidade, tirados dos jogadores estrangeiros do próprio pacote (combinados ao acaso). */
+const nomesPorNacao = new WeakMap<PacoteUniverso, Map<string, { nomes: string[]; sobrenomes: string[] }>>();
+function nomesDaNacao(pacote: PacoteUniverso, nacao?: string) {
+  if (!nacao || nacao === pacote.nacionalidade) return null;
+  let m = nomesPorNacao.get(pacote);
+  if (!m) {
+    m = new Map();
+    for (const c of pacote.clubesReais ?? []) for (const j of c.jogadores) {
+      const p = j.nome.split(' ').filter((x) => x.length > 2);
+      if (p.length < 2) continue;
+      const l = m.get(j.nacionalidade) ?? m.set(j.nacionalidade, { nomes: [], sobrenomes: [] }).get(j.nacionalidade)!;
+      l.nomes.push(p[0]); l.sobrenomes.push(p[p.length - 1]);
+    }
+    nomesPorNacao.set(pacote, m);
+  }
+  const l = m.get(nacao);
+  return l && l.nomes.length >= 12 ? l : null;
+}
+
+export function nomeAleatorio(rng: Rng, pacote: PacoteUniverso, nacao?: string): { nome: string; apelido: string } {
+  const fora = nomesDaNacao(pacote, nacao);
+  if (fora) { const n = rng.pick(fora.nomes), s = rng.pick(fora.sobrenomes); return { nome: `${n} ${s}`, apelido: rng.chance(0.5) ? `${n[0]}. ${s}` : `${n} ${s}` }; }
   const prenome = rng.pick(pacote.nomes);
   const sobrenome = rng.pick(pacote.sobrenomes);
   const usaSobrenome = rng.chance(0.45);
@@ -143,12 +164,13 @@ export interface DadosReais {
   /** Procedência do dado (ex.: wd:Q123, en:Página da Wikipedia). */
   ref?: string;
   foto?: string;
+  auge?: number; desdeClube?: number; clubesNaCarreira?: number;
 }
 
 /** Puxa os atributos fortes para cima e os fracos para baixo, em torno da média do jogador. */
-export function aplicarFortesFracos(atr: Atributos, fortes: string[] = [], fracos: string[] = []) {
+export function aplicarFortesFracos(atr: Atributos, pos: Posicao, fortes: string[] = [], fracos: string[] = []) {
   const chaves = Object.keys(atr) as (keyof Atributos)[];
-  const media = ATR_JOGO.reduce((s, a) => s + atr[a], 0) / ATR_JOGO.length;
+  const media = overallAtributos(atr, pos) - 2;
   for (const f of fortes) { const k = f as keyof Atributos; if (chaves.includes(k)) atr[k] = Math.round(clamp(Math.max(atr[k], media + 9), 1, 99)); }
   for (const f of fracos) { const k = f as keyof Atributos; if (chaves.includes(k)) atr[k] = Math.round(clamp(Math.min(atr[k], media - 9), 1, 99)); }
 }
@@ -163,15 +185,26 @@ const BASE_CARAC: Record<Caracteristica, (keyof Atributos)[]> = {
 };
 
 /** Garante que os atributos ligados a cada característica fiquem acima da média do jogador. */
-export function reforcarCaracteristicas(atr: Atributos, car: Caracteristica[]) {
-  const media = ATR_JOGO.reduce((s, a) => s + atr[a], 0) / ATR_JOGO.length;
+export function reforcarCaracteristicas(atr: Atributos, pos: Posicao, car: Caracteristica[]) {
+  const media = overallAtributos(atr, pos) - 3;
   for (const c of car) for (const a of BASE_CARAC[c]) atr[a] = Math.round(clamp(Math.max(atr[a], media + 6), 1, 99));
+}
+
+/** Físico, estilo e pontos fortes mudam o DESENHO do jogador, não o GER: desloca por igual os atributos que pesam na posição. */
+export function recentrar(atr: Atributos, pos: Posicao, alvo: number) {
+  const chaves = Object.keys(PESOS_POSICAO[pos]) as AtributoJogo[];
+  for (let i = 0; i < 6; i++) {
+    const delta = alvo - overallAtributos(atr, pos);
+    if (Math.abs(delta) < 0.3) break;
+    for (const a of chaves) atr[a] = clamp(atr[a] + delta, 1, 98);
+  }
+  for (const a of chaves) atr[a] = Math.round(atr[a]);
 }
 
 export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
   const { rng, pacote } = ctx;
   const real = op.real;
-  const { nome, apelido } = real ?? nomeAleatorio(rng, pacote);
+  const { nome, apelido } = real ?? nomeAleatorio(rng, pacote, op.nacionalidade);
   const [hMedia, hDesvio] = ALTURA[op.posicao];
   const altura = real?.altura ?? Math.round(clamp(rng.normal(hMedia, hDesvio), 160, 205));
   const alvo = clamp(op.alvo, 15, 92);
@@ -185,8 +218,11 @@ export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
     if (rng.chance(0.4)) secundarias[s] = Math.round(rng.range(50, 90));
   }
   const caracteristicas = real?.caracteristicas ?? sortearCaracteristicas(rng, op.posicao, atr);
-  if (real?.caracteristicas) reforcarCaracteristicas(atr, caracteristicas);
-  if (real) aplicarFortesFracos(atr, real.atributosFortes, real.atributosFracos);
+  if (real?.caracteristicas) reforcarCaracteristicas(atr, op.posicao, caracteristicas);
+  if (real) aplicarFortesFracos(atr, op.posicao, real.atributosFortes, real.atributosFracos);
+  recentrar(atr, op.posicao, alvo);
+  // limite do corpo: nem o melhor dos muito altos gira como um baixinho
+  if (altura > 182 && op.posicao !== 'GOL') { atr.agilidade = Math.min(atr.agilidade, Math.round(96 - (altura - 180) * 1.3)); atr.equilibrio = Math.min(atr.equilibrio, Math.round(96 - (altura - 180) * 0.9)); }
   const ocultos = gerarOcultos(rng, alvo, op.idade, op.bonusPotencial ?? 0);
   if (real?.potencial) ocultos.potencial = Math.round(clamp(Math.max(real.potencial, alvo), alvo, 97));
   const pe: Jogador['pe'] = real?.pe ?? (op.posicao === 'LE' || op.posicao === 'PE'
@@ -214,10 +250,12 @@ export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
     ...(real?.atributosFracos?.length ? { fracos: real.atributosFracos } : {}),
     ...(real?.confianca ? { confiancaDados: real.confianca } : {}),
     ...(real?.foto ? { foto: real.foto } : {}),
+    ...(real?.auge ? { auge: real.auge } : {}),
+    ...(real?.desdeClube ? { desdeClube: real.desdeClube } : {}),
+    ...(real?.clubesNaCarreira ? { clubesNaCarreira: real.clubesNaCarreira } : {}),
     pers: gerarPersonalidade(rng),
     ocultos,
     clubeId: op.clubeId,
-    // salário pelo GER que ele realmente tem (os atributos sorteados podem ficar abaixo do alvo)
     contrato: op.clubeId ? { salario: salarioPorOverall(Math.round(overallAtributos(atr, op.posicao)), op.idade), fim: real?.contratoAte && real.contratoAte >= ctx.temporada ? real.contratoAte : ctx.temporada + anos - 1 } : null,
     condicao: 100,
     moral: 65,
@@ -248,8 +286,12 @@ export function aplicarFisico(atr: Atributos, altura: number, peso: number, altu
   aj('impulsao', dAlt * 0.25);
   aj('forca', dAlt * 0.3 + dImc * 2);
   aj('equilibrio', dImc * 1);
-  aj('agilidade', -dAlt * 0.25 - dImc * 1.5);
-  aj('aceleracao', -dAlt * 0.15 - dImc * 1.2);
+  // centro de gravidade: quem é muito alto gira e arranca pior, quem é baixo muda de direção mais rápido (goleiros se comparam entre si)
+  const alto = altura - (alturaMedia >= 186 ? alturaMedia : 178);
+  aj('agilidade', -alto * 0.85 - dImc * 1.5);
+  aj('equilibrio', -alto * 0.45);
+  aj('drible', -alto * 0.3);
+  aj('aceleracao', -alto * 0.35 - dImc * 1.2);
 }
 
 type RegraCarac = { c: Caracteristica; nota: (a: Atributos) => number };
@@ -272,7 +314,7 @@ const REGRAS_CARAC: RegraCarac[] = [
 
 /** Sorteia 0–3 características coerentes com a posição e com os pontos fortes do jogador. */
 export function sortearCaracteristicas(rng: Rng, pos: Posicao, atr: Atributos): Caracteristica[] {
-  const media = ATR_JOGO.reduce((s, a) => s + atr[a], 0) / ATR_JOGO.length;
+  const media = overallAtributos(atr, pos) - 4;
   const candidatas = REGRAS_CARAC
     .filter((r) => (CARACTERISTICAS[r.c].posicoes as readonly Posicao[]).includes(pos))
     .map((r) => ({ c: r.c, forca: r.nota(atr) - media }))

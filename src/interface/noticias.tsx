@@ -1,18 +1,38 @@
-/** Notícias: o que acontece no mundo do jogo, em forma de jornal (transferências, rumores, resultados, lesões, imprensa). */
-import { useMemo, useState, type ReactNode } from 'react';
+/** Notícias: o jornal do mundo do jogo de um lado, os negócios e as ofertas de outros clubes do outro. */
+import { CabecalhoCena } from './ambiente';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { destinoMensagem } from '../aplicacao/conselhos';
 import { dinheiro } from '../aplicacao/jogo';
 import { overall } from '../nucleo/entidades/overall';
 import type { Clube, Jogador } from '../nucleo/entidades/tipos';
 import { formatarData } from '../nucleo/tempo/datas';
+import { Correio, Lados } from './caixa';
 import { Escudo, Segmentado } from './componentes';
 import { FotoJogador } from './foto';
 import type { PropsTela } from './telas';
 
-type Tipo = 'transferencia' | 'rumor' | 'resultado' | 'lesao' | 'imprensa';
+type Tipo = 'transferencia' | 'rumor' | 'resultado' | 'lesao' | 'imprensa' | 'clube';
 interface Noticia { id: string; dia: number; tipo: Tipo; titulo: string; texto: string; peso: number; jogador?: Jogador; clubes?: Clube[]; meu?: boolean }
-const ROTULO: Record<Tipo, string> = { transferencia: 'Transferência', rumor: 'Rumor', resultado: 'Rodada', lesao: 'Departamento médico', imprensa: 'Imprensa' };
+const ROTULO: Record<Tipo, string> = { transferencia: 'Transferência', rumor: 'Rumor', resultado: 'Rodada', lesao: 'Departamento médico', imprensa: 'Imprensa', clube: 'Seu clube' };
 
-export function NoticiasTela({ jogo, abrirJogador, abrirPartida }: PropsTela) {
+export function NoticiasTela(props: PropsTela) {
+  const { jogo, atualizar } = props;
+  const negocios = [...jogo.estado.caixa].reverse().filter((m) => destinoMensagem(m) === 'negocio'), abertas = negocios.filter((m) => m.acao && !m.resolvida);
+  const novos = negocios.filter((m) => !m.lida || (m.acao && !m.resolvida)).length;
+  const [lado, setLado] = useState<'jornal' | 'negocios'>(abertas.length ? 'negocios' : 'jornal');
+  useEffect(() => {
+    const l = jogo.estado.caixa.filter((m) => !m.lida && destinoMensagem(m) === 'noticia');
+    if (l.length) { l.forEach((m) => { m.lida = true; }); atualizar(); }
+  }, [jogo, atualizar]);
+  return (
+    <>
+      <Lados valor={lado} aoMudar={setLado} opcoes={[{ v: 'jornal', rotulo: 'Jornal', resumo: 'Rodada, rumores e imprensa', novos: 0 }, { v: 'negocios', rotulo: 'Negócios e ofertas', resumo: 'Propostas de outros clubes e suas transferências', novos }]} />
+      {lado === 'jornal' ? <Jornal {...props} /> : <Correio {...props} msgs={[...abertas, ...negocios.filter((m) => !abertas.includes(m))]} vazio="Nenhuma oferta por enquanto. Quando um clube quiser alguém do seu time, a proposta chega aqui." />}
+    </>
+  );
+}
+
+function Jornal({ jogo, abrirJogador, abrirPartida }: PropsTela) {
   const [filtro, setFiltro] = useState<'todas' | Tipo>('todas');
   const meu = jogo.estado.gestor.clubeId;
   const hoje = jogo.estado.dia;
@@ -41,7 +61,6 @@ export function NoticiasTela({ jogo, abrirJogador, abrirPartida }: PropsTela) {
         titulo: `${interessado.nomeCurto} estaria de olho em ${j.apelido}`, texto: `Segundo a imprensa, o ${interessado.nome} sondou o ${jogo.clube(j.clubeId).nomeCurto}. O negócio giraria em torno de ${dinheiro(r.preco)}.`,
       });
     }
-    // resultados da última rodada disputada na liga do gestor
     if (meu) {
       const liga = jogo.competicaoDoClube(meu);
       const jogadas = Object.values(e.partidas).filter((p) => p.competicaoId === liga.id && p.jogada);
@@ -57,7 +76,6 @@ export function NoticiasTela({ jogo, abrirJogador, abrirPartida }: PropsTela) {
         });
       }
     }
-    // lesões longas de jogadores importantes (liga do gestor)
     const clubesLiga = meu ? new Set(jogo.competicaoDoClube(meu).clubes) : new Set<string>();
     for (const j of Object.values(e.jogadores)) {
       if (j.lesaoDias < 14 || !j.clubeId || !clubesLiga.has(j.clubeId) || overall(j) < 70) continue;
@@ -68,6 +86,9 @@ export function NoticiasTela({ jogo, abrirJogador, abrirPartida }: PropsTela) {
     }
     for (const m of e.caixa.filter((x) => x.tipo === 'imprensa').slice(-40)) {
       l.push({ id: `i${m.id}`, dia: m.dia, tipo: 'imprensa', titulo: m.titulo, texto: m.texto.split('\n')[0], peso: 1 });
+    }
+    for (const m of e.caixa.filter((x) => x.tipo === 'sistema' && destinoMensagem(x) === 'noticia').slice(-30)) {
+      l.push({ id: `c${m.id}`, dia: m.dia, tipo: 'clube', titulo: m.titulo, texto: m.texto.split('\n')[0], peso: 2, meu: true, clubes: meu ? [jogo.clube(meu)] : undefined });
     }
     return l.sort((a, b) => b.dia - a.dia || b.peso - a.peso);
   }, [jogo, meu, hoje]);
@@ -88,10 +109,10 @@ export function NoticiasTela({ jogo, abrirJogador, abrirPartida }: PropsTela) {
 
   return (
     <>
-      <div className="cabecalho">
+      <CabecalhoCena lugar="imprensa" cores={jogo.clubeDoGestor()!.cores}>
         <div><h1>Notícias</h1><p className="lead" style={{ margin: 0 }}>O que movimenta o futebol: negócios, rumores, rodada e departamento médico.</p></div>
-        <Segmentado opcoes={[{ v: 'todas', rotulo: 'Tudo' }, { v: 'transferencia', rotulo: 'Transferências' }, { v: 'rumor', rotulo: 'Rumores' }, { v: 'resultado', rotulo: 'Rodada' }, { v: 'lesao', rotulo: 'Lesões' }, { v: 'imprensa', rotulo: 'Imprensa' }]} valor={filtro} aoMudar={setFiltro} />
-      </div>
+        <Segmentado opcoes={[{ v: 'todas', rotulo: 'Tudo' }, { v: 'clube', rotulo: 'Seu clube' }, { v: 'transferencia', rotulo: 'Transferências' }, { v: 'rumor', rotulo: 'Rumores' }, { v: 'resultado', rotulo: 'Rodada' }, { v: 'lesao', rotulo: 'Lesões' }, { v: 'imprensa', rotulo: 'Imprensa' }]} valor={filtro} aoMudar={setFiltro} />
+      </CabecalhoCena>
       {!manchete ? <p className="vazio">Ainda não há notícias deste tipo. Elas aparecem conforme a temporada anda.</p> : (
         <>
           <article className={`manchete ${manchete.meu ? 'do-meu' : ''}`} onClick={() => abrir(manchete)}>

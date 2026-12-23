@@ -83,7 +83,6 @@ export class Diretoria {
     switch (tipo) {
       case 'contratar': {
         if (!janela) return null;
-        // posição com o titular mais fraco
         const porPos = new Map<Posicao, number>();
         for (const j of elenco) porPos.set(j.posicao, Math.max(porPos.get(j.posicao) ?? 0, overall(j)));
         const pos = ([...porPos.entries()].sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'ATA') as Posicao;

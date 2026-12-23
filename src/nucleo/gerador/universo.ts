@@ -60,6 +60,7 @@ export function clubeReal(ctx: ContextoGerador, comp: Competicao, r: ClubeReal):
     cidade: r.cidade,
     cores: r.cores,
     escudo: r.escudo,
+    desenho: r.desenho,
     reputacao: Math.round(r.reputacao),
     torcida: r.torcida,
     estadio: r.estadio,
@@ -101,7 +102,7 @@ export function elencoReal(ctx: ContextoGerador, clube: Clube, r: ClubeReal): Jo
 }
 
 /** Gera o elenco completo de um clube, coerente com a reputação. */
-export function gerarElenco(ctx: ContextoGerador, clube: Clube): Jogador[] {
+export function gerarElenco(ctx: ContextoGerador, clube: Clube, nacionalidade?: string): Jogador[] {
   const { rng } = ctx;
   const q = qualidadePorReputacao(clube.reputacao);
   const elenco: Jogador[] = [];
@@ -113,14 +114,14 @@ export function gerarElenco(ctx: ContextoGerador, clube: Clube): Jogador[] {
       let alvo = titular ? q + rng.normal(0, 4) : q - 5 + rng.normal(0, 5);
       if (idadeJ <= 20) alvo -= (21 - idadeJ) * 2.5;
       if (idadeJ >= 33) alvo -= (idadeJ - 32) * 1.5;
-      elenco.push(gerarJogador(ctx, { posicao: pos, alvo, idade: idadeJ, clubeId: clube.id }));
+      elenco.push(gerarJogador(ctx, { posicao: pos, alvo, idade: idadeJ, clubeId: clube.id, nacionalidade }));
     }
   }
   return elenco;
 }
 
 export function folhaSalarial(jogadores: Jogador[]): number {
-  return jogadores.reduce((s, j) => s + (j.contrato?.salario ?? 0), 0);
+  return jogadores.reduce((s, j) => s + (j.contrato?.salario ?? 0) * (j.emprestimo?.paga ?? 1), 0);
 }
 
 /** Receita mensal estimada (sem bilheteria) — base do limite de folha. */

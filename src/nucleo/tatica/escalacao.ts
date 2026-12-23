@@ -1,9 +1,9 @@
 import { overallAtributos, familiaridade, fatorFamiliaridade } from '../entidades/overall';
 import type { Jogador, Posicao, Tatica } from '../entidades/tipos';
-import { vagasDaTatica } from './formacoes';
+import { LISTA_FORMACOES, vagasDaTatica } from './formacoes';
 
 export function disponivel(j: Jogador): boolean {
-  return j.lesaoDias <= 0 && j.suspensoJogos <= 0;
+  return j.lesaoDias <= 0 && j.suspensoJogos <= 0 && !j.naSelecao;
 }
 
 /** Valor de um jogador para uma vaga: atributos na posição × familiaridade × condição. */
@@ -11,6 +11,14 @@ export function valorNaVaga(j: Jogador, pos: Posicao): number {
   const base = overallAtributos(j.atr, pos) * fatorFamiliaridade(familiaridade(j, pos));
   const cond = 0.75 + 0.25 * (j.condicao / 100);
   return base * cond;
+}
+
+/** Formação que soma mais valor com o elenco disponível. A atual só perde quando a outra é claramente melhor. */
+export function melhorFormacao(elenco: Jogador[], tatica: Tatica): Tatica['formacao'] {
+  const soma = (formacao: Tatica['formacao']) => { const t = { ...tatica, formacao, escalacao: null, posicoes: null }, v = vagasDaTatica(t); return escalar(elenco, t).titulares.reduce((s, x) => s + valorNaVaga(x.jogador, v[x.vaga].pos), 0); };
+  let melhor = tatica.formacao, valor = soma(melhor) + 4;
+  for (const f of LISTA_FORMACOES) { const s = soma(f); if (s > valor) { melhor = f; valor = s; } }
+  return melhor;
 }
 
 // Ordem de preenchimento: posições mais específicas primeiro.
@@ -29,9 +37,9 @@ export interface Escalacao {
 
 /**
  * Escalação automática gulosa: preenche as vagas em ordem de especificidade com o melhor disponível.
- * Respeita a escalação manual quando os jogadores escolhidos estão disponíveis.
+ * Respeita a escalação manual quando os jogadores escolhidos estão disponíveis. `peso` muda a preferência (poupar, dar chance a um jovem).
  */
-export function escalar(elenco: Jogador[], tatica: Tatica, tamanhoBanco = 9): Escalacao {
+export function escalar(elenco: Jogador[], tatica: Tatica, tamanhoBanco = 9, peso: (j: Jogador) => number = () => 1): Escalacao {
   const vagas = vagasDaTatica(tatica);
   const livres = new Set(elenco.filter(disponivel));
   const titulares: (Jogador | null)[] = vagas.map(() => null);
@@ -50,7 +58,7 @@ export function escalar(elenco: Jogador[], tatica: Tatica, tamanhoBanco = 9): Es
     let melhor: Jogador | null = null;
     let melhorValor = -1;
     for (const j of livres) {
-      const val = valorNaVaga(j, v.pos);
+      const val = valorNaVaga(j, v.pos) * peso(j);
       if (val > melhorValor) { melhorValor = val; melhor = j; }
     }
     if (melhor) { titulares[i] = melhor; livres.delete(melhor); }

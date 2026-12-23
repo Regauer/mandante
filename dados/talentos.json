@@ -1,0 +1,12 @@
+{
+  "niveis": { "base": 120, "expoente": 1.35, "maximo": 30 },
+  "xp": { "vitoria": 22, "empate": 8, "derrota": 4, "zebra": 14, "goleada": 8, "titulo": 160, "conquista": 25, "desafio": 45, "evento": 6 },
+  "talentos": [
+    { "id": "negociador", "nome": "Negociador", "max": 3, "texto": "Clubes pedem 3% menos por nível quando você compra." },
+    { "id": "motivador", "nome": "Motivador", "max": 3, "texto": "Suas preleções e gritos mexem mais com o time." },
+    { "id": "formador", "nome": "Formador", "max": 3, "texto": "Jogadores de até 21 anos evoluem mais rápido." },
+    { "id": "preparador", "nome": "Preparador", "max": 3, "texto": "Lesões do seu elenco duram 8% menos por nível." },
+    { "id": "financista", "nome": "Financista", "max": 3, "texto": "Receitas do clube 2% maiores por nível." },
+    { "id": "paizao", "nome": "Paizão", "max": 3, "texto": "O moral do elenco cai menos depois das derrotas." }
+  ]
+}

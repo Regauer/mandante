@@ -1,9 +1,11 @@
+import { CabecalhoCena } from './ambiente';
 import { useState } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
-import { CONQUISTAS, type Conquista } from '../aplicacao/conquistas';
+import type { Conquista } from '../aplicacao/conquistas';
 import type { PremioJogador, ResumoTemporada } from '../nucleo/entidades/tipos';
 import { Escudo, NomeClube, Segmentado } from './componentes';
 import type { PropsTela } from './telas';
+import { Trofeu } from './trofeu';
 
 const ICONE_NIVEL: Record<Conquista['nivel'], string> = { bronze: '🥉', prata: '🥈', ouro: '🥇', lenda: '🏆' };
 
@@ -12,14 +14,14 @@ export function HistoricoTela({ jogo }: PropsTela) {
   const [aba, setAba] = useState<'carreira' | 'conquistas' | 'premios' | 'campeoes'>('carreira');
   const feitas = new Set((g.conquistas ?? []).map((c) => c.id));
   const meuEstadual = g.clubeId ? jogo.estadualDo(g.clubeId) : null;
-  const comps = [...jogo.ligas().filter((c) => !c.grupo && (c.pais ?? 'BRA') === 'BRA').sort((a, b) => a.nivel - b.nivel).map((c) => ({ id: c.id, nome: c.nomeCurto })), ...(jogo.copas.regra('lib') ? [{ id: 'lib', nome: 'Libertadores' }, { id: 'sul', nome: 'Sul-Americana' }] : []), ...(jogo.estado.historico.some((h) => h.campeoes['mundial']) ? [{ id: 'mundial', nome: 'Mundial' }] : []), ...(jogo.estado.historico.some((h) => h.campeoes['intercontinental']) ? [{ id: 'intercontinental', nome: 'Intercontinental' }] : []), ...(Object.values(jogo.estado.competicoes).some((c) => c.grupo) ? [{ id: 'serie-d', nome: 'Série D' }] : []), { id: 'copa-br', nome: 'Copa do Brasil' }, ...(meuEstadual?.estadual ? [{ id: meuEstadual.estadual.copa, nome: meuEstadual.nomeCurto }] : [])];
+  const comps = [...jogo.ligas().filter((c) => !c.grupo && (c.pais ?? 'BRA') === 'BRA').sort((a, b) => a.nivel - b.nivel).map((c) => ({ id: c.id, nome: c.nomeCurto })), ...(jogo.copas.regra('lib') ? [{ id: 'lib', nome: jogo.nomeCopa('lib', true) }, { id: 'sul', nome: jogo.nomeCopa('sul', true) }] : []), ...(jogo.estado.historico.some((h) => h.campeoes['mundial']) ? [{ id: 'mundial', nome: 'Mundial' }] : []), ...(jogo.estado.historico.some((h) => h.campeoes['intercontinental']) ? [{ id: 'intercontinental', nome: jogo.nomeCopa('intercontinental', true) }] : []), ...(Object.values(jogo.estado.competicoes).some((c) => c.grupo) ? [{ id: 'serie-d', nome: 'Série D' }] : []), ...['ucl', 'uel', 'uecl', 'cafcl', 'cafcc', 'afccl', 'afc2', 'ccc'].filter((id) => jogo.estado.historico.some((h) => h.campeoes[id])).map((id) => ({ id, nome: jogo.copas.nome(id) })), { id: 'copa-br', nome: jogo.nomeCopa('copa-br', true) }, ...(meuEstadual?.estadual ? [{ id: meuEstadual.estadual.copa, nome: meuEstadual.nomeCurto }] : [])];
   const r = g.recordes ?? {};
   return (
     <>
-      <div className="cabecalho">
-        <div><h1>Histórico</h1><p className="lead" style={{ margin: 0 }}>{g.nome} · reputação {g.reputacao} · {g.titulos.length} título(s) · {g.jogosTotal ?? 0} jogos · {feitas.size} de {CONQUISTAS.length} conquistas</p></div>
+      <CabecalhoCena lugar="trofeus" cores={jogo.clubeDoGestor()?.cores ?? ['#ffc23d', '#ffffff']}>
+        <div><h1>Histórico</h1><p className="lead" style={{ margin: 0 }}>{g.nome} · reputação {g.reputacao} · {g.titulos.length} título(s) · {g.jogosTotal ?? 0} jogos · {feitas.size} de {jogo.conquistas.todas().length} conquistas</p></div>
         <Segmentado opcoes={[{ v: 'carreira', rotulo: 'Carreira' }, { v: 'conquistas', rotulo: 'Conquistas' }, { v: 'premios', rotulo: 'Prêmios' }, { v: 'campeoes', rotulo: 'Campeões' }]} valor={aba} aoMudar={setAba} />
-      </div>
+      </CabecalhoCena>
 
       {aba === 'carreira' && (
         <div className="grade grade-2">
@@ -35,13 +37,14 @@ export function HistoricoTela({ jogo }: PropsTela) {
             <h2 style={{ marginTop: 18 }}>Sala de troféus</h2>
             {g.titulos.length === 0 ? <p className="mudo">Nenhum troféu ainda. O primeiro é o mais difícil.</p> : (
               <div className="trofeus">{g.titulos.map((t, i) => (
-                <div key={i} className="trofeu"><span className="taca">🏆</span><strong>{jogo.copas.nome(t.competicaoId)}</strong><span className="mudo">{t.temporada} · {jogo.clube(t.clubeId).nomeCurto}</span></div>
+                <div key={i} className="trofeu"><Trofeu jogo={jogo} id={t.competicaoId} tamanho={92} /><strong>{jogo.copas.nome(t.competicaoId)}</strong><span className="mudo">{t.temporada} · {jogo.clube(t.clubeId).nomeCurto}</span></div>
               ))}</div>
             )}
           </div>
           <div className="bloco">
             <h2>Recordes do seu trabalho</h2>
             <table><tbody>
+              <tr><td className="mudo">Clássicos</td><td>{g.classicos ? `${g.classicos.v} vitórias, ${g.classicos.e} empates e ${g.classicos.d} derrotas` : '—'}</td></tr>
               {([['maiorVitoria', 'Maior vitória'], ['maiorSequencia', 'Mais vitórias seguidas'], ['maiorInvencibilidade', 'Maior invencibilidade'], ['maiorPublico', 'Maior público'], ['maiorVenda', 'Maior venda'], ['maiorCompra', 'Maior contratação']] as const).map(([k, rot]) => (
                 <tr key={k}><td className="mudo">{rot}</td><td>{r[k] ? <>{r[k]!.texto} <span className="mudo">({r[k]!.temporada})</span></> : '—'}</td></tr>
               ))}
@@ -52,7 +55,7 @@ export function HistoricoTela({ jogo }: PropsTela) {
 
       {aba === 'conquistas' && (
         <div className="conquistas">
-          {CONQUISTAS.map((c) => {
+          {jogo.conquistas.todas().map((c) => {
             const feita = (g.conquistas ?? []).find((x) => x.id === c.id);
             return (
               <div key={c.id} className={`conquista ${c.nivel} ${feita ? 'feita' : ''}`}>

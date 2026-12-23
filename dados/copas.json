@@ -2,8 +2,8 @@
   "copas": [
     {
       "id": "copa-br",
-      "nome": "Copa do Brasil",
-      "nomeCurto": "Copa do Brasil",
+      "nome": "Copa Nacional",
+      "nomeCurto": "Copa Nacional",
       "_comentario": "Mata-mata em jogo único com pênaltis em caso de empate. Mando para o clube de menor reputação. Clubes de maior reputação entram direto na 2ª fase.",
       "entramDireto": 24,
       "fases": [
@@ -64,7 +64,7 @@
     },
     {
       "id": "serie-d",
-      "nome": "Campeonato Brasileiro Série D",
+      "nome": "Liga Nacional Série D",
       "nomeCurto": "Série D",
       "_comentario": "Mata-mata depois dos 16 grupos regionais (4 de cada grupo). Jogo único com pênaltis (simplificação das idas e voltas). Os 4 semifinalistas sobem para a Série C.",
       "entramDireto": 0,
@@ -129,6 +129,1012 @@
       ],
       "premioCampeao": 1000000,
       "pais": "BRA"
+    },
+    {
+      "id": "copa-eng",
+      "nome": "Copa da Inglaterra",
+      "nomeCurto": "Copa da Inglaterra",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "ENG",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 160000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 320000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 2400000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 4800000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 12000000
+        }
+      ],
+      "premioCampeao": 18400000
+    },
+    {
+      "id": "copa-esp",
+      "nome": "Copa da Espanha",
+      "nomeCurto": "Copa da Espanha",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "ESP",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 112000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 224000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 420000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 840000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 1680000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 3360000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 8400000
+        }
+      ],
+      "premioCampeao": 12880000
+    },
+    {
+      "id": "copa-ita",
+      "nome": "Copa da Itália",
+      "nomeCurto": "Copa da Itália",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "ITA",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 112000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 224000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 420000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 840000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 1680000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 3360000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 8400000
+        }
+      ],
+      "premioCampeao": 12880000
+    },
+    {
+      "id": "copa-ger",
+      "nome": "Copa da Alemanha",
+      "nomeCurto": "Copa da Alemanha",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "GER",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 128000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 256000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 480000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 960000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 1920000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 3840000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 9600000
+        }
+      ],
+      "premioCampeao": 14720000
+    },
+    {
+      "id": "copa-fra",
+      "nome": "Copa da França",
+      "nomeCurto": "Copa da França",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "FRA",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 160000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 2400000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 6000000
+        }
+      ],
+      "premioCampeao": 9200000
+    },
+    {
+      "id": "copa-por",
+      "nome": "Taça de Portugal",
+      "nomeCurto": "Taça de Portugal",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "POR",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 40000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 150000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 3000000
+        }
+      ],
+      "premioCampeao": 4600000
+    },
+    {
+      "id": "copa-ned",
+      "nome": "Copa da Holanda",
+      "nomeCurto": "Copa da Holanda",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "NED",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 40000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 150000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 3000000
+        }
+      ],
+      "premioCampeao": 4600000
+    },
+    {
+      "id": "copa-tur",
+      "nome": "Copa da Turquia",
+      "nomeCurto": "Copa da Turquia",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "TUR",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 48000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 96000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 180000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 360000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 720000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1440000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 3600000
+        }
+      ],
+      "premioCampeao": 5520000
+    },
+    {
+      "id": "copa-bel",
+      "nome": "Copa da Bélgica",
+      "nomeCurto": "Copa da Bélgica",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "BEL",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 32000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 64000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 120000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 240000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 480000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 960000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 2400000
+        }
+      ],
+      "premioCampeao": 3680000
+    },
+    {
+      "id": "copa-sco",
+      "nome": "Copa da Escócia",
+      "nomeCurto": "Copa da Escócia",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "SCO",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 28000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 56000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 105000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 210000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 420000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 840000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 2100000
+        }
+      ],
+      "premioCampeao": 3220000
+    },
+    {
+      "id": "copa-arg",
+      "nome": "Copa da Argentina",
+      "nomeCurto": "Copa da Argentina",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "ARG",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 40000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 150000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 3000000
+        }
+      ],
+      "premioCampeao": 4600000
+    },
+    {
+      "id": "copa-usa",
+      "nome": "Copa dos Estados Unidos",
+      "nomeCurto": "Copa dos Estados Unidos",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "USA",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 40000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 150000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 3000000
+        }
+      ],
+      "premioCampeao": 4600000
+    },
+    {
+      "id": "copa-ksa",
+      "nome": "Copa da Arábia Saudita",
+      "nomeCurto": "Copa da Arábia Saudita",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "KSA",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 56000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 112000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 210000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 420000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 840000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1680000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 4200000
+        }
+      ],
+      "premioCampeao": 6440000
+    },
+    {
+      "id": "copa-jpn",
+      "nome": "Copa do Japão",
+      "nomeCurto": "Copa do Japão",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "JPN",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 2,
+            "dia": 23
+          },
+          "premio": 40000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 5
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 10
+          },
+          "premio": 150000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 28
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 2
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 6
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 10,
+            "dia": 25
+          },
+          "premio": 3000000
+        }
+      ],
+      "premioCampeao": 4600000
+    },
+    {
+      "id": "copa-eng-liga",
+      "nome": "Copa da Liga Inglesa",
+      "nomeCurto": "Copa da Liga Inglesa",
+      "entramDireto": 0,
+      "preliminar": true,
+      "pais": "ENG",
+      "fases": [
+        {
+          "nome": "1ª fase",
+          "data": {
+            "mes": 3,
+            "dia": 8
+          },
+          "premio": 80000
+        },
+        {
+          "nome": "2ª fase",
+          "data": {
+            "mes": 4,
+            "dia": 26
+          },
+          "premio": 160000
+        },
+        {
+          "nome": "3ª fase",
+          "data": {
+            "mes": 5,
+            "dia": 31
+          },
+          "premio": 300000
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 7,
+            "dia": 12
+          },
+          "premio": 600000
+        },
+        {
+          "nome": "Quartas de final",
+          "data": {
+            "mes": 8,
+            "dia": 23
+          },
+          "premio": 1200000
+        },
+        {
+          "nome": "Semifinal",
+          "data": {
+            "mes": 9,
+            "dia": 27
+          },
+          "premio": 2400000
+        },
+        {
+          "nome": "Final",
+          "data": {
+            "mes": 11,
+            "dia": 1
+          },
+          "premio": 6000000
+        }
+      ],
+      "premioCampeao": 9200000
     }
-  ]
+  ],
+  "_fasesPadrao": "Copas com \"preliminar\": quem é mais forte entra na segunda fase disputada; a chave se ajusta sozinha ao número de clubes do país."
 }

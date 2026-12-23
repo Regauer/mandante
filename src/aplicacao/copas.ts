@@ -10,10 +10,14 @@ export const REGRAS_COPAS = copasJson.copas as RegraCopa[];
 
 export class Copas {
   constructor(private jogo: Jogo) {}
+  private fixas?: RegraCopa[];
   private get e() { return this.jogo.estado; }
 
   /** Regras fixas (dados/copas.json) e as que vieram do pacote (mata-mata dos estaduais). */
-  regras(): RegraCopa[] { return [...REGRAS_COPAS, ...((this.e.regrasCopas ?? []) as RegraCopa[])]; }
+  regras(): RegraCopa[] {
+    this.fixas ??= REGRAS_COPAS.map((r) => ({ ...r, nome: this.jogo.nomeCopa(r.id), nomeCurto: this.jogo.nomeCopa(r.id, true) }));
+    return [...this.fixas, ...((this.e.regrasCopas ?? []) as RegraCopa[])];
+  }
 
   regra(id: string) { return this.regras().find((r) => r.id === id) ?? null; }
 
@@ -28,6 +32,7 @@ export class Copas {
         .filter((c) => (this.e.competicoes[c.divisaoId]?.nivel ?? 99) <= (r.nivelMaximo ?? 99))
         .filter((c) => !r.pais || (this.e.competicoes[c.divisaoId]?.pais ?? 'BRA') === r.pais)
         .sort((a, b) => b.reputacao - a.reputacao).map((c) => c.id);
+      if (r.preliminar && ordenados.length < 8) continue;
       this.abrir(r, ordenados);
     }
   }
@@ -39,6 +44,14 @@ export class Copas {
   private abrir(r: RegraCopa, ordenados: string[]) {
     const L = r.fases.length;
     const pot2 = (n: number) => n > 0 && (n & (n - 1)) === 0;
+    if (r.preliminar) {
+      let alvo = 1; while (alvo * 2 <= Math.min(ordenados.length, 2 ** (L - 1))) alvo *= 2;
+      const inicio = L - 1 - Math.log2(alvo), lista = ordenados.slice(0, alvo * 2), sobra = lista.length - alvo;
+      if (sobra > 0) {
+        const diretos = lista.slice(0, alvo - sobra), copa: EstadoCopa = { id: r.id, nome: r.nome, temporada: this.e.temporada, faseAtual: inicio, faseInicial: inicio, diretos, vivos: [...lista], fases: [] };
+        this.e.copas![r.id] = copa; this.criarFase(copa, r, inicio, lista.slice(diretos.length)); return;
+      }
+    }
     const { diretos, jogam } = separarPrimeiraFase(ordenados, r.entramDireto);
     if (r.entramDireto > 0 && pot2(jogam.length / 2 + diretos.length) && jogam.length / 2 + diretos.length === 2 ** (L - 1)) {
       const copa: EstadoCopa = { id: r.id, nome: r.nome, temporada: this.e.temporada, faseAtual: 0, diretos, vivos: [...ordenados], fases: [] };
@@ -73,8 +86,8 @@ export class Copas {
           passou ? `O time ficou entre os ${r.grupos.classificados} primeiros. Agora é jogo único até a final do estadual.` : 'O time não passou da primeira fase do estadual. Sobra tempo para treinar e ajustar o elenco antes do Brasileiro.', passou);
       } else if (gid && r.continental && grupos.some((g) => g.clubes.includes(gid))) {
         const passou = classificados.includes(gid);
-        this.jogo.mensagem('diretoria', passou ? `Classificados às oitavas da ${r.nomeCurto}!` : `Eliminados na fase de grupos da ${r.nomeCurto}`,
-          passou ? 'O time ficou entre os dois primeiros do grupo. Agora é mata-mata em jogo único.' : 'O time não passou da fase de grupos. Foco total no Brasileiro.', true);
+        this.jogo.mensagem('diretoria', !passou ? `Eliminados na primeira fase da ${r.nomeCurto}` : classificados.indexOf(gid) < r.entramDireto || !r.entramDireto ? `Classificados às oitavas da ${r.nomeCurto}!` : `Na repescagem da ${r.nomeCurto}!`,
+          !passou ? 'O time não passou da primeira fase. Foco total na liga.' : !r.entramDireto ? 'O time ficou entre os dois primeiros do grupo. Agora é mata-mata em jogo único.' : classificados.indexOf(gid) < r.entramDireto ? `O time ficou entre os ${r.entramDireto} primeiros e pulou a repescagem. Agora é mata-mata em jogo único.` : 'O time ficou entre o 9º e o 24º lugar e joga a repescagem por uma vaga nas oitavas.', true);
       } else if (gid && ids.has(this.jogo.clube(gid).divisaoId)) {
         this.jogo.mensagem('diretoria', classificados.includes(gid) ? `Classificados para o mata-mata da ${r.nomeCurto}!` : `Fim da linha na ${r.nomeCurto}`,
           classificados.includes(gid) ? 'O time passou da fase de grupos. Agora é mata-mata: quem chegar à semifinal sobe para a Série C.' : 'O time não passou da fase de grupos. A temporada nacional acabou; resta reforçar o elenco para o ano que vem.', true);
@@ -98,16 +111,42 @@ export class Copas {
   private dataFase(r: RegraCopa, i: number, clubes: string[]): number {
     let dia = diaDe(this.e.temporada, r.fases[i].data.mes, r.fases[i].data.dia);
     const set = new Set(clubes);
-    // evita choque com rodada da liga no mesmo dia
     while (this.e.partidas.some((p) => p.dia === dia && (set.has(p.mandanteId) || set.has(p.visitanteId)))) dia++;
     return dia;
   }
 
+  /** Cada confronto tem o seu dia: o mais perto da data da fase em que os dois times tenham descanso (3 dias de um jogo para o outro). */
+  private dataDoJogo(base: number, a: string, b: string): number {
+    const dias = this.e.partidas.filter((p) => Math.abs(p.dia - base) < 16 && [p.mandanteId, p.visitanteId].some((x) => x === a || x === b)).map((p) => p.dia);
+    let melhor = base, nota = -Infinity;
+    for (let k = -3; k <= 10; k++) {
+      const dia = base + k; if (dia <= this.e.dia + 2) continue;
+      const folga = Math.min(3, ...dias.map((d) => Math.abs(d - dia))), n = folga * 100 - Math.abs(k);
+      if (n > nota) { nota = n; melhor = dia; }
+    }
+    return melhor;
+  }
+
+  /** Jogo de liga ou estadual colado (menos de 2 dias) em outro do mesmo time muda de dia; os continentais ficam onde estão. */
+  separarDatas() {
+    const porClube = new Map<string, Partida[]>();
+    for (const p of this.e.partidas) for (const c of [p.mandanteId, p.visitanteId]) (porClube.get(c) ?? porClube.set(c, []).get(c)!).push(p);
+    for (const p of this.e.partidas) {
+      const comp = this.e.competicoes[p.competicaoId]; if (p.jogada || !comp || comp.continental) continue;
+      const outros = [...porClube.get(p.mandanteId)!, ...porClube.get(p.visitanteId)!].filter((x) => x !== p).map((x) => x.dia), folga = (d: number) => Math.min(3, ...outros.map((x) => Math.abs(x - d)));
+      if (folga(p.dia) >= 2) continue;
+      const dia = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10].map((k) => p.dia + k).filter((d) => d > this.e.dia && d < this.e.calendario.fimTemporada).sort((a, b) => folga(b) - folga(a))[0];
+      if (dia !== undefined && folga(dia) > folga(p.dia)) p.dia = dia;
+    }
+    this.e.partidas.sort((a, b) => a.dia - b.dia);
+  }
+
   private criarFase(copa: EstadoCopa, r: RegraCopa, i: number, clubes: string[]) {
     const rng = criarRng(derivarSemente(this.e.semente, 'copa', copa.id, this.e.temporada, i));
-    const pares: [string, string][] = r.semSorteio && i === (copa.faseInicial ?? 0) ? clubes.slice(0, clubes.length / 2).map((a, k) => [a, clubes[clubes.length - 1 - k]] as [string, string]) : sortearConfrontos(clubes, (id) => this.jogo.clube(id).reputacao, rng);
-    const dia = this.dataFase(r, i, clubes);
-    const partidas: Partida[] = pares.map(([m, v]) => ({ id: this.jogo.novoId('p'), competicaoId: copa.id, rodada: i + 1, dia, mandanteId: m, visitanteId: v, jogada: false, fase: r.fases[i].nome }));
+    const pares: [string, string][] = r.semSorteio && i === (copa.faseInicial ?? 0) && clubes.length > 2 ? clubes.slice(0, clubes.length / 2).map((a, k) => [a, clubes[clubes.length - 1 - k]] as [string, string]) : sortearConfrontos(clubes, (id) => this.jogo.clube(id).reputacao, rng);
+    const base = this.dataFase(r, i, clubes);
+    const partidas: Partida[] = pares.map(([m, v]) => ({ id: this.jogo.novoId('p'), competicaoId: copa.id, rodada: i + 1, dia: this.dataDoJogo(base, m, v), mandanteId: m, visitanteId: v, jogada: false, fase: r.fases[i].nome }));
+    const dia = Math.min(...partidas.map((p) => p.dia));
     this.e.partidas.push(...partidas);
     this.e.partidas.sort((a, b) => a.dia - b.dia);
     copa.fases[i] = { nome: r.fases[i].nome, dia, partidas: partidas.map((p) => p.id) };
@@ -121,7 +160,7 @@ export class Copas {
   }
 
   /** Força para os pênaltis: média dos 5 melhores cobradores e o melhor goleiro. */
-  private forcaPenaltis(clubeId: string): [number, number] {
+  forcaPenaltis(clubeId: string): [number, number] {
     const elenco = this.jogo.elenco(clubeId).filter((j) => j.lesaoDias <= 0);
     const cob = elenco.filter((j) => j.posicao !== 'GOL').map((j) => (j.atr.finalizacao + j.atr.compostura + j.atr.bolasParadas) / 3).sort((a, b) => b - a).slice(0, 5);
     const gol = Math.max(30, ...elenco.filter((j) => j.posicao === 'GOL').map((j) => (j.atr.defesaPenaltis + j.atr.reflexos) / 2));
@@ -160,7 +199,6 @@ export class Copas {
         if (r.estadual && fase === r.fases.length - 1) this.jogo.mudarConfianca(-1);
       }
     }
-    // fases completas?
     for (const copa of Object.values(this.e.copas ?? {})) {
       if (copa.campeao) continue;
       const fase = copa.fases[copa.faseAtual];
@@ -175,7 +213,7 @@ export class Copas {
           copa.vice = final.vencedorId === final.mandanteId ? final.visitanteId : final.mandanteId;
           this.jogo.lancar(this.jogo.clube(copa.campeao), 'Premiação da copa', r.premioCampeao);
           if (copa.campeao === this.e.gestor.clubeId) this.e.gestor.titulos.push({ temporada: this.e.temporada, competicaoId: copa.id, clubeId: copa.campeao });
-          else if (!r.estadual || this.e.competicoes[r.grupos?.prefixo ?? '']?.clubes.includes(this.e.gestor.clubeId ?? '') || ['RJ', 'SP', 'MG', 'RS'].includes(this.e.competicoes[r.grupos?.prefixo ?? '']?.estadual?.uf ?? '')) this.jogo.mensagem('imprensa', `${this.jogo.clube(copa.campeao).nomeCurto} é campeão ${r.estadual ? "do" : "da"} ${r.nomeCurto}`, `O ${this.jogo.clube(copa.campeao).nome} venceu o ${this.jogo.clube(copa.vice).nome} na final.`, false);
+          else if (r.preliminar ? r.pais === (this.jogo.clubeDoGestor() ? this.jogo.competicaoDoClube(this.e.gestor.clubeId!).pais ?? 'BRA' : '') : !r.estadual || this.e.competicoes[r.grupos?.prefixo ?? '']?.clubes.includes(this.e.gestor.clubeId ?? '') || ['RJ', 'SP', 'MG', 'RS'].includes(this.e.competicoes[r.grupos?.prefixo ?? '']?.estadual?.uf ?? '')) this.jogo.mensagem('imprensa', `${this.jogo.clube(copa.campeao).nomeCurto} é campeão ${r.estadual ? "do" : "da"} ${r.nomeCurto}`, `O ${this.jogo.clube(copa.campeao).nome} venceu o ${this.jogo.clube(copa.vice).nome} na final.`, false);
           continue;
         }
         const proximos = copa.faseAtual === (copa.faseInicial ?? 0) ? [...copa.diretos, ...vencedores] : vencedores;
@@ -186,6 +224,6 @@ export class Copas {
 
   /** Nome de exibição de qualquer competição (liga ou copa). */
   nome(id: string): string {
-    return this.e.competicoes[id]?.nome ?? this.e.copas?.[id]?.nome ?? this.regra(id)?.nome ?? id;
+    return this.e.competicoes[id]?.nome ?? this.e.copas?.[id]?.nome ?? this.regra(id)?.nome ?? (this.jogo.selecoes.regra(id.split(':')[0]) ? this.jogo.selecoes.nome(id) : id);
   }
 }

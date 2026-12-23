@@ -1,0 +1,17 @@
+{
+  "tetoCrescimento": 96,
+  "promessa": { "apartirDe": 76, "peso": 0.8 },
+  "novaGeracao": { "base": 30, "porNivel": 0.21, "bonusPotencial": 4 },
+  "crescimento": [[20, 0.036], [23, 0.027], [26, 0.014], [29, 0.006]],
+  "inicioDeclinio": { "GOL": 34, "ZAG": 32, "LD": 31, "LE": 31, "VOL": 32, "MC": 32, "MEI": 31, "PD": 30, "PE": 30, "ATA": 31 },
+  "quedaPorAno": [0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2],
+  "pesoQueda": { "fisico": 2, "tecnico": 0.6, "mental": 0.15, "goleiro": 1 },
+  "forma": {
+    "jogosMinimos": 3,
+    "boa": 7.15, "otima": 7.5, "ruim": 6.35,
+    "ganho": [0.18, 0.4], "perda": 0.2,
+    "limite": [-3, 4],
+    "esfria": 0.06, "tetoDificil": 93,
+    "alivioNaQueda": 0.45, "pioraNaQueda": 1.3
+  }
+}

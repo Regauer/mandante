@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
 import { overall } from '../nucleo/entidades/overall';
 import type { Jogador, Tatica } from '../nucleo/entidades/tipos';
-import { escalar, valorNaVaga } from '../nucleo/tatica/escalacao';
+import { disponivel, escalar, valorNaVaga } from '../nucleo/tatica/escalacao';
 import { desenhoDaTatica, LISTA_FORMACOES, NOMES_TATICA, posicaoPorLugar, vagasDaTatica, type Vaga } from '../nucleo/tatica/formacoes';
 import { colunasJogador, Segmentado, TabelaOrdenavel } from './componentes';
 import { FotoJogador } from './foto';
 import { CartaoRapido } from './elenco';
+import { Especialistas } from './especialistas';
+import { capitaoNatural } from '../nucleo/tatica/especialistas';
+import { MedidorTatica, TrocaTatica } from './medidor-tatica';
 import { faixaNota } from '../nucleo/entidades/categorias';
 import type { PropsTela } from './telas';
 
@@ -46,7 +49,6 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
   };
 
   const soltar = (vaga: number, left: number, top: number) => {
-    // soltou em cima de outro jogador: trocam de vaga
     const alvo = vagas.findIndex((v, i) => {
       if (i === vaga) return false;
       const p = paraTela(v);
@@ -64,8 +66,9 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
     mudar({ posicoes: novas, escalacao: escalacaoAtual() });
   };
 
+  const capitaoId = esc.titulares.some((x) => x.jogador.id === t.capitao) ? t.capitao : capitaoNatural(esc.titulares)?.jogador.id;
   const candidatos = selecionada !== null
-    ? elenco.filter((j) => j.lesaoDias <= 0 && j.suspensoJogos <= 0).sort((a, b) => valorNaVaga(b, vagas[selecionada].pos) - valorNaVaga(a, vagas[selecionada].pos))
+    ? elenco.filter(disponivel).sort((a, b) => valorNaVaga(b, vagas[selecionada].pos) - valorNaVaga(a, vagas[selecionada].pos))
     : [];
   const salvas = jogo.estado.gestor.taticasSalvas ?? [];
   const personalizada = !!t.posicoes;
@@ -119,6 +122,7 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
                   <div className={`disco${j ? ' com-foto' : ''}`} style={{ background: clube.cores[0], color: clube.cores[0] === '#ffffff' ? '#111' : '#fff', borderColor: clube.cores[1] ?? '#000' }}>
                     {j ? <FotoJogador jogo={jogo} j={j} tamanho={60} /> : funcao}
                     {j && <span className="disco-pos">{funcao}</span>}
+                    {j && j.id === capitaoId && <span className="disco-capitao" title="Capitão">C</span>}
                     {j && <span className={`disco-nota ${faixaNota(overall(j, funcao))}`}>{overall(j, funcao)}</span>}
                   </div>
                   <span className="nome">{j ? j.apelido : 'vazio'}</span>
@@ -130,12 +134,12 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
             <h3>Banco e reservas <span className="mudo">· arraste para o campo</span></h3>
             <div className="fichas">
               {elenco.filter((j) => !esc.titulares.some((x) => x.jogador.id === j.id)).sort((a, b) => overall(b) - overall(a)).map((j) => {
-                const fora = j.lesaoDias > 0 || j.suspensoJogos > 0;
+                const fora = !disponivel(j);
                 return (
                   <div key={j.id} onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setCartao({ x: r.right + 8, y: r.top, j }); }} onMouseLeave={() => setCartao(null)} className={`ficha-res${fora ? ' fora' : ''}`} draggable={!fora} onDragStart={(e) => e.dataTransfer.setData('text/jogador', j.id)}
-                    onClick={() => (selecionada !== null && !fora ? colocar(selecionada, j) : abrirJogador(j))} title={fora ? (j.lesaoDias > 0 ? 'Lesionado' : 'Suspenso') : 'Arraste para o campo'}>
+                    onClick={() => (selecionada !== null && !fora ? colocar(selecionada, j) : abrirJogador(j))} title={fora ? (j.naSelecao ? 'Com a seleção' : j.lesaoDias > 0 ? 'Lesionado' : 'Suspenso') : 'Arraste para o campo'}>
                     <FotoJogador jogo={jogo} j={j} tamanho={40} />
-                    <span className="pos-mini">{j.posicao}</span><span className="nm">{j.apelido}</span><strong>{overall(j)}</strong>
+                    <span className="pos-mini">{j.posicao}</span><span className="nm">{j.apelido}{fora && <small className="neg">{j.naSelecao ? 'Na seleção' : j.lesaoDias > 0 ? `Lesionado, ${j.lesaoDias} dias` : j.suspensoJogos === 1 ? 'Suspenso' : `Suspenso, ${j.suspensoJogos} jogos`}</small>}</span><strong>{overall(j)}</strong>
                   </div>
                 );
               })}
@@ -163,14 +167,20 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
                 <div key={k} className="campo" style={{ marginBottom: 14 }}>
                   <label>{{ mentalidade: 'Mentalidade', pressao: 'Pressão sem a bola', linha: 'Altura da linha defensiva', ritmo: 'Ritmo' }[k]}</label>
                   <Segmentado opcoes={Object.entries(NOMES_TATICA[k]).map(([v, rotulo]) => ({ v, rotulo }))} valor={t[k]} aoMudar={(v) => mudar({ [k]: v } as Partial<Tatica>)} />
+                  <TrocaTatica escolha={k} valor={t[k]} />
                 </div>
               ))}
+              <h3>O que essa tática muda</h3>
+              <MedidorTatica tatica={t} />
+              <p className="mudo" style={{ margin: '8px 0 0' }}>A força do elenco pesa mais. A tática muda o jeito do jogo e desequilibra quando os times são parecidos.</p>
+              <h3 style={{ marginTop: 18 }}>Capitão e cobradores</h3>
+              <Especialistas titulares={esc.titulares} tatica={t} mudar={mudar} />
               <h3 style={{ marginTop: 18 }}>Minhas táticas</h3>
               <div className="linha-acoes" style={{ marginTop: 0 }}>
                 <input type="text" placeholder="Nome, ex.: Contra-ataque" value={nomeSalvar} onChange={(e) => setNomeSalvar(e.target.value)} maxLength={24} aria-label="Nome da tática" />
                 <button className="btn" disabled={!nomeSalvar.trim()} onClick={() => {
                   const g = jogo.estado.gestor;
-                  g.taticasSalvas = [...salvas.filter((s) => s.nome !== nomeSalvar.trim()), { nome: nomeSalvar.trim(), tatica: { ...t, escalacao: null, posicoes: t.posicoes ? t.posicoes.map((p) => ({ ...p })) : null } }].slice(-6);
+                  g.taticasSalvas = [...salvas.filter((s) => s.nome !== nomeSalvar.trim()), { nome: nomeSalvar.trim(), tatica: { ...t, escalacao: null, capitao: null, cobradores: undefined, posicoes: t.posicoes ? t.posicoes.map((p) => ({ ...p })) : null } }].slice(-6);
                   setNomeSalvar(''); atualizar();
                 }}>Salvar tática</button>
               </div>
@@ -178,7 +188,7 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
                 <div className="taticas-salvas">
                   {salvas.map((s) => (
                     <div key={s.nome} className="tatica-salva">
-                      <button className="chip" onClick={() => mudar({ ...s.tatica, escalacao: null, posicoes: s.tatica.posicoes ? s.tatica.posicoes.map((p) => ({ ...p })) : null })}>{s.nome} <span className="mudo">({s.tatica.posicoes ? desenhoDaTatica(s.tatica.posicoes) : s.tatica.formacao})</span></button>
+                      <button className="chip" onClick={() => mudar({ ...s.tatica, escalacao: null, capitao: t.capitao, cobradores: t.cobradores, posicoes: s.tatica.posicoes ? s.tatica.posicoes.map((p) => ({ ...p })) : null })}>{s.nome} <span className="mudo">({s.tatica.posicoes ? desenhoDaTatica(s.tatica.posicoes) : s.tatica.formacao})</span></button>
                       <button className="link" aria-label={`Apagar ${s.nome}`} onClick={() => { jogo.estado.gestor.taticasSalvas = salvas.filter((x) => x !== s); atualizar(); }}>×</button>
                     </div>
                   ))}
@@ -192,5 +202,4 @@ export function TaticaTela({ jogo, atualizar, abrirJogador }: PropsTela) {
     </>
   );
 }
-
 

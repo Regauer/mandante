@@ -10,7 +10,7 @@ import { NOME_POSICAO, type AtributoJogo, type Jogador } from '../nucleo/entidad
 import { folhaSalarial } from '../nucleo/gerador/universo';
 import { colunasJogador, Segmentado, TabelaOrdenavel } from './componentes';
 import { FotoJogador } from './foto';
-import { notaMedia } from './mercado';
+import { notaMedia } from './cartao-jogador';
 import { ConversaNegociacao } from './negociacao';
 import type { PropsTela } from './telas';
 

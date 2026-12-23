@@ -42,5 +42,94 @@
     "fechaSeDiferencaAte": 0.03,
     "concessaoAbaixoDoPiso": 0.3,
     "razoavel": 0.8
-  }
+  },
+  "sairDaEuropa": {
+    "geral": 22,
+    "compatriota": 12,
+    "veterano": 8,
+    "compatriotaVeterano": 2,
+    "idadeVeterano": 32
+  },
+  "premioCraque": {
+    "_comentario": "Craques custam desproporcionalmente mais: acima de \"apartir\", o valor sobe até \"mult\" vezes no geral \"teto\".",
+    "apartir": 74,
+    "teto": 91,
+    "mult": 6,
+    "expoente": 1.5
+  },
+  "caixaPorElenco": 0.08,
+  "contratacao": {
+    "_comentario": "Dificuldade de contratar. Distância = nível do jogador e do clube dele acima do seu time. Nunca é impossível: muda salário e luvas.",
+    "vinculo": {
+      "_comentario": "Auge acima do nível atual (fama), anos no clube e anos por clube na carreira. Ídolo: pontos por auge acima de 86.",
+      "pesoFama": 0.9,
+      "porAnoDeCasa": 1.6,
+      "maxCasa": 14,
+      "porAnoPorClube": 2.2,
+      "maxFiel": 12,
+      "idolo": 2.4,
+      "maxIdolo": 16,
+      "rival": 11,
+      "salarioPorPontoDeFama": 0.09,
+      "precoPorPontoDeFama": 0.12
+    },
+    "pesoNivel": 1.6,
+    "pesoReputacao": 0.5,
+    "pesoApego": 0.6,
+    "folga": 0.6,
+    "salarioPorPontoExtra": 0.04,
+    "salarioMaximo": 6,
+    "inegociavel": 1.7,
+    "niveis": [
+      {
+        "id": 1,
+        "nome": "Muito fácil",
+        "ate": -14,
+        "salario": 0.95,
+        "luvas": 0,
+        "texto": "Seu time é um salto na carreira dele."
+      },
+      {
+        "id": 2,
+        "nome": "Fácil",
+        "ate": 0,
+        "salario": 1,
+        "luvas": 0,
+        "texto": "Ele vê seu time com bons olhos."
+      },
+      {
+        "id": 3,
+        "nome": "Média",
+        "ate": 12,
+        "salario": 1.15,
+        "luvas": 1,
+        "texto": "Vem por um contrato um pouco melhor."
+      },
+      {
+        "id": 4,
+        "nome": "Difícil",
+        "ate": 25,
+        "salario": 1.45,
+        "luvas": 3,
+        "texto": "Está acima do seu time: quer salário alto e luvas."
+      },
+      {
+        "id": 5,
+        "nome": "Muito difícil",
+        "ate": 42,
+        "salario": 2.1,
+        "luvas": 6,
+        "texto": "Só troca de ares por um contrato bem acima do mercado."
+      },
+      {
+        "id": 6,
+        "nome": "Extremamente difícil",
+        "ate": 9999,
+        "salario": 3.2,
+        "luvas": 12,
+        "texto": "Estrela de outro patamar: só um contrato fora da curva convence."
+      }
+    ]
+  },
+  "cotaSobreFolha": 0.8
 }
