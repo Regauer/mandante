@@ -7,12 +7,31 @@ export function diaDe(ano: number, mes: number, dia: number): number {
 
 export function partes(d: number): { ano: number; mes: number; dia: number; semana: number } {
   const dt = new Date(d * MS_DIA);
-  return { ano: dt.getUTCFullYear(), mes: dt.getUTCMonth() + 1, dia: dt.getUTCDate(), semana: dt.getUTCDay() };
+  return {
+    ano: dt.getUTCFullYear(),
+    mes: dt.getUTCMonth() + 1,
+    dia: dt.getUTCDate(),
+    semana: dt.getUTCDay(),
+  };
 }
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+const MESES_LONGOS = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
 
 export function formatarData(d: number): string {
   const p = partes(d);

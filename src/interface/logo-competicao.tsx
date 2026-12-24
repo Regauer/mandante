@@ -11,12 +11,49 @@ export function chaveLogo(jogo: Jogo, id: string): string {
   return id;
 }
 
-export function LogoCompeticao({ jogo, id, tamanho = 28, rotulo }: { jogo: Jogo; id: string; tamanho?: number; rotulo?: string }) {
+export function LogoCompeticao({
+  jogo,
+  id,
+  tamanho = 28,
+  rotulo,
+}: {
+  jogo: Jogo;
+  id: string;
+  tamanho?: number;
+  rotulo?: string;
+}) {
   const chave = chaveLogo(jogo, id);
   const caminho = jogo.pacote.logosCompeticoes?.[chave];
   const url = caminho ? `/dados/universos/${caminho}` : undefined;
-  const nome = rotulo ?? jogo.estado.competicoes[id]?.nomeCurto ?? jogo.copas.regra(chave)?.nomeCurto ?? chave;
-  if (url) return <img className="logo-comp do-pacote" src={url} alt={nome} title={nome} style={{ width: tamanho, height: tamanho }} draggable={false} />;
-  const copa = !!jogo.selecoes.regra(chave) || !!jogo.copas.regra(chave) || !!jogo.estado.competicoes[id]?.continental;
-  return <img className="logo-comp" src={urlSelo(chave, copa)} alt={nome} title={nome} style={{ width: tamanho, height: tamanho }} draggable={false} />;
+  const nome =
+    rotulo ?? jogo.estado.competicoes[id]?.nomeCurto ?? jogo.copas.regra(chave)?.nomeCurto ?? chave;
+
+  if (url) {
+    return (
+      <img
+        className="logo-comp do-pacote"
+        src={url}
+        alt={nome}
+        title={nome}
+        style={{ width: tamanho, height: tamanho }}
+        draggable={false}
+      />
+    );
+  }
+
+  const copa =
+    !!jogo.selecoes.regra(chave) ||
+    !!jogo.copas.regra(chave) ||
+    !!jogo.estado.competicoes[id]?.continental;
+
+  return (
+    <img
+      className="logo-comp"
+      src={urlSelo(chave, copa)}
+      alt={nome}
+      title={nome}
+      style={{ width: tamanho, height: tamanho }}
+      draggable={false}
+    />
+  );
 }

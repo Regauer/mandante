@@ -1,7 +1,8 @@
 {
-  "_comentario": "Conversa com o empresário em etapas: papel no time, anos de contrato e, por fim, salário. Cada recusa gasta paciência; quando acaba, ele só volta a conversar depois de `esfria` dias.",
+  "_comentario": "Conversa com o empresário em etapas: papel no time, anos de contrato e, por fim, salário. No salário ele diz quanto pede e vai cedendo a cada oferta melhor; só perde a paciência com quem repete a oferta, ofende ou estica demais (`rodadas`). renova = aumento máximo que ele pede sobre o salário atual e quanto do valor de mercado ele aceita. quando acaba, ele só volta a conversar depois de `esfria` dias.",
   "paciencia": 5,
-  "esfria": 10,
+  "esfria": 6,
+  "guarda": 10,
   "ambicaoExige": 58,
   "anos": [
     { "ate": 21, "ambicioso": [2, 3], "comum": [3, 5] },
@@ -10,8 +11,10 @@
     { "ate": 34, "ambicioso": [1, 2], "comum": [1, 3] },
     { "ate": 99, "ambicioso": [1, 1], "comum": [1, 2] }
   ],
-  "pedida": [1.16, 1.08, 1.03, 1],
-  "ofensa": 0.6,
+  "pedeMais": 1.14, "cede": 0.4, "aceita": 0.93, "melhora": 1.02, "rodadas": 6,
+  "ofensa": 0.55,
+  "renova": { "_comentario": "Aumento pedido sobre o salário atual: parte de `base` e soma o que valoriza o jogador. Casos noticiados no Brasil: clube oferece 10%, jogador pede perto de 25%, e quase 50% só para estrela.", "base": 1.06, "fase": 0.07, "evoluiu": 0.04, "defasado": 0.1, "fimDeContrato": 0.05, "ambicioso": 0.04, "joia": 0.12, "teto": 1.5, "veterano": 1.15, "anosMaximo": 6 },
+  "compra": { "_comentario": "Para trocar de clube: até quanto o salário pode crescer, conforme a dificuldade da contratação. Quem ganha muito abaixo do nível dele pode pedir mais.", "teto": 1.3, "porNivel": 0.07, "defasado": 1.35 },
   "falas": {
     "papelAbre": ["Antes de falar de dinheiro: que papel ele teria no seu time?", "Primeira pergunta dele: ele vem para jogar?"],
     "papelSim": ["Era o que ele queria ouvir.", "Combinado, ele gostou.", "Perfeito, seguimos."],
@@ -23,9 +26,10 @@
     "anosMuito": ["É tempo demais. Ele não quer se prender tanto.", "Longo demais para o momento dele."],
     "anosPouco": ["É pouco. Ele quer mais segurança.", "Curto assim ele não arrisca a mudança."],
     "anosDica": ["Ele aceita {faixa}."],
-    "salarioAbre": ["Então vamos ao que interessa. Qual é a oferta de salário?", "Agora o salário. Pode falar, eu levo para ele."],
-    "salarioLonge": ["Está bem longe do que ele imagina. Comece acima de {valor}.", "Com isso eu nem levo para ele. Abaixo de {valor} não tem conversa."],
-    "salarioMeio": ["Dá para melhorar. Ele pensava em algo perto de {valor} por mês.", "Ainda falta. A conta dele passa por {valor} por mês."],
+    "salarioAbre": ["Agora o salário. Ele pede {valor} por mês. Quanto vocês oferecem?", "Vamos ao que interessa: ele quer {valor} por mês. Qual é a oferta?"],
+    "salarioLonge": ["Está longe demais. Ele pede {valor} por mês.", "Com isso eu nem falo com ele. O pedido é {valor} por mês."],
+    "salarioIgual": ["Essa oferta ele já ouviu. O pedido está em {valor}.", "Assim não avança. Suba a oferta: ele pede {valor}."],
+    "salarioMeio": ["Melhorou. Ele aceita baixar para {valor} por mês.", "Estamos andando. Por {valor} por mês ele assina."],
     "salarioPerto": ["Estamos quase lá. Chegue em {valor} e ele assina.", "Falta pouco: {valor} por mês e eu pego a caneta."],
     "ofensa": ["Isso é brincadeira? Assim a conversa acaba."],
     "fim": ["Vamos parar por aqui. Me procure daqui a uns dias."],

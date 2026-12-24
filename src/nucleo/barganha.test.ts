@@ -23,13 +23,19 @@ describe('barganha do clube vendedor', () => {
     const r = barganhar(b, 2.5e6, R);
     expect(r.resposta.tipo).toBe('contraproposta');
     expect((r.resposta as { valor: number }).valor).toBeLessThan(b.pedido);
-    expect((r.resposta as { valor: number }).valor).toBeGreaterThanOrEqual(Math.round(b.piso / 1e5) * 1e5 - 1e5);
+    expect((r.resposta as { valor: number }).valor).toBeGreaterThanOrEqual(
+      Math.round(b.piso / 1e5) * 1e5 - 1e5,
+    );
   });
 
   it('perde a paciência com ofertas muito baixas', () => {
     let b = iniciarBarganha(3.15e6, false, R);
     let esgotou = false;
-    for (let i = 0; i < 3 && !esgotou; i++) { const r = barganhar(b, 1e6, R); b = r.barganha; esgotou = r.esgotou; }
+    for (let i = 0; i < 3 && !esgotou; i++) {
+      const r = barganhar(b, 1e6, R);
+      b = r.barganha;
+      esgotou = r.esgotou;
+    }
     expect(esgotou).toBe(true);
   });
 });

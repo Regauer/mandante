@@ -7,10 +7,16 @@ export interface JogadorReal extends DadosReais {
   anoNascimento: number;
   nivel: number;
   numero?: number;
+
   /** Nome usado em versões anteriores do pacote. */
   nomeAntigo?: string;
+
   /** Entrou depois da primeira versão do elenco: carreiras no começo também recebem. */
   completado?: boolean;
+
+  /** Nível corrigido nesta revisão do pacote, e qual era antes: a carreira recebe só a diferença. */
+  revisto?: number;
+  nivelSemConferir?: number;
 }
 
 /** Clube de um pacote de dados reais. */
@@ -21,17 +27,21 @@ export interface ClubeReal {
   cidade: string;
   cores: [string, string];
   reputacao: number;
-  torcida: number; // milhares de torcedores
+
+  // milhares de torcedores
+  torcida: number;
   estadio: { nome: string; capacidade: number; foto?: string };
   natureza?: 'saf' | 'associativo';
   escudo?: string;
   desenho?: string;
   competicao: string;
+
   /** Dívida total em milhões de reais e receita anual em milhões (pesquisa; 0 = desconhecido). */
   dividaMilhoes?: number;
   receitaMilhoes?: number;
   tecnico?: string;
   resumo?: string;
+
   /** Nacionalidade dos jogadores gerados para completar o elenco (clubes estrangeiros). */
   nacionalidade?: string;
   jogadores: JogadorReal[];
@@ -44,6 +54,7 @@ export interface RegraEstadual {
   uf: string;
   clubes: string[];
   turnos: number;
+
   /** Quantos da primeira fase vão ao mata-mata (2, 4 ou 8). */
   classificados: number;
   inicio: { mes: number; dia: number };
@@ -69,24 +80,34 @@ export interface PacoteUniverso {
   sobrenomes: string[];
   nomesEstadio: string[];
   lesoes: { nome: string; min: number; max: number; peso: number }[];
+
   /** Árbitros do pacote (elite apita a primeira divisão e as fases finais). */
   arbitros?: { nome: string; uf: string; elite?: boolean }[];
+
   /** Campeonatos estaduais (clubes pelo nome curto). Jogados de janeiro a março. */
   estaduais?: RegraEstadual[];
+
   /** Pares de rivais, pelo nome curto. */
   classicos?: [string, string][];
+
   /** Logos das competições (id da competição ou da copa → caminho da imagem no pacote). */
   logosCompeticoes?: Record<string, string>;
+
   /** Nomes próprios das copas neste pacote: id → [nome, nome curto]. Sem isso valem os nomes de dados/. */
   nomesCompeticoes?: Record<string, [string, string]>;
+
   /** Foto da taça de cada competição (id → caminho no pacote). */
   trofeus?: Record<string, string>;
+
   /** Fotos discretas de ambiente (lugar → caminho no pacote). */
   ambientes?: Record<string, string>;
+
   /** Imagem de cada seleção, pelo nome do país. */
   selecoes?: Record<string, { escudo?: string; desenho?: string }>;
+
   /** Se presente, os clubes e elencos vêm daqui em vez de serem gerados. */
   clubesReais?: ClubeReal[];
+
   /** Latitude, longitude e altitude de cada cidade. */
   geo?: Record<string, [number, number, number]>;
 }
@@ -95,17 +116,34 @@ export function validarPacote(p: PacoteUniverso): string[] {
   const erros: string[] = [];
   if (p.esquema !== 1) erros.push(`Esquema ${p.esquema} não suportado`);
   const ids = new Set(p.competicoes.map((c) => c.id));
+
   for (const c of p.competicoes) {
-    if (c.acesso && !ids.has(c.acesso.para)) erros.push(`${c.id}: acesso aponta para ${c.acesso.para}, que não existe`);
-    if (c.rebaixamento && !ids.has(c.rebaixamento.para) && !p.competicoes.some((x) => (x as { grupo?: { de: string } }).grupo?.de === c.rebaixamento!.para)) erros.push(`${c.id}: rebaixamento aponta para ${c.rebaixamento.para}, que não existe`);
+    if (c.acesso && !ids.has(c.acesso.para)) {
+      erros.push(`${c.id}: acesso aponta para ${c.acesso.para}, que não existe`);
+    }
+    if (
+      c.rebaixamento &&
+      !ids.has(c.rebaixamento.para) &&
+      !p.competicoes.some(
+        (x) => (x as { grupo?: { de: string } }).grupo?.de === c.rebaixamento!.para,
+      )
+    ) {
+      erros.push(`${c.id}: rebaixamento aponta para ${c.rebaixamento.para}, que não existe`);
+    }
     if (c.premioPorPosicao.length < c.clubes) erros.push(`${c.id}: faltam prêmios por posição`);
   }
+
   for (const c of p.competicoes) {
     const reais = p.clubesReais?.filter((r) => r.competicao === c.id).length ?? 0;
-    if (p.clubesReais && reais !== c.clubes) erros.push(`${c.id}: ${reais} clubes reais para ${c.clubes} vagas`);
+    if (p.clubesReais && reais !== c.clubes) {
+      erros.push(`${c.id}: ${reais} clubes reais para ${c.clubes} vagas`);
+    }
   }
   const totalClubes = p.competicoes.reduce((a, c) => a + c.clubes, 0);
-  if (!p.clubesReais && p.cidades.length < totalClubes) erros.push(`Cidades insuficientes: ${p.cidades.length} para ${totalClubes} clubes`);
+
+  if (!p.clubesReais && p.cidades.length < totalClubes) {
+    erros.push(`Cidades insuficientes: ${p.cidades.length} para ${totalClubes} clubes`);
+  }
   if (p.nomes.length < 20 || p.sobrenomes.length < 20) erros.push('Listas de nomes muito curtas');
   return erros;
 }

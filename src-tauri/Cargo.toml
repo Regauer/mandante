@@ -1,6 +1,6 @@
 [package]
 name = "mandante"
-version = "0.7.0"
+version = "0.8.0"
 description = "Simulador de gestão de futebol sul-americano"
 edition = "2021"
 

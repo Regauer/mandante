@@ -45,8 +45,8 @@
       { "nome": "Renegocia", "valores": { "falencia": "renegociar" } },
       { "nome": "Diretoria salva", "valores": { "falencia": "resgate" } },
       { "nome": "Fim da carreira", "valores": { "falencia": "fimDeCarreira" } } ] },
-    { "id": "pedidos", "rotulo": "Pedidos da diretoria", "ajuda": "Metas extras ao longo da temporada.", "opcoes": [
-      { "nome": "Sim", "valores": { "pedidosDiretoria": true } }, { "nome": "Não", "valores": { "pedidosDiretoria": false } } ] },
+    { "id": "pedidos", "rotulo": "Objetivos e pedidos", "ajuda": "Com cobrança, falhar tira confiança da diretoria. Só com ela muito baixa vem a demissão.", "opcoes": [
+      { "nome": "Com cobrança", "valores": { "pedidosDiretoria": true, "pedidosSemCobranca": false } }, { "nome": "Só bônus", "valores": { "pedidosDiretoria": true, "pedidosSemCobranca": true } }, { "nome": "Sem pedidos", "valores": { "pedidosDiretoria": false, "pedidosSemCobranca": false } } ] },
     { "id": "financas", "rotulo": "Finanças", "ajuda": "Simples esconde dívidas e empréstimos.", "opcoes": [
       { "nome": "Simples", "valores": { "simplificado": true } }, { "nome": "Completas", "valores": { "simplificado": false } } ] }
   ]

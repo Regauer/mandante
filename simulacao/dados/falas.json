@@ -1,0 +1,19 @@
+{
+  "limites": [0.2, 0.88],
+  "talentoMotivador": 0.03,
+  "classico": { "_comentario": "Clássico e mata-mata mexem com o grupo: motivar e incentivar quase sempre funcionam e valem mais.", "chance": 0.36, "limite": 0.96, "efeito": 1.7 },
+  "prelecaoRepetida": -0.1,
+  "prelecao": {
+    "motivar": { "nome": "Motivar", "base": 0.6, "azarao": 0.16, "favorito": -0.14, "moralBaixa": 0.08, "acerto": { "moral": 5, "animo": 0.8 }, "erro": { "moral": -2, "animo": -0.4 }, "bom": "O vestiário vibrou com a preleção. O time entra ligado.", "ruim": "O discurso soou repetido. O time entra meio frio." },
+    "tranquilizar": { "nome": "Tranquilizar", "base": 0.56, "jovens": 0.2, "decisao": 0.12, "favorito": 0.05, "faseRuim": -0.14, "acerto": { "moral": 4, "animo": 0.6 }, "erro": { "moral": -2, "animo": -0.3 }, "bom": "A calma passou para o grupo. Ninguém entra afobado.", "ruim": "Faltou energia: o time relaxou demais." },
+    "cobrar": { "nome": "Cobrar", "base": 0.46, "faseRuim": 0.26, "faseBoa": -0.18, "favorito": 0.1, "temperamento": -0.2, "acerto": { "moral": 6, "animo": 1.1 }, "erro": { "moral": -5, "animo": -0.8 }, "bom": "A bronca acordou o time. Entram para brigar por cada bola.", "ruim": "A cobrança pegou mal e parte do grupo ficou incomodada." },
+    "nenhuma": { "nome": "Deixar quieto", "acerto": { "moral": 0, "animo": 0 }, "erro": { "moral": 0, "animo": 0 }, "bom": "Você deixou o grupo se concentrar sozinho.", "ruim": "" }
+  },
+  "grito": {
+    "duracaoMinutos": 8,
+    "repetido": -0.3,
+    "incentivar": { "nome": "Incentivar", "base": 0.6, "perdendo": 0.14, "goleando": -0.16, "moralBaixa": 0.08, "acerto": 1.3, "erro": -0.5, "bom": "O time respondeu na hora!", "ruim": "Ninguém deu muita bola para o incentivo." },
+    "cobrar": { "nome": "Cobrar", "base": 0.48, "perdendo": 0.2, "vencendo": -0.22, "favoritoSemVencer": 0.12, "temperamento": -0.2, "acerto": 1.9, "erro": -1.1, "bom": "A bronca funcionou: o time apertou o passo!", "ruim": "Não pegou bem: o time ficou nervoso." },
+    "acalmar": { "nome": "Acalmar", "base": 0.52, "vencendo": 0.22, "pressaoBaixa": 0.12, "perdendoNoFim": -0.28, "acerto": 1.2, "erro": -0.6, "bom": "O time colocou a bola no chão e se acertou.", "ruim": "O time esfriou na hora errada." }
+  }
+}

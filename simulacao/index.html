@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulação de partida</title>
+    <link rel="stylesheet" href="./estilo.css" />
+  </head>
+  <body>
+    <header>
+      <strong id="casa"></strong>
+      <span class="placar"><b id="placar">0 a 0</b><i id="relogio">00:00</i></span>
+      <strong id="fora"></strong>
+    </header>
+    <main>
+      <canvas id="campo"></canvas>
+      <ol id="lances"></ol>
+    </main>
+    <footer>
+      <div id="tatica-casa"></div>
+      <div class="controles">
+        <button data-velocidade="1" aria-pressed="true">1x</button>
+        <button data-velocidade="2" aria-pressed="false">2x</button>
+        <button data-velocidade="4" aria-pressed="false">4x</button>
+        <button id="pausa">Pausar</button>
+        <button id="linhas" aria-pressed="true">Linhas táticas</button>
+        <button id="outra">Outra partida</button>
+      </div>
+      <div id="tatica-fora"></div>
+    </footer>
+    <script type="module" src="./src/demo/demo.ts"></script>
+  </body>
+</html>

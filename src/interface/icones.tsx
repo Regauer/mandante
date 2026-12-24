@@ -3,13 +3,15 @@ const P: Record<string, string> = {
   painel: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   alvo: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 12h.01',
   tatica: 'M4 4h16v16H4zM12 4v16M4 12h4M16 12h4M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
-  elenco: 'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-2a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8',
+  elenco:
+    'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-2a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8',
   base: 'M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z',
   partidas: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2',
   tabela: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
   mercado: 'M3 12l4-4 4 3 4-5 6 6M3 19h18M7 8v11M15 6v13',
   noticias: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3',
-  financas: 'M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.3 5 1.4 5 3.5-2.2 3.2-5 3.2-5-1.3-5-3.2',
+  financas:
+    'M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.3 5 1.4 5 3.5-2.2 3.2-5 3.2-5-1.3-5-3.2',
   diretoria: 'M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01',
   caixa: 'M3 6h18v12H3zM3 7l9 6 9-6',
   historico: 'M12 7v5l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v5h5',
@@ -19,12 +21,16 @@ const P: Record<string, string> = {
   transferencias: 'M5 7h9M11 4l3 3-3 3M19 17h-9M13 14l-3 3 3 3',
   gestor: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.7-6 7.5-6s6.9 2 7.5 6',
   rapido: 'M7 4.5v15l12-7.5z',
-  comissao: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M17 5l1 2.200 2.400.300-1.700 1.600.400 2.400-2.100-1.200',
+  comissao:
+    'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M17 5l1 2.200 2.400.300-1.700 1.600.400 2.400-2.100-1.200',
   treino: 'M12 3l5 15H7zM5 21h14M9.200 12h5.600M10.400 8h3.200',
-  selecao: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z',
+  selecao:
+    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z',
   convocacao: 'M4 5h10M4 10h7M4 15h5M13.5 16.5l2.5 2.5 5-5.5',
-  'selecao-tatica': 'M4 4h16v16H4zM12 4v16M4 12h4M16 12h4M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
-  'selecao-torneios': 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
+  'selecao-tatica':
+    'M4 4h16v16H4zM12 4v16M4 12h4M16 12h4M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+  'selecao-torneios':
+    'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
   buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L21 21',
   filtros: 'M4 6h16M7 12h10M10 18h4',
   trocar: 'M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3',
@@ -34,7 +40,8 @@ const P: Record<string, string> = {
   contrato: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h4',
   devolver: 'M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3',
   multa: 'M13 2L4.5 13.5H11L10 22l8.5-11.5H12z',
-  config: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19 12l2-1.200-1.800-3.200-2.200.8-1.600-1L15 5h-4-2l-.4 2.400-1.600 1-2.200-.8L3 10.800 5 12l-2 1.200 1.800 3.200 2.200-.8 1.600 1L9 19h6l.4-2.400 1.600-1 2.200.8 1.800-3.200z',
+  config:
+    'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19 12l2-1.200-1.800-3.200-2.200.8-1.600-1L15 5h-4-2l-.4 2.400-1.600 1-2.200-.8L3 10.800 5 12l-2 1.200 1.800 3.200 2.200-.8 1.600 1L9 19h6l.4-2.400 1.600-1 2.200.8 1.800-3.200z',
   salvar: 'M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7V3M8 21v-7h8v7',
   sair: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
   't-negociador': 'M3 12l4-4 5 4 5-4 4 4M7 13l4 4 2-1 4-3',
@@ -42,14 +49,26 @@ const P: Record<string, string> = {
   't-formador': 'M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z',
   't-preparador': 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z',
   't-financista': 'M4 19h16M6 16v-4M10.5 16V8M15 16v-6M19 16V5',
-  't-paizao': 'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.400-7.500 10-7.500 10z',
+  't-paizao':
+    'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.400-7.500 10-7.500 10z',
 };
 
 export function Icone({ nome, tamanho = 18 }: { nome: string; tamanho?: number }) {
   const d = P[nome];
   if (!d) return null;
+
   return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={tamanho}
+      height={tamanho}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={d} />
     </svg>
   );

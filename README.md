@@ -1,70 +1,75 @@
 # Mandante
 
-Jogo de carreira no futebol para Windows, feito com **TypeScript, React e Tauri v2**. Funciona offline: você assume um clube e cuida de elenco, tática, negociações, olheiros, dinheiro e diretoria, temporada após temporada.
+Jogo de carreira no futebol para Windows. Você assume um clube e cuida de tudo: time, tática, contratações, dinheiro e diretoria. Funciona sem internet.
 
-> Este repositório traz um **mundo inventado**: 1.085 clubes e mais de 22 mil jogadores com nomes, escudos, taças e cenários criados para o jogo. Não há fotos, escudos nem nomes de atletas reais; nas seleções, só o nome do país é de verdade. O projeto não tem ligação com clubes, ligas, federações ou outros jogos.
+![Partida ao vivo](imagens/partida.png)
 
-## O que tem no jogo
+**[Baixar para Windows](https://github.com/Regauer/mandante/releases/latest)**
 
-**Em campo**
-- Partida ao vivo com os 22 jogadores se movendo por conta própria (passe, marcação, desmarque, impedimento), em 1x, 2x, 4x ou direto para o resultado. O relógio acompanha a velocidade.
-- Cinco modos de jogo (equilibrado, toque de bola, pelas pontas, jogo direto e contra-ataque), para você e para os adversários: triângulos, tabelas, ultrapassagens, viradas e pressão mudam conforme a tática e a formação.
-- Desenho tático sempre à vista: as linhas do time que defende e os triângulos em volta da bola, com passe aberto em linha cheia e fechado em tracejado.
-- Dezessete jogadas coletivas (ultrapassagem, saída de três, lateral que vira volante, falso nove, contra-ataque), escolhidas pela tática e pelas características de quem está em campo.
-- Condições realistas opcionais: chuva, calor, altitude, gramado e viagem só mudam a partida se você ligar.
-- Treino individual para aprender posição ou característica, com prazo conforme a distância, a idade e o que o jogador já conhece.
-- Motor de partidas que usa só os atributos e o estilo de cada jogador, nunca o nível geral.
-- Preleção e gritos com a chance de dar certo ou errado à vista, uma opção recomendada e o resultado na hora. É um empurrão, não o que decide o jogo.
-- A força do elenco manda, mas a zebra existe: tática, mando, moral e cansaço aproximam ou afastam os times, sempre com um limite.
-- Catorze características com emblema próprio (garçom, cadeado da defesa, ampulheta do meio), cada uma com um bônus pequeno.
-- Capitão, cobradores e clássicos que pesam na moral.
-- Tática desenhada arrastando os jogadores; os técnicos adversários mudam a escalação conforme o jogo.
+O instalador não é assinado e o Windows pode avisar na primeira vez. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
-**Na carreira**
-- Objetivos do mês em três níveis (normal, médio e difícil) e objetivos da temporada, que mudam conforme o ano anterior e as copas.
-- Negociação por conversa com clube, jogador e empresário; parcelas e trocas de proposta. No empréstimo dá para discutir a parte do salário, a taxa, a opção de compra e a vaga de titular.
-- Convites para treinar uma seleção sem largar o clube: negocie início, duração e meta, convoque 26 jogadores e dispute eliminatórias, torneios continentais e a copa.
-- Obras no estádio, com prazo e custo.
-- Olheiros que você contrata e manda observar regiões.
-- Notificações separadas das notícias, com uma aba para os conselhos de auxiliares e olheiros.
-- Evolução, auge e queda por idade e posição, com nível que acompanha a fase do jogador e o ganho da temporada sempre à vista.
-- Conquistas, nível de gestor, cenas de troféu, reforço e fim de temporada (dá para desligar).
-- Três modos de jogo, que mudam a vida do gestor e nunca a força dos adversários.
+Os 1.085 clubes e 22 mil jogadores são inventados. Nas seleções, só o nome do país é de verdade.
 
-**No mundo**
-- Ligas de dezenas de países com acesso e rebaixamento (quatro divisões na Inglaterra e no Brasil), estaduais, copas nacionais, continentais com fase de liga e mundial de clubes a cada quatro anos.
-- Clubes que só jogam o estadual podem subir: uma seletiva dá vaga na quarta divisão.
-- 177 seleções com ranking e calendário próprio. As ligas param nas datas de seleções quando cabe.
-- Todos os outros confrontos são simulados, com tabelas, artilharia e transferências entre clubes.
+## Em campo
 
-## Instalar
+A partida é vista de cima, com os 22 jogadores se movendo por conta própria. Dá para mudar a tática, gritar com o time, trocar jogador e bater os pênaltis.
 
-Baixe o `Instalar.Mandante.Livre.exe` na página de [versões](https://github.com/Regauer/mandante/releases) e siga as quatro telas. O instalador não é assinado, então o Windows pode mostrar um aviso na primeira vez: clique em **Mais informações** e depois em **Executar assim mesmo**.
-
-## Como o código é organizado
-
-| Pasta | Papel |
+| | |
 |---|---|
-| `src/nucleo/` | Regras do jogo em TypeScript puro (motor, gerador, entidades). Não importa React nem Tauri. |
-| `src/aplicacao/` | Coordena os casos de uso: rodadas, mercado, finanças, metas, conselhos. |
-| `src/interface/` | Telas em React. Só mostra e recebe ações. |
-| `src/laboratorio/` | Simula milhares de partidas e várias temporadas para calibrar o equilíbrio. |
-| `dados/` | Regras de competição, modos, metas, sons e universos em JSON, não no código. |
-| `src-tauri/` | Aplicativo desktop (Rust), gravação das carreiras e instalador. |
+| ![Escalação e tática](imagens/tatica.png) | ![Disputa de pênaltis](imagens/penaltis.png) |
+| Arraste os jogadores para montar o time | Escolha o canto, a altura e o jeito de bater |
 
-Toda aleatoriedade passa por um gerador com semente: a mesma semente produz o mesmo resultado, o que deixa os testes determinísticos.
+- Cinco modos de jogo, doze táticas prontas e dezessete jogadas combinadas
+- Todos os atributos pesam no resultado, do reflexo do goleiro à concentração do zagueiro
+- Chuva, calor, altitude e gramado mudam o jogo, se você quiser
+- O adversário também troca a tática no meio da partida
 
-## Rodar
+## Na carreira
+
+| | |
+|---|---|
+| ![Painel do clube](imagens/painel.png) | ![Negociação de contrato](imagens/contrato.png) |
+| Próximos jogos, objetivos e dinheiro | Contrato conversado com o empresário |
+| ![Treino](imagens/treino.png) | ![Mercado](imagens/mercado.png) |
+| Plano da semana e treino individual | Olheiros, propostas e empréstimos |
+
+- Ligas de dezenas de países, com acesso e rebaixamento
+- Estaduais, copas, torneios continentais e mundial de clubes
+- Convite para treinar uma seleção sem deixar o clube
+- Categorias de base, obras no estádio e comissão técnica
+
+## A simulação de partida, à parte
+
+A pasta [`simulacao/`](simulacao) traz só o código da partida, com uma demonstração que abre no navegador. É o melhor lugar para entender como os jogadores se movem.
+
+[![Demonstração da simulação](imagens/simulacao.png)](simulacao)
+
+## Código
+
+TypeScript, React e Tauri.
+
+| Pasta | O que tem |
+|---|---|
+| `src/nucleo` | As regras do jogo, sem tela nenhuma |
+| `src/aplicacao` | Carreira, mercado, finanças e competições |
+| `src/interface` | As telas |
+| `src/laboratorio` | Simula milhares de partidas para acertar o equilíbrio |
+| `dados` | Regras, modos e o mundo inventado, em JSON |
+| `simulacao` | A partida separada do resto |
 
 ```bash
 npm install
-npm test                 # testes (Vitest)
-npm run typecheck        # checagem de tipos
-npm run lab:partidas     # milhares de partidas comparadas com faixas de referência
-npm run app:dev          # abre o aplicativo desktop (precisa do Rust instalado)
-npm run app:instalador   # gera o instalador
+npm run dev            # abre no navegador
+npm test
+npm run app:instalador # gera o instalador (precisa do Rust)
 ```
 
-O histórico de decisões está em [`documentacao/decisoes.md`](documentacao/decisoes.md). Os sons de interface `confirma` e `aviso` vêm do [Kenney Interface Sounds](https://github.com/Calinou/kenney-interface-sounds) (CC0); os outros foram sintetizados para o jogo. Coordenadas das cidades: [Wikidata](https://www.wikidata.org) (CC0). Altitude: Copernicus DEM pela [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+A mesma semente gera sempre o mesmo resultado, então dá para repetir qualquer partida.
+
+## Créditos
+
+Sons `confirma` e `aviso`: [Kenney](https://github.com/Calinou/kenney-interface-sounds) (CC0). Cidades: [Wikidata](https://www.wikidata.org) (CC0). Altitude: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+
+Sem ligação com clubes, ligas, federações ou outros jogos.
 
 Feito por Nícolas Regauer de Souza.

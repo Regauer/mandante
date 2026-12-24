@@ -1,10 +1,24 @@
 /** Conquistas da carreira, recordes, melhor em campo e prêmios de fim de temporada. */
 import conquistasJson from '../../dados/conquistas.json';
 import { overall } from '../nucleo/entidades/overall';
-import type { Jogador, Partida, POSICOES, PremioJogador, PremiosTemporada, RegistroTransferencia, ResumoTemporada } from '../nucleo/entidades/tipos';
+
+import type {
+  Jogador,
+  Partida,
+  POSICOES,
+  PremioJogador,
+  PremiosTemporada,
+  RegistroTransferencia,
+  ResumoTemporada,
+} from '../nucleo/entidades/tipos';
 import { dinheiro, type Jogo } from './jogo';
 
-export interface Conquista { id: string; nome: string; descricao: string; nivel: 'bronze' | 'prata' | 'ouro' | 'lenda' }
+export interface Conquista {
+  id: string;
+  nome: string;
+  descricao: string;
+  nivel: 'bronze' | 'prata' | 'ouro' | 'lenda';
+}
 const CONQUISTAS = conquistasJson.conquistas as Conquista[];
 
 type Pos = (typeof POSICOES)[number];
@@ -12,28 +26,47 @@ type Pos = (typeof POSICOES)[number];
 export class Conquistas {
   /** Desbloqueadas desde a última vez que a interface olhou (não vai para o save). */
   recentes: Conquista[] = [];
+
   constructor(private jogo: Jogo) {}
-  private get e() { return this.jogo.estado; }
-  private get g() { return this.jogo.estado.gestor; }
+  private get e() {
+    return this.jogo.estado;
+  }
+  private get g() {
+    return this.jogo.estado.gestor;
+  }
 
   /** Todas, com o nome da copa nacional do pacote em uso. */
-  todas(): Conquista[] { const copa = this.jogo.nomeCopa('copa-br'); return CONQUISTAS.map((c) => ({ ...c, descricao: c.descricao.replace('Copa Nacional', copa) })); }
+  todas(): Conquista[] {
+    const copa = this.jogo.nomeCopa('copa-br');
+    return CONQUISTAS.map((c) => ({ ...c, descricao: c.descricao.replace('Copa Nacional', copa) }));
+  }
 
-  tem(id: string) { return (this.g.conquistas ?? []).some((c) => c.id === id); }
+  tem(id: string) {
+    return (this.g.conquistas ?? []).some((c) => c.id === id);
+  }
 
   desbloquear(id: string) {
     if (this.tem(id)) return;
     const c = this.todas().find((x) => x.id === id);
     if (!c) return;
-    this.g.conquistas = [...(this.g.conquistas ?? []), { id, dia: this.e.dia, temporada: this.e.temporada, clubeId: this.g.clubeId }];
+    this.g.conquistas = [
+      ...(this.g.conquistas ?? []),
+      { id, dia: this.e.dia, temporada: this.e.temporada, clubeId: this.g.clubeId },
+    ];
     this.recentes.push(c);
     this.jogo.vivencia.ganhar(25);
-    this.jogo.mensagem('sistema', `Conquista desbloqueada: ${c.nome}`, `${c.descricao}\nNível: ${c.nivel}.`, false);
+    this.jogo.mensagem(
+      'sistema',
+      `Conquista desbloqueada: ${c.nome}`,
+      `${c.descricao}\nNível: ${c.nivel}.`,
+      false,
+    );
   }
 
   private recorde(chave: keyof NonNullable<typeof this.g.recordes>, valor: number, texto: string) {
     const r = (this.g.recordes ??= {});
-    if (!r[chave] || valor > r[chave]!.valor) r[chave] = { valor, texto, temporada: this.e.temporada };
+    if (!r[chave] || valor > r[chave]!.valor)
+      r[chave] = { valor, texto, temporada: this.e.temporada };
   }
 
   /** Depois de cada jogo do gestor. */
@@ -41,7 +74,8 @@ export class Conquistas {
     const gid = this.g.clubeId;
     if (!gid || !p.placar) return;
     const lado = p.mandanteId === gid ? 0 : 1;
-    const meus = p.placar[lado], deles = p.placar[1 - lado];
+    const meus = p.placar[lado],
+      deles = p.placar[1 - lado];
     const adv = this.jogo.clube(lado === 0 ? p.visitanteId : p.mandanteId);
     if (p.notas) {
       const melhor = Object.entries(p.notas).sort((a, b) => b[1] - a[1])[0];
@@ -58,7 +92,10 @@ export class Conquistas {
       let placar = 0;
       for (const gol of [...p.gols].sort((a, b) => a.minuto - b.minuto)) {
         placar += gol.clubeId === gid ? 1 : -1;
-        if (placar < 0) { this.desbloquear('virada'); break; }
+        if (placar < 0) {
+          this.desbloquear('virada');
+          break;
+        }
       }
     }
     if ((this.g.vitoriasSeguidas ?? 0) >= 5) this.desbloquear('sequencia5');
@@ -66,11 +103,28 @@ export class Conquistas {
     if ((this.g.invicto ?? 0) >= 20) this.desbloquear('invicto20');
     if ((this.g.jogosTotal ?? 0) >= 100) this.desbloquear('jogos100');
     const clube = this.jogo.clube(gid);
-    if (lado === 0 && p.publico && p.publico >= clube.estadio.capacidade * 0.99) this.desbloquear('lotacao');
-    if (meus > deles) this.recorde('maiorVitoria', (meus - deles) * 100 + meus, `${meus} a ${deles} no ${adv.nomeCurto}`);
-    this.recorde('maiorSequencia', this.g.vitoriasSeguidas ?? 0, `${this.g.vitoriasSeguidas} vitórias seguidas`);
+    if (lado === 0 && p.publico && p.publico >= clube.estadio.capacidade * 0.99)
+      this.desbloquear('lotacao');
+    if (meus > deles) {
+      this.recorde(
+        'maiorVitoria',
+        (meus - deles) * 100 + meus,
+        `${meus} a ${deles} no ${adv.nomeCurto}`,
+      );
+    }
+    this.recorde(
+      'maiorSequencia',
+      this.g.vitoriasSeguidas ?? 0,
+      `${this.g.vitoriasSeguidas} vitórias seguidas`,
+    );
     this.recorde('maiorInvencibilidade', this.g.invicto ?? 0, `${this.g.invicto} jogos sem perder`);
-    if (lado === 0 && p.publico) this.recorde('maiorPublico', p.publico, `${p.publico.toLocaleString('pt-BR')} torcedores contra o ${adv.nomeCurto}`);
+    if (lado === 0 && p.publico) {
+      this.recorde(
+        'maiorPublico',
+        p.publico,
+        `${p.publico.toLocaleString('pt-BR')} torcedores contra o ${adv.nomeCurto}`,
+      );
+    }
   }
 
   aposTransferencia(t: RegistroTransferencia) {
@@ -89,32 +143,58 @@ export class Conquistas {
   diario() {
     const clube = this.jogo.clubeDoGestor();
     if (!clube) return;
-    if ((this.e.pedidos ?? []).filter((p) => p.status === 'cumprido').length >= 5) this.desbloquear('pedidos5');
+    if ((this.e.pedidos ?? []).filter((p) => p.status === 'cumprido').length >= 5) {
+      this.desbloquear('pedidos5');
+    }
   }
 
   // ---------------------------------------------------------------- prêmios
   premios(compId: string, elenco: Jogador[]): PremiosTemporada {
-    const media = (j: Jogador) => (j.temporada.jogos ? j.temporada.notaSoma / j.temporada.jogos : 0);
+    const media = (j: Jogador) =>
+      j.temporada.jogos ? j.temporada.notaSoma / j.temporada.jogos : 0;
     const minimo = Math.max(8, Math.max(...elenco.map((j) => j.temporada.jogos), 0) * 0.5);
     const regulares = elenco.filter((j) => j.temporada.jogos >= minimo);
-    const p = (j: Jogador | undefined, valor: string): PremioJogador | undefined => (j ? { jogadorId: j.id, nome: j.nome, clubeId: j.clubeId, valor } : undefined);
+    const p = (j: Jogador | undefined, valor: string): PremioJogador | undefined =>
+      j ? { jogadorId: j.id, nome: j.nome, clubeId: j.clubeId, valor } : undefined;
     const porNota = [...regulares].sort((a, b) => media(b) - media(a));
     const craque = porNota[0];
-    const artilheiro = [...elenco].sort((a, b) => b.temporada.gols - a.temporada.gols || b.temporada.assistencias - a.temporada.assistencias)[0];
-    const garcom = [...elenco].sort((a, b) => b.temporada.assistencias - a.temporada.assistencias || b.temporada.gols - a.temporada.gols)[0];
+    const artilheiro = [...elenco].sort(
+      (a, b) =>
+        b.temporada.gols - a.temporada.gols || b.temporada.assistencias - a.temporada.assistencias,
+    )[0];
+    const garcom = [...elenco].sort(
+      (a, b) =>
+        b.temporada.assistencias - a.temporada.assistencias || b.temporada.gols - a.temporada.gols,
+    )[0];
     const revelacao = porNota.find((j) => this.jogo.idade(j) <= 21);
     const goleiro = porNota.find((j) => j.posicao === 'GOL');
-    const grupos: [Pos[], number][] = [[['GOL'], 1], [['LD', 'ZAG', 'LE'], 4], [['VOL', 'MC', 'MEI'], 3], [['PD', 'PE', 'ATA'], 3]];
+    const grupos: [Pos[], number][] = [
+      [['GOL'], 1],
+      [['LD', 'ZAG', 'LE'], 4],
+      [['VOL', 'MC', 'MEI'], 3],
+      [['PD', 'PE', 'ATA'], 3],
+    ];
     const selecao: PremioJogador[] = [];
     for (const [posicoes, n] of grupos) {
-      for (const j of porNota.filter((x) => posicoes.includes(x.posicao)).slice(0, n)) selecao.push(p(j, media(j).toFixed(2))!);
+      for (const j of porNota.filter((x) => posicoes.includes(x.posicao)).slice(0, n)) {
+        selecao.push(p(j, media(j).toFixed(2))!);
+      }
     }
     void compId;
     return {
       craque: p(craque, craque ? `nota ${media(craque).toFixed(2)}` : ''),
-      artilheiro: artilheiro && artilheiro.temporada.gols > 0 ? p(artilheiro, `${artilheiro.temporada.gols} gols`) : undefined,
-      garcom: garcom && garcom.temporada.assistencias > 0 ? p(garcom, `${garcom.temporada.assistencias} assistências`) : undefined,
-      revelacao: p(revelacao, revelacao ? `nota ${media(revelacao).toFixed(2)}, ${this.jogo.idade(revelacao)} anos` : ''),
+      artilheiro:
+        artilheiro && artilheiro.temporada.gols > 0
+          ? p(artilheiro, `${artilheiro.temporada.gols} gols`)
+          : undefined,
+      garcom:
+        garcom && garcom.temporada.assistencias > 0
+          ? p(garcom, `${garcom.temporada.assistencias} assistências`)
+          : undefined,
+      revelacao: p(
+        revelacao,
+        revelacao ? `nota ${media(revelacao).toFixed(2)}, ${this.jogo.idade(revelacao)} anos` : '',
+      ),
       goleiro: p(goleiro, goleiro ? `nota ${media(goleiro).toFixed(2)}` : ''),
       selecao,
     };
@@ -131,28 +211,69 @@ export class Conquistas {
       if (hist.posicao <= hist.objetivo) this.desbloquear('objetivo');
       if (hist.posicao <= hist.objetivo - 5) this.desbloquear('superou');
       const comp = this.e.competicoes[compId];
-      if (hist.posicao <= hist.objetivo && comp.rebaixamento && hist.objetivo === comp.clubes.length - comp.rebaixamento.vagas) this.desbloquear('fuga');
+      if (
+        hist.posicao <= hist.objetivo &&
+        comp.rebaixamento &&
+        hist.objetivo === comp.clubes.length - comp.rebaixamento.vagas
+      ) {
+        this.desbloquear('fuga');
+      }
     }
     const titulosTemp = this.g.titulos.filter((t) => t.temporada === resumo.temporada);
     if (titulosTemp.length) this.desbloquear('titulo');
-    if (titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1)) this.desbloquear('liga');
-    if (titulosTemp.some((t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'))) this.desbloquear('copa');
-    const estadual = titulosTemp.some((t) => this.jogo.copas.regra(t.competicaoId)?.estadual || t.competicaoId.endsWith('-liga'));
+    if (titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1))
+      this.desbloquear('liga');
+    if (
+      titulosTemp.some(
+        (t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'),
+      )
+    ) {
+      this.desbloquear('copa');
+    }
+    const estadual = titulosTemp.some(
+      (t) => this.jogo.copas.regra(t.competicaoId)?.estadual || t.competicaoId.endsWith('-liga'),
+    );
     if (estadual) this.desbloquear('estadual');
-    if (estadual && titulosTemp.some((t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga')) && titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1)) this.desbloquear('triplice');
-    if (titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1) && titulosTemp.some((t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'))) this.desbloquear('dobradinha');
+    if (
+      estadual &&
+      titulosTemp.some(
+        (t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'),
+      ) &&
+      titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1)
+    ) {
+      this.desbloquear('triplice');
+    }
+    if (
+      titulosTemp.some((t) => this.e.competicoes[t.competicaoId]?.nivel === 1) &&
+      titulosTemp.some(
+        (t) => t.competicaoId.startsWith('copa-') && !t.competicaoId.endsWith('-liga'),
+      )
+    ) {
+      this.desbloquear('dobradinha');
+    }
     if (resumo.acessos.includes(gid)) this.desbloquear('acesso');
     const pr = resumo.premios?.[compId];
     if (pr?.artilheiro?.clubeId === gid) this.desbloquear('artilheiro');
     if (pr?.craque?.clubeId === gid) this.desbloquear('craque');
     if (pr?.revelacao?.clubeId === gid) this.desbloquear('revelacao');
     const elenco = this.jogo.elenco(gid);
-    if (elenco.some((j) => this.jogo.idade(j) <= 19 && j.temporada.jogos >= 15)) this.desbloquear('base');
-    const livresContratados = (this.e.transferencias ?? []).filter((t) => t.paraId === gid && t.deId === null && t.dia >= (this.g.desde ?? 0)).map((t) => this.e.jogadores[t.jogadorId]);
-    if (livresContratados.some((j) => j && j.clubeId === gid && j.temporada.jogos >= 10)) this.desbloquear('pechincha');
+    if (elenco.some((j) => this.jogo.idade(j) <= 19 && j.temporada.jogos >= 15))
+      this.desbloquear('base');
+    const livresContratados = (this.e.transferencias ?? [])
+      .filter((t) => t.paraId === gid && t.deId === null && t.dia >= (this.g.desde ?? 0))
+      .map((t) => this.e.jogadores[t.jogadorId]);
+    if (livresContratados.some((j) => j && j.clubeId === gid && j.temporada.jogos >= 10)) {
+      this.desbloquear('pechincha');
+    }
     const seguidas = [...this.g.historico].reverse();
     let n = 0;
-    for (const h of seguidas) { if (h.clubeId === gid) n++; else break; }
+    for (const h of seguidas) {
+      if (h.clubeId === gid) {
+        n++;
+      } else {
+        break;
+      }
+    }
     if (n >= 3) this.desbloquear('fiel');
     void overall;
   }

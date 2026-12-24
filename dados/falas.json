@@ -1,6 +1,7 @@
 {
   "limites": [0.2, 0.88],
   "talentoMotivador": 0.03,
+  "classico": { "_comentario": "Clássico e mata-mata mexem com o grupo: motivar e incentivar quase sempre funcionam e valem mais.", "chance": 0.36, "limite": 0.96, "efeito": 1.7 },
   "prelecaoRepetida": -0.1,
   "prelecao": {
     "motivar": { "nome": "Motivar", "base": 0.6, "azarao": 0.16, "favorito": -0.14, "moralBaixa": 0.08, "acerto": { "moral": 5, "animo": 0.8 }, "erro": { "moral": -2, "animo": -0.4 }, "bom": "O vestiário vibrou com a preleção. O time entra ligado.", "ruim": "O discurso soou repetido. O time entra meio frio." },

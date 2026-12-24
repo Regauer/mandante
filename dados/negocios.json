@@ -1,5 +1,5 @@
 {
-  "multa": { "comum": 2.6, "destaque": 3.4, "opcoes": [ { "mult": 1.6, "salario": 0.94, "nome": "Baixa" }, { "mult": 2.6, "salario": 1, "nome": "Normal" }, { "mult": 4.5, "salario": 1.08, "nome": "Alta" }, { "mult": 8, "salario": 1.18, "nome": "Blindagem" } ], "chanceAmeacaDia": 0.0012, "diasAviso": 4 },
+  "multa": { "comum": 2.6, "destaque": 3.4, "opcoes": [ { "mult": 0, "salario": 1.08, "nome": "Sem multa" }, { "mult": 1.6, "salario": 0.94, "nome": "Baixa" }, { "mult": 2.6, "salario": 1, "nome": "Normal" }, { "mult": 4.5, "salario": 1.08, "nome": "Alta" }, { "mult": 8, "salario": 1.18, "nome": "Blindagem" } ], "chanceAmeacaDia": 0.0012, "diasAviso": 7 },
   "papeis": [
     { "id": "estrela", "nome": "Estrela do time", "salario": 0.9, "folga": 6, "jogos": 0.8, "texto": "Joga quase tudo. Aceita ganhar menos, mas cobra se ficar no banco." },
     { "id": "titular", "nome": "Titular", "salario": 0.95, "folga": 4, "jogos": 0.6, "texto": "Começa a maioria dos jogos." },
@@ -20,7 +20,7 @@
     "opcaoAgrada": 0.03,
     "minutosCusta": 0.12,
     "tentativas": 4,
-    "esfria": 10
+    "esfria": 6
   },
   "ultimoDia": 0.92
 }
