@@ -66,6 +66,10 @@ npm run app:instalador # gera o instalador (precisa do Rust)
 
 A mesma semente gera sempre o mesmo resultado, então dá para repetir qualquer partida.
 
+## Licença
+
+[GPL-3.0](LICENSE). Você pode usar, estudar e modificar o código, desde que mantenha o crédito e publique as mudanças com a mesma licença. Os sons e os dados listados abaixo seguem as licenças de cada autor.
+
 ## Créditos
 
 Sons `confirma` e `aviso`: [Kenney](https://github.com/Calinou/kenney-interface-sounds) (CC0). Cidades: [Wikidata](https://www.wikidata.org) (CC0). Altitude: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
