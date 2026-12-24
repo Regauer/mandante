@@ -74,6 +74,14 @@ export function atualizarDoPacote(estado: EstadoJogo, pacote: PacoteUniverso) {
       if (g) c.lugar = g;
     }
   if (!pacote.clubesReais?.some((c) => c.jogadores?.some((j) => j.foto || pacote.revisao))) return;
+  const escudos = new Map(
+    pacote.clubesReais.filter((c) => c.escudo).map((c) => [limpo(c.nomeCurto), c.escudo!]),
+  );
+  for (const c of Object.values(estado.clubes))
+    if (!c.escudo) {
+      const e = escudos.get(limpo(c.nomeCurto));
+      if (e) c.escudo = e;
+    }
   const par = ligarAoPacote(estado, pacote);
   // sem ligação segura, melhor nenhuma foto do que a de outra pessoa
   const comFotos = pacote.clubesReais.some((c) => c.jogadores?.some((j) => j.foto));

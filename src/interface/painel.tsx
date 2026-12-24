@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { Escudo, Forma, Segmentado } from './componentes';
 import { FundoEstadio } from './ambiente';
 import { LogoCompeticao } from './logo-competicao';
+import { Trofeu, valeTaca } from './trofeu';
 import { Valor } from './movimento';
 import { FotoJogador } from './foto';
 import { notaMedia } from './cartao-jogador';
@@ -233,7 +234,13 @@ export function PainelCarreira({ jogo, abrirPartida, abrirJogador, irPara }: Pro
                   <Forma ultimos={formaDe(c.id)} />
                 </div>
               ))}
-              <div className="pc-x">x</div>
+              <div className="pc-x">
+                {valeTaca(prox) ? (
+                  <Trofeu jogo={jogo} id={prox.competicaoId} tamanho={128} classe="brilha" />
+                ) : (
+                  'x'
+                )}
+              </div>
             </div>
             <div className="pc-hero-rodape">
               <span className="mudo">

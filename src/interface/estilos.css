@@ -10060,3 +10060,101 @@ body.puxando * {
   color: var(--cal-apagada);
   font-size: 13px;
 }
+
+/* Taças: fotos à vista na competição, na final, no chaveamento e na estante */
+.trofeu-img.brilha {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(255, 194, 61, 0.28));
+}
+.taca-da-vez {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 76px;
+}
+.taca-da-vez > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+.cabecalho > .titulo-comp {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.entrada-taca {
+  opacity: 0;
+  animation: taca-sobe 1.2s 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.entrada-taca .trofeu-img {
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.6))
+    drop-shadow(0 0 46px rgba(255, 214, 120, 0.45));
+}
+@keyframes taca-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.chave-coluna > .trofeu-img {
+  margin: 0 auto 8px;
+}
+.estante {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+}
+.estante-taca {
+  position: relative;
+  flex: 0 1 158px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 12px 4px 14px;
+}
+.estante-taca::after {
+  content: '';
+  order: 1;
+  width: calc(100% + 26px);
+  height: 7px;
+  margin: -2px 0 8px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #6b4a26, #3a2611);
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.4);
+}
+.estante-taca > strong,
+.estante-taca > .mudo {
+  order: 2;
+}
+.estante-taca > b {
+  position: absolute;
+  top: 14px;
+  right: 12%;
+  font-family: var(--display);
+  font-size: 22px;
+  color: var(--placar);
+}
+th .trofeu-img {
+  margin-bottom: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada-taca {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
+.sel-taca {
+  display: grid;
+  place-items: center;
+  padding: 6px 0 14px;
+}
+.entrada.de-final {
+  animation-duration: 4.6s;
+}

@@ -112,16 +112,24 @@ export function HistoricoTela({ jogo }: PropsTela) {
             {g.titulos.length === 0 ? (
               <p className="mudo">Nenhum troféu ainda.</p>
             ) : (
-              <div className="trofeus">
-                {g.titulos.map((t, i) => (
-                  <div key={i} className="trofeu">
-                    <Trofeu jogo={jogo} id={t.competicaoId} tamanho={92} />
-                    <strong>{jogo.copas.nome(t.competicaoId)}</strong>
-                    <span className="mudo">
-                      {t.temporada} · {jogo.clube(t.clubeId).nomeCurto}
-                    </span>
-                  </div>
-                ))}
+              <div className="estante">
+                {[...new Set(g.titulos.map((t) => t.competicaoId))].map((id) => {
+                  const l = g.titulos.filter((t) => t.competicaoId === id);
+                  return (
+                    <div
+                      key={id}
+                      className="estante-taca"
+                      title={l
+                        .map((t) => `${t.temporada}: ${jogo.clube(t.clubeId).nomeCurto}`)
+                        .join('\n')}
+                    >
+                      <Trofeu jogo={jogo} id={id} tamanho={132} classe="brilha" />
+                      {l.length > 1 && <b>{l.length}x</b>}
+                      <strong>{jogo.copas.nome(id)}</strong>
+                      <span className="mudo">{l.map((t) => t.temporada).join(', ')}</span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -227,7 +235,10 @@ export function HistoricoTela({ jogo }: PropsTela) {
               <tr>
                 <th>Temp.</th>
                 {comps.map((c) => (
-                  <th key={c.id}>{c.nome}</th>
+                  <th key={c.id}>
+                    <Trofeu jogo={jogo} id={c.id} tamanho={46} />
+                    {c.nome}
+                  </th>
                 ))}
                 <th>Artilheiro da Série A</th>
               </tr>

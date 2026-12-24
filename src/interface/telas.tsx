@@ -2,8 +2,8 @@ import { CampoDinheiro } from './campo-dinheiro';
 import { Ajuda } from './dicas';
 import { useMemo, useState } from 'react';
 import { ObrasEstadio } from './obras';
-import { LogoCompeticao } from './logo-competicao';
-import { Trofeu } from './trofeu';
+import { chaveLogo, LogoCompeticao } from './logo-competicao';
+import { Trofeu, valeTaca } from './trofeu';
 import { CalendarioMes } from './calendario';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
 import { type Jogador, type Partida } from '../nucleo/entidades/tipos';
@@ -386,7 +386,8 @@ export function TabelaTela({ jogo, abrirPartida }: PropsTela) {
         ))}
       </div>
       <div className="cabecalho">
-        <h1>
+        <TacaDaVez jogo={jogo} id={copaAberta ?? (comp.estadual ? comp.estadual.copa : compId)} />
+        <h1 className="titulo-comp">
           {copaAberta
             ? jogo.copas.nome(copaAberta) + (comp.estadual || contAberta ? ' · mata-mata' : '')
             : comp.continental
@@ -1114,6 +1115,24 @@ export function Financas({ jogo, atualizar }: PropsTela) {
   );
 }
 
+/** A taça da competição aberta e quem a levantou por último. */
+function TacaDaVez({ jogo, id }: { jogo: Jogo; id: string }) {
+  const chave = chaveLogo(jogo, id);
+  const ultimo = [...jogo.estado.historico].reverse().find((h) => h.campeoes[chave]);
+  const dono = ultimo && jogo.estado.clubes[ultimo.campeoes[chave]];
+
+  return (
+    <div className="taca-da-vez">
+      <Trofeu jogo={jogo} id={id} tamanho={92} classe="brilha" />
+      {dono && (
+        <span className="mudo" title={`Campeão de ${ultimo!.temporada}`}>
+          <Escudo clube={dono} tamanho={20} /> {ultimo!.temporada}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** Chaveamento de uma copa em mata-mata, fase por fase. */
 function ChaveCopa({
   jogo,
@@ -1185,6 +1204,9 @@ function ChaveCopa({
             .filter((p): p is Partida => !!p);
           return (
             <div key={i} className={`chave-coluna${k === fases.length - 1 ? ' final' : ''}`}>
+              {k === fases.length - 1 && !copa.campeao && valeTaca({ fase: f.nome } as Partida) && (
+                <Trofeu jogo={jogo} id={copaId} tamanho={110} classe="brilha" />
+              )}
               <h3>
                 {f.nome}
                 <span className="mudo"> · {formatarDataCurta(f.dia)}</span>

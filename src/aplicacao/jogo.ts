@@ -676,7 +676,7 @@ export class Jogo {
     return {
       ano,
       vagas,
-      copa: { id: copa.chave as string, nome: copa.nome as string },
+      copa: { id: copa.chave as string, nome: this.copas.nome(copa.chave) },
       liga: {
         nome: liga.nomeCurto,
         principal: liga.nivel === 1 && !liga.grupo,

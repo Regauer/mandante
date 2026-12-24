@@ -693,6 +693,11 @@ export function TorneiosSelecoes({ jogo, abrirPartida }: PropsTela) {
               </span>
             </p>
           )}
+          {!t.campeao && !r.para && (
+            <div className="sel-taca">
+              <Trofeu jogo={jogo} id={t.chave} tamanho={150} classe="brilha" />
+            </div>
+          )}
           {t.classificados && r.para && (
             <p className="mudo">
               Vagas para {S.nome(r.para)}:{' '}

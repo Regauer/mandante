@@ -162,6 +162,7 @@
 | 2026-12-23: Zebra na copa | Medido: time de Série A fora de casa contra um da 4ª divisão cai em 6% a 12% das vezes. Mantido. | `src/laboratorio/zebra-copa.ts`, `empates.ts` |
 | 2026-12-23: escanteio sem salto | Escanteio marcado com a bola longe da linha vira lançamento cortado pelo zagueiro, e só então a cobrança. Saltos da bola: 1,7 por jogo para 0 (laboratório saltos, 20 jogos). | src/interface/partida/cena.ts |
 | 2026-12-23: salvamento pelo caminho rápido | A política de segurança da janela bloqueava o canal direto com o Rust, e cada save de 40 MB ia pelo canal lento. Liberado só o canal do próprio aplicativo (ipc). | src-tauri/tauri.conf.json |
+| 2026-12-23: taças à vista | A taça aparece na classificação, na final (painel e abertura), no chaveamento e na estante de títulos. Sem foto no pacote, continua o desenho. | src/interface/trofeu.tsx |
 
 
 Fontes da simulação, uma a uma: [fontes-da-partida.md](fontes-da-partida.md).

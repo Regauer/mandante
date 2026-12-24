@@ -1,6 +1,7 @@
 /** Taças: foto do pacote quando existe; sem ela, um desenho próprio para cada tipo de competição. */
 import { useId, type ReactNode } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
+import type { Partida } from '../nucleo/entidades/tipos';
 import { chaveLogo } from './logo-competicao';
 
 type Forma = 'liga' | 'copa' | 'continental' | 'mundial' | 'estadual' | 'selecoes' | 'placa';
@@ -195,6 +196,10 @@ function tipoDe(jogo: Jogo, id: string): [Forma, Metal] {
   if (id === 'serie-d') return ['placa', 'bronze'];
   return ['copa', 'ouro'];
 }
+
+/** Jogo que entrega a taça. */
+export const valeTaca = (p: Partida | null | undefined): boolean =>
+  /^(grande )?final$/i.test(p?.fase ?? '');
 
 export function Trofeu({
   jogo,

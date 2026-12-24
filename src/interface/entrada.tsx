@@ -7,6 +7,7 @@ import { FundoEstadio } from './ambiente';
 import { Escudo } from './componentes';
 import { LogoCompeticao } from './logo-competicao';
 import { tocar } from './sons';
+import { Trofeu, valeTaca } from './trofeu';
 
 export function EntradaDiaDeJogo({
   jogo,
@@ -18,7 +19,8 @@ export function EntradaDiaDeJogo({
   aoFim: () => void;
 }) {
   const mand = jogo.clube(p.mandanteId);
-  const vis = jogo.clube(p.visitanteId);
+  const vis = jogo.clube(p.visitanteId),
+    final = valeTaca(p);
 
   useEffect(() => {
     const s = tocar('antes', { partida: true, volume: 0.8 });
@@ -27,7 +29,7 @@ export function EntradaDiaDeJogo({
 
   useEffect(() => {
     const curto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t = setTimeout(aoFim, curto ? 900 : 2900);
+    const t = setTimeout(aoFim, curto ? 900 : final ? 4600 : 2900);
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') aoFim();
     };
@@ -36,11 +38,11 @@ export function EntradaDiaDeJogo({
       clearTimeout(t);
       window.removeEventListener('keydown', tecla);
     };
-  }, [aoFim]);
+  }, [aoFim, final]);
 
   return (
     <div
-      className="entrada"
+      className={`entrada${final ? ' de-final' : ''}`}
       role="dialog"
       aria-label={`Dia de jogo: ${mand.nome} x ${vis.nome}`}
       onClick={aoFim}
@@ -52,7 +54,7 @@ export function EntradaDiaDeJogo({
       <div className="entrada-logo">
         <LogoCompeticao jogo={jogo} id={p.competicaoId} tamanho={64} />
       </div>
-      <p className="entrada-rotulo">Dia de jogo</p>
+      <p className="entrada-rotulo">{final ? 'Vale a taça' : 'Dia de jogo'}</p>
       <p className="entrada-comp">
         {jogo.copas.nome(p.competicaoId)} · {p.fase ?? `rodada ${p.rodada}`}
       </p>
@@ -61,7 +63,13 @@ export function EntradaDiaDeJogo({
           <Escudo clube={mand} tamanho={132} />
           <span>{mand.nomeCurto}</span>
         </div>
-        <div className="entrada-x">x</div>
+        {final ? (
+          <div className="entrada-taca">
+            <Trofeu jogo={jogo} id={p.competicaoId} tamanho={250} />
+          </div>
+        ) : (
+          <div className="entrada-x">x</div>
+        )}
         <div className="entrada-time vis" style={{ ['--cor' as string]: vis.cores[0] }}>
           <Escudo clube={vis} tamanho={132} />
           <span>{vis.nomeCurto}</span>
