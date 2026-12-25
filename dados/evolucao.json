@@ -7,9 +7,11 @@
     "notas": [[7.7, 1, 2], [7.4, 0.4, 1], [7.15, 0.1, 0.4]],
     "notaRuim": 6.2
   },
+  "joiasEscondidas": { "_comentario": "Elenco inventado (clube sem jogadores no pacote, quase sempre da Série C para baixo): de vez em quando aparece um jovem com teto bem acima dos colegas. É o achado que o olheiro procura.", "idadeMaxima": 22, "chance": 0.05, "bonus": [9, 18] },
+  "revelacoes": { "_comentario": "Fim da temporada: em cada divisão, a fatia dos melhores jovens pela nota média ganha teto (sobe x fator da idade, menos quem já está perto do teto). Na janela seguinte, clubes de divisão maior do país compram os que cabem: nível até folga abaixo da média do time e potencial acima dela.", "idadeMaxima": 25, "jogos": 14, "fatia": 0.12, "nota": 6.8, "sobe": [3, 7], "idades": [[20, 1.2], [22, 1], [25, 0.7]], "teto": 90, "porSemana": 5, "chance": 0.35, "folga": 9, "preco": 1.25 },
   "novaGeracao": { "base": 30, "porNivel": 0.21, "bonusPotencial": 4 },
   "crescimento": [[20, 0.032], [23, 0.027], [26, 0.014], [29, 0.006]],
-  "inicioDeclinio": { "GOL": 34, "ZAG": 32, "LD": 31, "LE": 31, "VOL": 32, "MC": 32, "MEI": 31, "PD": 30, "PE": 30, "ATA": 31 },
+  "inicioDeclinio": { "GOL": 35, "ZAG": 32, "LD": 31, "LE": 31, "VOL": 32, "MC": 32, "MEI": 31, "PD": 30, "PE": 30, "ATA": 31 },
   "quedaPorAno": [0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2],
   "pesoQueda": { "fisico": 2, "tecnico": 0.6, "mental": 0.15, "goleiro": 1 },
   "forma": {
@@ -17,7 +19,14 @@
     "boa": 7.15, "otima": 7.5, "ruim": 6.35,
     "ganho": [0.18, 0.4], "perda": 0.2,
     "limite": [-3, 4],
-    "esfria": 0.06, "tetoDificil": 93,
-    "alivioNaQueda": 0.45, "pioraNaQueda": 1.3
+    "esfria": 0.06, "tetoDificil": 93
+  },
+  "veterano": {
+    "_comentario": "Quem joga sempre e bem se mantém. A nota boa muda por posição, porque goleiro e zagueiro recebem notas mais baixas que meia. margem: até quanto abaixo da boa ainda segura metade. fundo: quanto abaixo conta como má fase.",
+    "notaBoa": { "GOL": 6.65, "ZAG": 6.75, "LD": 6.75, "LE": 6.75, "VOL": 7.05, "MC": 7.05, "MEI": 7.05, "PD": 6.95, "PE": 6.95, "ATA": 6.95 },
+    "minutosRegular": 180, "margem": 0.25, "fundo": 0.5,
+    "peso": { "bem": 0.08, "perto": 0.5, "comum": 1, "mal": 1.35 },
+    "idadeDura": 41, "pesoIdadeDura": 0.4,
+    "aposentadoria": { "jogos": 20, "nivel": 68, "peso": 0.35 }
   }
 }

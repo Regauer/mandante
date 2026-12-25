@@ -9,7 +9,7 @@
 }
 body {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   height: 100vh;
   margin: 0;
 }
@@ -116,4 +116,10 @@ button[aria-pressed='true'] {
   footer {
     flex-direction: column;
   }
+}
+.autor {
+  margin: 0;
+  padding: 0 16px 12px;
+  font-size: 13px;
+  color: #9fb0d0;
 }

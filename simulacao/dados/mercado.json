@@ -1,0 +1,177 @@
+{
+  "janelas": [
+    {
+      "nome": "Janela de início de temporada",
+      "inicio": {
+        "mes": 1,
+        "dia": 10
+      },
+      "fim": {
+        "mes": 4,
+        "dia": 7
+      }
+    },
+    {
+      "nome": "Janela do meio do ano",
+      "inicio": {
+        "mes": 7,
+        "dia": 1
+      },
+      "fim": {
+        "mes": 8,
+        "dia": 2
+      }
+    }
+  ],
+  "multValor": 2.4,
+  "pesoPotencial": 0.47,
+  "_valores": "Medido em 25/12/2026 contra o valor de mercado real de 9 mil jogadores: o jogo usa cerca de 30% do real em tudo, e a proporção tem de ser a mesma em toda idade. idades = peso dos 21 (ou menos) aos 37 (ou mais).",
+  "idades": [1.12, 1.08, 1.05, 1.03, 1, 0.98, 0.95, 0.9, 0.82, 0.71, 0.61, 0.54, 0.46, 0.35, 0.26, 0.2, 0.15],
+  "salarios": { "_comentario": "No início da carreira, a folha de cada clube fica igual, mas quem é melhor leva uma parte maior: salário elevado a expoente. Nos clubes grandes o craque ganha perto de 3 vezes o jogador médio. jovem = parte do salário de quem tem menos de 21; craque jovem, de geral jovemCheio em diante, já ganha inteiro.", "expoente": 1.6, "minimo": 1500, "jovem": 0.6, "jovemDe": 70, "jovemCheio": 82 },
+  "diasValidadeAcordo": 10,
+  "diasValidadePropostaRecebida": 7,
+  "chanceDiariaPropostaPorJogador": 0.006,
+  "vitrine": { "_comentario": "Jogador colocado à venda: no dia seguinte chegam propostas de clubes do nível dele (primeiras = de quantas a quantas; muitos = com mais gente que isso à venda, uma para cada). Depois, porDia cai pela metade a cada meiaVida dias. passos = se ninguém servir, procura clubes com mais gente na posição (folga) e menos dinheiro (caixa).", "primeiras": [1, 3], "muitos": 4, "porDia": 0.22, "porHora": 0.06, "meiaVida": 12, "maximo": 3, "relista": 30, "preco": [0.8, 1.05], "passos": [{ "folga": 6, "caixa": 0.9 }, { "folga": 10, "caixa": 0.75 }, { "folga": 16, "caixa": 0.6 }] },
+  "ofertas": {
+    "_comentario": "Quem procura os jogadores do gestor. Pesos por distância: a maioria vem do próprio país e dos vizinhos; a Europa entra para quem é jovem ou muito bom.",
+    "regioes": { "casa": 5, "europa": 3, "vizinho": 1.6, "longe": 0.5 },
+    "mesmoPais": 9,
+    "vizinho": 2.2,
+    "europa": 3,
+    "folgaEmCasa": 6,
+    "acimaDoElenco": 3,
+    "abaixoDoElenco": 8,
+    "europaGeral": 71,
+    "europaIdade": 28,
+    "europaDepois": 0.2,
+    "precoEmCasa": 0.82,
+    "precoEuropa": 1.12,
+    "idadeQuerFicar": 30,
+    "chanceQuerFicar": 0.45,
+    "recusaSeQuerFicar": 0.5,
+    "voltaIdade": 29,
+    "voltaDesconto": 0.8,
+    "longe": 0.12,
+    "queda": 16,
+    "emprestimoPorDia": 0.035,
+    "emprestimoIdade": 23,
+    "emprestimoMinutos": 0.35
+  },
+  "preContrato": {
+    "mes": 7,
+    "chance": 0.07,
+    "chanceMeu": 0.12,
+    "geralMinimo": 60,
+    "idadeMaxima": 35,
+    "folga": 9,
+    "reputacaoMinima": 45
+  },
+  "comprasIAporJanela": 110,
+  "comprasIAporSemana": 9,
+  "noticiaValor": 10000000,
+  "noticiaNoPais": 2500000,
+  "diasIrritado": 6,
+  "_maxElenco": "50 inscritos por clube: regulamento do liga nacional 2027.",
+  "maxElenco": 50,
+  "luvasSemClube": [1.5, 3],
+  "minElenco": 16,
+  "barganha": {
+    "_comentario": "Negociação do valor com o clube vendedor. Fatores sobre o preço-alvo do clube (que já considera importância, contrato e momento do jogador).",
+    "pedidoInicial": 1.08,
+    "piso": 0.92,
+    "pisoEmDificuldade": 0.84,
+    "paciencia": 4,
+    "fechaSeDiferencaAte": 0.03,
+    "concessaoAbaixoDoPiso": 0.3,
+    "razoavel": 0.8
+  },
+  "sairDaEuropa": {
+    "geral": 22,
+    "compatriota": 12,
+    "veterano": 8,
+    "compatriotaVeterano": 2,
+    "idadeVeterano": 29
+  },
+  "premioCraque": {
+    "_comentario": "Craques custam desproporcionalmente mais: acima de \"apartir\", o valor sobe até \"mult\" vezes no geral \"teto\".",
+    "apartir": 74,
+    "teto": 91,
+    "mult": 6,
+    "expoente": 1.5
+  },
+  "caixaPorElenco": 0.08,
+  "contratacao": {
+    "_comentario": "Dificuldade de contratar. Distância = nível do jogador e do clube dele acima do seu time. Nunca é impossível: muda salário e luvas.",
+    "vinculo": {
+      "_comentario": "Auge acima do nível atual (fama), anos no clube e anos por clube na carreira. Ídolo: pontos por auge acima de 86.",
+      "pesoFama": 0.9,
+      "porAnoDeCasa": 1.6,
+      "maxCasa": 14,
+      "porAnoPorClube": 2.2,
+      "maxFiel": 12,
+      "idolo": 2.4,
+      "maxIdolo": 16,
+      "rival": 11,
+      "salarioPorPontoDeFama": 0.09,
+      "precoPorPontoDeFama": 0.12
+    },
+    "pesoNivel": 1.6,
+    "pesoReputacao": 0.5,
+    "pesoApego": 0.6,
+    "folga": 0.6,
+    "salarioPorPontoExtra": 0.04,
+    "salarioMaximo": 6,
+    "inegociavel": 1.7,
+    "niveis": [
+      {
+        "id": 1,
+        "nome": "Muito fácil",
+        "ate": -14,
+        "salario": 0.95,
+        "luvas": 0,
+        "texto": "Seu time é um salto na carreira dele."
+      },
+      {
+        "id": 2,
+        "nome": "Fácil",
+        "ate": 0,
+        "salario": 1,
+        "luvas": 0,
+        "texto": "Ele vê seu time com bons olhos."
+      },
+      {
+        "id": 3,
+        "nome": "Média",
+        "ate": 12,
+        "salario": 1.15,
+        "luvas": 1,
+        "texto": "Vem por um contrato um pouco melhor."
+      },
+      {
+        "id": 4,
+        "nome": "Difícil",
+        "ate": 25,
+        "salario": 1.45,
+        "luvas": 3,
+        "texto": "Está acima do seu time: quer salário alto e luvas."
+      },
+      {
+        "id": 5,
+        "nome": "Muito difícil",
+        "ate": 42,
+        "salario": 2.1,
+        "luvas": 6,
+        "texto": "Só troca de ares por um contrato bem acima do mercado."
+      },
+      {
+        "id": 6,
+        "nome": "Extremamente difícil",
+        "ate": 9999,
+        "salario": 3.2,
+        "luvas": 12,
+        "texto": "Estrela de outro patamar: só um contrato fora da curva convence."
+      }
+    ]
+  },
+  "cotaSobreFolha": 0.8
+}

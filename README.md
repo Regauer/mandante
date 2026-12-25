@@ -8,7 +8,7 @@ Jogo de carreira no futebol para Windows. Você assume um clube e cuida de tudo:
 
 O instalador não é assinado e o Windows pode avisar na primeira vez. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
-Os 1.085 clubes e 22 mil jogadores são inventados. Nas seleções, só o nome do país é de verdade.
+Os 1.163 clubes e 27 mil jogadores são inventados. Nas seleções, só o nome do país é de verdade.
 
 ## Em campo
 
@@ -37,6 +37,9 @@ A partida é vista de cima, com os 22 jogadores se movendo por conta própria. D
 - Estaduais, copas, torneios continentais e mundial de clubes
 - Convite para treinar uma seleção sem deixar o clube
 - Categorias de base, obras no estádio e comissão técnica
+- Artilheiros, assistências e médias de cada campeonato, com prêmios no fim da temporada
+- Olheiros que procuram joias, e jovens que podem crescer muito acima do esperado
+- Diretores e empresários com jeitos diferentes de negociar
 
 ## A simulação de partida, à parte
 

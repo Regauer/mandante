@@ -18,8 +18,8 @@
   "tratamento": {
     "_comentario": "Tratamento intensivo no departamento médico: uma vez por lesão, a partir de 4 dias restantes.",
     "minimoDias": 4,
-    "reducao": 0.25,
-    "maxDiasReduzidos": 12,
+    "reducao": 0.4,
+    "maxDiasReduzidos": 14,
     "custoPorSalario": 0.8,
     "custoMinimo": 20000,
     "custoMaximo": 600000

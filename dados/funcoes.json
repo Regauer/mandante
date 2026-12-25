@@ -1,0 +1,42 @@
+{
+  "_comentario": "O que se procura em cada posição. Cada função junta poucos atributos; serve para ordenar a pesquisa do mercado. O motor de partidas não usa.",
+  "funcoes": {
+    "dividida": { "nome": "Dividida", "pesos": { "desarme": 0.5, "forca": 0.25, "agressividade": 0.25 } },
+    "marcacao": { "nome": "Marcação", "pesos": { "marcacao": 0.6, "posicionamento": 0.4 } },
+    "aereo": { "nome": "Jogo aéreo", "pesos": { "cabeceio": 0.6, "impulsao": 0.4 } },
+    "antecipacao": { "nome": "Antecipação", "pesos": { "antecipacao": 0.6, "concentracao": 0.4 } },
+    "velocidade": { "nome": "Velocidade", "pesos": { "velocidade": 0.6, "aceleracao": 0.4 } },
+    "saida": { "nome": "Saída de bola", "pesos": { "passe": 0.6, "compostura": 0.4 } },
+    "cruzamento": { "nome": "Cruzamento", "pesos": { "cruzamento": 0.85, "tecnica": 0.15 } },
+    "apoio": { "nome": "Apoio ao ataque", "pesos": { "velocidade": 0.35, "resistencia": 0.35, "drible": 0.3 } },
+    "cobertura": { "nome": "Cobertura", "pesos": { "posicionamento": 0.5, "antecipacao": 0.5 } },
+    "folego": { "nome": "Fôlego", "pesos": { "resistencia": 0.7, "trabalhoEquipe": 0.3 } },
+    "passe": { "nome": "Passe", "pesos": { "passe": 0.7, "decisoes": 0.3 } },
+    "ultimoPasse": { "nome": "Último passe", "pesos": { "visao": 0.4, "passe": 0.35, "criatividade": 0.25 } },
+    "drible": { "nome": "Drible", "pesos": { "drible": 0.5, "tecnica": 0.25, "agilidade": 0.25 } },
+    "longe": { "nome": "Chute de longe", "pesos": { "chuteLonge": 0.8, "tecnica": 0.2 } },
+    "finalizacao": { "nome": "Finalização", "pesos": { "finalizacao": 0.7, "compostura": 0.3 } },
+    "bolaParada": { "nome": "Bola parada", "pesos": { "bolasParadas": 1 } },
+    "recomposicao": { "nome": "Ajuda na marcação", "pesos": { "trabalhoEquipe": 0.4, "resistencia": 0.3, "desarme": 0.3 } },
+    "pivo": { "nome": "Segurar a bola", "pesos": { "forca": 0.4, "primeiroToque": 0.35, "equilibrio": 0.25 } },
+    "movimento": { "nome": "Aparecer livre", "pesos": { "antecipacao": 0.5, "decisoes": 0.3, "aceleracao": 0.2 } },
+    "reflexos": { "nome": "Reflexos", "pesos": { "reflexos": 0.7, "tempoReacao": 0.3 } },
+    "manoAMano": { "nome": "Cara a cara", "pesos": { "umContraUm": 1 } },
+    "saidaGol": { "nome": "Saída do gol", "pesos": { "saidaGol": 0.6, "jogoAereo": 0.4 } },
+    "colocacao": { "nome": "Colocação", "pesos": { "posicionamentoGol": 0.8, "concentracao": 0.2 } },
+    "pes": { "nome": "Jogo com os pés", "pesos": { "distribuicao": 0.7, "passe": 0.3 } },
+    "penaltis": { "nome": "Pênaltis", "pesos": { "defesaPenaltis": 1 } }
+  },
+  "posicoes": {
+    "GOL": ["reflexos", "colocacao", "manoAMano", "saidaGol", "pes", "penaltis"],
+    "ZAG": ["dividida", "marcacao", "aereo", "antecipacao", "velocidade", "saida"],
+    "LD": ["cruzamento", "apoio", "marcacao", "dividida", "velocidade", "folego"],
+    "LE": ["cruzamento", "apoio", "marcacao", "dividida", "velocidade", "folego"],
+    "VOL": ["dividida", "marcacao", "cobertura", "passe", "folego", "aereo"],
+    "MC": ["passe", "ultimoPasse", "folego", "dividida", "longe", "drible"],
+    "MEI": ["ultimoPasse", "drible", "passe", "longe", "finalizacao", "bolaParada"],
+    "PD": ["drible", "velocidade", "cruzamento", "finalizacao", "ultimoPasse", "recomposicao"],
+    "PE": ["drible", "velocidade", "cruzamento", "finalizacao", "ultimoPasse", "recomposicao"],
+    "ATA": ["finalizacao", "aereo", "velocidade", "movimento", "pivo", "drible"]
+  }
+}

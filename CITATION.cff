@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Se usar este jogo ou a simulação, cite o autor."
+title: "Mandante"
+abstract: "Simulador de carreira no futebol para Windows, com a simulação de partida separada."
+type: software
+authors:
+  - given-names: "Nícolas"
+    family-names: "Regauer de Souza"
+version: 0.9.3
+date-released: 2026-12-25
+repository-code: "https://github.com/Regauer/mandante"

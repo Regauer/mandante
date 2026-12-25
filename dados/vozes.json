@@ -1,0 +1,117 @@
+{
+  "_comentario": "Jeito de falar nas negociações. Só muda o texto: valores, paciência e dificuldade são os mesmos para todos. Cada clube e cada empresário tem sempre a mesma voz.",
+  "clube": {
+    "formal": {
+      "vendaAbre": ["Boa tarde. Falo em nome do {clube}. Formalizamos nosso interesse em {j}, com proposta de {valor}.", "Prezados, o {clube} gostaria de contar com {j}. Nossa proposta inicial é de {valor}."],
+      "vendaTopa": ["Estamos de acordo com {valor}. Aguardamos apenas a confirmação de vocês.", "Levei ao conselho e foi aprovado: {valor}."],
+      "vendaMelhora": ["{pedido} está acima do que temos aprovado. Podemos chegar a {valor}.", "Não temos autorização para {pedido}. Revisamos a proposta para {valor}."],
+      "vendaDesiste": ["Agradecemos a atenção, mas os valores fogem ao nosso planejamento. Encerramos por aqui."],
+      "compraAbre": ["Boa tarde. {clube}. Recebemos o seu contato sobre {j}. Qual seria a proposta?", "Prezados, estamos cientes do interesse em {j}. Podem apresentar os termos."],
+      "compraFecha": ["De acordo com {valor}. O jogador está autorizado a conversar com vocês."],
+      "compraPede": ["{oferta} não atende ao que esperamos. Consideramos {valor}.", "Após avaliação interna, nossa pedida passa a ser {valor}."],
+      "compraMeio": ["Podemos encerrar em {valor}, se estiverem de acordo."],
+      "nao": ["Lamentamos, mas não."],
+      "empAbre": ["Boa tarde. {clube}. Podemos avaliar o empréstimo de {j}. Que parte do salário vocês assumem?"]
+    },
+    "boleiro": {
+      "vendaAbre": ["Fala, meu querido! Aqui é do {clube}. Tamo de olho no {j} faz tempo. {valor} e a gente resolve?", "Opa, beleza? O {clube} quer o {j}. Botei {valor} na mesa, que tal?"],
+      "vendaTopa": ["Tá na mão! {valor}, bate o martelo aí.", "Fechou, parceiro: {valor}. Só dar o ok."],
+      "vendaMelhora": ["{pedido}? Aí você me quebra! Dá pra fazer {valor}.", "Rapaz, {pedido} não rola. Mas eu subo pra {valor}, vai."],
+      "vendaDesiste": ["Assim não dá jogo, meu amigo. Fica pra próxima."],
+      "compraAbre": ["E aí, tudo certo? Aqui é do {clube}. Fiquei sabendo que vocês querem o {j}. Manda a proposta!", "Fala, irmão! O {j}, né? Todo mundo quer. Quanto vocês têm aí?"],
+      "compraFecha": ["Fechado em {valor}! Pode falar com o garoto."],
+      "compraPede": ["{oferta} é troco de pinga! Faz {valor} e a gente conversa.", "Tá melhorando. Chega em {valor} que eu convenço o presidente."],
+      "compraMeio": ["Racha a diferença: {valor} e tá feito."],
+      "nao": ["Ih, sem chance."],
+      "empAbre": ["Opa! O {j} emprestado? Pode ser. Quanto do salário vocês seguram?"]
+    },
+    "direto": {
+      "vendaAbre": ["{clube}. Queremos {j}. {valor}.", "Vou ser breve: {j} por {valor}. Sim ou não?"],
+      "vendaTopa": ["{valor}. Fechado.", "Aceito {valor}. Confirme."],
+      "vendaMelhora": ["{pedido}, não. {valor}.", "Último esforço: {valor}."],
+      "vendaDesiste": ["Não vale isso. Assunto encerrado."],
+      "compraAbre": ["{clube} falando. Quanto vocês pagam por {j}?", "Sobre {j}: qual é o número?"],
+      "compraFecha": ["{valor}. Fechado. Falem com ele."],
+      "compraPede": ["{oferta} é pouco. {valor}.", "Não. {valor}."],
+      "compraMeio": ["{valor} e acabou a conversa."],
+      "nao": ["Não."],
+      "empAbre": ["{j} emprestado. Que parte do salário é de vocês?"]
+    },
+    "vaidoso": {
+      "vendaAbre": ["Aqui é o {clube}, dispensa apresentação. {j} vai gostar de vestir a nossa camisa. Oferecemos {valor}.", "Quando o {clube} liga, é coisa séria. {valor} pelo {j}."],
+      "vendaTopa": ["Para o {clube}, {valor} não é problema. Aceito."],
+      "vendaMelhora": ["{pedido}? Muitos pagariam para jogar aqui. Subo para {valor} e já é generoso.", "O {clube} não entra em leilão. {valor}, por respeito a vocês."],
+      "vendaDesiste": ["O {clube} não precisa implorar por ninguém. Boa sorte."],
+      "compraAbre": ["Vocês querem um jogador do {clube}? Imagino. O {j} não é para qualquer um. Quanto?", "{clube} falando. {j} é patrimônio da casa. Impressione-me."],
+      "compraFecha": ["{valor}. Um valor à altura do {clube}. Podem falar com ele."],
+      "compraPede": ["{oferta}? Por alguém formado na nossa camisa? {valor}.", "Vocês estão falando com o {clube}. {valor}, no mínimo."],
+      "compraMeio": ["Por consideração: {valor}."],
+      "nao": ["Com todo o respeito, vocês estão sonhando."],
+      "empAbre": ["{j} emprestado? Só para quem souber cuidar. Quanto do salário vocês pagam?"]
+    },
+    "simpatico": {
+      "vendaAbre": ["Oi, tudo bem por aí? Que campanha a de vocês! Sou do {clube} e a gente adoraria ter o {j}. Pensamos em {valor}.", "Olá! Sempre um prazer falar com vocês. O {clube} gosta muito do {j} e oferece {valor}."],
+      "vendaTopa": ["Que bom, vamos de {valor}! Ele vai ser muito bem recebido.", "Maravilha! {valor}, com um abraço nosso."],
+      "vendaMelhora": ["Puxa, {pedido} ficou pesado para a gente. Conseguimos {valor}, ajuda?", "Entendo vocês, mas o cofre aqui é pequeno. {valor} é o que consigo hoje."],
+      "vendaDesiste": ["Que pena, não vamos conseguir. Obrigado pela conversa, a porta fica aberta!"],
+      "compraAbre": ["Oi! Que alegria o contato de vocês. O {j} é querido demais aqui no {clube}. O que têm em mente?", "Olá, amigos! Soube que gostam do {j}. A gente também! Qual seria a oferta?"],
+      "compraFecha": ["Combinado, {valor}! Cuidem bem dele, viu?"],
+      "compraPede": ["Agradeço os {oferta}, de coração, mas preciso de {valor}.", "Chega mais perto? Em {valor} eu consigo aprovar."],
+      "compraMeio": ["Vamos ficar todos felizes: {valor}?"],
+      "nao": ["Fico sem jeito, mas não dá."],
+      "empAbre": ["Oi! O {j} precisa mesmo jogar, a ideia é boa. Quanto do salário vocês conseguem pagar?"]
+    },
+    "calculista": {
+      "vendaAbre": ["{clube}, departamento de futebol. Pela idade, minutos e contrato de {j}, nossa conta dá {valor}.", "Rodamos os números de {j}. O modelo aponta {valor}."],
+      "vendaTopa": ["{valor} ainda fecha na nossa planilha. Aceito."],
+      "vendaMelhora": ["{pedido} estoura a nossa projeção. O limite razoável hoje é {valor}.", "Refizemos a conta com o seu pedido: chegamos a {valor}."],
+      "vendaDesiste": ["Nesse preço o retorno é negativo. Vamos para o próximo da lista."],
+      "compraAbre": ["{clube}. Já esperávamos o contato: {j} está nas listas de muita gente. Qual é o número de vocês?", "Sobre {j}: temos o valor dele calculado. Quero ver o seu."],
+      "compraFecha": ["{valor} bate com a nossa avaliação. Aprovado."],
+      "compraPede": ["{oferta} está abaixo da curva para alguém como ele. {valor}.", "Pelos comparáveis do mercado, {valor}."],
+      "compraMeio": ["A média entre as partes é {valor}. Assinamos."],
+      "nao": ["A conta não fecha."],
+      "empAbre": ["Empréstimo de {j}: faz sentido pelos minutos. Que porcentagem do salário vocês cobrem?"]
+    },
+    "dramatico": {
+      "vendaAbre": ["Eu não durmo pensando no {j}! O {clube} precisa dele. {valor}, me ajudem!", "A torcida do {clube} pede o {j} toda semana. Juntei {valor} com muito custo."],
+      "vendaTopa": ["Vocês salvaram o meu ano! {valor}, aceito!"],
+      "vendaMelhora": ["{pedido}? Vocês querem me matar do coração! Consigo {valor} e olhe lá.", "Vendi até o ar-condicionado da sede: {valor}. É tudo o que tenho!"],
+      "vendaDesiste": ["Acabou, não aguento mais esse sofrimento. Fiquem com ele!"],
+      "compraAbre": ["Levar o {j}? Vão partir o coração da nossa torcida! Digam logo quanto.", "Ai, meu Deus, o {j} não! Bom... quanto?"],
+      "compraFecha": ["{valor}... Está feito. Vou contar para a torcida e desligar o telefone."],
+      "compraPede": ["{oferta}?! Me derrubam da presidência por isso! {valor}!", "Por menos de {valor} eu não saio vivo da sede."],
+      "compraMeio": ["Só para acabar com essa agonia: {valor}."],
+      "nao": ["Nem por cima do meu cadáver!"],
+      "empAbre": ["O {j} emprestado? Só se ele voltar! Quanto do salário vocês pagam?"]
+    }
+  },
+  "empresario": {
+    "classico": { "oi": ["Oi, sou o empresário do {j}.", "Boa tarde, eu represento o {j}."] },
+    "familia": {
+      "oi": ["Oi, sou o pai do {j} e cuido da carreira dele.", "Olá! Sou irmã do {j}, resolvo as coisas dele."],
+      "papelAbre": ["O menino só quer jogar. Que lugar ele teria no time?"], "papelSim": ["Que bom, vou contar para a mãe dele!", "Ele vai ficar feliz com isso."], "anosAbre": ["A família quer se organizar. São quantos anos?"],
+      "salarioAbre": ["Conversamos em casa e pensamos em {valor} por mês. O que vocês acham?"], "salarioMeio": ["Já ajuda bastante. Com {valor} por mês a gente fecha."], "salarioPerto": ["Quase! Com {valor} eu já compro as passagens."], "fim": ["A gente esperava mais carinho. Conversamos outro dia."]
+    },
+    "tubarao": {
+      "oi": ["Aqui é o agente do {j}. Tenho mais dois clubes na outra linha.", "Agente do {j} falando. Meu tempo é curto, e o dele, caro."],
+      "papelAbre": ["Meu cliente não vem para enfeitar banco. Qual é o papel?"], "papelSim": ["É o mínimo. Próximo assunto.", "Anotado, e eu cobro."], "anosAbre": ["Prazo. Quantos anos?"],
+      "salarioAbre": ["{valor} por mês. E estou sendo gentil."], "salarioMeio": ["Baixo para {valor} hoje. Amanhã, não sei."], "salarioPerto": ["Falta um passo: {valor}. Não perca por tão pouco."], "salarioLonge": ["Isso eu peço de comissão. {valor} por mês."], "fim": ["Vou atender a outra linha. Até mais."]
+    },
+    "advogado": {
+      "oi": ["Boa tarde. Escritório que representa o atleta {j}.", "Prezados, sou o advogado do {j}."],
+      "papelAbre": ["Antes das cláusulas: que função o atleta terá no elenco?"], "papelSim": ["Registrado em ata.", "De acordo, passemos ao próximo item."], "anosAbre": ["Item dois: qual a vigência do contrato?"],
+      "salarioAbre": ["Item três, remuneração: {valor} mensais. Qual a contraproposta?"], "salarioMeio": ["Podemos ajustar a cláusula para {valor} mensais."], "salarioPerto": ["Com {valor} mensais eu redijo a minuta agora."], "fim": ["Sem acordo no momento. Suspendemos a negociação."]
+    },
+    "amigo": {
+      "oi": ["E aí, tudo certo? Cuido do {j} desde a base!", "Salve! Sou o parceiro do {j}, jogamos juntos no terrão."],
+      "papelAbre": ["Papo reto: ele vai jogar ou esquentar banco?"], "papelSim": ["Aí sim!", "Boa, ele vai pirar."], "anosAbre": ["E fica quanto tempo com vocês?"],
+      "salarioAbre": ["Agora a parte chata: ele quer {valor} por mês. Dá pra fazer?"], "salarioMeio": ["Tá esquentando! Por {valor} ele vem de mala pronta."], "salarioPerto": ["Quase, quase! {valor} e eu já mando a figurinha."], "fim": ["Deixa quieto por agora. Depois a gente troca ideia."]
+    },
+    "sonhador": {
+      "oi": ["Olá! Eu descobri o {j} numa peneira e sei aonde ele vai chegar.", "Aqui é quem acredita no {j} desde o primeiro dia."],
+      "papelAbre": ["Ele nasceu para os grandes palcos. Que papel vocês veem para ele?"], "papelSim": ["É assim que começam as grandes histórias.", "Eu sabia que vocês enxergavam isso."], "anosAbre": ["Quanto tempo dura esse projeto?"],
+      "salarioAbre": ["Um talento assim pede {valor} por mês. Vocês acreditam nele?"], "salarioMeio": ["O sonho vale mais que dinheiro: {valor} por mês."], "salarioPerto": ["Estamos a um passo da história: {valor}."], "fim": ["Ele merece quem sonhe junto. Quem sabe outro dia."]
+    }
+  }
+}

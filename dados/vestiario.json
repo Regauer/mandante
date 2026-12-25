@@ -1,7 +1,12 @@
 {
   "_comentario": "Insatisfação em três passos e sem pressa: conversa, pedido para sair e lista de saída. Só um jogador por vez reclama, e nunca duas conversas em menos de `respiro` dias. Ninguém vai embora sem você negociar.",
   "moralBaixa": 34, "moralCurada": 48, "respiro": 55, "entrePassos": 60, "minimoJogos": 7, "poucosMinutos": 0.3, "quedaPorBanco": 9, "aumento": 0.15, "maxPorTemporada": 3,
+  "valorizado": { "_comentario": "Quem evoluiu e ganha bem menos do que vale pede aumento: no máximo uma vez por temporada cada um, e respeitando o mesmo respiro das outras conversas.", "evoluiu": 3, "defasado": 0.72, "minimoJogos": 8 },
   "conversas": [
+    { "id": "valorizado", "de": "jogador", "quem": "elenco", "titulo": "{j} pede aumento", "texto": "“{motivo}”", "opcoes": [
+        { "rotulo": "Dar o aumento", "moral": 14, "aumentoJusto": true, "saida": "{j} saiu contente da conversa." },
+        { "rotulo": "Conversar no fim do ano", "moral": -4, "saida": "{j} entendeu e vai esperar." },
+        { "rotulo": "Agora não dá", "moral": -10, "saida": "{j} ficou chateado, mas não vai insistir nesta temporada." } ] },
     { "id": "insatisfeito-1", "de": "jogador", "titulo": "{j} quer conversar", "texto": "{motivo}\nEle pediu cinco minutos com você. Ainda não é briga, só quer ser ouvido.",
       "opcoes": [
         { "rotulo": "Prometer mais minutos", "moral": 22, "promessa": "titular", "saida": "{j} saiu animado. Agora ele espera jogar." },

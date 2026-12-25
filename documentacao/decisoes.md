@@ -170,3 +170,86 @@ Fontes da simulação, uma a uma: [fontes-da-partida.md](fontes-da-partida.md).
 Fontes dos movimentos (ideias, sem texto copiado): jogo de posição em [Spielverlagerung](https://spielverlagerung.com/2014/12/25/juego-de-posicion-under-pep-guardiola/), [Coaches' Voice](https://learning.coachesvoice.com/cv/positional-play-football-tactics-explained-guardiola-cruyff-manchester-city/) e [Breaking The Lines](https://breakingthelines.com/tactical-analysis/what-is-juego-de-posicion/); compactação e pressão em [The FA, a filosofia de Arrigo Sacchi](https://www.thefa.com/bootroom/resources/coaching/the-philosophy-of-arrigo-sacchi). Saída com três, triângulos, terceiro homem, tabela, ultrapassagem, virada, contrapressão e bloco de até 25 m saíram daí.
 
 Dados da partida real: [Sample Game 1, Metrica Sports](https://github.com/metrica-sports/sample-data), anônimo. Para medir de novo: `npx tsx src/laboratorio/partida-real.ts <pasta com os csv> 4 linhas`.
+
+## 24/12/2026 — Rodada grande de ajustes pedidos em jogo
+
+**Equipe e treino**
+- Banco segue a regra de cada competição (`dados/banco.json`); quem escolhe os reservas é o gestor, arrastando ou pela ficha.
+- Veterano em boa fase segura o nível; sem jogar bem, cai (`evolucao.json`, bloco `veterano`).
+- Posição aprendida rende como a original; em posição parecida o geral não cai e dá para treinar nela. Só atributos próprios da nova posição sobem, com teto, para não inflacionar.
+- Base: garotos de 15 a 18, muitos de fora, com rosto desenhado (nunca foto de gente real) e ritmo rápido até 65.
+- Comissão: fama (60% clube, 40% gestor) limita as estrelas; 20 dias entre contratações; seis meses para render tudo; escola que combina com a tática dá 25% a mais; gente nova cresce. Em carreira antiga, estrelas acima da fama descem ao teto e podem voltar com o tempo.
+
+**Partida**
+- Quem recebe livre, com a zaga batida, arranca para o gol; se um zagueiro cola, procura o passe. Nenhum chute é inventado: quem finaliza continua sendo decidido pelo motor. Medição: `lab/arrancada.ts`.
+- Laterais ficam no seu lado (`lab/laterais.ts`).
+- Troca por cansaço: sugerida na tela ou automática (`dados/trocas.json`). Ao pular para o resultado, o time do gestor também troca.
+- O campo é desenhado direto na tela a cada quadro. A imagem guardada podia voltar vazia e deixar o gramado liso.
+- Dificuldade medida com a carreira do dono (`lab/facilidade.ts`): nenhuma tática domina e a preleção quase não muda o resultado. O motor não foi alterado.
+
+**Mundo**
+- Carreira criada quando só havia clubes brasileiros ganha as ligas de fora ao abrir (`Jogo.completarMundo`). Jogos já passados são resolvidos pela simulação rápida. As copas da América do Sul entram com datas tardias se couberem antes das oitavas.
+
+**Empréstimos e mercado**
+- O papel combinado (titular) fica no jogador e o outro técnico cumpre. Emprestado evolui com o CT e a comissão do dono. Chamar de volta custa taxa, maior fora da janela.
+- Quem está mais de 5 pontos acima dos onze melhores do time não vem emprestado.
+- Valor por idade sem degraus. Pedido de aumento: um por temporada por jogador, no mesmo limite das outras conversas.
+- Último dia da janela anda por horas.
+
+**Telas**
+- Finanças em abas com gráficos (caderno do caixa em `gestor.fluxo`; previsão só com o que já está combinado) e preço do ingresso com perda de público acima do preço justo.
+- Notificações com foto, etiqueta e números em negrito. Jornal montado em `aplicacao/jornal.ts`: só notícia com peso, sempre com imagem.
+
+## 24/12/2026 — Mercado de verdade: venda, contratos e quem está sem clube
+
+- **À venda**: no dia seguinte chegam de 1 a 3 propostas de clubes diferentes, do nível do jogador (`dados/mercado.json`, bloco `vitrine`). Depois o interesse esfria. Quem está à venda não disputa o limite das ofertas espontâneas. A ficha mostra todas as ofertas.
+- **Virada**: chance de renovar por importância (`dados/contrato.json`, bloco `virada`): titular 95%, opção 88%, reserva 70%, menos 9 pontos por ano a partir dos 33. Quem sai vai para a lista de sem clube, com o clube de onde veio.
+- **Luvas** de quem está sem clube: de 1,5 a 3 salários.
+- **Elenco** de até 50 jogadores, como no regulamento do liga nacional 2027.
+- **Linha do gol**: sem gol no motor, a bola não aparece dentro da rede; com gol, ela faz a curva necessária e cruza entre as traves. Só desenho. Medição em `lab/linha-do-gol.ts`: 42 falsos gols em 12 jogos antes, nenhum em 16 depois.
+- O mundo inventado não leva nenhum nome da lista de livres.
+
+## 24/12/2026 — Mais mundo, joias e conversa (0.9.1)
+
+**Mundo**
+- **China, Chipre, Bulgária e Indonésia**: as ligas com mais brasileiros entre as que faltavam (32, 26, 24 e 67, contados em 24/12). Script: `internacional/ligas-extras.mjs`.
+- **Copas nacionais** em todos os países com liga, menos México e Indonésia, que não têm uma disputada todo ano. Portugal, Escócia e Japão ganharam também a copa da liga. Campeão de copa leva vaga continental (`continentais.json`, `vagasPorCopa`). Logos e taças: `internacional/midia-copas.mjs`.
+- Carreira que já tem ligas de fora recebe só as ligas novas que não dependem de acesso (`completarMundo`), nunca entre o fim da temporada e a virada.
+
+**Joias**
+- Nível e potencial de quem tem até 25 anos nas Séries A a D revistos pelo que jogou em 2026 (jogos, titularidade, gols e assistências) contra o titular comum da divisão: `pacote-real/joias.mjs`. Só sobe quem jogou. Na Série A só o teto muda.
+- Elenco inventado (quase sempre Série C para baixo): 5% dos jovens de até 22 anos têm teto bem maior (`evolucao.json`, `joiasEscondidas`), com sorteio próprio, que não muda o resto do mundo.
+- **Revelações** (`aplicacao/joias.ts`, `evolucao.json`): no fim da temporada, os 12% melhores jovens de cada divisão, pela nota média, ganham teto. Na janela seguinte, clubes de divisão maior do mesmo país compram os que cabem no time e no bolso. Medição (`lab/subida.ts`, duas temporadas): 70 jovens da Série D e de 8 a 13 da C subiram de divisão. Idade máxima 25, com peso maior até os 20.
+- Teto revisto no pacote chega às carreiras salvas da primeira temporada (revisão 5).
+- Olheiro: a missão "Joias de potencial alto" procura em qualquer posição. O nível define o alcance (país, continente ou mundo), a chance de notar cada joia e o erro no teto (`olheiros.json`).
+
+**Partida**
+- Chute de gol com efeito de lado em relação ao chute: até 1,7 m, e 2,5 m no colocado de longe (um em quatro). Sem meia-volta perto da linha de fundo. Medição: `lab/curvas.ts`.
+- Velocidade de 1x a 5x num trilho de arrastar. Relógio e jogadores aceleram juntos.
+- **Goleadas**: medidas em `lab/pequenos.ts`. Contra time muito menor, 68% terminam com 3 ou mais gols de diferença. O dono do projeto pediu para manter como está: o motor não mudou.
+
+**Conversas e clube**
+- Proposta recebida é negociada em conversa também na caixa. Sete jeitos de dirigente e seis de empresário (`dados/vozes.json`): só o texto muda, a dificuldade é a mesma.
+- Empréstimo recusado volta como empréstimo melhor. Antes voltava como compra de R$ 0.
+- 22 acontecimentos novos (36 no total). Tratamento intensivo corta 40% do tempo que falta (era 25%).
+
+## 25/12/2026 — Prêmios, líderes, base e contratos
+
+- **Números por campeonato** (`aplicacao/premios.ts`, `porComp` no jogador): grupos e mata-mata da mesma competição somam juntos. Carreira antiga ganha a conta a partir dos jogos guardados; jogos e notas entram na proporção.
+- **Líderes** em toda liga e copa: gols, assistências, participações, nota média (mínimo de 45% dos jogos) e jogos sem sofrer gol.
+- **Prêmios do ano** (`dados/premios.json`): seis do mundo, com pódio, e cinco por liga. Pesam nota, gols, nível, títulos do clube e força da liga; o sorteio é pequeno e à parte. Nome e foto dos troféus vêm do pacote; a versão livre usa nomes e desenhos próprios. Prêmio de jogador seu vira cena de gala, no máximo cinco seguidas.
+- **Mercado**: escolhida a posição, a lista de ordenar ganha as funções dela (`dados/funcoes.json`) e o cartão mostra a nota. Nada novo aparece antes disso. Vale a avaliação do olheiro, com o erro dela.
+- **Contratos no fim** (`aplicacao/contratos.ts`): contam como pendência até haver decisão. Avisar que não renova pede confirmação, derruba a moral e dá para desfazer pagando mais.
+- **Base** (`aplicacao/base-vida.ts`): o conhecimento sobre cada garoto cresce com o tempo, com o acompanhamento de perto e com os jogos do sub-20. O aviso do menu conta só quem ainda não foi visto. Vagas de treino especial próprias.
+- **Pré-contrato**: quem assinou não é mais vendido no caminho nem se aposenta antes de se apresentar. Medição: `lab/pre-contrato.ts`, 8 de 8 chegam.
+- **Velocidade do treino**: medida em `lab/treino.ts`, sem mudança até o dono decidir.
+- **Potencial fora do Brasil** (`pacote-real/tetos.mjs`): só sobe quem está 4 pontos ou mais abaixo do que idade e valor de mercado indicam; ninguém desce.
+- **Troféus em 3D** (`ferramentas/trofeus`): arte própria, feita por um sombreador, para a versão livre e para o que não tem foto real.
+- **Olheiro no mundo inventado** (`olheiros.json`, `desconhecido`): 2,5 vezes mais nomes, metade do erro, relatório a cada 4 dias e joias junto, porque lá ninguém conhece os jogadores.
+- **Data confederação**: mata-mata também respeita a pausa. A liga para nas datas confederação, na Copa do Mundo e no torneio do continente; nos outros torneios ela segue e o clube perde os convocados. Medição de 2027 a 2030 em `lab/torneios.ts`.
+- **Créditos e direitos**: tela de créditos no menu (`dados/creditos.json`), nome do autor no instalador, no executável e nos arquivos principais. A GPL-3.0 saiu: todos os direitos reservados, com o código à vista. A pasta usada pelo instalador no registro do Windows não mudou, para a versão nova entrar por cima da antiga.
+- **Gols por campeonato**: carreira nova já nasce com a conta por campeonato ligada; antes, ao reabrir, os números do começo eram somados duas vezes.
+- **Nomes do mundo inventado** (`pacote-inventado/pessoas.mjs`): guardam a nacionalidade e a primeira letra; nenhum fica a menos de duas letras do nome verdadeiro, e nenhum clube a menos de três.
+- **Escudos e nomes curtos**: os 1.163 escudos foram conferidos no olho. Carreiras salvas recebem o escudo e o nome corrigidos.
+- **Valores e salários conferidos** (`lab/valores.ts`): o dinheiro do jogo vale cerca de 30% do real em tudo, e continua assim. Acertada a proporção: veteranos de 32 em diante estavam baratos, jovens comuns caros, e o craque ganhava só 1,8 vez o jogador médio (agora 2,7). A folha total de cada clube não mudou. Contratos de carreiras salvas também não.
+- **Linhas táticas** (`tatica/manual.ts`, `linhasDaDefesa`): o desenho sai da forma com que a tática defende, não de três grupos fixos. 4-3-3 aparece como 4-1-4-1, losango como 4-1-2-1-2, linha de cinco como 5-4-1. Quem sai para dar o bote não entorta a linha, e ela some enquanto o time ainda não se armou.

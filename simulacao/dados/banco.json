@@ -1,0 +1,6 @@
+{
+  "_comentario": "Reservas que cada time pode levar ao banco. A regra do jogo deixa cada competição escolher, até 15. Padrão: 12, como na Série A de 2027 (regulamento da CBF), nas copas continentais. Por país: código de 3 letras.",
+  "padrao": 12,
+  "porPais": { "ENG": 9, "GER": 9, "FRA": 9, "ITA": 15 },
+  "selecoes": 15
+}

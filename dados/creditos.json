@@ -1,0 +1,12 @@
+{
+  "autor": "Nícolas Regauer de Souza",
+  "papel": "Criação e direção do jogo",
+  "ano": 2026,
+  "codigo": "github.com/Regauer/mandante",
+  "feito": ["TypeScript", "React", "Tauri"],
+  "fontes": [
+    ["Sons de aviso", "Kenney"],
+    ["Cidades", "Wikidata"],
+    ["Altitude", "Open-Meteo"]
+  ]
+}

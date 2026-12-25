@@ -10,12 +10,7 @@ import type { TimeEntrada } from './motor-partidas/motor';
 
 const modo = (modosJson as ModoJogo[]).find((m) => m.id === 'equilibrado')!;
 const jogo = Jogo.novo(ficticio as unknown as PacoteUniverso, 3, 'Teste', modo);
-
-const entrada = (id: string): TimeEntrada => {
-  const c = jogo.clube(id);
-  const e = escalar(jogo.elenco(id), c.tatica);
-  return { clubeId: id, tatica: c.tatica, titulares: e.titulares, banco: e.banco };
-};
+const entrada = (id: string): TimeEntrada => { const c = jogo.clube(id); const e = escalar(jogo.elenco(id), c.tatica); return { clubeId: id, tatica: c.tatica, titulares: e.titulares, banco: e.banco }; };
 const clubes = Object.values(jogo.estado.clubes).sort((a, b) => b.reputacao - a.reputacao);
 
 describe('simulação rápida', () => {
@@ -24,19 +19,13 @@ describe('simulação rápida', () => {
     const b = simularRapido(entrada(clubes[0].id), entrada(clubes[1].id), 42);
     expect(a.placar).toEqual(b.placar);
   });
-
   it('tem média de gols realista e favorece o time melhor', () => {
-    let gols = 0,
-      vitoriasForte = 0,
-      vitoriasFraco = 0;
-    const forte = entrada(clubes[0].id);
-    const fraco = entrada(clubes[clubes.length - 1].id);
+    let gols = 0, vitoriasForte = 0, vitoriasFraco = 0;
+    const forte = entrada(clubes[0].id), fraco = entrada(clubes[clubes.length - 1].id);
     for (let s = 0; s < 400; s++) {
       const r = simularRapido(forte, fraco, s);
       gols += r.placar[0] + r.placar[1];
-      if (r.placar[0] > r.placar[1]) {
-        vitoriasForte++;
-      } else if (r.placar[1] > r.placar[0]) vitoriasFraco++;
+      if (r.placar[0] > r.placar[1]) vitoriasForte++; else if (r.placar[1] > r.placar[0]) vitoriasFraco++;
       expect(r.gols.length).toBe(r.placar[0] + r.placar[1]);
       expect(r.participacoes.filter((p) => p.lado === 0)).toHaveLength(forte.titulares.length);
     }

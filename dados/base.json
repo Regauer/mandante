@@ -1,0 +1,13 @@
+{
+  "_comentario": "Categorias de base do clube do gestor. idade = chegada. origem = de onde vêm: do próprio país, de um vizinho do continente ou de qualquer lugar. ritmo = velocidade de evolução até o geral `ate` e depois dele, quando só o profissional faz crescer. sai = idade em que deixa a base sem ser promovido.",
+  "idade": [15, 18],
+  "origem": { "casa": 0.5, "continente": 0.2 },
+  "maximo": 16,
+  "chegadaMensal": 0.28,
+  "ritmo": { "ate": 65, "antes": 1.9, "depois": 0.6 },
+  "sai": 21,
+  "descoberta": { "_comentario": "Quanto se conhece de cada garoto, de 0 a 100. porDia: no ritmo normal; dePerto: vezes mais rápido para os acompanhados; jogo: a cada jogo do sub-20. etapas: em que ponto cada coisa aparece. antigos: quem já estava na base antes disso existir.", "porDia": 0.3, "dePerto": 2.5, "vagas": 2, "jogo": 3, "antigos": 45, "larguraNoComeco": 1.7, "larguraNoFim": 0.5, "etapas": { "forte": 12, "notas": 25, "jeito": 40, "fraco": 55, "teto": 70, "posicao": 85, "dom": 100 } },
+  "sub20": { "dias": 14, "minimo": 3, "base": 34, "porNivel": 0.22, "golDosSeus": 0.75, "guarda": 6 },
+  "mentor": { "idade": 29, "profissional": 62, "porMes": 2 },
+  "conselho": { "banco": 23, "titular": 11, "folgaBanco": 1, "folgaTitular": 2, "semFuturo": 3 }
+}

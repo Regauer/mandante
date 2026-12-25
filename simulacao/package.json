@@ -1,7 +1,9 @@
 {
   "name": "mandante-simulacao",
-  "version": "0.8.0",
+  "version": "0.9.3",
+  "author": "Nícolas Regauer de Souza",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "start": "vite --open",

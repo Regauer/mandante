@@ -11,6 +11,8 @@
   "troca": { "precisa": 0.92, "sobra": 0.55 },
   "emprestimo": {
     "aceita": 0.8,
+    "acimaDoTime": 5,
+    "retorno": { "valor": 0.04, "salario": 1, "minimo": 100000, "foraDaJanela": 1.5 },
     "maxElencoEmprestados": 6,
     "opcaoMult": 1.15,
     "rodadas": { "baixo": 2, "medio": 3, "alto": 4 },

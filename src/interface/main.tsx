@@ -11,10 +11,7 @@ aplicarPrefs();
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
     <ProtecaoErro aoVoltar={() => location.reload()}>
-      <>
-        <App />
-        <Dicas />
-      </>
+      <><App /><Dicas /></>
     </ProtecaoErro>
   </StrictMode>,
 );

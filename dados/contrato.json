@@ -1,5 +1,7 @@
 {
   "_comentario": "Conversa com o empresário em etapas: papel no time, anos de contrato e, por fim, salário. No salário ele diz quanto pede e vai cedendo a cada oferta melhor; só perde a paciência com quem repete a oferta, ofende ou estica demais (`rodadas`). renova = aumento máximo que ele pede sobre o salário atual e quanto do valor de mercado ele aceita. quando acaba, ele só volta a conversar depois de `esfria` dias.",
+  "virada": { "_comentario": "Fim de contrato nos outros clubes: chance de renovar. Titular quase sempre fica, reserva menos; a partir de `idade` cai `porAno`; elenco acima de `cheio` corta mais. Quem não renova vai para a lista de sem clube.", "titular": 0.95, "opcao": 0.88, "reserva": 0.7, "idade": 33, "porAno": 0.09, "cheio": 28, "porExcesso": 0.03, "min": 0.1, "destaques": 8 },
+  "fim": { "_comentario": "Aviso de que o clube não vai renovar: quanto a moral cai (metade para quem é profissional), por quantos dias 'decidir depois' esconde o aviso e quanto mais caro fica se você voltar atrás.", "moral": 8, "moralTitular": 16, "adia": 45, "magoado": 1.12 },
   "paciencia": 5,
   "esfria": 6,
   "guarda": 10,

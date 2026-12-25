@@ -43,3 +43,7 @@ pintor.desenhar(cena, 1 / 30);
 ```
 
 O [`demo.ts`](src/demo/demo.ts) mostra como montar os times e o que passar em cada um.
+
+## Autor
+
+Nícolas Regauer de Souza. Faz parte do [Mandante](https://github.com/Regauer/mandante). [Todos os direitos reservados](../LICENSE).

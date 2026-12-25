@@ -1,0 +1,16 @@
+{
+  "_comentario": "Prêmios individuais do fim da temporada. Os nomes de verdade vêm do pacote (nomesCompeticoes). peso: nota média, gols e assistências por jogo, nível, títulos do clube e jogos sem sofrer gol. A liga pesa: quem joga entre os mais fortes sai na frente. 'jogos' = mínimo na temporada. Os mesmos números dão sempre o mesmo resultado.",
+  "minimoMedia": 0.45,
+  "liga": { "piso": 55, "topo": 92, "minimo": 0.4 },
+  "votos": { "acaso": 0.1, "clareza": 1.5, "indicados": 10, "pontos": 1000 },
+  "titulos": { "continental": 1.5, "segundo": 0.5, "liga": 1, "copa": 0.35, "mundial": 0.8 },
+  "gols": [[0.75, 2], [0.5, 1.5], [0, 1]],
+  "mundo": [
+    { "id": "premio-ouro", "nome": "Bola Dourada", "frase": "é o melhor jogador do mundo", "taca": "ouro", "jogos": 22, "peso": { "nota": 2.2, "gols": 1.6, "nivel": 0.085, "titulos": 0.8 } },
+    { "id": "premio-mundo", "nome": "Melhor do Mundo", "frase": "recebe o prêmio de melhor do ano", "taca": "mundo", "jogos": 25, "peso": { "nota": 2.9, "gols": 1.1, "nivel": 0.11, "titulos": 0.5 } },
+    { "id": "premio-goleiro", "nome": "Luva do Mundo", "frase": "é o melhor goleiro do mundo", "taca": "goleiro", "jogos": 22, "posicao": "GOL", "peso": { "nota": 2.4, "nivel": 0.1, "titulos": 0.5, "semSofrer": 2.2 } },
+    { "id": "premio-jovem", "nome": "Jovem do Ano", "frase": "é o melhor jogador de até 21 anos", "taca": "jovem", "jogos": 18, "idade": 21, "peso": { "nota": 2.2, "gols": 1.5, "nivel": 0.1, "titulos": 0.4 } },
+    { "id": "premio-gols", "nome": "Chuteira Dourada", "frase": "foi quem mais marcou nas ligas da Europa", "taca": "gols", "jogos": 10, "soGols": true, "confed": "CEUR", "peso": {} },
+    { "id": "premio-america", "nome": "Craque da América", "frase": "é o melhor jogador da América do Sul", "taca": "america", "jogos": 22, "confed": "CSUL", "peso": { "nota": 2.4, "gols": 1.6, "nivel": 0.09, "titulos": 0.9 } }
+  ]
+}

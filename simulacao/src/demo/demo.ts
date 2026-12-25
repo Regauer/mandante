@@ -1,4 +1,5 @@
-/** Demonstração da simulação: dois times gerados na hora, o motor decide os lances e a cena move os 22 jogadores. */
+/** Mandante. © 2026 Nícolas Regauer de Souza.
+ * Demonstração da simulação: dois times gerados na hora, o motor decide os lances e a cena move os 22 jogadores. */
 import { PartidaViva } from '../aplicacao/partida-viva';
 import { Cena, type Lado } from '../interface/partida/cena';
 import { Condutor } from '../interface/partida/condutor';

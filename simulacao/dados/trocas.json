@@ -1,0 +1,4 @@
+{
+  "_comentario": "Trocas por cansaço. folego = abaixo disso (em %) o jogador de linha entra na sugestão; minuto = antes disso não se sugere nada; perda = quanto o reserva pode ser pior na posição (0,2 = até 20%); folegoCritico = abaixo disso a sugestão vale mesmo com reserva bem pior; insiste = queda de fôlego que faz uma sugestão recusada voltar; automaticas = máximo por janela (60, 70 e 80 minutos).",
+  "folego": 75, "minuto": 55, "perda": 0.2, "folegoCritico": 62, "insiste": 6, "automaticas": 2
+}

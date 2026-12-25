@@ -1,33 +1,982 @@
 {
-  "chanceDia": 0.07, "intervaloDias": 9, "repeteDias": 150,
+  "chanceDia": 0.07,
+  "intervaloDias": 9,
+  "repeteDias": 270,
   "eventos": [
-    { "id": "saudade", "quem": "jovem", "de": "jogador", "titulo": "{j} está com saudade de casa", "texto": "{j} tem treinado abatido e pediu para conversar. Diz que sente falta da família.",
-      "opcoes": [ { "rotulo": "Dar dois dias de folga", "moral": 14, "condicao": -6, "saida": "{j} voltou sorrindo e agradecido." }, { "rotulo": "Trazer a família para a cidade", "caixa": -0.004, "moral": 20, "saida": "O clube pagou a mudança. {j} não larga mais o CT." }, { "rotulo": "Pedir foco no trabalho", "moral": -8, "risco": { "chance": 0.35, "moral": 16, "saida": "Ele entendeu o recado e cresceu com a cobrança." }, "saida": "{j} saiu da sala de cara fechada." } ] },
-    { "id": "churrasco", "quem": "lider", "de": "jogador", "titulo": "{j} quer fazer um churrasco com o grupo", "texto": "O elenco pede a tarde livre para um churrasco. {j} garante que é para unir o time.",
-      "opcoes": [ { "rotulo": "Liberar e aparecer por lá", "elenco": 5, "condicao": -3, "saida": "Teve pagode, piada e união. O vestiário está leve." }, { "rotulo": "Só depois da próxima vitória", "elenco": 2, "saida": "O grupo topou o trato." }, { "rotulo": "Negar: é semana de trabalho", "elenco": -3, "confianca": 2, "saida": "A diretoria gostou da seriedade. O elenco, nem tanto." } ] },
-    { "id": "atraso", "quem": "destaque", "de": "comissao", "titulo": "{j} chegou atrasado ao treino", "texto": "É a segunda vez no mês. Os outros jogadores estão olhando para ver o que você faz.",
-      "opcoes": [ { "rotulo": "Multar", "moral": -10, "elenco": 2, "caixa": 0.001, "saida": "Regra é para todos. O grupo respeitou." }, { "rotulo": "Conversar em particular", "moral": 4, "saida": "{j} pediu desculpas e prometeu despertador novo." }, { "rotulo": "Fazer piada e deixar passar", "moral": 6, "elenco": -3, "saida": "Todo mundo riu, mas alguns acharam injusto." } ] },
-    { "id": "coletiva", "quem": "nenhum", "de": "imprensa", "titulo": "Coletiva: “até onde vai esse time?”", "texto": "Um repórter quer saber o que o torcedor pode esperar do {clube} nesta temporada.",
-      "opcoes": [ { "rotulo": "“Vamos brigar em cima.”", "elenco": 4, "confianca": -2, "saida": "Manchete na certa. O elenco comprou a ideia, e a cobrança subiu." }, { "rotulo": "“Um jogo de cada vez.”", "confianca": 1, "saida": "Resposta de manual. Ninguém se machucou." }, { "rotulo": "“Pergunta para o adversário.”", "elenco": 5, "risco": { "chance": 0.4, "confianca": -4, "saida": "A frase virou meme e a diretoria não achou graça." }, "saida": "O vestiário adorou. Já virou camiseta." } ] },
-    { "id": "patrocinio", "quem": "nenhum", "de": "diretoria", "titulo": "Patrocínio pontual na mesa", "texto": "Uma marca de refrigerante quer estampar a manga e pede o elenco num comercial.",
-      "opcoes": [ { "rotulo": "Aceitar com o elenco todo", "caixa": 0.03, "condicao": -4, "saida": "Dinheiro no caixa e elenco um pouco cansado de tanta gravação." }, { "rotulo": "Aceitar só com os reservas", "caixa": 0.015, "saida": "Meio cachê, ninguém cansou." }, { "rotulo": "Recusar", "elenco": 2, "saida": "O grupo agradeceu o descanso." } ] },
-    { "id": "ingresso", "quem": "nenhum", "de": "diretoria", "titulo": "Torcida pede ingresso mais barato", "texto": "A organizada pede uma ação para lotar o estádio no próximo jogo.",
-      "opcoes": [ { "rotulo": "Fazer promoção", "caixa": -0.008, "elenco": 4, "confianca": 2, "saida": "A fila deu a volta no quarteirão." }, { "rotulo": "Levar jogadores ao bairro", "elenco": 2, "condicao": -2, "confianca": 1, "saida": "Fotos, autógrafos e uma torcida mais perto do time." }, { "rotulo": "Manter o preço", "confianca": -1, "saida": "Teve reclamação nas redes, mas o caixa agradece." } ] },
-    { "id": "promessa", "quem": "jovem", "de": "comissao", "titulo": "Todo mundo fala de {j}", "texto": "{j} está voando nos treinos. A comissão acha que ele aguenta mais responsabilidade.",
-      "opcoes": [ { "rotulo": "Treino extra com o elenco principal", "moral": 10, "potencial": 1, "condicao": -5, "saida": "O garoto agarrou a chance e a comissão vê um teto maior." }, { "rotulo": "Ir com calma", "moral": 2, "saida": "Um passo de cada vez." }, { "rotulo": "Lançar um desafio público", "moral": -4, "risco": { "chance": 0.5, "moral": 18, "potencial": 1, "saida": "Respondeu com personalidade. Que garoto!" }, "saida": "Sentiu a pressão." } ] },
-    { "id": "briga", "quem": "destaque", "de": "comissao", "titulo": "Bate-boca no treino", "texto": "{j} discutiu feio com um companheiro num rachão. O clima pesou.",
-      "opcoes": [ { "rotulo": "Juntar os dois e resolver", "moral": 4, "elenco": 3, "saida": "Terminou em abraço e café." }, { "rotulo": "Afastar {j} do treino do dia", "moral": -12, "elenco": 2, "saida": "Recado dado ao grupo." }, { "rotulo": "Deixar que se entendam", "elenco": -4, "risco": { "chance": 0.45, "elenco": 5, "saida": "Resolveram sozinhos e saíram mais amigos." }, "saida": "O clima ficou estranho por uns dias." } ] },
-    { "id": "aniversario", "quem": "destaque", "de": "jogador", "titulo": "Aniversário de {j}", "texto": "O roupeiro já comprou o bolo. {j} finge que não sabe de nada.",
-      "opcoes": [ { "rotulo": "Festa surpresa no vestiário", "moral": 12, "elenco": 2, "saida": "Ovo, farinha e muita risada." }, { "rotulo": "Dar parabéns e uma camisa autografada", "moral": 8, "saida": "Ele emoldurou no mesmo dia." } ] },
-    { "id": "gramado", "quem": "nenhum", "de": "diretoria", "titulo": "Gramado do CT castigado pela chuva", "texto": "O campo principal alagou. Dá para treinar em outro lugar, mas custa.",
-      "opcoes": [ { "rotulo": "Alugar um campo bom", "caixa": -0.006, "elenco": 4, "saida": "Treino de qualidade mantido. O grupo gostou do cuidado." }, { "rotulo": "Semana de academia e vídeo", "caixa": 0.002, "elenco": -1, "saida": "Sem gasto com campo, mas muita gente bocejou no vídeo." }, { "rotulo": "Treinar na lama mesmo", "elenco": 2, "saida": "Virou guerra de carrinho. O grupo se divertiu como criança." } ] },
-    { "id": "idolo", "quem": "nenhum", "de": "imprensa", "titulo": "Ídolo do clube critica o time na TV", "texto": "Um ex-jogador do {clube} disse que falta raça. A torcida quer resposta.",
-      "opcoes": [ { "rotulo": "Convidá-lo para visitar o CT", "elenco": 5, "confianca": 2, "saida": "Ele falou com o grupo e saiu elogiando." }, { "rotulo": "Responder em campo", "elenco": 2, "saida": "Sem polêmica. Agora é ganhar." }, { "rotulo": "Rebater na imprensa", "elenco": 4, "confianca": -4, "saida": "O elenco se sentiu defendido, a diretoria torceu o nariz." } ] },
-    { "id": "gol_treino", "quem": "atacante", "de": "jogador", "titulo": "{j} quer bater as faltas", "texto": "{j} ficou uma hora depois do treino cobrando falta e quer ser o dono da bola parada.",
-      "opcoes": [ { "rotulo": "Liberar", "moral": 10, "saida": "Ele já escolheu a comemoração." }, { "rotulo": "Fazer uma disputa no treino", "moral": 4, "elenco": 3, "saida": "Teve até torcida. {j} ganhou por um gol." }, { "rotulo": "Dizer que não é a hora", "moral": -6, "saida": "Ele guardou a bola e foi embora calado." } ] },
-    { "id": "comemoracao", "quem": "lider", "de": "jogador", "titulo": "O elenco inventou uma dança", "texto": "{j} quer que o time todo comemore o próximo gol com uma coreografia. Os vídeos do ensaio já vazaram.",
-      "opcoes": [ { "rotulo": "Entrar na dança", "elenco": 6, "confianca": -1, "saida": "Seu vídeo dançando passou de um milhão de visualizações." }, { "rotulo": "Só se for gol da vitória", "elenco": 3, "saida": "Combinado é combinado." }, { "rotulo": "Pedir seriedade", "elenco": -4, "confianca": 2, "saida": "A coreografia foi arquivada." } ] },
-    { "id": "documentario", "quem": "nenhum", "de": "imprensa", "titulo": "Querem filmar os bastidores", "texto": "Um canal propõe um documentário sobre a temporada do {clube}, com câmera até no vestiário.",
-      "opcoes": [ { "rotulo": "Abrir tudo", "caixa": 0.04, "elenco": -3, "saida": "O cachê é ótimo. Os jogadores andam medindo as palavras." }, { "rotulo": "Só treinos e viagens", "caixa": 0.018, "saida": "Bom para a imagem, sem incomodar ninguém." }, { "rotulo": "Não, obrigado", "elenco": 3, "saida": "O que é do vestiário fica no vestiário." } ] }
+    {
+      "id": "saudade",
+      "quem": "jovem",
+      "de": "jogador",
+      "titulo": "{j} está com saudade de casa",
+      "texto": "{j} tem treinado abatido e pediu para conversar. Diz que sente falta da família.",
+      "opcoes": [
+        {
+          "rotulo": "Dar dois dias de folga",
+          "moral": 14,
+          "condicao": -6,
+          "saida": "{j} voltou sorrindo e agradecido."
+        },
+        {
+          "rotulo": "Trazer a família para a cidade",
+          "caixa": -0.004,
+          "moral": 20,
+          "saida": "O clube pagou a mudança. {j} não larga mais o CT."
+        },
+        {
+          "rotulo": "Pedir foco no trabalho",
+          "moral": -8,
+          "risco": {
+            "chance": 0.35,
+            "moral": 16,
+            "saida": "Ele entendeu o recado e cresceu com a cobrança."
+          },
+          "saida": "{j} saiu da sala de cara fechada."
+        }
+      ]
+    },
+    {
+      "id": "churrasco",
+      "quem": "lider",
+      "de": "jogador",
+      "titulo": "{j} quer fazer um churrasco com o grupo",
+      "texto": "O elenco pede a tarde livre para um churrasco. {j} garante que é para unir o time.",
+      "opcoes": [
+        {
+          "rotulo": "Liberar e aparecer por lá",
+          "elenco": 5,
+          "condicao": -3,
+          "saida": "Teve pagode, piada e união. O vestiário está leve."
+        },
+        {
+          "rotulo": "Só depois da próxima vitória",
+          "elenco": 2,
+          "saida": "O grupo topou o trato."
+        },
+        {
+          "rotulo": "Negar: é semana de trabalho",
+          "elenco": -3,
+          "confianca": 2,
+          "saida": "A diretoria gostou da seriedade. O elenco, nem tanto."
+        }
+      ]
+    },
+    {
+      "id": "atraso",
+      "quem": "destaque",
+      "de": "comissao",
+      "titulo": "{j} chegou atrasado ao treino",
+      "texto": "É a segunda vez no mês. Os outros jogadores estão olhando para ver o que você faz.",
+      "opcoes": [
+        {
+          "rotulo": "Multar",
+          "moral": -10,
+          "elenco": 2,
+          "caixa": 0.001,
+          "saida": "Regra é para todos. O grupo respeitou."
+        },
+        {
+          "rotulo": "Conversar em particular",
+          "moral": 4,
+          "saida": "{j} pediu desculpas e prometeu despertador novo."
+        },
+        {
+          "rotulo": "Fazer piada e deixar passar",
+          "moral": 6,
+          "elenco": -3,
+          "saida": "Todo mundo riu, mas alguns acharam injusto."
+        }
+      ]
+    },
+    {
+      "id": "coletiva",
+      "quem": "nenhum",
+      "de": "imprensa",
+      "titulo": "Coletiva: “até onde vai esse time?”",
+      "texto": "Um repórter quer saber o que o torcedor pode esperar do {clube} nesta temporada.",
+      "opcoes": [
+        {
+          "rotulo": "“Vamos brigar em cima.”",
+          "elenco": 4,
+          "confianca": -2,
+          "saida": "Manchete na certa. O elenco comprou a ideia, e a cobrança subiu."
+        },
+        {
+          "rotulo": "“Um jogo de cada vez.”",
+          "confianca": 1,
+          "saida": "Resposta de manual. Ninguém se machucou."
+        },
+        {
+          "rotulo": "“Pergunta para o adversário.”",
+          "elenco": 5,
+          "risco": {
+            "chance": 0.4,
+            "confianca": -4,
+            "saida": "A frase virou meme e a diretoria não achou graça."
+          },
+          "saida": "O vestiário adorou. Já virou camiseta."
+        }
+      ]
+    },
+    {
+      "id": "patrocinio",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "Patrocínio pontual na mesa",
+      "texto": "Uma marca de refrigerante quer estampar a manga e pede o elenco num comercial.",
+      "opcoes": [
+        {
+          "rotulo": "Aceitar com o elenco todo",
+          "caixa": 0.03,
+          "condicao": -4,
+          "saida": "Dinheiro no caixa e elenco um pouco cansado de tanta gravação."
+        },
+        {
+          "rotulo": "Aceitar só com os reservas",
+          "caixa": 0.015,
+          "saida": "Meio cachê, ninguém cansou."
+        },
+        {
+          "rotulo": "Recusar",
+          "elenco": 2,
+          "saida": "O grupo agradeceu o descanso."
+        }
+      ]
+    },
+    {
+      "id": "ingresso",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "Torcida pede ingresso mais barato",
+      "texto": "A organizada pede uma ação para lotar o estádio no próximo jogo.",
+      "opcoes": [
+        {
+          "rotulo": "Fazer promoção",
+          "caixa": -0.008,
+          "elenco": 4,
+          "confianca": 2,
+          "saida": "A fila deu a volta no quarteirão."
+        },
+        {
+          "rotulo": "Levar jogadores ao bairro",
+          "elenco": 2,
+          "condicao": -2,
+          "confianca": 1,
+          "saida": "Fotos, autógrafos e uma torcida mais perto do time."
+        },
+        {
+          "rotulo": "Manter o preço",
+          "confianca": -1,
+          "saida": "Teve reclamação nas redes, mas o caixa agradece."
+        }
+      ]
+    },
+    {
+      "id": "promessa",
+      "quem": "jovem",
+      "de": "comissao",
+      "titulo": "Todo mundo fala de {j}",
+      "texto": "{j} está voando nos treinos. A comissão acha que ele aguenta mais responsabilidade.",
+      "opcoes": [
+        {
+          "rotulo": "Treino extra com o elenco principal",
+          "moral": 10,
+          "potencial": 1,
+          "condicao": -5,
+          "saida": "O garoto agarrou a chance e a comissão vê um teto maior."
+        },
+        {
+          "rotulo": "Ir com calma",
+          "moral": 2,
+          "saida": "Um passo de cada vez."
+        },
+        {
+          "rotulo": "Lançar um desafio público",
+          "moral": -4,
+          "risco": {
+            "chance": 0.5,
+            "moral": 18,
+            "potencial": 1,
+            "saida": "Respondeu com personalidade. Que garoto!"
+          },
+          "saida": "Sentiu a pressão."
+        }
+      ]
+    },
+    {
+      "id": "briga",
+      "quem": "destaque",
+      "de": "comissao",
+      "titulo": "Bate-boca no treino",
+      "texto": "{j} discutiu feio com um companheiro num rachão. O clima pesou.",
+      "opcoes": [
+        {
+          "rotulo": "Juntar os dois e resolver",
+          "moral": 4,
+          "elenco": 3,
+          "saida": "Terminou em abraço e café."
+        },
+        {
+          "rotulo": "Afastar {j} do treino do dia",
+          "moral": -12,
+          "elenco": 2,
+          "saida": "Recado dado ao grupo."
+        },
+        {
+          "rotulo": "Deixar que se entendam",
+          "elenco": -4,
+          "risco": {
+            "chance": 0.45,
+            "elenco": 5,
+            "saida": "Resolveram sozinhos e saíram mais amigos."
+          },
+          "saida": "O clima ficou estranho por uns dias."
+        }
+      ]
+    },
+    {
+      "id": "aniversario",
+      "quem": "destaque",
+      "de": "jogador",
+      "titulo": "Aniversário de {j}",
+      "texto": "O roupeiro já comprou o bolo. {j} finge que não sabe de nada.",
+      "opcoes": [
+        {
+          "rotulo": "Festa surpresa no vestiário",
+          "moral": 12,
+          "elenco": 2,
+          "saida": "Ovo, farinha e muita risada."
+        },
+        {
+          "rotulo": "Dar parabéns e uma camisa autografada",
+          "moral": 8,
+          "saida": "Ele emoldurou no mesmo dia."
+        }
+      ]
+    },
+    {
+      "id": "gramado",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "Gramado do CT castigado pela chuva",
+      "texto": "O campo principal alagou. Dá para treinar em outro lugar, mas custa.",
+      "opcoes": [
+        {
+          "rotulo": "Alugar um campo bom",
+          "caixa": -0.006,
+          "elenco": 4,
+          "saida": "Treino de qualidade mantido. O grupo gostou do cuidado."
+        },
+        {
+          "rotulo": "Semana de academia e vídeo",
+          "caixa": 0.002,
+          "elenco": -1,
+          "saida": "Sem gasto com campo, mas muita gente bocejou no vídeo."
+        },
+        {
+          "rotulo": "Treinar na lama mesmo",
+          "elenco": 2,
+          "saida": "Virou guerra de carrinho. O grupo se divertiu como criança."
+        }
+      ]
+    },
+    {
+      "id": "idolo",
+      "quem": "nenhum",
+      "de": "imprensa",
+      "titulo": "Ídolo do clube critica o time na TV",
+      "texto": "Um ex-jogador do {clube} disse que falta raça. A torcida quer resposta.",
+      "opcoes": [
+        {
+          "rotulo": "Convidá-lo para visitar o CT",
+          "elenco": 5,
+          "confianca": 2,
+          "saida": "Ele falou com o grupo e saiu elogiando."
+        },
+        {
+          "rotulo": "Responder em campo",
+          "elenco": 2,
+          "saida": "Sem polêmica. Agora é ganhar."
+        },
+        {
+          "rotulo": "Rebater na imprensa",
+          "elenco": 4,
+          "confianca": -4,
+          "saida": "O elenco se sentiu defendido, a diretoria torceu o nariz."
+        }
+      ]
+    },
+    {
+      "id": "gol_treino",
+      "quem": "atacante",
+      "de": "jogador",
+      "titulo": "{j} quer bater as faltas",
+      "texto": "{j} ficou uma hora depois do treino cobrando falta e quer ser o dono da bola parada.",
+      "opcoes": [
+        {
+          "rotulo": "Liberar",
+          "moral": 10,
+          "saida": "Ele já escolheu a comemoração."
+        },
+        {
+          "rotulo": "Fazer uma disputa no treino",
+          "moral": 4,
+          "elenco": 3,
+          "saida": "Teve até torcida. {j} ganhou por um gol."
+        },
+        {
+          "rotulo": "Dizer que não é a hora",
+          "moral": -6,
+          "saida": "Ele guardou a bola e foi embora calado."
+        }
+      ]
+    },
+    {
+      "id": "comemoracao",
+      "quem": "lider",
+      "de": "jogador",
+      "titulo": "O elenco inventou uma dança",
+      "texto": "{j} quer que o time todo comemore o próximo gol com uma coreografia. Os vídeos do ensaio já vazaram.",
+      "opcoes": [
+        {
+          "rotulo": "Entrar na dança",
+          "elenco": 6,
+          "confianca": -1,
+          "saida": "Seu vídeo dançando passou de um milhão de visualizações."
+        },
+        {
+          "rotulo": "Só se for gol da vitória",
+          "elenco": 3,
+          "saida": "Combinado é combinado."
+        },
+        {
+          "rotulo": "Pedir seriedade",
+          "elenco": -4,
+          "confianca": 2,
+          "saida": "A coreografia foi arquivada."
+        }
+      ]
+    },
+    {
+      "id": "documentario",
+      "quem": "nenhum",
+      "de": "imprensa",
+      "titulo": "Querem filmar os bastidores",
+      "texto": "Um canal propõe um documentário sobre a temporada do {clube}, com câmera até no vestiário.",
+      "opcoes": [
+        {
+          "rotulo": "Abrir tudo",
+          "caixa": 0.04,
+          "elenco": -3,
+          "saida": "O cachê é ótimo. Os jogadores andam medindo as palavras."
+        },
+        {
+          "rotulo": "Só treinos e viagens",
+          "caixa": 0.018,
+          "saida": "Bom para a imagem, sem incomodar ninguém."
+        },
+        {
+          "rotulo": "Não, obrigado",
+          "elenco": 3,
+          "saida": "O que é do vestiário fica no vestiário."
+        }
+      ]
+    },
+    {
+      "id": "tatuagem",
+      "quem": "jovem",
+      "de": "comissao",
+      "titulo": "{j} tatuou o escudo do {clube}",
+      "texto": "O garoto apareceu no CT com o escudo no antebraço. A torcida adorou; o fisioterapeuta, nem tanto.",
+      "opcoes": [
+        {
+          "rotulo": "Postar a foto nas redes",
+          "moral": 10,
+          "confianca": 1,
+          "saida": "A foto rodou o país. {j} virou xodó."
+        },
+        {
+          "rotulo": "Brincar e seguir o treino",
+          "moral": 6,
+          "saida": "Todo mundo riu e a bola rolou."
+        },
+        {
+          "rotulo": "Pedir mais juízo",
+          "moral": -5,
+          "risco": {
+            "chance": 0.4,
+            "moral": 8,
+            "saida": "Ele levou na esportiva e prometeu parar por aí."
+          },
+          "saida": "{j} ficou sem graça."
+        }
+      ]
+    },
+    {
+      "id": "videogame",
+      "quem": "jovem",
+      "de": "comissao",
+      "titulo": "{j} virou a noite no videogame",
+      "texto": "O preparador notou as olheiras. O campeonato on-line acabou às quatro da manhã.",
+      "opcoes": [
+        {
+          "rotulo": "Marcar um torneio do elenco",
+          "elenco": 4,
+          "condicao": -2,
+          "saida": "O torneio juntou o grupo. {j} perdeu na final."
+        },
+        {
+          "rotulo": "Combinar horário para dormir",
+          "moral": -2,
+          "condicao": 4,
+          "saida": "{j} dormiu melhor a semana toda."
+        },
+        {
+          "rotulo": "Multar",
+          "moral": -10,
+          "caixa": 0.002,
+          "saida": "{j} pagou de cara amarrada."
+        }
+      ]
+    },
+    {
+      "id": "meme",
+      "quem": "destaque",
+      "de": "imprensa",
+      "titulo": "{j} virou meme",
+      "texto": "Uma careta de {j} no último jogo está em todas as redes.",
+      "opcoes": [
+        {
+          "rotulo": "Vender camiseta com a foto",
+          "caixa": 0.02,
+          "moral": 4,
+          "saida": "Esgotou em dois dias. {j} ganhou a dele autografada pelo grupo."
+        },
+        {
+          "rotulo": "Deixar ele responder com humor",
+          "moral": 9,
+          "risco": {
+            "chance": 0.2,
+            "moral": -6,
+            "saida": "A resposta saiu torta e rendeu mais piada."
+          },
+          "saida": "{j} postou a própria careta e ganhou a internet."
+        },
+        {
+          "rotulo": "Não comentar",
+          "saida": "Em uma semana ninguém lembrava mais."
+        }
+      ]
+    },
+    {
+      "id": "cachorro",
+      "quem": "nenhum",
+      "de": "comissao",
+      "titulo": "Um cachorro adotou o CT",
+      "texto": "O vira-lata aparece todo dia no treino e já tem nome: Zagueiro.",
+      "opcoes": [
+        {
+          "rotulo": "Adotar como mascote",
+          "elenco": 5,
+          "caixa": -0.002,
+          "saida": "Zagueiro ganhou casinha, vacina e crachá."
+        },
+        {
+          "rotulo": "Procurar uma família para ele",
+          "elenco": 2,
+          "saida": "O roupeiro levou para casa. Ele visita às sextas."
+        },
+        {
+          "rotulo": "Pedir para tirarem do campo",
+          "elenco": -3,
+          "saida": "O CT ficou mais quieto do que devia."
+        }
+      ]
+    },
+    {
+      "id": "aeroporto",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "Voo cancelado na volta",
+      "texto": "O time ficou preso no aeroporto depois do jogo. Só há voo amanhã.",
+      "opcoes": [
+        {
+          "rotulo": "Fretar um avião",
+          "caixa": -0.03,
+          "condicao": 3,
+          "saida": "Todos dormiram em casa."
+        },
+        {
+          "rotulo": "Hotel e volta amanhã",
+          "caixa": -0.006,
+          "condicao": -2,
+          "saida": "Noite curta, mas tranquila."
+        },
+        {
+          "rotulo": "Voltar de ônibus",
+          "condicao": -6,
+          "risco": {
+            "chance": 0.35,
+            "elenco": 5,
+            "condicao": -5,
+            "saida": "A viagem virou roda de samba e o grupo se uniu."
+          },
+          "saida": "Doze horas de estrada. As costas reclamaram."
+        }
+      ]
+    },
+    {
+      "id": "escola",
+      "quem": "destaque",
+      "de": "diretoria",
+      "titulo": "Escola quer a visita de {j}",
+      "texto": "Uma escola do bairro pede uma tarde com {j}. As crianças já fizeram os cartazes.",
+      "opcoes": [
+        {
+          "rotulo": "Levar o elenco inteiro",
+          "elenco": 3,
+          "confianca": 1,
+          "condicao": -1,
+          "saida": "Foi a melhor tarde do mês."
+        },
+        {
+          "rotulo": "Liberar {j}",
+          "moral": 7,
+          "saida": "{j} jogou de goleiro no recreio e levou cinco gols."
+        },
+        {
+          "rotulo": "Mandar camisas autografadas",
+          "caixa": -0.001,
+          "saida": "As camisas chegaram, mas eles queriam {j}."
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "quem": "nenhum",
+      "de": "imprensa",
+      "titulo": "Rádio crava uma crise que não existe",
+      "texto": "Um programa diz que o vestiário do {clube} rachou. É mentira.",
+      "opcoes": [
+        {
+          "rotulo": "Entrar ao vivo e desmentir",
+          "elenco": 3,
+          "risco": {
+            "chance": 0.25,
+            "elenco": -3,
+            "saida": "A entrevista esquentou e virou notícia por três dias."
+          },
+          "saida": "Foi firme e educado. O assunto morreu."
+        },
+        {
+          "rotulo": "Nota oficial",
+          "saida": "A nota saiu, e pouca gente leu."
+        },
+        {
+          "rotulo": "Rir com o grupo",
+          "elenco": 4,
+          "saida": "Virou piada interna: agora todo mundo \"racha\" a conta."
+        }
+      ]
+    },
+    {
+      "id": "chuteira",
+      "quem": "atacante",
+      "de": "jogador",
+      "titulo": "{j} quer a chuteira da sorte",
+      "texto": "A chuteira de {j} rasgou, e ele jura que só marca com ela.",
+      "opcoes": [
+        {
+          "rotulo": "Mandar consertar",
+          "moral": 9,
+          "caixa": -0.001,
+          "saida": "O sapateiro fez milagre."
+        },
+        {
+          "rotulo": "Dar um par novo",
+          "moral": 3,
+          "saida": "{j} estranhou, mas se acostumou."
+        },
+        {
+          "rotulo": "Dizer que sorte é treino",
+          "moral": -4,
+          "risco": {
+            "chance": 0.45,
+            "moral": 10,
+            "saida": "Ele treinou uma hora a mais e parou de falar nisso."
+          },
+          "saida": "{j} saiu resmungando."
+        }
+      ]
+    },
+    {
+      "id": "cozinheira",
+      "quem": "nenhum",
+      "de": "comissao",
+      "titulo": "A cozinheira do CT vai se aposentar",
+      "texto": "Dona Lourdes alimentou o elenco por vinte anos. O grupo quer uma homenagem.",
+      "opcoes": [
+        {
+          "rotulo": "Festa e placa no refeitório",
+          "elenco": 6,
+          "caixa": -0.004,
+          "saida": "Teve choro até do zagueiro."
+        },
+        {
+          "rotulo": "Camisa 20 com o nome dela",
+          "elenco": 4,
+          "saida": "Ela veste no portão todo dia de jogo."
+        },
+        {
+          "rotulo": "Uma carta de agradecimento",
+          "elenco": -1,
+          "saida": "O grupo achou pouco."
+        }
+      ]
+    },
+    {
+      "id": "nutricao",
+      "quem": "nenhum",
+      "de": "comissao",
+      "titulo": "Sumiram com a sobremesa",
+      "texto": "A nutricionista cortou o doce. O elenco fez um abaixo-assinado.",
+      "opcoes": [
+        {
+          "rotulo": "Doce só depois de vitória",
+          "elenco": 4,
+          "saida": "Virou aposta. O pudim nunca foi tão disputado."
+        },
+        {
+          "rotulo": "Apoiar a nutricionista",
+          "elenco": -3,
+          "condicao": 4,
+          "saida": "Reclamaram, mas estão voando."
+        },
+        {
+          "rotulo": "Liberar tudo",
+          "elenco": 5,
+          "condicao": -4,
+          "saida": "O refeitório ficou feliz e pesado."
+        }
+      ]
+    },
+    {
+      "id": "sosia",
+      "quem": "destaque",
+      "de": "imprensa",
+      "titulo": "Um sósia de {j} dá autógrafos no shopping",
+      "texto": "O rapaz é igualzinho e já tem fila.",
+      "opcoes": [
+        {
+          "rotulo": "Convidar para um jogo",
+          "moral": 6,
+          "confianca": 1,
+          "saida": "Os dois entraram juntos em campo. Ninguém soube quem era quem."
+        },
+        {
+          "rotulo": "Pedir para ele parar",
+          "moral": 1,
+          "saida": "Ele pediu desculpas e uma foto."
+        },
+        {
+          "rotulo": "Contratar para eventos",
+          "caixa": 0.012,
+          "saida": "O sósia é mais pontual que o original."
+        }
+      ]
+    },
+    {
+      "id": "trote",
+      "quem": "jovem",
+      "de": "jogador",
+      "titulo": "Passaram trote em {j}",
+      "texto": "Os veteranos convenceram {j} de que ele daria entrevista em inglês.",
+      "opcoes": [
+        {
+          "rotulo": "Entrar na brincadeira",
+          "moral": 5,
+          "elenco": 2,
+          "saida": "{j} decorou três frases e foi aplaudido."
+        },
+        {
+          "rotulo": "Pedir para pegarem leve",
+          "moral": 8,
+          "elenco": -1,
+          "saida": "{j} se sentiu protegido."
+        },
+        {
+          "rotulo": "Proibir trotes",
+          "moral": 3,
+          "elenco": -3,
+          "saida": "O vestiário ficou mais sério."
+        }
+      ]
+    },
+    {
+      "id": "dieta",
+      "quem": "lider",
+      "de": "jogador",
+      "titulo": "{j} quer ensinar meditação ao grupo",
+      "texto": "{j} jura que dez minutos por dia mudaram a carreira dele.",
+      "opcoes": [
+        {
+          "rotulo": "Dez minutos antes do treino",
+          "elenco": 4,
+          "condicao": 2,
+          "saida": "Dois dormiram, o resto gostou."
+        },
+        {
+          "rotulo": "Só para quem quiser",
+          "moral": 6,
+          "saida": "Quatro entraram. {j} ficou contente."
+        },
+        {
+          "rotulo": "Agora não",
+          "moral": -6,
+          "saida": "{j} respirou fundo e aceitou."
+        }
+      ]
+    },
+    {
+      "id": "gravata",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "Patrocinador quer o time de terno verde-limão",
+      "texto": "O contrato paga bem. O terno é difícil de olhar.",
+      "opcoes": [
+        {
+          "rotulo": "Vestir por um mês",
+          "caixa": 0.04,
+          "elenco": -4,
+          "saida": "As fotos vão durar para sempre, infelizmente."
+        },
+        {
+          "rotulo": "Usar só na apresentação",
+          "caixa": 0.018,
+          "elenco": -1,
+          "saida": "Vinte minutos de sofrimento."
+        },
+        {
+          "rotulo": "Recusar com elegância",
+          "elenco": 3,
+          "saida": "O elenco mandou flores à diretoria."
+        }
+      ]
+    },
+    {
+      "id": "bandeirao",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "A torcida quer um bandeirão novo",
+      "texto": "A organizada juntou metade do dinheiro e pede ajuda com o resto.",
+      "opcoes": [
+        {
+          "rotulo": "Pagar o que falta",
+          "caixa": -0.012,
+          "elenco": 4,
+          "confianca": 1,
+          "saida": "O bandeirão cobriu a arquibancada inteira."
+        },
+        {
+          "rotulo": "Rifar uma camisa do jogo",
+          "elenco": 2,
+          "saida": "A rifa cobriu tudo e sobrou para as bandeirinhas."
+        },
+        {
+          "rotulo": "Não ajudar",
+          "confianca": -1,
+          "saida": "Eles pintaram um menor, e ele diz o que pensam."
+        }
+      ]
+    },
+    {
+      "id": "mala",
+      "quem": "destaque",
+      "de": "comissao",
+      "titulo": "A mala de {j} foi para outra cidade",
+      "texto": "{j} chegou à concentração sem chuteira, sem roupa e sem escova.",
+      "opcoes": [
+        {
+          "rotulo": "Vaquinha do elenco",
+          "moral": 7,
+          "elenco": 2,
+          "saida": "Cada um emprestou uma peça. O desfile foi memorável."
+        },
+        {
+          "rotulo": "Comprar tudo novo",
+          "caixa": -0.002,
+          "moral": 5,
+          "saida": "{j} gostou mais das roupas novas."
+        },
+        {
+          "rotulo": "Brincar no ônibus",
+          "elenco": 3,
+          "moral": -3,
+          "saida": "O ônibus riu. {j}, pouco."
+        }
+      ]
+    },
+    {
+      "id": "professor",
+      "quem": "lider",
+      "de": "jogador",
+      "titulo": "{j} quer estudar para ser treinador",
+      "texto": "Ele pede duas tardes livres por semana para o curso.",
+      "opcoes": [
+        {
+          "rotulo": "Liberar e dar uma função",
+          "moral": 14,
+          "elenco": 1,
+          "saida": "{j} já comanda o aquecimento, com prancheta e tudo."
+        },
+        {
+          "rotulo": "Uma tarde por semana",
+          "moral": 6,
+          "saida": "Ele aceitou e agradeceu."
+        },
+        {
+          "rotulo": "Só depois da temporada",
+          "moral": -7,
+          "saida": "{j} entendeu, mas ficou chateado."
+        }
+      ]
+    },
+    {
+      "id": "neblina_treino",
+      "quem": "nenhum",
+      "de": "comissao",
+      "titulo": "Neblina fechou o treino",
+      "texto": "Não se vê a trave. A comissão pergunta o que fazer.",
+      "opcoes": [
+        {
+          "rotulo": "Treino tático na sala",
+          "condicao": 4,
+          "saida": "Vídeo, quadro e café. Corpos descansados."
+        },
+        {
+          "rotulo": "Treinar assim mesmo",
+          "condicao": -3,
+          "elenco": 1,
+          "risco": {
+            "chance": 0.3,
+            "condicao": -6,
+            "elenco": -2,
+            "saida": "Teve trombada e gente mancando."
+          },
+          "saida": "Ninguém achou a bola, mas todo mundo se divertiu."
+        },
+        {
+          "rotulo": "Folga",
+          "elenco": 4,
+          "condicao": 3,
+          "saida": "O grupo agradeceu ao tempo."
+        }
+      ]
+    },
+    {
+      "id": "bicho",
+      "quem": "lider",
+      "de": "jogador",
+      "titulo": "O grupo quer conversar sobre o bicho",
+      "texto": "{j} veio em nome do elenco: querem prêmio extra se o time embalar.",
+      "opcoes": [
+        {
+          "rotulo": "Aceitar",
+          "caixa": -0.02,
+          "elenco": 7,
+          "saida": "O vestiário saiu cantando."
+        },
+        {
+          "rotulo": "Metade agora, metade no fim",
+          "caixa": -0.009,
+          "elenco": 3,
+          "saida": "Negócio justo para os dois lados."
+        },
+        {
+          "rotulo": "Premiar só com título",
+          "elenco": -3,
+          "risco": {
+            "chance": 0.3,
+            "elenco": 5,
+            "saida": "O elenco topou o desafio e apertou as mãos."
+          },
+          "saida": "{j} levou o recado, sem sorrir."
+        }
+      ]
+    },
+    {
+      "id": "documento_antigo",
+      "quem": "nenhum",
+      "de": "imprensa",
+      "titulo": "Acharam um filme antigo do {clube}",
+      "texto": "Um torcedor encontrou no porão imagens de um título que ninguém via havia décadas.",
+      "opcoes": [
+        {
+          "rotulo": "Exibir no estádio",
+          "caixa": 0.012,
+          "elenco": 3,
+          "saida": "Senhores choraram e os meninos entenderam a camisa."
+        },
+        {
+          "rotulo": "Passar para o elenco",
+          "elenco": 5,
+          "saida": "O silêncio na sala disse tudo."
+        },
+        {
+          "rotulo": "Guardar no museu",
+          "confianca": 1,
+          "saida": "Virou a sala mais visitada."
+        }
+      ]
+    },
+    {
+      "id": "goleiro_ataque",
+      "quem": "atacante",
+      "de": "jogador",
+      "titulo": "{j} quer treinar no gol",
+      "texto": "{j} cismou que daria um bom goleiro e desafiou o elenco.",
+      "opcoes": [
+        {
+          "rotulo": "Valendo o almoço",
+          "moral": 7,
+          "elenco": 3,
+          "saida": "{j} pegou dois pênaltis e pagou o almoço mesmo assim."
+        },
+        {
+          "rotulo": "Cinco minutos, no fim",
+          "moral": 4,
+          "saida": "Levou nove gols, feliz da vida."
+        },
+        {
+          "rotulo": "Melhor não arriscar o dedo",
+          "moral": -3,
+          "saida": "{j} insistiu mais um pouco e desistiu."
+        }
+      ]
+    },
+    {
+      "id": "vizinho",
+      "quem": "nenhum",
+      "de": "diretoria",
+      "titulo": "O vizinho do CT reclama do barulho",
+      "texto": "Ele diz que o apito das sete da manhã acorda a família inteira.",
+      "opcoes": [
+        {
+          "rotulo": "Começar às oito",
+          "condicao": 3,
+          "elenco": 2,
+          "saida": "O vizinho mandou um bolo. O elenco, abraços."
+        },
+        {
+          "rotulo": "Dar ingressos para a família",
+          "caixa": -0.001,
+          "saida": "Ele agora reclama só do juiz."
+        },
+        {
+          "rotulo": "Manter o horário",
+          "confianca": -1,
+          "saida": "Ele comprou um apito também."
+        }
+      ]
+    }
   ]
 }

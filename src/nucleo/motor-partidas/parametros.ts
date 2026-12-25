@@ -14,84 +14,32 @@ export const PARAMETROS_MOTOR = {
   /** No mano a mano a qualidade pesa mais que no passe: é onde o craque aparece. */
   fatorDuelo: 0.62,
   /** Quanto cada ação comum vale na nota (são muitas por jogo). */
-  notaAcao: {
-    passeFrente: 0.0135,
-    passe: 0.006,
-    passeErrado: -0.024,
-    corte: 0.026,
-    desarme: 0.05,
-    desarmeConducao: 0.035,
-  },
+  notaAcao: { passeFrente: 0.0135, passe: 0.006, passeErrado: -0.024, corte: 0.026, desarme: 0.05, desarmeConducao: 0.035 },
   /** Zebra: acima de `diferencaComum` pontos de atributo, uma fatia da vantagem (entre piso e teto) deixa de valer. Os outros números são o peso de cada motivo. */
-  zebra: {
-    diferencaComum: 7,
-    base: 0.48,
-    piso: 0.25,
-    teto: 0.7,
-    fechado: 0.08,
-    contraAtaque: 0.08,
-    aberto: 0.15,
-    ritmoLento: 0.04,
-    mando: 0.05,
-    moral: 0.1,
-    folego: 0.1,
-    dia: 0.14,
-  },
+  zebra: { diferencaComum: 7, base: 0.48, piso: 0.25, teto: 0.7, fechado: 0.08, contraAtaque: 0.08, aberto: 0.15, ritmoLento: 0.04, mando: 0.05, moral: 0.1, folego: 0.1, dia: 0.14 },
   /** Homem a menos: espaço para tocar e driblar, pressão que some e qualidade das chances, por jogador de diferença. Alvo: 3.039 jogos do liga nacional 2015–2022 (gols do punido ×0,70, do rival ×1,44; Maia et al., arXiv 2312.04338). */
   homemAMenos: { passe: 0.02, duelo: 0.05, pressao: 0.12, criaMenos: 0.96, criaMais: 1.08 },
   /** O placar muda o jogo: quem perde por 1 marca ×1,10 e por 2 ×1,21; quem ganha, ×0,91 e ×0,82 (mesmo estudo). Quem perde constrói e cruza mais; quem ganha joga mais direto e, com folga, pressiona menos (Fernández-Navarro et al.). Índice: 0 empate, 1 por um gol, 2 por dois ou mais. */
   placar: {
     cria: { perde: [1, 1.12, 1.2], ganha: [1, 0.9, 0.8] },
     pressao: { perde: [1, 1.04, 1.06], ganha: [1, 0.86, 0.76] },
-    acoes: {
-      perde: { longo: 0.85, cruzar: 1.12, curto: 1.05 },
-      ganha: { longo: 1.5, cruzar: 0.92, conduzir: 1.08 },
-    } as Record<'perde' | 'ganha', Partial<Record<string, number>>>,
+    acoes: { perde: { longo: 0.85, cruzar: 1.12, curto: 1.05 }, ganha: { longo: 1.5, cruzar: 0.92, conduzir: 1.08 } } as Record<'perde' | 'ganha', Partial<Record<string, number>>>,
   },
   /** Acréscimos em minutos: base, sorte e o que aconteceu no tempo. Jogo decidido acaba antes. */
-  acrescimos: {
-    primeiro: [1.2, 1.7],
-    segundo: [3.3, 2.1],
-    gol: 0.2,
-    vermelho: 0.7,
-    lesao: 0.6,
-    decidido: 1.2,
-  },
+  acrescimos: { primeiro: [1.2, 1.7], segundo: [3.3, 2.1], gol: 0.2, vermelho: 0.7, lesao: 0.6, decidido: 1.2 },
   /** Tática: qualidade das próprias chances (cria), das que cede e desgaste. Pesos pequenos de propósito: o elenco decide mais. Os medidores são o resumo mostrado na tela, conferido em lab/goleadas. */
   tatica: {
     mentalidade: { ofensiva: { cria: 1.12, cede: 1.13 }, defensiva: { cria: 0.88, cede: 0.9 } },
-    pressao: {
-      alta: { cria: 1.02, cede: 1.02, cansa: 1.45 },
-      baixa: { cria: 1.02, cede: 0.92, cansa: 0.74 },
-    },
+    pressao: { alta: { cria: 1.02, cede: 1.02, cansa: 1.45 }, baixa: { cria: 1.02, cede: 0.92, cansa: 0.74 } },
     linha: { alta: { cria: 1.08, cede: 0.9 }, baixa: { cria: 0.95, cede: 0.96 } },
-    ritmo: {
-      rapido: { cria: 0.97, cede: 1.12, cansa: 1.1 },
-      lento: { cria: 1.02, cede: 0.96, cansa: 0.93 },
-    },
+    ritmo: { rapido: { cria: 0.97, cede: 1.12, cansa: 1.1 }, lento: { cria: 1.02, cede: 0.96, cansa: 0.93 } },
     /** Modo de jogo: muda o que o time tenta com a bola (pesos das ações) e, de leve, a qualidade do que cria e cede. */
-    estilo: {
-      posse: { cria: 1.98, cede: 0.74 },
-      pontas: { cria: 1.02, cede: 1.01 },
-      direto: { cria: 0.6, cede: 1.26 },
-      contra: { cria: 0.78, cede: 1.1 },
-    },
-    acoes: {
-      posse: { curto: 1.5, longo: 0.45, cruzar: 0.75, driblar: 0.85, conduzir: 0.9 },
-      pontas: { cruzar: 1.45, driblar: 1.15 },
-      direto: { curto: 0.78, longo: 2.3 },
-      contra: { curto: 1.05, longo: 0.95 },
-    },
+    estilo: { posse: { cria: 1.98, cede: 0.74 }, pontas: { cria: 1.02, cede: 1.01 }, direto: { cria: 0.6, cede: 1.26 }, contra: { cria: 0.78, cede: 1.1 } },
+    acoes: { posse: { curto: 1.5, longo: 0.45, cruzar: 0.75, driblar: 0.85, conduzir: 0.9 }, pontas: { cruzar: 1.45, driblar: 1.15 }, direto: { curto: 0.78, longo: 2.3 }, contra: { curto: 1.05, longo: 0.95 } },
     /** Encaixe entre o modo de jogo de quem ataca e o jeito de quem defende: a mesma tática ajuda contra um time e atrapalha contra outro. */
     confronto: {
-      contra: { linhaAlta: 1.1, linhaBaixa: 0.87 },
-      direto: { pressaoAlta: 1.1, linhaBaixa: 0.93 },
-      pontas: { linhaBaixa: 1.08, pressaoAlta: 0.95 },
-      posse: { pressaoBaixa: 1.08, pressaoAlta: 0.92 },
-    } as Record<
-      string,
-      Partial<Record<'linhaAlta' | 'linhaBaixa' | 'pressaoAlta' | 'pressaoBaixa', number>>
-    >,
+      contra: { linhaAlta: 1.1, linhaBaixa: 0.87 }, direto: { pressaoAlta: 1.1, linhaBaixa: 0.93 }, pontas: { linhaBaixa: 1.08, pressaoAlta: 0.95 }, posse: { pressaoBaixa: 1.08, pressaoAlta: 0.92 },
+    } as Record<string, Partial<Record<'linhaAlta' | 'linhaBaixa' | 'pressaoAlta' | 'pressaoBaixa', number>>>,
     /** Contra-ataque: quanto a mais o time acelera nos lances logo depois de roubar a bola. */
     arrancada: { longo: 1.5, conduzir: 1.35, lances: 2 },
     /** Quanto o passe curto procura ir para a frente, por modo de jogo. */
@@ -99,27 +47,14 @@ export const PARAMETROS_MOTOR = {
     calma: { posse: 1.14, direto: 0.92 } as Record<string, number>,
     rumo: { posse: 0.84, direto: 1.35, contra: 1.1 } as Record<string, number>,
     /** Bola nas costas e impedimento conforme a altura da linha de quem defende. */
-    costas: { alta: 0.5, media: 0.28, baixa: 0.12 },
-    impedimento: { alta: 0.16, media: 0.1, baixa: 0.05 },
+    costas: { alta: 0.5, media: 0.28, baixa: 0.12 }, impedimento: { alta: 0.16, media: 0.1, baixa: 0.05 },
     /** Pelas pontas: chance de o passe curto procurar o lado do campo. */
     abrir: 0.4,
     /** Quanto a pressão alta piora o passe de quem sai jogando do próprio campo. */
     sufocoNaSaida: 0.045,
     medidores: {
-      ataque: {
-        mentalidade: { ofensiva: 0.35, defensiva: -0.35 },
-        pressao: { alta: 0.15, baixa: -0.1 },
-        linha: { alta: 0.2, baixa: -0.15 },
-        ritmo: { rapido: 0.3, lento: -0.3 },
-        estilo: { pontas: 0.1, direto: 0.05, contra: -0.1 },
-      },
-      risco: {
-        mentalidade: { ofensiva: 0.35, defensiva: -0.3 },
-        pressao: { alta: 0.1, baixa: -0.1 },
-        linha: { alta: 0.25, baixa: -0.15 },
-        ritmo: { rapido: 0.3, lento: -0.25 },
-        estilo: { posse: -0.05, pontas: 0.1, contra: -0.15 },
-      },
+      ataque: { mentalidade: { ofensiva: 0.35, defensiva: -0.35 }, pressao: { alta: 0.15, baixa: -0.1 }, linha: { alta: 0.2, baixa: -0.15 }, ritmo: { rapido: 0.3, lento: -0.3 }, estilo: { pontas: 0.1, direto: 0.05, contra: -0.1 } },
+      risco: { mentalidade: { ofensiva: 0.35, defensiva: -0.3 }, pressao: { alta: 0.1, baixa: -0.1 }, linha: { alta: 0.25, baixa: -0.15 }, ritmo: { rapido: 0.3, lento: -0.25 }, estilo: { posse: -0.05, pontas: 0.1, contra: -0.15 } },
       cansaco: { pressao: { alta: 0.6, baixa: -0.4 }, ritmo: { rapido: 0.4, lento: -0.3 } },
     },
   },
@@ -149,37 +84,20 @@ export const PARAMETROS_MOTOR = {
   pesoChuteLonge: 0.13,
   escalaFinalizacao: 45,
   /** Os gols esperados mostrados batem, na média, com os gols feitos: `escalaXg` ajusta o xG e `conversao` compensa bloqueios e goleiros. */
-  escalaXg: 0.84,
-  conversao: 1.36,
+  escalaXg: 0.84, conversao: 1.36,
   chanceBloqueio: 0.16,
   chanceFaltaDrible: 0.16,
   chanceFaltaConducao: 0.09,
   chanceAmarelo: 0.15,
   /** O árbitro conversa mais no começo e pune mais no fim: multiplicador aos 0 e aos 90 minutos. */
-  amareloNoInicio: 0.35,
-  amareloNoFim: 1.5,
+  amareloNoInicio: 0.35, amareloNoFim: 1.5,
   chanceVermelhoDireto: 0.003,
   /** Expulsão conforme o minuto: [até, vermelho direto, segundo amarelo]. Alvo: 12% até os 30 minutos, 25% no primeiro tempo e 37% nos últimos 15 (19.985 jogos das cinco grandes ligas, RunRepeat). `tenso`: placar apertado no fim. */
-  expulsaoNoTempo: [
-    [30, 0.75, 1.4],
-    [45, 1, 1.5],
-    [75, 1.1, 1.2],
-    [999, 1.2, 0.75],
-  ] as [number, number, number][],
-  tenso: 1.1,
+  expulsaoNoTempo: [[30, 0.75, 1.4], [45, 1, 1.5], [75, 1.1, 1.2], [999, 1.2, 0.75]] as [number, number, number][], tenso: 1.1,
   chancePenaltiNaArea: 0.12,
   chanceLesaoPorDuelo: 0.00016, // reduzido em 2026-12-10: lesões no lance estavam frequentes demais
   /** Características: bônus pequeno (pontos de atributo) só no gesto da característica, e um pouco mais de vontade de tentá-lo. Medido em laboratorio/caracteristicas.ts. */
-  estilos: {
-    tentaDriblar: 1.3,
-    drible: 10,
-    lancaDeTras: 1.2,
-    tocaCurto: 1.12,
-    calmaSobPressao: 0.8,
-    marcacao: 2,
-    cruzamento: 4,
-    finalizacao: 3,
-  },
+  estilos: { tentaDriblar: 1.3, drible: 10, lancaDeTras: 1.2, tocaCurto: 1.12, calmaSobPressao: 0.8, marcacao: 2, cruzamento: 4, finalizacao: 3 },
   /** xG base por distância ao gol (linhas: 0 = coluna 11) e lateralidade (central, meia, aberto). */
   /** Falta direta: 1 em 70 gols na Copa América 2024 e 5 em 189 jogos da Liga Europa 2024/25. */
   xgFalta: 0.03,

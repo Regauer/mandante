@@ -1,275 +1,43 @@
-/** O jornal da central: uma manchete e o resto em linhas curtas, separado por dia. */
-import { useMemo, useState, type ReactNode } from 'react';
-import { destinoMensagem } from '../aplicacao/conselhos';
+/** O jornal: uma manchete grande, duas chamadas com foto, o resto em linhas por dia e um quadro com números ao lado. */
+import { useMemo, useState } from 'react';
+import { ETIQUETA, Etiqueta, Imagem, Realce } from './recado';
+import { artilheirosDaLiga, maioresNegocios, noticias, type Noticia } from '../aplicacao/jornal';
 import { dinheiro } from '../aplicacao/jogo';
-import { overall } from '../nucleo/entidades/overall';
-import type { Clube, Jogador } from '../nucleo/entidades/tipos';
 import { formatarData, formatarDataCurta } from '../nucleo/tempo/datas';
 import { Escudo, Segmentado } from './componentes';
 import { FotoJogador } from './foto';
-import { Icone } from './icones';
 import { grupoDoDia } from './caixa';
 import type { PropsTela } from './telas';
 
-type Tipo = 'transferencia' | 'rumor' | 'resultado' | 'lesao' | 'imprensa' | 'clube';
-
-interface Noticia {
-  id: string;
-  dia: number;
-  tipo: Tipo;
-  titulo: string;
-  texto: string;
-  peso: number;
-  jogador?: Jogador;
-  clubes?: Clube[];
-  meu?: boolean;
-}
-
-/** Quatro cadernos em vez de um filtro por tipo. */
 const CADERNOS: { v: string; rotulo: string; serve: (n: Noticia) => boolean }[] = [
-  { v: 'tudo', rotulo: 'Tudo', serve: (n) => n.tipo !== 'transferencia' || n.peso > 1 },
-  { v: 'meu', rotulo: 'Seu clube', serve: (n) => !!n.meu },
-  {
-    v: 'mercado',
-    rotulo: 'Mercado',
-    serve: (n) => n.tipo === 'transferencia' || n.tipo === 'rumor',
-  },
-  {
-    v: 'campeonato',
-    rotulo: 'Campeonato',
-    serve: (n) => ['resultado', 'lesao', 'imprensa'].includes(n.tipo),
-  },
+  { v: 'tudo', rotulo: 'Tudo', serve: (n) => n.peso >= 2 }, { v: 'meu', rotulo: 'Seu clube', serve: (n) => n.meu }, { v: 'jogos', rotulo: 'Jogos', serve: (n) => n.caderno === 'jogos' }, { v: 'mercado', rotulo: 'Mercado', serve: (n) => n.caderno === 'mercado' },
 ];
-const POR_VEZ = 16;
-
-const ROTULO: Record<Tipo, string> = {
-  transferencia: 'Transferência',
-  rumor: 'Rumor',
-  resultado: 'Rodada',
-  lesao: 'Departamento médico',
-  imprensa: 'Imprensa',
-  clube: 'Seu clube',
-};
+const POR_VEZ = 14;
 
 export function Jornal({ jogo, abrirJogador, abrirPartida }: PropsTela) {
-  const [filtro, setFiltro] = useState('tudo');
-  const [quantas, setQuantas] = useState(POR_VEZ);
-  const meu = jogo.estado.gestor.clubeId;
-  const hoje = jogo.estado.dia;
-
-  const noticias = useMemo(() => {
-    const l: Noticia[] = [];
-    const e = jogo.estado;
-    for (const t of (e.transferencias ?? []).slice(0, 80)) {
-      const j = e.jogadores[t.jogadorId];
-      const de = t.deId ? jogo.clube(t.deId) : null;
-      const para = jogo.clube(t.paraId);
-      const grande = t.valor >= 10e6 || t.geral >= 74;
-      l.push({
-        id: `t${t.dia}${t.jogadorId}`,
-        dia: t.dia,
-        tipo: 'transferencia',
-        jogador: j,
-        clubes: [de, para].filter(Boolean) as Clube[],
-        meu: t.paraId === meu || t.deId === meu,
-        peso: (grande ? 3 : 1) + (t.paraId === meu || t.deId === meu ? 5 : 0),
-        titulo: de
-          ? `${t.nome.split(' ').slice(-1)[0]} troca o ${de.nomeCurto} pelo ${para.nomeCurto}`
-          : `${para.nomeCurto} contrata ${t.nome}, que estava livre`,
-        texto: `${t.nome} (${t.posicao}, geral ${t.geral}) ${
-          t.valor ? `custou ${dinheiro(t.valor)}` : 'chegou sem custo de transferência'
-        }.`,
-      });
-    }
-    for (const r of (e.rumores ?? []).filter((x) => hoje - x.dia <= 30)) {
-      const j = e.jogadores[r.jogadorId];
-      if (!j?.clubeId) continue;
-      const interessado = jogo.clube(r.clubeId);
-      l.push({
-        id: `r${r.id}`,
-        dia: r.dia,
-        tipo: 'rumor',
-        jogador: j,
-        clubes: [jogo.clube(j.clubeId), interessado],
-        meu: j.clubeId === meu || r.clubeId === meu,
-        peso: 1,
-        titulo: `${interessado.nomeCurto} estaria de olho em ${j.apelido}`,
-        texto: `Segundo a imprensa, o ${interessado.nome} sondou o ${jogo.clube(j.clubeId).nomeCurto}. O negócio giraria em torno de ${dinheiro(
-          r.preco,
-        )}.`,
-      });
-    }
-    if (meu) {
-      const liga = jogo.competicaoDoClube(meu);
-      const jogadas = Object.values(e.partidas).filter(
-        (p) => p.competicaoId === liga.id && p.jogada,
-      );
-      const ultimaRodada = Math.max(0, ...jogadas.map((p) => p.rodada));
-      const rodada = jogadas.filter((p) => p.rodada === ultimaRodada);
-      if (rodada.length) {
-        const goleada = [...rodada].sort(
-          (a, b) => Math.abs(b.placar![0] - b.placar![1]) - Math.abs(a.placar![0] - a.placar![1]),
-        )[0];
-        const m = jogo.clube(goleada.mandanteId);
-        const v = jogo.clube(goleada.visitanteId);
-        l.push({
-          id: `res${liga.id}${ultimaRodada}`,
-          dia: Math.max(...rodada.map((p) => p.dia)),
-          tipo: 'resultado',
-          clubes: [m, v],
-          peso: 2,
-          titulo: `${liga.nomeCurto}, rodada ${ultimaRodada}: ${m.nomeCurto} ${goleada.placar![0]} x ${goleada.placar![1]} ${v.nomeCurto}`,
-          texto: rodada
-            .map(
-              (p) =>
-                `${jogo.clube(p.mandanteId).nomeCurto} ${p.placar![0]}–${p.placar![1]} ${
-                  jogo.clube(p.visitanteId).nomeCurto
-                }`,
-            )
-            .join(' · '),
-        });
-      }
-    }
-    const clubesLiga = meu ? new Set(jogo.competicaoDoClube(meu).clubes) : new Set<string>();
-    for (const j of Object.values(e.jogadores)) {
-      if (j.lesaoDias < 14 || !j.clubeId || !clubesLiga.has(j.clubeId) || overall(j) < 70) continue;
-      l.push({
-        id: `l${j.id}`,
-        dia: hoje - 1,
-        tipo: 'lesao',
-        jogador: j,
-        clubes: [jogo.clube(j.clubeId)],
-        meu: j.clubeId === meu,
-        peso: 1,
-        titulo: `${jogo.clube(j.clubeId).nomeCurto} perde ${j.apelido} por ${j.lesaoDias} dias`,
-        texto: `${j.lesaoNome}. Previsão de volta em cerca de ${Math.ceil(j.lesaoDias / 7)} semana(s).`,
-      });
-    }
-    for (const m of e.caixa.filter((x) => x.tipo === 'imprensa').slice(-40)) {
-      l.push({
-        id: `i${m.id}`,
-        dia: m.dia,
-        tipo: 'imprensa',
-        titulo: m.titulo,
-        texto: m.texto.split('\n')[0],
-        peso: 1,
-      });
-    }
-    for (const m of e.caixa
-      .filter((x) => x.tipo === 'sistema' && destinoMensagem(x) === 'noticia')
-      .slice(-30)) {
-      l.push({
-        id: `c${m.id}`,
-        dia: m.dia,
-        tipo: 'clube',
-        titulo: m.titulo,
-        texto: m.texto.split('\n')[0],
-        peso: 2,
-        meu: true,
-        clubes: meu ? [jogo.clube(meu)] : undefined,
-      });
-    }
-    // o rumor que a imprensa já contou não aparece duas vezes
-    const contados = l.filter((n) => n.tipo === 'imprensa');
-    const repetida = (n: Noticia) =>
-      n.tipo === 'rumor' &&
-      !!n.jogador &&
-      contados.some((c) => Math.abs(c.dia - n.dia) <= 1 && c.titulo.includes(n.jogador!.apelido));
-    return l.filter((n) => !repetida(n)).sort((a, b) => b.dia - a.dia || b.peso - a.peso);
-  }, [jogo, meu, hoje]);
-
-  const visiveis = noticias.filter(CADERNOS.find((c) => c.v === filtro)!.serve);
-
-  // manchete: o mais importante dos últimos dez dias, com preferência para o seu clube
-  const manchete = [...visiveis]
-    .filter((n) => n.dia >= (visiveis[0]?.dia ?? 0) - 10)
-    .sort((a, b) => b.peso - a.peso || b.dia - a.dia)[0];
-  const resto = visiveis.filter((n) => n !== manchete);
-
-  const midia = (n: Noticia, tamanho: number): ReactNode =>
-    n.jogador ? (
-      <FotoJogador jogo={jogo} j={n.jogador} tamanho={tamanho} />
-    ) : n.clubes?.length ? (
-      <span className="noticia-escudos">
-        {n.clubes.map((c) => (
-          <Escudo key={c.id} clube={c} tamanho={Math.round(tamanho * 0.6)} />
-        ))}
-      </span>
-    ) : (
-      <span className="noticia-icone" style={{ width: tamanho, height: tamanho }}>
-        <Icone nome="noticias" tamanho={Math.round(tamanho * 0.45)} />
-      </span>
-    );
-
-  const abrir = (n: Noticia) => {
-    if (n.jogador) {
-      abrirJogador(n.jogador);
-    } else if (n.tipo === 'resultado' && meu) {
-      const p = Object.values(jogo.estado.partidas)
-        .filter((x) => x.jogada && x.competicaoId === jogo.competicaoDoClube(meu).id)
-        .sort((a, b) => b.dia - a.dia)[0];
-      if (p) abrirPartida(p);
-    }
-  };
-
-  const vistas = resto.slice(0, quantas);
-  const grupos = [...new Set(vistas.map((n) => grupoDoDia(n.dia, hoje)))];
-
+  const [filtro, setFiltro] = useState('tudo'), [quantas, setQuantas] = useState(POR_VEZ), hoje = jogo.estado.dia, meu = jogo.estado.gestor.clubeId;
+  const todas = useMemo(() => noticias(jogo), [jogo, hoje, meu]), visiveis = todas.filter(CADERNOS.find((c) => c.v === filtro)!.serve), negocios = maioresNegocios(jogo), goleadores = artilheirosDaLiga(jogo);
+  // as três primeiras: o mais importante dos últimos dez dias, sem repetir o rosto
+  const recentes = visiveis.filter((n) => n.dia >= (visiveis[0]?.dia ?? 0) - 10).sort((a, b) => b.peso - a.peso || b.dia - a.dia), capa: Noticia[] = []; for (const n of recentes) { if (capa.length === 3) break; if (!capa.some((c) => (c.il.jogador && c.il.jogador === n.il.jogador) || (c.caderno === n.caderno && c.caderno === 'jogos' && c.meu === n.meu))) capa.push(n); }
+  const [manchete, ...chamadas] = capa, resto = visiveis.filter((n) => !capa.includes(n)), vistas = resto.slice(0, quantas), grupos = [...new Set(vistas.map((n) => grupoDoDia(n.dia, hoje)))];
+  const abrir = (n: Noticia) => { const p = n.partidaId ? jogo.estado.partidas.find((x) => x.id === n.partidaId) : null; if (p) abrirPartida(p); else if (n.il.jogador && jogo.estado.jogadores[n.il.jogador.id]) abrirJogador(n.il.jogador); };
+  const nomes = (n: Noticia) => [n.il.jogador?.apelido, ...n.il.clubes.map((c) => c.nomeCurto)];
   return (
     <>
-      <header className="jornal-topo">
-        <h2>Jornal</h2>
-        <Segmentado
-          opcoes={CADERNOS.map((c) => ({ v: c.v, rotulo: c.rotulo }))}
-          valor={filtro}
-          aoMudar={(v) => {
-            setFiltro(v);
-            setQuantas(POR_VEZ);
-          }}
-        />
-      </header>
-      {!manchete ? (
-        <p className="cx-vazio">
-          Ainda não há notícias aqui. Elas aparecem conforme a temporada anda.
-        </p>
-      ) : (
-        <>
-          <button className="jornal-manchete" onClick={() => abrir(manchete)}>
-            {midia(manchete, 132)}
-            <span>
-              <small>
-                {ROTULO[manchete.tipo]}, {formatarData(manchete.dia)}
-              </small>
-              <strong>{manchete.titulo}</strong>
-              <span>{manchete.texto}</span>
-            </span>
-          </button>
-          {grupos.map((g) => (
-            <section key={g} className="jornal-dia">
-              <h3>{g}</h3>
-              <div>
-                {vistas
-                  .filter((n) => grupoDoDia(n.dia, hoje) === g)
-                  .map((n) => (
-                    <button key={n.id} className={n.meu ? 'do-meu' : ''} onClick={() => abrir(n)}>
-                      {midia(n, 46)}
-                      <span>
-                        <strong>{n.titulo}</strong>
-                        <small>
-                          {ROTULO[n.tipo]}, {formatarDataCurta(n.dia)}
-                        </small>
-                      </span>
-                    </button>
-                  ))}
-              </div>
-            </section>
-          ))}
-          {resto.length > quantas && (
-            <button className="btn" onClick={() => setQuantas((q) => q + POR_VEZ)}>
-              Mostrar mais notícias
-            </button>
-          )}
-        </>
+      <header className="jornal-topo"><h2>Jornal</h2><Segmentado opcoes={CADERNOS.map((c) => ({ v: c.v, rotulo: c.rotulo }))} valor={filtro} aoMudar={(v) => { setFiltro(v); setQuantas(POR_VEZ); }} /></header>
+      {!manchete ? <p className="cx-vazio">Nada por aqui ainda. As notícias chegam conforme os jogos acontecem.</p> : (
+        <div className="jornal">
+          <div>
+            <button className={`jornal-manchete tom-${ETIQUETA[manchete.il.assunto].tom}`} onClick={() => abrir(manchete)}><Imagem jogo={jogo} i={manchete.il} tamanho={190} /><span><small><Etiqueta assunto={manchete.il.assunto} /> {formatarData(manchete.dia)}</small><strong>{manchete.titulo}</strong><span><Realce texto={manchete.texto} nomes={nomes(manchete)} /></span></span></button>
+            {chamadas.length > 0 && <div className="jornal-chamadas">{chamadas.map((n) => <button key={n.id} onClick={() => abrir(n)}><Imagem jogo={jogo} i={n.il} tamanho={88} /><span><small><Etiqueta assunto={n.il.assunto} /> {formatarDataCurta(n.dia)}</small><strong>{n.titulo}</strong><span><Realce texto={n.texto} nomes={nomes(n)} /></span></span></button>)}</div>}
+            {grupos.map((g) => <section key={g} className="jornal-dia"><h3>{g}</h3>{vistas.filter((n) => grupoDoDia(n.dia, hoje) === g).map((n) => <button key={n.id} className={n.meu ? 'do-meu' : ''} onClick={() => abrir(n)}><Imagem jogo={jogo} i={n.il} tamanho={54} /><span><strong>{n.titulo}</strong><small><Realce texto={n.texto} nomes={nomes(n)} /></small></span><time>{formatarDataCurta(n.dia)}</time></button>)}</section>)}
+            {resto.length > quantas && <button className="btn" onClick={() => setQuantas((q) => q + POR_VEZ)}>Mais notícias</button>}
+          </div>
+          <aside className="jornal-lado">
+            {negocios.length > 0 && <section className="bloco"><h3>Maiores negócios</h3>{negocios.map((t) => { const j = jogo.estado.jogadores[t.jogadorId]; return <button key={`${t.dia}${t.jogadorId}`} onClick={() => j && abrirJogador(j)}>{j && <FotoJogador jogo={jogo} j={j} tamanho={40} />}<span><strong>{j?.apelido ?? t.nome}</strong><small>{t.deId && jogo.estado.clubes[t.deId] && <><Escudo clube={jogo.clube(t.deId)} tamanho={18} /> → </>}<Escudo clube={jogo.clube(t.paraId)} tamanho={18} /></small></span><b className="num">{dinheiro(t.valor)}</b></button>; })}</section>}
+            {goleadores.length > 0 && <section className="bloco"><h3>Artilheiros da sua liga</h3>{goleadores.map(({ j, valor }) => <button key={j.id} onClick={() => abrirJogador(j)}><FotoJogador jogo={jogo} j={j} tamanho={40} /><span><strong>{j.apelido}</strong><small>{j.clubeId && <><Escudo clube={jogo.clube(j.clubeId)} tamanho={18} /> {jogo.clube(j.clubeId).nomeCurto}</>}</small></span><b className="num">{valor}</b></button>)}</section>}
+          </aside>
+        </div>
       )}
     </>
   );

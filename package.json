@@ -1,7 +1,8 @@
 {
   "name": "simulador-gestao-futebol",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.9.3",
+  "author": "Nícolas Regauer de Souza",
   "license": "UNLICENSED",
   "description": "Simulador de gestão de futebol sul-americano (aplicativo desktop Tauri)",
   "type": "module",

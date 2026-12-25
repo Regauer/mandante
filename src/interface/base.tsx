@@ -1,97 +1,64 @@
-/** Categorias de base: garotos que ainda não estão no profissional. O gestor promove, dispensa e define o foco do treino. */
-import { Ajuda } from './dicas';
-import { CabecalhoCena } from './ambiente';
-import { useState } from 'react';
+/** Categorias de base: a lista dos garotos de um lado e, do outro, o que já se descobriu de quem foi escolhido, o treino dele e os jogos do sub-20. */
+import { useEffect, useRef, useState } from 'react';
+import { BASE, conselhoDaBase } from '../aplicacao/base';
 import { dinheiro } from '../aplicacao/jogo';
 import { faixaNota, notasCategorias } from '../nucleo/entidades/categorias';
 import { overall } from '../nucleo/entidades/overall';
-import { NOME_POSICAO, type AtributoJogo } from '../nucleo/entidades/tipos';
+import { NOME_POSICAO, type AtributoJogo, type Jogador } from '../nucleo/entidades/tipos';
+import { formatarDataCurta } from '../nucleo/tempo/datas';
+import { Escudo } from './componentes';
+import { Ajuda } from './dicas';
 import { FotoJogador } from './foto';
 import { SeletorPlano } from './plano';
 import type { PropsTela } from './telas';
+import { TreinoJogador } from './treino';
 
+const dec = (n: number) => n.toFixed(2).replace('.', ',');
 export function BaseTela({ jogo, atualizar }: PropsTela) {
-  const clube = jogo.clubeDoGestor()!;
-  const base = [...jogo.base()].sort((a, b) => b.potEstimado[1] - a.potEstimado[1]);
-  const [aviso, setAviso] = useState('');
-
-  const agir = (r: { ok: boolean; motivo: string }) => {
-    setAviso(r.motivo);
-    atualizar();
-  };
-
+  const clube = jogo.clubeDoGestor()!, V = jogo.vidaDaBase, [ordem, setOrdem] = useState<'potencial' | 'geral' | 'idade' | 'nota'>('potencial'), [aberto, setAberto] = useState<string | null>(null), [aviso, setAviso] = useState<{ ok: boolean; motivo: string } | null>(null), [dispensar, setDispensar] = useState<Jogador | null>(null);
+  const media20 = (j: Jogador) => (j.sub20?.jogos ? j.sub20.notaSoma / j.sub20.jogos : 0), chave = { potencial: (j: Jogador) => j.potEstimado[1], geral: (j: Jogador) => overall(j), idade: (j: Jogador) => -jogo.idade(j), nota: media20 }[ordem], base = [...jogo.base()].sort((a, b) => chave(b) - chave(a));
+  // abrir a tela já conta como visto: quem fica treinando não vira pendência
+  const novos = useRef(new Set(jogo.novosNaBase().map((j) => j.id))).current;
+  useEffect(() => { if (jogo.novosNaBase().length) { for (const j of jogo.novosNaBase()) novos.add(j.id); jogo.verBase(); atualizar(); } }, [jogo, jogo.estado.dia]); // eslint-disable-line react-hooks/exhaustive-deps
+  const agir = (r: { ok: boolean; motivo: string }) => { setAviso(r); atualizar(); }, j = base.find((x) => x.id === aberto) ?? base[0], jogos = jogo.estado.jogosBase ?? [], recente = (x: Jogador) => x.descobriu && jogo.estado.dia - x.descobriu.dia <= 10;
   return (
-    <>
-      <CabecalhoCena lugar="treino" cores={jogo.clubeDoGestor()!.cores}>
-        <div>
-          <h1>
-            Categorias de base{' '}
-            <Ajuda>
-              Garotos que treinam no clube. Uma nova geração chega no começo de cada temporada. Quem
-              faz 19 anos sem ser promovido é liberado. Investir na base (Finanças) melhora quem
-              chega.
-            </Ajuda>
-          </h1>
-          <p className="lead" style={{ margin: 0 }}>
-            Nível da base: {clube.nivelBase}/95 · CT: {clube.nivelTreino}/95.
-          </p>
-        </div>
-      </CabecalhoCena>
-      {aviso && <p className="retorno pos">{aviso}</p>}
-      {base.length === 0 ? (
-        <p className="vazio">
-          A base está vazia no momento. A próxima geração chega no começo da temporada.
-        </p>
-      ) : (
-        <div className="grade-base">
-          {base.map((j) => {
-            const o = Math.round(overall(j));
-            const cats = notasCategorias(j.posicao, (a: AtributoJogo) => j.atr[a]);
-            return (
-              <article key={j.id} className="cartao-base">
-                <header>
-                  <FotoJogador jogo={jogo} j={j} tamanho={64} />
-                  <div>
-                    <strong>{j.nome}</strong>
-                    <span className="mudo">
-                      {NOME_POSICAO[j.posicao]} · {jogo.idade(j)} anos · {j.nacionalidade}
-                    </span>
-                  </div>
-                  <div className="base-notas">
-                    <span className={`nota ${faixaNota(o)}`} title="Geral hoje">
-                      {o}
-                    </span>
-                    <span className="pot" title="Potencial estimado pela comissão">
-                      {j.potEstimado[0]}–{j.potEstimado[1]}
-                    </span>
-                  </div>
-                </header>
-                <div className="cr-cats">
-                  {cats.map(({ categoria, nota }) => (
-                    <span key={categoria.id}>
-                      <small>{categoria.sigla}</small>
-                      <b className={`nota ${faixaNota(nota)}`}>{nota}</b>
-                    </span>
-                  ))}
-                </div>
-                <SeletorPlano jogo={jogo} j={j} aoMudar={atualizar} />
-                <footer>
-                  <button
-                    className="btn primario"
-                    title={`Salário ao subir: cerca de ${dinheiro(Math.max(j.contrato?.salario ?? 0, 1500))} por mês`}
-                    onClick={() => agir(jogo.promoverDaBase(j.id))}
-                  >
-                    Promover ao profissional
-                  </button>
-                  <button className="btn" onClick={() => agir(jogo.dispensarDaBase(j.id))}>
-                    Dispensar
-                  </button>
-                </footer>
-              </article>
-            );
-          })}
-        </div>
-      )}
-    </>
+    <div className="el ba">
+      <section className="el-lista" aria-label="Garotos da base">
+        <header>
+          <div className="el-topo"><h1>Base <Ajuda>{`Chegam garotos de 15 a 18 anos, de vários países. Até o geral ${BASE.ritmo.ate} eles evoluem rápido aqui; depois disso precisam de jogos no profissional. Quem faz ${BASE.sai} anos sem subir é liberado. A comissão vai conhecendo cada um com o tempo e nos jogos do sub-20.`}</Ajuda></h1><p>{base.length} {base.length === 1 ? 'garoto' : 'garotos'}. Base nível {clube.nivelBase}, CT nível {clube.nivelTreino}.</p></div>
+          <div className="el-linha"><label>Ordenar <select value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}><option value="potencial">Por potencial</option><option value="geral">Por geral</option><option value="idade">Mais novos primeiro</option><option value="nota">Por nota no sub-20</option></select></label></div>
+        </header>
+        {base.length === 0 && <p className="vazio">A base está vazia. A próxima geração chega no começo da temporada.</p>}
+        {base.map((x) => { const o = Math.round(overall(x)), sabe = V.sabe(x), c = conselhoDaBase(jogo, x); return (
+          <div key={x.id} className={`el-item${x.id === j?.id ? ' ativa' : ''}`}><button onClick={() => { setAberto(x.id); setAviso(null); }} aria-current={x.id === j?.id ? 'true' : undefined}>
+            <FotoJogador jogo={jogo} j={x} tamanho={46} /><span><strong>{x.apelido}</strong><small>{x.posicao}, {jogo.idade(x)} anos{novos.has(x.id) ? <em>Novo</em> : recente(x) ? <em>Descoberta</em> : null}{x.dePerto && <em>De perto</em>}{(c.id === 'suba' || c.id === 'empreste') && <em>{c.titulo}</em>}</small></span>
+            <span className="el-dado"><b>até {x.potEstimado[1]}</b><span className="ba-sabe" title={`A comissão conhece ${sabe}% dele`}><i style={{ width: `${sabe}%` }} /></span></span><span className="el-geral"><b className={`nota ${faixaNota(o)}`}>{o}</b></span></button></div>); })}
+        {jogos.length > 0 && <div><h3>Jogos do sub-20</h3><ul className="ba-jogos">{jogos.map((p) => { const a = jogo.estado.clubes[p.advId], m = jogo.base().find((x) => x.id === p.melhorId) ?? jogo.estado.jogadores[p.melhorId]; return <li key={p.dia}><time>{formatarDataCurta(p.dia)}</time><b className={p.placar[0] > p.placar[1] ? 'pos' : p.placar[0] < p.placar[1] ? 'neg' : ''}>{p.placar[0]} x {p.placar[1]}</b>{a && <span><Escudo clube={a} tamanho={22} /> {a.nomeCurto}</span>}<small className="mudo">{m ? `${m.apelido}, nota ${String(p.nota).replace('.', ',')}` : ''}</small></li>; })}</ul></div>}
+      </section>
+
+      {j && (() => {
+        const o = Math.round(overall(j)), sabe = V.sabe(j), c = conselhoDaBase(jogo, j), subiu = o - (j.ovrTemporada ?? o), lista = V.descobertas(j), cats = notasCategorias(j.posicao, (a: AtributoJogo) => j.atr[a]), sabeNotas = lista.find((x) => x.id === 'notas')!.sabe, falta = lista.find((x) => !x.sabe), mentor = V.mentorDe(j), n = j.sub20;
+        return (
+          <section className="ba-ficha" key={j.id} aria-label={j.nome}>
+            <header><FotoJogador jogo={jogo} j={j} tamanho={120} /><div><h2>{j.nome}</h2><p className="mudo">{NOME_POSICAO[j.posicao]}, {jogo.idade(j)} anos, {j.nacionalidade}{sabeNotas ? `, ${j.altura} cm, ${j.pe === 'D' ? 'destro' : j.pe === 'E' ? 'canhoto' : 'ambidestro'}` : ''}</p>
+              <p className={`base-conselho ${c.id}`} title={c.texto}><strong>{c.titulo}</strong><span>{c.texto}</span></p></div>
+              <div className="ba-notas"><span><small>Geral</small><b className={`nota ${faixaNota(o)}`}>{o}</b>{subiu > 0 && <i className="pos">+{subiu}</i>}</span><span><small>Pode chegar</small><b className="num">{j.potEstimado[0]}–{j.potEstimado[1]}</b></span></div></header>
+            {aviso && <p className={`retorno ${aviso.ok ? 'pos' : 'neg'}`} role="status">{aviso.motivo}</p>}
+
+            <div className="ba-bloco"><div className="ba-topo"><h3>O que já se sabe dele</h3><span className="ba-medidor" title={`${sabe} de 100`}><i style={{ width: `${sabe}%` }} /></span><button className={`btn${j.dePerto ? ' ativo' : ''}`} aria-pressed={!!j.dePerto} title={`Até ${BASE.descoberta.vagas} garotos por vez`} onClick={() => agir(V.observar(j.id))}>{j.dePerto ? 'Acompanhado de perto' : 'Acompanhar de perto'}</button></div>
+              <ol className="ba-descobertas">{lista.map((x) => <li key={x.id} className={`${x.sabe ? 'sabe' : x === falta ? 'proxima' : ''}${recente(j) && j.descobriu!.id === x.id ? ' nova' : ''}`}><strong>{x.nome}</strong>{x.sabe ? x.id === 'notas' ? <span className="cr-cats">{cats.map(({ categoria, nota }) => <span key={categoria.id}><small>{categoria.sigla}</small><b className={`nota ${faixaNota(nota)}`}>{nota}</b></span>)}</span> : <span>{x.texto}</span> : <span className="mudo">{x === falta ? 'É a próxima descoberta.' : 'Ainda não se sabe.'}</span>}</li>)}</ol></div>
+
+            <div className="ba-dupla">
+              <div className="ba-bloco"><h3>Treino</h3><SeletorPlano jogo={jogo} j={j} aoMudar={atualizar} />
+                <label className="ba-mentor" title="O garoto fica mais profissional a cada mês. Cada veterano cuida de um.">Veterano de exemplo <select value={mentor?.id ?? ''} onChange={(e) => agir(V.darMentor(j.id, e.target.value || null))}><option value="">Ninguém</option>{V.mentores().map((m) => <option key={m.id} value={m.id}>{m.apelido}, {jogo.idade(m)} anos</option>)}</select></label>
+                <details className="base-especial"><summary>{j.aprendizado ? `${jogo.treino.nome(j.aprendizado, j)}: ${Math.round(j.aprendizado.feito * 100)}%` : 'Ensinar posição ou característica'}</summary><TreinoJogador jogo={jogo} j={j} aoMudar={atualizar} /></details></div>
+              <div className="ba-bloco"><h3>No sub-20</h3>{n ? <dl className="ba-numeros"><div><dt>Jogos</dt><dd>{n.jogos}</dd></div><div><dt>Gols</dt><dd>{n.gols}</dd></div><div><dt>Assistências</dt><dd>{n.assist}</dd></div><div><dt>Nota média</dt><dd>{dec(media20(j))}</dd></div></dl> : <p className="mudo">Ainda não jogou. O sub-20 joga a cada duas semanas.</p>}
+                <div className="base-caminho" title={`Geral ${o}. A base acelera até ${BASE.ritmo.ate}`}><i style={{ width: `${Math.min(100, (o / BASE.ritmo.ate) * 100)}%` }} className={o >= BASE.ritmo.ate ? 'cheio' : ''} /></div><small className="mudo">{o >= BASE.ritmo.ate ? 'Já passou do ponto em que a base acelera.' : `Cresce rápido aqui até o geral ${BASE.ritmo.ate}.`}</small></div>
+            </div>
+            <footer className="linha-acoes"><button className={`btn${c.id === 'suba' || c.id === 'empreste' ? ' primario' : ''}`} title={`Salário ao subir: cerca de ${dinheiro(Math.max(j.contrato?.salario ?? 0, 1500))} por mês`} onClick={() => agir(jogo.promoverDaBase(j.id))}>Promover ao profissional</button><button className="btn" onClick={() => setDispensar(j)}>Dispensar</button></footer>
+          </section>);
+      })()}
+      {dispensar && <div className="veu" onClick={() => setDispensar(null)}><div className="janela estreita" role="dialog" aria-label={`Dispensar ${dispensar.apelido}`} onClick={(e) => e.stopPropagation()}><h2>Dispensar {dispensar.apelido}?</h2><p>Ele deixa a base e não volta.</p><div className="linha-acoes"><button className="btn perigo" onClick={() => { agir(jogo.dispensarDaBase(dispensar.id)); setDispensar(null); }}>Dispensar</button><button className="btn" onClick={() => setDispensar(null)}>Ficar com ele</button></div></div></div>}
+    </div>
   );
 }

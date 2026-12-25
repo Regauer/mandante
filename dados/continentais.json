@@ -65,7 +65,11 @@
       ],
       "vagasPorCopa": {
         "BRA": "copa-br",
-        "ARG": "copa-arg"
+        "ARG": "copa-arg",
+        "CHI": "copa-chi",
+        "COL": "copa-col",
+        "ECU": "copa-ecu",
+        "PAR": "copa-par"
       }
     },
     {
@@ -128,7 +132,10 @@
           },
           "premio": 8000000
         }
-      ]
+      ],
+      "vagasPorCopa": {
+        "URU": "copa-uru"
+      }
     },
     {
       "chave": "ucl",
@@ -234,12 +241,14 @@
         "CZE": 2,
         "SCO": 2,
         "AUT": 2,
-        "SUI": 2,
+        "SUI": 1,
         "GRE": 2,
         "DEN": 2,
         "CRO": 1,
         "UKR": 2,
-        "POL": 3
+        "POL": 2,
+        "BUL": 1,
+        "CYP": 1
       },
       "diaSemana": 4,
       "inicio": {
@@ -310,7 +319,12 @@
         "NED": "copa-ned",
         "TUR": "copa-tur",
         "BEL": "copa-bel",
-        "SCO": "copa-sco"
+        "SCO": "copa-sco",
+        "CZE": "copa-cze",
+        "GRE": "copa-gre",
+        "POL": "copa-pol",
+        "DEN": "copa-den",
+        "AUT": "copa-aut"
       }
     },
     {
@@ -336,8 +350,10 @@
         "CZE": 2,
         "DEN": 2,
         "CRO": 3,
-        "UKR": 4,
-        "POL": 4
+        "UKR": 3,
+        "POL": 3,
+        "BUL": 1,
+        "CYP": 1
       },
       "diaSemana": 4,
       "inicio": {
@@ -399,7 +415,12 @@
         "repescagem": 16
       },
       "vagasPorCopa": {
-        "ENG": "copa-eng-liga"
+        "ENG": "copa-eng-liga",
+        "SUI": "copa-sui",
+        "CRO": "copa-cro",
+        "UKR": "copa-ukr",
+        "BUL": "copa-bul",
+        "CYP": "copa-cyp"
       }
     },
     {
@@ -503,7 +524,13 @@
           },
           "premio": 3000000
         }
-      ]
+      ],
+      "vagasPorCopa": {
+        "EGY": "copa-egy",
+        "MAR": "copa-mar",
+        "TUN": "copa-tun",
+        "RSA": "copa-rsa"
+      }
     },
     {
       "chave": "afccl",
@@ -514,11 +541,12 @@
       "total": 16,
       "campeaoGaranteVaga": true,
       "vagas": {
-        "KSA": 4,
-        "JPN": 4,
+        "KSA": 3,
+        "JPN": 3,
         "KOR": 3,
         "QAT": 2,
-        "UAE": 3
+        "UAE": 2,
+        "CHN": 3
       },
       "diaSemana": 2,
       "inicio": {
@@ -566,11 +594,13 @@
       "prioridade": 2,
       "total": 16,
       "vagas": {
-        "KSA": 3,
+        "KSA": 2,
         "JPN": 3,
-        "KOR": 3,
-        "QAT": 4,
-        "UAE": 3
+        "KOR": 2,
+        "QAT": 3,
+        "UAE": 3,
+        "CHN": 1,
+        "IDN": 2
       },
       "diaSemana": 4,
       "inicio": {
@@ -611,7 +641,11 @@
       ],
       "vagasPorCopa": {
         "KSA": "copa-ksa",
-        "JPN": "copa-jpn"
+        "JPN": "copa-jpn",
+        "KOR": "copa-kor",
+        "QAT": "copa-qat",
+        "UAE": "copa-uae",
+        "CHN": "copa-chn"
       }
     },
     {

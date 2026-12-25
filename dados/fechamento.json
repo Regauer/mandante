@@ -1,0 +1,8 @@
+{
+  "_comentario": "Último dia da janela, hora a hora. comeca/depoisDoJogo = hora em que o relógio para; fim = quando a janela fecha. pressa = quanto o vendedor baixa o piso até a última hora. resposta = quantas horas um clube leva para responder. oferta = força da procura pelos seus jogadores a cada hora. melhora/desiste = chance por hora de quem fez oferta subir o valor ou ir embora. compras = negócios entre outros clubes por hora.",
+  "comeca": 9, "depoisDoJogo": 18, "fim": 24,
+  "pressa": 0.16, "resposta": [1, 3], "maximoNaMesa": 5,
+  "oferta": 0.75, "maximoDeOfertas": 5, "emprestimo": 2,
+  "melhora": 0.14, "aumento": [1.04, 1.12], "desiste": 0.05,
+  "compras": 3, "comprasExtras": 30
+}

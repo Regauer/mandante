@@ -4,17 +4,19 @@
   "validade": 90,
   "maxAchados": 24,
   "niveis": [
-    { "nivel": 1, "nome": "Iniciante", "achados": 2, "inicio": 5, "erro": 7, "salario": 6000 },
-    { "nivel": 2, "nome": "Regional", "achados": 3, "inicio": 6, "erro": 5, "salario": 14000 },
-    { "nivel": 3, "nome": "Experiente", "achados": 3, "inicio": 8, "erro": 3.5, "salario": 32000 },
-    { "nivel": 4, "nome": "Nacional", "achados": 4, "inicio": 9, "erro": 2.2, "salario": 70000 },
-    { "nivel": 5, "nome": "Elite", "achados": 5, "inicio": 10, "erro": 1.2, "salario": 150000 }
+    { "nivel": 1, "nome": "Iniciante", "achados": 2, "inicio": 5, "erro": 7, "salario": 6000, "alcance": "pais", "faro": 0.12, "margem": 12 },
+    { "nivel": 2, "nome": "Regional", "achados": 3, "inicio": 6, "erro": 5, "salario": 14000, "alcance": "pais", "faro": 0.25, "margem": 9 },
+    { "nivel": 3, "nome": "Experiente", "achados": 3, "inicio": 8, "erro": 3.5, "salario": 32000, "alcance": "continente", "faro": 0.45, "margem": 7 },
+    { "nivel": 4, "nome": "Nacional", "achados": 4, "inicio": 9, "erro": 2.2, "salario": 70000, "alcance": "mundo", "faro": 0.7, "margem": 5 },
+    { "nivel": 5, "nome": "Elite", "achados": 5, "inicio": 10, "erro": 1.2, "salario": 150000, "alcance": "mundo", "faro": 1, "margem": 3 }
   ],
+  "desconhecido": { "_comentario": "Mundo inventado: você não conhece ninguém, então o olheiro mostra muito mais, em todos os níveis. mais: vezes a quantidade; erro, margem: parte do normal; faro: vezes a chance de notar uma joia; alcance: sobe um degrau; joias: parte extra de joias em cada relatório.", "mais": 2.5, "erro": 0.5, "margem": 0.7, "faro": 2, "dias": 4, "guarda": 60, "joias": 0.5 },
+  "alcances": { "pais": "Só no país do clube", "continente": "No continente do clube", "mundo": "No mundo todo" },
   "nivelPorReputacao": [40, 55, 68, 82],
   "perfis": [
     { "id": "equilibrado", "nome": "Que o clube consiga trazer", "idade": [18, 33], "pesoGeral": 1, "pesoPotencial": 0.25, "pesoPreco": 0.5, "difMax": 3 },
     { "id": "pronto", "nome": "Para jogar já", "idade": [22, 35], "pesoGeral": 1.4, "pesoPotencial": 0, "pesoPreco": 0.3, "difMax": 4 },
-    { "id": "promessa", "nome": "Promessas", "idade": [15, 21], "pesoGeral": 0.4, "pesoPotencial": 1.2, "pesoPreco": 0.4, "difMax": 4 },
+    { "id": "promessa", "nome": "Joias de potencial alto", "idade": [15, 23], "pesoGeral": 0.15, "pesoPotencial": 1.3, "pesoPreco": 0.5, "difMax": 3, "joia": { "acimaDoTime": 1, "folga": 8 } },
     { "id": "barato", "nome": "Baratos ou sem contrato", "idade": [18, 35], "pesoGeral": 1, "pesoPotencial": 0.2, "pesoPreco": 1.4, "difMax": 2 },
     { "id": "estrela", "nome": "Um grande nome", "idade": [20, 36], "pesoGeral": 2, "pesoPotencial": 0, "pesoPreco": 0, "difMax": 5 }
   ]

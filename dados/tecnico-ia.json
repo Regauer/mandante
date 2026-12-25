@@ -8,6 +8,7 @@
     "diasAteDecisao": 4, "diferencaMinima": 0.28, "chanceBase": 0.4, "reservasAte": 0.32,
     "condicaoCansada": 74, "chanceCansaco": 0.5, "misto": [4, 6], "reservas": [8, 10], "pesoMisto": 0.8, "pesoReservas": 0.7, "pesoCansado": 0.9
   },
+  "titularPrometido": 1.4,
   "variacao": { "escalacao": 0.035, "bonusJovemSemObjetivo": 0.07, "idadeJovem": 21 },
   "formacao": { "chance": 0.16, "chanceMaFase": 0.5, "derrotasMaFase": 2, "chanceAzarao": 0.45, "encaixeMinimo": 0.95, "azarao": ["4-1-4-1", "3-5-2"] },
   "postura": { "diferenca": 5, "chance": 0.6, "surpresa": 0.14, "mando": 2 },
