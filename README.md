@@ -66,9 +66,9 @@ npm run app:instalador # gera o instalador (precisa do Rust)
 
 A mesma semente gera sempre o mesmo resultado, então dá para repetir qualquer partida.
 
-## Licença
+## Direitos
 
-[GPL-3.0](LICENSE). Você pode usar, estudar e modificar o código, desde que mantenha o crédito e publique as mudanças com a mesma licença. Os sons e os dados listados abaixo seguem as licenças de cada autor.
+© 2026 Nícolas Regauer de Souza. [Todos os direitos reservados](LICENSE). Você pode baixar o jogo, jogar e ler o código. Para copiar, modificar ou usar em outro projeto, peça autorização. Os sons e os dados listados abaixo seguem as licenças de cada autor.
 
 ## Créditos
 

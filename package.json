@@ -2,7 +2,7 @@
   "name": "simulador-gestao-futebol",
   "private": true,
   "version": "0.8.1",
-  "license": "GPL-3.0-only",
+  "license": "UNLICENSED",
   "description": "Simulador de gestão de futebol sul-americano (aplicativo desktop Tauri)",
   "type": "module",
   "scripts": {
