@@ -68,7 +68,7 @@ A mesma semente gera sempre o mesmo resultado, então dá para repetir qualquer 
 
 ## Direitos
 
-© 2026 Nícolas Regauer de Souza. [Todos os direitos reservados](LICENSE). Você pode baixar o jogo, jogar e ler o código. Para copiar, modificar ou usar em outro projeto, peça autorização. Os sons e os dados listados abaixo seguem as licenças de cada autor.
+© 2026 Nícolas Regauer de Souza. [Todos os direitos reservados](LICENSE). Você pode baixar o jogo, jogar e ler o código. Para copiar, modificar ou usar em outro projeto, peça autorização. Vídeos e transmissões do jogo estão liberados. As [bibliotecas](TERCEIROS.txt), os sons e os dados de terceiros seguem as licenças de cada autor.
 
 ## Créditos
 

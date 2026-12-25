@@ -1,27 +1,56 @@
 Mandante
 Copyright (c) 2026 Nícolas Regauer de Souza. Todos os direitos reservados.
 
-Você pode baixar o instalador oficial, jogar e ler o código.
+O código está público para ser visto, estudado e avaliado. Não é software livre.
 
-Sem autorização por escrito do autor, não é permitido copiar, modificar,
-redistribuir, vender ou usar este código, no todo ou em parte, em outro projeto.
+VOCÊ PODE
+- Baixar o instalador oficial e jogar.
+- Ler o código e executá-lo no seu computador para estudar ou avaliar o trabalho.
+- Publicar vídeos, transmissões e imagens do jogo, inclusive com monetização.
+- Citar trechos curtos, com o nome do autor e o link do repositório oficial.
 
-O programa é oferecido como está, sem garantia de qualquer tipo.
+SEM AUTORIZAÇÃO POR ESCRITO DO AUTOR, VOCÊ NÃO PODE
+- Copiar, modificar, redistribuir, vender ou usar o código em outro projeto,
+  no todo ou em parte.
+- Retirar ou trocar o nome do autor, ou apresentar o trabalho como seu.
+- Usar o nome Mandante, a logo ou as imagens para identificar outro produto.
+
+O GitHub permite, pelos termos dele, ver e bifurcar (fork) repositórios
+públicos dentro do site. Essa permissão não vai além disso.
+
+Versões publicadas antes de 25/12/2026 seguem a licença que as acompanhava.
 
 Bibliotecas, sons e dados de terceiros seguem as licenças de cada autor,
-listadas no README.
+listadas em TERCEIROS.txt e no README.
+
+MANDANTE É OFERECIDO COMO ESTÁ, SEM GARANTIA DE QUALQUER TIPO, NA MEDIDA
+PERMITIDA PELA LEI.
+
+Autorizações: https://github.com/Regauer
 
 ----
 
 Mandante
 Copyright (c) 2026 Nícolas Regauer de Souza. All rights reserved.
 
-You may download the official installer, play the game and read the code.
+The code is public so that it can be viewed, studied and evaluated. It is not
+open source.
 
-Without written permission from the author, you may not copy, modify,
-redistribute, sell or use this code, in whole or in part, in another project.
+YOU MAY
+- Download the official installer and play.
+- Read the code and run it on your computer to study or evaluate the work.
+- Publish videos, streams and screenshots of the game, monetized or not.
+- Quote short excerpts with the author's name and a link to the official repository.
 
-The software is provided as is, without warranty of any kind.
+WITHOUT WRITTEN PERMISSION FROM THE AUTHOR, YOU MAY NOT
+- Copy, modify, redistribute, sell or use the code in another project, in whole
+  or in part.
+- Remove or replace the author's name, or present the work as your own.
+- Use the Mandante name, logo or images to identify another product.
 
-Third-party libraries, sounds and data keep their own licenses, listed in the
-README.
+GitHub's terms allow viewing and forking public repositories within the site.
+This permission goes no further.
+
+Versions published before 2026-12-25 keep the license that came with them.
+
+PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, TO THE EXTENT PERMITTED BY LAW.
