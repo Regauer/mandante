@@ -4,7 +4,7 @@ import { dinheiro } from '../aplicacao/jogo';
 
 /** Conferidas para daltonismo e contraste sobre o painel escuro. */
 const ENTRA = '#2f9fd8', SAI = '#d98a1f';
-const curto = (v: number) => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? `${s}${(a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e7 ? 0 : 1 })} mi` : a >= 1e3 ? `${s}${Math.round(a / 1e3)} mil` : `${s}${Math.round(a)}`; };
+const curto = (v: number) => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e15 ? `${s}999 tri+` : a >= 1e12 ? `${s}${(a / 1e12).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} tri` : a >= 1e10 ? `${s}${(a / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} bi` : a >= 1e6 ? `${s}${(a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e7 ? 0 : 1 })} mi` : a >= 1e3 ? `${s}${Math.round(a / 1e3)} mil` : `${s}${Math.round(a)}`; };
 /** Marcas redondas do eixo, sempre com o zero. */
 function marcas(min: number, max: number, n = 4): number[] {
   const faixa = Math.max(1, max - min), bruto = faixa / n, p = 10 ** Math.floor(Math.log10(bruto)), passo = [1, 2, 2.5, 5, 10].map((x) => x * p).find((x) => x >= bruto)!, l: number[] = [];
@@ -19,8 +19,8 @@ const Balao = ({ x, y, largura, children }: { x: number; y: number; largura: num
 
 export interface PontoCaixa { x: number; rotulo: string; saldo: number; previsto?: boolean }
 /** Saldo no tempo: linha cheia no que já aconteceu, tracejada na previsão. */
-export function LinhaDoCaixa({ pontos, eixo }: { pontos: PontoCaixa[]; eixo: { x: number; rotulo: string }[] }) {
-  const [ref, W] = useLargura(), [foco, setFoco] = useState<number | null>(null), H = 230, e = 62, d = 16, t = 14, b = 28;
+export function LinhaDoCaixa({ pontos, eixo, altura = 230 }: { pontos: PontoCaixa[]; eixo: { x: number; rotulo: string }[]; altura?: number }) {
+  const [ref, W] = useLargura(), [foco, setFoco] = useState<number | null>(null), H = altura, e = 62, d = 16, t = 14, b = 28;
   const ys = marcas(Math.min(0, ...pontos.map((p) => p.saldo)), Math.max(1, ...pontos.map((p) => p.saldo))), y0 = ys[0], y1 = ys.at(-1)!, x0 = pontos[0].x, x1 = Math.max(x0 + 1, pontos.at(-1)!.x);
   const X = (v: number) => e + ((v - x0) / (x1 - x0)) * (W - e - d), Y = (v: number) => t + ((y1 - v) / Math.max(1, y1 - y0)) * (H - t - b), linha = (l: PontoCaixa[]) => l.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.saldo).toFixed(1)}`).join('');
   const real = pontos.filter((p) => !p.previsto), prev = [real.at(-1)!, ...pontos.filter((p) => p.previsto)], hoje = real.at(-1)!, fim = pontos.at(-1)!, p = foco === null ? null : pontos[foco];

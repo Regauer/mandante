@@ -2,10 +2,9 @@
 import { melhorFormacao } from '../nucleo/tatica/escalacao';
 import regras from '../../dados/selecoes.json';
 import { clamp, criarRng, derivarSemente } from '../nucleo/aleatoriedade/rng';
-import { diasDaJanela } from '../nucleo/competicoes/selecoes';
 import type { ContratoSelecao, ConviteSelecao, DuracaoSelecao, InicioSelecao, MetaSelecao, Partida, TermosSelecao, TorneioSelecoes } from '../nucleo/entidades/tipos';
 import { diaDe, formatarDataCurta, partes } from '../nucleo/tempo/datas';
-import type { Selecoes } from './selecoes';
+import { diasDaFifa, doPais, JANELAS_FIFA, type Selecoes } from './selecoes';
 
 const C = regras.convite, A = regras.avaliacao;
 export const NOMES_TERMOS = { inicio: C.inicios, duracao: C.duracoes, meta: C.metas } as { inicio: Record<InicioSelecao, string>; duracao: Record<DuracaoSelecao, string>; meta: Record<MetaSelecao, string> };
@@ -48,7 +47,7 @@ export class CarreiraSelecao {
   diario() {
     const st = this.st, d = this.e.dia, inicio = diaDe(2027, 1, 10);
     if (st.atual && d >= st.atual.fim) this.terminar('Contrato cumprido', true);
-    if (st.proximo && d >= st.proximo.inicio) { if (st.atual) this.terminar('Saiu para outra seleção', false); this.assumir(st.proximo); st.proximo = undefined; }
+    if (st.proximo && d >= st.proximo.inicio) { if (st.atual) { if (d - st.atual.inicio < 365) this.e.gestor.reputacao = clamp(this.e.gestor.reputacao - 3, 1, 100); this.terminar('Saiu para outra seleção', false); } this.assumir(st.proximo); st.proximo = undefined; }
     for (const c of st.convites.filter((x) => x.expira < d)) { (st.recusadas ??= {})[c.selecaoId] = d; this.responder(c.id, 'O prazo passou e o convite expirou.'); }
     st.convites = st.convites.filter((x) => x.expira >= d);
     st.checado ??= d; if (d - st.checado < C.intervalo || !this.e.gestor.clubeId) return; st.checado = d;
@@ -60,7 +59,7 @@ export class CarreiraSelecao {
     const rng = criarRng(derivarSemente(this.e.semente, 'termos', id, this.e.dia)), termos: TermosSelecao = { inicio: renovacao ? 'agora' : rng.pick(['agora', 'janela', 'janela', 'ano'] as const), duracao: rng.pick(['torneio', 'copa', 'copa', 'dois'] as const), meta: 'normal' }, r = this.s.posicao(id);
     const conviteId = this.jogo.novoId('cs');
     this.st.convites.push({ id: conviteId, selecaoId: id, dia: this.e.dia, expira: this.e.dia + C.validade, termos, paciencia: C.paciencia, renovacao, fala: renovacao ? 'Gostamos do trabalho e queremos continuar com você.' : 'Acompanhamos o seu trabalho no clube e queremos você no comando da seleção.' });
-    this.jogo.mensagem('diretoria', renovacao ? `${this.nome(id)} quer renovar` : `Convite: seleção de ${this.nome(id)}`, `${renovacao ? `A federação de ${this.nome(id)} propõe um novo contrato.` : `A federação de ${this.nome(id)} (${r}ª no ranking mundial) convida você para treinar a seleção sem deixar o clube.`}\nA resposta vale até ${formatarDataCurta(this.e.dia + C.validade)}. Abra o convite para aceitar, recusar ou negociar início, duração e meta.`, true);
+    this.jogo.mensagem('diretoria', renovacao ? `${this.nome(id)} quer renovar` : `Convite: seleção ${doPais(this.nome(id))}`, `${renovacao ? `A federação ${doPais(this.nome(id))} propõe um novo contrato.` : `A federação ${doPais(this.nome(id))} (${r}ª no ranking mundial) convida você para treinar a seleção sem deixar o clube.`}\nA resposta vale até ${formatarDataCurta(this.e.dia + C.validade)}. Abra o convite para aceitar, recusar ou negociar início, duração e meta.`, true);
     this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'conviteSelecao', conviteId };
   }
 
@@ -82,7 +81,7 @@ export class CarreiraSelecao {
   recusar(id: string, motivo = 'Você recusou o convite.') { const c = this.st.convites.find((x) => x.id === id); if (!c) return; this.responder(id, motivo); (this.st.recusadas ??= {})[c.selecaoId] = this.e.dia; this.st.convites = this.st.convites.filter((x) => x !== c); }
   diaInicio(i: InicioSelecao): number {
     const d = this.e.dia, p = partes(d); if (i === 'agora') return d + 1; if (i === 'ano') return diaDe(p.ano + 1, 1, 9);
-    for (const ano of [p.ano, p.ano + 1]) for (const j of Object.values(regras.janelas)) { const x = diasDaJanela(ano, j)[0] - 8; if (x > d) return x; } return d + 1;
+    for (const ano of [p.ano, p.ano + 1]) for (const j of JANELAS_FIFA) { const x = diasDaFifa(ano, j)[0] - 8; if (x > d) return x; } return d + 1;
   }
   diaFim(dur: DuracaoSelecao, inicio: number, id: string): number {
     if (dur === 'dois') return inicio + 730; const a = partes(inicio).ano, tem = (ano: number) => regras.torneios.some((r) => r.tipo === 'fase-final' && r.resto === ano % 4 && (r.id === 'sel-mundo' || (dur === 'torneio' && ('confed' in r) && (r.confed === this.s.st.times[id].confed || (r as { convidados?: { confed: string } }).convidados?.confed === this.s.st.times[id].confed))));
@@ -94,7 +93,7 @@ export class CarreiraSelecao {
   }
   private assumir(c: ContratoSelecao) {
     this.st.atual = c; const st = this.s.st, id = c.selecaoId; delete st.convocados[id]; const t = st.times[id].tatica; Object.assign(t, { escalacao: null, posicoes: null }); t.formacao = melhorFormacao(this.s.elenco(id), t); const prox = this.s.proxima(id);
-    this.jogo.mensagem('diretoria', `Você é o técnico de ${this.nome(id)}`, `Contrato até ${formatarDataCurta(c.fim)} de ${partes(c.fim).ano}. ${this.textoMeta(c)}\n${prox ? `Primeiro jogo: ${this.s.nomeJogo(prox)}, em ${formatarDataCurta(prox.dia)}.` : 'Os jogos aparecem nas próximas datas de seleções.'} Você segue no clube normalmente. Os clubes param nas datas de seleções quando o calendário deixa.`, true);
+    this.jogo.mensagem('diretoria', `Você assumiu a seleção ${doPais(this.nome(id))}`, `Contrato até ${formatarDataCurta(c.fim)} de ${partes(c.fim).ano}. ${this.textoMeta(c)}\n${prox ? `Primeiro jogo: ${this.s.nomeJogo(prox)}, em ${formatarDataCurta(prox.dia)}.` : 'Os jogos aparecem nas próximas datas de seleções.'} Você segue no clube normalmente. Os clubes param nas datas de seleções quando o calendário deixa.`, true);
   }
   sair() { if (this.st.atual) { this.e.gestor.reputacao = clamp(this.e.gestor.reputacao - 2, 1, 100); this.terminar('Pediu para sair', false); } }
   private terminar(motivo: string, renovar: boolean) {

@@ -1,4 +1,5 @@
 /** Revelações: quem é jovem e se destaca na sua divisão ganha teto no fim do ano, e os clubes de cima vão atrás dele na janela seguinte. É assim que alguém da Série D chega à A. */
+import { somarNaEscala } from '../nucleo/entidades/escala';
 import evolucao from '../../dados/evolucao.json';
 import regras from '../../dados/mercado.json';
 import { clamp } from '../nucleo/aleatoriedade/rng';
@@ -25,7 +26,7 @@ export class Joias {
     for (const [k, l] of grupos) {
       for (const j of l.filter((x) => nota(x) >= R.nota).sort((a, b) => nota(b) - nota(a) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(l.length * R.fatia))) {
         const idade = this.jogo.idade(j), fator = R.idades.find(([ate]) => idade <= ate)![1], sobe = rng.range(R.sobe[0], R.sobe[1]) * fator * clamp((R.teto - j.ocultos.potencial) / 20, 0, 1);
-        j.potBase = (j.potBase ?? j.ocultos.potencial) + sobe; j.ocultos.potencial = clamp(j.ocultos.potencial + sobe, overall(j), 97); j.potEstimado = estimarPotencial(rng, j, this.e.temporada, this.e.modo.larguraOlheiro); this.e.revelacoes.push(j.id);
+        j.potBase = somarNaEscala(j.potBase ?? j.ocultos.potencial, sobe); j.ocultos.potencial = clamp(somarNaEscala(j.ocultos.potencial, sobe), overall(j), 97); j.potEstimado = estimarPotencial(rng, j, this.e.temporada, this.e.modo.larguraOlheiro); this.e.revelacoes.push(j.id);
       }
       // o jornal conta quem brilhou nas divisões de acesso do seu país: é uma lista de compras
       const [pais, nivel] = k.split(':'); if (nivel !== '2' && nivel !== '3') continue; const meu = this.jogo.clubeDoGestor(); if (!meu || (this.degrau(meu)?.pais ?? 'BRA') !== pais) continue;

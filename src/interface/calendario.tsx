@@ -48,7 +48,7 @@ export function CalendarioMes({ jogo, partidas, abrirPartida }: { jogo: Jogo; pa
           const p = porDia.get(d);
           const janela = janelas.some((j) => d >= j.inicio && d <= j.fim);
           const passado = d < hoje, fifa = partes(d).ano === jogo.estado.temporada && jogo.dataFifa(d), abreFifa = fifa && !jogo.dataFifa(d - 1);
-          const classe = ['cal-dia', d === hoje ? 'hoje' : '', passado ? 'passado' : '', p ? 'com-jogo' : 'livre', janela ? 'janela' : '', fifa ? 'fifa' : ''].join(' ');
+          const classe = ['cal-dia', d === hoje ? 'hoje' : '', passado ? 'passado' : '', p ? 'com-jogo' : 'livre', janela ? 'na-janela' : '', fifa ? 'fifa' : ''].join(' ');
           if (!p) return (
             <div key={d} className={classe} role="gridcell">
               <span className="cal-num">{partes(d).dia}</span>
@@ -80,7 +80,7 @@ export function CalendarioMes({ jogo, partidas, abrirPartida }: { jogo: Jogo; pa
       <div className="cal-legenda mudo">
         <span><i className="leg casa" /> C em casa · F fora</span>
         <span><i className="leg V" /> vitória</span><span><i className="leg E" /> empate</span><span><i className="leg D" /> derrota</span>
-        <span><i className="leg janela" /> janela de transferências aberta</span>
+        <span><i className="leg leg-janela" /> janela de transferências aberta</span>
       </div>
     </div>
   );

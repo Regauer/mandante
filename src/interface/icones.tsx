@@ -9,6 +9,7 @@ const P: Record<string, string> = {
   tabela: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
   mercado: 'M3 12l4-4 4 3 4-5 6 6M3 19h18M7 8v11M15 6v13',
   noticias: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3',
+  patrocinios: 'M8.5 4L3.5 7l2 4.500L8 10.500V20h8v-9.500l2.500 1 2-4.500-5-3c-1 2.200-6 2.200-7 0zM10 14h4',
   financas: 'M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.3 5 1.4 5 3.5-2.2 3.2-5 3.2-5-1.3-5-3.2',
   diretoria: 'M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01',
   caixa: 'M3 6h18v12H3zM3 7l9 6 9-6',
@@ -44,6 +45,12 @@ const P: Record<string, string> = {
   't-preparador': 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z',
   't-financista': 'M4 19h16M6 16v-4M10.5 16V8M15 16v-6M19 16V5',
   't-paizao': 'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.400-7.500 10-7.500 10z',
+  't-olheiro': 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20M8 10.5a2.500 2.500 0 0 1 2.500-2.500',
+  't-vendedor': 'M4 12V5h7l9 9-6.500 6.500zM8 9h.010M12.500 11.500l3 3',
+  't-marqueteiro': 'M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3a4 4 0 0 1-8 0zM10 14h4',
+  't-disciplinador': 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 8v5M12 16v.010',
+  't-professor': 'M3 9l9-4 9 4-9 4zM7 11v5c3 2.500 7 2.500 10 0v-5M21 9v6',
+  't-carismatico': 'M12 4l2.300 4.900 5.200.700-3.800 3.700.900 5.300L12 16l-4.600 2.600.900-5.300L4.500 9.600l5.200-.700z',
 };
 
 export function Icone({ nome, tamanho = 18 }: { nome: string; tamanho?: number }) {

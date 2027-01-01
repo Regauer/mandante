@@ -1,4 +1,4 @@
-import type { Posicao, RegraCompeticao } from '../entidades/tipos';
+import type { Posicao, RegraCompeticao, Uniforme, Tatica } from '../entidades/tipos';
 import type { DadosReais } from './jogador';
 
 /** Jogador de um pacote de dados reais. `nivel` é o geral estimado (1–100) que orienta os atributos. */
@@ -32,17 +32,26 @@ export interface ClubeReal {
   estadio: { nome: string; capacidade: number; foto?: string };
   natureza?: 'saf' | 'associativo';
   escudo?: string;
+  /** Desenho da camisa, sem patrocínio. */
+  uniforme?: Uniforme;
   desenho?: string;
   competicao: string;
   /** Dívida total em milhões de reais e receita anual em milhões (pesquisa; 0 = desconhecido). */
   dividaMilhoes?: number;
   receitaMilhoes?: number;
   tecnico?: string;
+  jeito?: JeitoReal;
   resumo?: string;
   /** Nacionalidade dos jogadores gerados para completar o elenco (clubes estrangeiros). */
   nacionalidade?: string;
   jogadores: JogadorReal[];
 }
+
+/** Como um time joga na vida real, medido nos últimos jogos: formações mais usadas (com o número de jogos), o jeito principal e o segundo. */
+export interface JeitoReal { formacoes: [string, number][]; tatica: Partial<Tatica>; nome: string; planoB?: { tatica: Partial<Tatica>; nome: string } }
+
+/** Técnico de verdade que dá para ser na versão real. `foto` só com a ligação provada; `tracos` e `formacao` vêm do jeito público dele. */
+export interface TecnicoReal { id: string; nome: string; nasceu: number; pais: string; foto?: string; clube?: string; escudo?: string; formacao: string; estilo?: string; tracos: string[]; frase: string; /** já não trabalha em campo */ lenda?: boolean; /** comanda um clube brasileiro hoje */ noBrasil?: boolean }
 
 export interface RegraEstadual {
   id: string;
@@ -53,6 +62,8 @@ export interface RegraEstadual {
   turnos: number;
   /** Quantos da primeira fase vão ao mata-mata (2, 4 ou 8). */
   classificados: number;
+  /** Rodadas da primeira fase, quando não é turno completo (calendário curto). */
+  rodadas?: number;
   inicio: { mes: number; dia: number };
   fim: { mes: number; dia: number };
   fases: { nome: string; data: { mes: number; dia: number }; premio: number }[];
@@ -61,6 +72,8 @@ export interface RegraEstadual {
 
 /** Formato do pacote de universo (dados/universos/<id>/universo.json). */
 export interface PacoteUniverso {
+  /** Resumo numérico (hashString do nome sem acento) de nomes que o jogo não pode criar. */
+  evitar?: number[];
   /** Sobe quando GER, potencial ou idade são revistos: carreiras na primeira temporada recebem os números novos. */
   revisao?: number;
   esquema: number;
@@ -90,10 +103,18 @@ export interface PacoteUniverso {
   desconhecido?: boolean;
   /** Foto da taça de cada competição (id → caminho no pacote). */
   trofeus?: Record<string, string>;
+  /** Onde cada final em campo neutro é jogada: nome e lugares. */
+  sedes?: Record<string, [string, number]>;
+  /** Final já marcada para um estádio naquele ano, e os estádios que se revezam nos outros anos. */
+  sedesPorAno?: Record<string, Record<string, [string, number]>>;
+  sedesPossiveis?: Record<string, [string, number][]>;
+  /** Quem levantou cada taça no ano anterior ao começo da carreira (nome curto do clube). */
+  campeoesAnteriores?: Record<string, string>;
   /** Fotos discretas de ambiente (lugar → caminho no pacote). */
   ambientes?: Record<string, string>;
   /** Imagem de cada seleção, pelo nome do país. */
-  selecoes?: Record<string, { escudo?: string; desenho?: string }>;
+  /** `jeito`: como a seleção joga de verdade. `formacoes`: só o desenho, quando faltam números para o resto. */
+  selecoes?: Record<string, { escudo?: string; desenho?: string; jeito?: JeitoReal; formacoes?: [string, number][] }>;
   /** Se presente, os clubes e elencos vêm daqui em vez de serem gerados. */
   clubesReais?: ClubeReal[];
   /** Jogadores reais que começam sem clube. */

@@ -2,7 +2,7 @@
   "maximo": 3,
   "diasEntreRelatorios": 7,
   "validade": 90,
-  "maxAchados": 24,
+  "maxAchados": 70,
   "niveis": [
     { "nivel": 1, "nome": "Iniciante", "achados": 2, "inicio": 5, "erro": 7, "salario": 6000, "alcance": "pais", "faro": 0.12, "margem": 12 },
     { "nivel": 2, "nome": "Regional", "achados": 3, "inicio": 6, "erro": 5, "salario": 14000, "alcance": "pais", "faro": 0.25, "margem": 9 },
@@ -15,6 +15,7 @@
   "nivelPorReputacao": [40, 55, 68, 82],
   "perfis": [
     { "id": "equilibrado", "nome": "Que o clube consiga trazer", "idade": [18, 33], "pesoGeral": 1, "pesoPotencial": 0.25, "pesoPreco": 0.5, "difMax": 3 },
+    { "id": "reserva", "nome": "Para ser reserva", "idade": [18, 34], "pesoGeral": 1, "pesoPotencial": 0.1, "pesoPreco": 1.1, "difMax": 3, "reserva": true },
     { "id": "pronto", "nome": "Para jogar já", "idade": [22, 35], "pesoGeral": 1.4, "pesoPotencial": 0, "pesoPreco": 0.3, "difMax": 4 },
     { "id": "promessa", "nome": "Joias de potencial alto", "idade": [15, 23], "pesoGeral": 0.15, "pesoPotencial": 1.3, "pesoPreco": 0.5, "difMax": 3, "joia": { "acimaDoTime": 1, "folga": 8 } },
     { "id": "barato", "nome": "Baratos ou sem contrato", "idade": [18, 35], "pesoGeral": 1, "pesoPotencial": 0.2, "pesoPreco": 1.4, "difMax": 2 },

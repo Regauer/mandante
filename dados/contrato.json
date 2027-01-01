@@ -1,40 +1,194 @@
 {
   "_comentario": "Conversa com o empresário em etapas: papel no time, anos de contrato e, por fim, salário. No salário ele diz quanto pede e vai cedendo a cada oferta melhor; só perde a paciência com quem repete a oferta, ofende ou estica demais (`rodadas`). renova = aumento máximo que ele pede sobre o salário atual e quanto do valor de mercado ele aceita. quando acaba, ele só volta a conversar depois de `esfria` dias.",
-  "virada": { "_comentario": "Fim de contrato nos outros clubes: chance de renovar. Titular quase sempre fica, reserva menos; a partir de `idade` cai `porAno`; elenco acima de `cheio` corta mais. Quem não renova vai para a lista de sem clube.", "titular": 0.95, "opcao": 0.88, "reserva": 0.7, "idade": 33, "porAno": 0.09, "cheio": 28, "porExcesso": 0.03, "min": 0.1, "destaques": 8 },
-  "fim": { "_comentario": "Aviso de que o clube não vai renovar: quanto a moral cai (metade para quem é profissional), por quantos dias 'decidir depois' esconde o aviso e quanto mais caro fica se você voltar atrás.", "moral": 8, "moralTitular": 16, "adia": 45, "magoado": 1.12 },
+  "cedo": { "_comentario": "Em janeiro, clube da máquina renova quem está no último ano: chance por lugar no elenco, que cai porAno depois de idade. Alvo: perto de 14% do mundo no último ano (era 27% e crescia para 38%).", "titular": 0.72, "opcao": 0.58, "reserva": 0.42, "resto": 0.26, "idade": 30, "porAno": 0.09, "jovemAte": 23, "anosJovem": [3, 5], "anos": [2, 4], "anosVeterano": [1, 2] },
+  "virada": {
+    "_comentario": "Fim de contrato nos outros clubes: chance de renovar. Titular quase sempre fica, reserva menos; a partir de `idade` cai `porAno`; elenco acima de `cheio` corta mais. Quem não renova vai para a lista de sem clube.",
+    "titular": 0.95,
+    "opcao": 0.88,
+    "reserva": 0.7,
+    "idade": 33,
+    "porAno": 0.09,
+    "cheio": 28,
+    "porExcesso": 0.03,
+    "min": 0.1,
+    "destaques": 8
+  },
+  "fim": {
+    "_comentario": "Aviso de que o clube não vai renovar: quanto a moral cai (metade para quem é profissional), por quantos dias 'decidir depois' esconde o aviso e quanto mais caro fica se você voltar atrás.",
+    "moral": 8,
+    "moralTitular": 16,
+    "adia": 45,
+    "magoado": 1.12
+  },
   "paciencia": 5,
   "esfria": 6,
   "guarda": 10,
   "ambicaoExige": 58,
   "anos": [
-    { "ate": 21, "ambicioso": [2, 3], "comum": [3, 5] },
-    { "ate": 28, "ambicioso": [2, 4], "comum": [3, 5] },
-    { "ate": 31, "ambicioso": [2, 3], "comum": [2, 4] },
-    { "ate": 34, "ambicioso": [1, 2], "comum": [1, 3] },
-    { "ate": 99, "ambicioso": [1, 1], "comum": [1, 2] }
+    {
+      "ate": 23,
+      "ambicioso": [
+        3,
+        5
+      ],
+      "comum": [
+        4,
+        5
+      ]
+    },
+    {
+      "ate": 28,
+      "ambicioso": [
+        2,
+        4
+      ],
+      "comum": [
+        3,
+        5
+      ]
+    },
+    {
+      "ate": 31,
+      "ambicioso": [
+        2,
+        3
+      ],
+      "comum": [
+        2,
+        4
+      ]
+    },
+    {
+      "ate": 34,
+      "ambicioso": [
+        1,
+        2
+      ],
+      "comum": [
+        1,
+        3
+      ]
+    },
+    {
+      "ate": 99,
+      "ambicioso": [
+        1,
+        1
+      ],
+      "comum": [
+        1,
+        2
+      ]
+    }
   ],
-  "pedeMais": 1.14, "cede": 0.4, "aceita": 0.93, "melhora": 1.02, "rodadas": 6,
+  "pedeMais": 1.14,
+  "cede": 0.4,
+  "aceita": 0.93,
+  "melhora": 1.02,
+  "rodadas": 6,
   "ofensa": 0.55,
-  "renova": { "_comentario": "Aumento pedido sobre o salário atual: parte de `base` e soma o que valoriza o jogador. Casos noticiados no Brasil: clube oferece 10%, jogador pede perto de 25%, e quase 50% só para estrela.", "base": 1.06, "fase": 0.07, "evoluiu": 0.04, "defasado": 0.1, "fimDeContrato": 0.05, "ambicioso": 0.04, "joia": 0.12, "teto": 1.5, "veterano": 1.15, "anosMaximo": 6 },
-  "compra": { "_comentario": "Para trocar de clube: até quanto o salário pode crescer, conforme a dificuldade da contratação. Quem ganha muito abaixo do nível dele pode pedir mais.", "teto": 1.3, "porNivel": 0.07, "defasado": 1.35 },
+  "renova": {
+    "_piso": "Parte do valor de mercado que ele pede no mínimo: quem subiu da base ou cresceu muito não renova mais por uma fração do que vale.",
+    "piso": 0.25,
+    "_comentario": "Aumento pedido sobre o salário atual: parte de `base` e soma o que valoriza o jogador. Casos noticiados no Brasil: clube oferece 10%, jogador pede perto de 25%, e quase 50% só para estrela.",
+    "base": 1.06,
+    "fase": 0.07,
+    "evoluiu": 0.04,
+    "defasado": 0.1,
+    "fimDeContrato": 0.05,
+    "ambicioso": 0.04,
+    "joia": 0.12,
+    "teto": 1.5,
+    "veterano": 1.15,
+    "anosMaximo": 5
+  },
+  "compra": {
+    "_comentario": "Para trocar de clube: até quanto o salário pode crescer, conforme a dificuldade da contratação. Quem ganha muito abaixo do nível dele pode pedir mais.",
+    "teto": 1.3,
+    "porNivel": 0.07,
+    "defasado": 1.35
+  },
   "falas": {
-    "papelAbre": ["Antes de falar de dinheiro: que papel ele teria no seu time?", "Primeira pergunta dele: ele vem para jogar?"],
-    "papelSim": ["Era o que ele queria ouvir.", "Combinado, ele gostou.", "Perfeito, seguimos."],
-    "papelDemais": ["Ele nem esperava tanto. Só não esqueça a promessa.", "Isso anima qualquer um. Ele vai cobrar os minutos."],
-    "papelMenos": ["Ele esperava jogar mais, mas topa conversar. Isso vai pesar no salário."],
-    "papelNao": ["Assim não. Ele só vem para ser {papel}.", "Nesse papel ele fica onde está. Ele quer ser {papel}."],
-    "anosAbre": ["E quanto tempo de contrato vocês pensam?", "Certo. De quantos anos seria o vínculo?"],
-    "anosSim": ["{n} está bom para ele.", "Fechado em {n}."],
-    "anosMuito": ["É tempo demais. Ele não quer se prender tanto.", "Longo demais para o momento dele."],
-    "anosPouco": ["É pouco. Ele quer mais segurança.", "Curto assim ele não arrisca a mudança."],
-    "anosDica": ["Ele aceita {faixa}."],
-    "salarioAbre": ["Agora o salário. Ele pede {valor} por mês. Quanto vocês oferecem?", "Vamos ao que interessa: ele quer {valor} por mês. Qual é a oferta?"],
-    "salarioLonge": ["Está longe demais. Ele pede {valor} por mês.", "Com isso eu nem falo com ele. O pedido é {valor} por mês."],
-    "salarioIgual": ["Essa oferta ele já ouviu. O pedido está em {valor}.", "Assim não avança. Suba a oferta: ele pede {valor}."],
-    "salarioMeio": ["Melhorou. Ele aceita baixar para {valor} por mês.", "Estamos andando. Por {valor} por mês ele assina."],
-    "salarioPerto": ["Estamos quase lá. Chegue em {valor} e ele assina.", "Falta pouco: {valor} por mês e eu pego a caneta."],
-    "ofensa": ["Isso é brincadeira? Assim a conversa acaba."],
-    "fim": ["Vamos parar por aqui. Me procure daqui a uns dias."],
-    "frio": ["Ele ainda está chateado com a última conversa. Tente de novo em {n} dias."]
+    "papelAbre": [
+      "Antes de falar de dinheiro: que papel ele teria no seu time?",
+      "Primeira pergunta dele: ele vem para jogar?"
+    ],
+    "papelSim": [
+      "Era o que ele queria ouvir.",
+      "Combinado, ele gostou.",
+      "Perfeito, seguimos."
+    ],
+    "papelDemais": [
+      "Ele nem esperava tanto. Só não esqueça a promessa.",
+      "Isso anima qualquer um. Ele vai cobrar os minutos."
+    ],
+    "papelMenos": [
+      "Ele esperava jogar mais, mas topa conversar. Isso vai pesar no salário."
+    ],
+    "papelNao": [
+      "Assim não. Ele só vem para ser {papel}.",
+      "Nesse papel ele fica onde está. Ele quer ser {papel}."
+    ],
+    "anosAbre": [
+      "E quanto tempo de contrato vocês pensam?",
+      "Certo. De quantos anos seria o vínculo?"
+    ],
+    "anosSim": [
+      "{n} está bom para ele.",
+      "Fechado em {n}."
+    ],
+    "anosMuito": [
+      "É tempo demais. Ele não quer se prender tanto.",
+      "Longo demais para o momento dele."
+    ],
+    "anosPouco": [
+      "É pouco. Ele quer mais segurança.",
+      "Curto assim ele não arrisca a mudança."
+    ],
+    "anosDica": [
+      "Ele aceita {faixa}."
+    ],
+    "salarioAbre": [
+      "Agora o salário. Ele pede {valor} por mês. Quanto vocês oferecem?",
+      "Vamos ao que interessa: ele quer {valor} por mês. Qual é a oferta?"
+    ],
+    "salarioLonge": [
+      "Está longe demais. Ele pede {valor} por mês.",
+      "Com isso eu nem falo com ele. O pedido é {valor} por mês."
+    ],
+    "salarioIgual": [
+      "Essa oferta ele já ouviu. O pedido está em {valor}.",
+      "Assim não avança. Suba a oferta: ele pede {valor}."
+    ],
+    "salarioMeio": [
+      "Melhorou. Ele aceita baixar para {valor} por mês.",
+      "Estamos andando. Por {valor} por mês ele assina."
+    ],
+    "salarioPerto": [
+      "Estamos quase lá. Chegue em {valor} e ele assina.",
+      "Falta pouco: {valor} por mês e eu pego a caneta."
+    ],
+    "ofensa": [
+      "Isso é brincadeira? Assim a conversa acaba."
+    ],
+    "fim": [
+      "Vamos parar por aqui. Me procure daqui a uns dias."
+    ],
+    "frio": [
+      "Ele ainda está chateado com a última conversa. Tente de novo em {n} dias."
+    ],
+    "assinouAgora": [
+      "Acabamos de assinar, professor. Vamos deixar a tinta secar: voltamos a conversar daqui a {n} dias.",
+      "Ele renovou faz pouco. Mexer no contrato de novo agora não faz sentido."
+    ],
+    "anosTotal": [
+      "O contrato dele ainda é longo. Somando isso, passaria do que ele quer assinar hoje.",
+      "Com o que falta do contrato, esse prazo fica comprido demais."
+    ]
+  },
+  "descanso": {
+    "_comentario": "Depois de renovar, ele só volta à mesa passados estes dias, a não ser que o contrato esteja no último ano ou alguém queira pagar a multa. `pedeMulta` = ambição a partir da qual ele pede multa no contrato.",
+    "dias": 300,
+    "pedeMulta": 74
   }
 }

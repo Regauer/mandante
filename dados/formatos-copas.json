@@ -1,0 +1,358 @@
+{
+  "_comentario": "Formato de cada mata-mata: \"duas\" = fases em ida e volta; \"neutro\" = fases em campo neutro. Padrão: tudo em jogo único e só a final em campo neutro. Estaduais: semifinal e final em ida e volta. Conferido em 28/12/2026 com os regulamentos de 2026 publicados.",
+  "padrao": {
+    "duas": [],
+    "neutro": [
+      "Final"
+    ]
+  },
+  "estadual": {
+    "duas": [
+      "Semifinal",
+      "Final"
+    ],
+    "neutro": []
+  },
+  "copas": {
+    "copa-br": {
+      "duas": [
+        "3ª fase",
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "serie-d": {
+      "duas": [
+        "2ª fase",
+        "3ª fase",
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ],
+      "neutro": []
+    },
+    "est-sp-mm": {
+      "duas": [
+        "Final"
+      ],
+      "neutro": []
+    },
+    "est-rj-mm": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "est-mg-mm": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "lib": {
+      "duas": [
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "sul": {
+      "duas": [
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "ucl": {
+      "duas": [
+        "Repescagem",
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "uel": {
+      "duas": [
+        "Repescagem",
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "uecl": {
+      "duas": [
+        "Repescagem",
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "cafcl": {
+      "duas": [
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ],
+      "neutro": []
+    },
+    "cafcc": {
+      "duas": [
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ],
+      "neutro": []
+    },
+    "afccl": {
+      "duas": [],
+      "neutro": [
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "afc2": {
+      "duas": [
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": []
+    },
+    "ccc": {
+      "duas": [
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": []
+    },
+    "mundial": {
+      "duas": [],
+      "neutro": [
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "intercontinental": {
+      "duas": [],
+      "neutro": [
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "copa-eng": {
+      "duas": [],
+      "neutro": [
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "copa-eng-liga": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-esp": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-ita": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-por": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-por-liga": {
+      "duas": [],
+      "neutro": [
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "copa-bel": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-sco": {
+      "duas": [],
+      "neutro": [
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "copa-sco-liga": {
+      "duas": [],
+      "neutro": [
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "copa-arg": {
+      "duas": [],
+      "neutro": [
+        "1ª fase",
+        "2ª fase",
+        "3ª fase",
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ]
+    },
+    "copa-usa": {
+      "duas": [],
+      "neutro": []
+    },
+    "copa-aus": {
+      "duas": [],
+      "neutro": []
+    },
+    "copa-cze": {
+      "duas": [],
+      "neutro": []
+    },
+    "copa-jpn-liga": {
+      "duas": [
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-chi": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-col": {
+      "duas": [
+        "Oitavas de final",
+        "Quartas de final",
+        "Semifinal",
+        "Final"
+      ],
+      "neutro": []
+    },
+    "copa-gre": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-den": {
+      "duas": [
+        "Quartas de final",
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-cro": {
+      "duas": [
+        "Final"
+      ],
+      "neutro": []
+    },
+    "copa-kor": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-cyp": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "copa-bul": {
+      "duas": [
+        "Semifinal"
+      ],
+      "neutro": [
+        "Final"
+      ]
+    },
+    "acesso-b": {
+      "duas": [
+        "Playoff de acesso"
+      ],
+      "neutro": []
+    },
+    "reg-ne": {
+      "duas": [
+        "Final"
+      ],
+      "neutro": []
+    },
+    "reg-sulse": {
+      "duas": [
+        "Final"
+      ],
+      "neutro": []
+    },
+    "reg-verde": {
+      "duas": [
+        "Final"
+      ],
+      "neutro": []
+    }
+  }
+}

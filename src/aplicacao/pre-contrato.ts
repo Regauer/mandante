@@ -32,9 +32,14 @@ export class PreContratos {
     return { ok: true, motivo: `${j.apelido} chega em janeiro, de graça.` };
   }
 
+  /** Clube da máquina não deixa o craque sair de graça: renova os melhores antes de o pré-contrato abrir. */
+  private renovarAntes() {
+    const V = R.renovaAntes, rng = this.jogo.rng, meu = this.e.gestor.clubeId;
+    for (const c of Object.values(this.e.clubes)) { if (c.id === meu) continue; const elenco = this.jogo.elenco(c.id); for (const j of [...elenco].sort((a, b) => overall(b) - overall(a)).slice(0, V.melhores)) { if (!j.contrato || j.emprestimo || j.contrato.fim > this.e.temporada || !rng.chance(V.chance - Math.max(0, this.jogo.idade(j) - V.idade) * V.porAno)) continue; j.contrato = { salario: Math.max(j.contrato.salario, this.jogo.salarioNaRenovacao(j, c, elenco)), fim: this.e.temporada + (this.jogo.idade(j) <= 30 ? rng.int(2, 4) : rng.int(1, 2)) }; } }
+  }
   /** Uma vez por mês os clubes procuram quem está em fim de contrato. */
   mensal() {
-    const mes = partes(this.e.dia).mes, meu = this.jogo.clubeDoGestor(), rng = this.jogo.rng; if (mes < R.mes || this.e.calendario.temporadaEncerrada) return;
+    const mes = partes(this.e.dia).mes, meu = this.jogo.clubeDoGestor(), rng = this.jogo.rng; if (mes < R.mes || this.e.calendario.temporadaEncerrada) return; if (mes === R.mes) this.renovarAntes();
     if (meu && mes === R.mes) { const v = this.jogo.elenco(meu.id).filter((j) => this.livreParaAssinar(j)); if (v.length) this.jogo.mensagem('comissao', 'Já podem assinar com outro clube', `Estão no último semestre de contrato e podem fechar pré-contrato de graça:\n${v.map((j) => `• ${j.nome} (${j.posicao}, ${this.jogo.idade(j)} anos)`).join('\n')}\nRenovar encerra o assunto.`, true); }
     const clubes = Object.values(this.e.clubes).filter((c) => c.reputacao >= R.reputacaoMinima);
     for (const j of Object.values(this.e.jogadores)) {
@@ -51,7 +56,7 @@ export class PreContratos {
   /** Virada do ano: cada um se apresenta ao clube novo. */
   virada() {
     const chegam: string[] = [];
-    for (const p of this.l) { const j = this.e.jogadores[p.jogadorId], de = j?.clubeId ? this.jogo.clube(j.clubeId) : null; if (!j || !de || !j.contrato || j.contrato.fim >= this.e.temporada) { if (p.paraId === this.e.gestor.clubeId) this.jogo.mensagem('comissao', `O pré-contrato de ${j?.apelido ?? 'um jogador'} caiu`, j && de ? `${j.nome} renovou ou mudou de clube antes da virada e segue no ${de.nomeCurto}.` : 'Ele encerrou a carreira antes de se apresentar.', true); continue; } this.jogo.mercado.transferir(j, de, this.jogo.clube(p.paraId), 0, { salario: p.salario, fim: this.e.temporada + p.anos - 1 }); if (p.paraId === this.e.gestor.clubeId) { chegam.push(j.nome); if (p.papel) j.promessa = { papel: p.papel, desde: this.e.dia }; } }
+    for (const p of this.l) { const j = this.e.jogadores[p.jogadorId], de = j?.clubeId ? this.jogo.clube(j.clubeId) : null; if (!j || !de || !j.contrato || j.contrato.fim >= this.e.temporada) { if (p.paraId === this.e.gestor.clubeId) this.jogo.mensagem('comissao', `O pré-contrato de ${j?.apelido ?? 'um jogador'} caiu`, j && de ? `${j.nome} renovou ou mudou de clube antes da virada e segue no ${de.nomeCurto}.` : 'Ele encerrou a carreira antes de se apresentar.', true); continue; } this.jogo.mercado.transferir(j, de, this.jogo.clube(p.paraId), 0, { salario: p.salario, fim: this.e.temporada + p.anos - 1 }); if (p.paraId === this.e.gestor.clubeId) { chegam.push(j.nome); if (p.papel) j.promessa = { papel: p.papel, desde: this.e.dia }; if (!this.jogo.negocios.pedeMulta(j)) j.semMulta = true; } }
     this.e.preContratos = []; if (chegam.length) this.jogo.mensagem('comissao', chegam.length === 1 ? `${chegam[0]} se apresentou` : 'Reforços se apresentaram', `Chegaram por pré-contrato: ${chegam.join(', ')}.`, true);
   }
 }

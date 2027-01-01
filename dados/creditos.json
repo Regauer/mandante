@@ -5,7 +5,7 @@
   "codigo": "github.com/Regauer/mandante",
   "feito": ["TypeScript", "React", "Tauri"],
   "fontes": [
-    ["Sons de aviso", "Kenney"],
+    ["Bandeiras", "flag-icons, de Panayiotis Lipiridis (MIT)"],
     ["Cidades", "Wikidata"],
     ["Altitude", "Open-Meteo"]
   ]

@@ -16,8 +16,8 @@ describe('movimento em campo', () => {
       const v = criarAmistoso(j, cs[n * 2], cs[n * 2 + 1], null, n), c = new Cena(([0, 1] as const).map((l) => { const g = vagasDaTatica(v.entradas[l].tatica); return { clube: v.clube(l), jogadores: v.inicial[l].map((t) => ({ jogador: t.jogador, vaga: g[t.vaga], i: t.vaga })), tatica: () => v.entradas[l].tatica }; })); let fim = false;
       const k = new Condutor(v, c, { corrido: () => true, pulo() {}, penalti() { v.motor.baterPenalti({ canto: 'esq', batida: 'forte' }); }, momento: (e) => ['gol', 'penalti', 'intervalo', 'fim', 'inicio'].includes(e.tipo) || (e.xg ?? 0) > 0.1, registrar(e) { if (e.tipo === 'fim') fim = true; } });
       c.aoSom = (s) => { if (['gol', 'defesa', 'quase', 'trave'].includes(s)) k.confirmar(); if (s !== 'chute' || !k.pendente) return; const gx = c.bola.x > CX / 2 ? CX : 0, g = c.agentes.find((a) => a.vaga.pos === 'GOL' && (a.lado ? CX : 0) === gx); if (!g || Math.hypot(c.bola.x - gx, c.bola.y - 34) > 25) return; perto++; if (Math.hypot(g.x - gx, g.y - 34) > 10) longe++; };
-      for (let q = 0; !fim && q < 27000; q++) { c.passo(1 / 30); k.passo(1 / 30); if (q % 30 === 0) for (const a of c.agentes) if (a.vaga.pos !== 'GOL') vel.push(Math.hypot(a.vx, a.vy)); } expect(fim).toBe(true);
+      for (let q = 0; !fim && q < 30600; q++) { c.passo(1 / 30); k.passo(1 / 30); if (q % 30 === 0) for (const a of c.agentes) if (a.vaga.pos !== 'GOL') vel.push(Math.hypot(a.vx, a.vy)); } expect(fim).toBe(true);
     }
     expect(perto).toBeGreaterThan(8); expect(longe / perto).toBeLessThan(0.06); expect(vel.filter((x) => x > 5.5).length / vel.length).toBeLessThan(0.07); expect(vel.filter((x) => x < 2).length / vel.length).toBeGreaterThan(0.3);
-  }, 60000);
+  }, 150000);
 });

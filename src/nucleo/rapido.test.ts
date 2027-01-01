@@ -27,7 +27,7 @@ describe('simulação rápida', () => {
       gols += r.placar[0] + r.placar[1];
       if (r.placar[0] > r.placar[1]) vitoriasForte++; else if (r.placar[1] > r.placar[0]) vitoriasFraco++;
       expect(r.gols.length).toBe(r.placar[0] + r.placar[1]);
-      expect(r.participacoes.filter((p) => p.lado === 0)).toHaveLength(forte.titulares.length);
+      expect(r.participacoes.filter((p) => p.lado === 0 && p.titular)).toHaveLength(forte.titulares.length);
     }
     expect(gols / 400).toBeGreaterThan(1.8);
     expect(gols / 400).toBeLessThan(4.5);

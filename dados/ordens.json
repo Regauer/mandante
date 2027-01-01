@@ -7,21 +7,31 @@
     { "id": "abrir", "nome": "Abrir na linha", "ganha": "estica a defesa e rende cruzamento", "paga": "some do meio", "serve": ["LD", "LE", "MC", "MEI", "PD", "PE", "ATA"], "motor": { "lado": 1.6, "acoes": { "cruzar": 1.35 } } },
     { "id": "dentro", "nome": "Cair por dentro", "ganha": "soma no meio e chega para chutar", "paga": "o corredor fica vazio", "serve": ["LD", "LE", "PD", "PE", "MC", "MEI"], "motor": { "lado": -1.4, "x": 0.2, "acoes": { "cruzar": 0.5, "finalizar": 1.12 } } },
     { "id": "buscar", "nome": "Vir buscar o jogo", "ganha": "ajuda a sair da pressão", "paga": "falta gente na área", "serve": ["MC", "MEI", "PD", "PE", "ATA"], "motor": { "x": -1.2, "recebe": 1.35, "acoes": { "finalizar": 0.85, "curto": 1.1 } } },
-    { "id": "costas", "nome": "Atacar as costas", "ganha": "corre atrás da linha alta", "paga": "participa menos da troca de passes", "serve": ["PD", "PE", "ATA", "MEI", "MC"], "motor": { "x": 0.8, "recebe": 0.85, "recebeLongo": 1.8, "arrancada": 1.5, "cansa": 1.1 } }
+    { "id": "costas", "nome": "Atacar as costas", "ganha": "corre atrás da linha alta", "paga": "participa menos da troca de passes", "serve": ["PD", "PE", "ATA", "MEI", "MC"], "motor": { "x": 0.8, "recebe": 0.85, "recebeLongo": 1.8, "arrancada": 1.5, "cansa": 1.1 } },
+    { "id": "chegar", "nome": "Chegar na área", "ganha": "mais um para concluir", "paga": "cansa e deixa o meio aberto", "serve": ["VOL", "MC", "MEI"], "motor": { "x": 0.8, "xDefesa": 0.2, "recebe": 1.05, "cansa": 1.14, "acoes": { "finalizar": 1.2 } } },
+    { "id": "construir", "nome": "Lateral por dentro", "ganha": "mais um para trocar passes no meio", "paga": "some o cruzamento e abre o corredor", "serve": ["LD", "LE"], "motor": { "lado": -1.6, "x": -0.2, "recebe": 1.18, "passe": 0.01, "acoes": { "cruzar": 0.3, "curto": 1.15 } } },
+    { "id": "entreZagueiros", "nome": "Descer entre os zagueiros", "ganha": "saída limpa contra pressão alta", "paga": "um a menos no meio", "serve": ["VOL"], "motor": { "x": -1.2, "xDefesa": -0.3, "recebe": 1.25, "passe": 0.01, "acoes": { "curto": 1.1 } } },
+    { "id": "pivo", "nome": "Segurar de costas", "ganha": "a bola longa fica com o time", "paga": "ele mesmo chuta menos", "serve": ["ATA"], "motor": { "x": 0.2, "recebeLongo": 1.6, "recebe": 1.1, "acoes": { "curto": 1.25, "driblar": 0.6, "finalizar": 0.85 } } },
+    { "id": "area", "nome": "Ficar na área", "ganha": "sempre alguém para o cruzamento, e cansa menos", "paga": "participa pouco do jogo", "serve": ["ATA"], "motor": { "x": 0.7, "recebe": 0.8, "cansa": 0.9, "acoes": { "finalizar": 1.25, "conduzir": 0.8 } } }
   ],
   "decisao": [
     { "id": "normal", "nome": "Decidir sozinho", "texto": "Escolhe pelo lance e pelo próprio jeito de jogar." },
     { "id": "simples", "nome": "Tocar simples", "ganha": "perde menos bolas", "paga": "cria menos", "motor": { "acoes": { "curto": 1.4, "longo": 0.6, "driblar": 0.35, "conduzir": 0.8 }, "passe": 0.02 } },
     { "id": "arriscar", "nome": "Partir para cima", "ganha": "abre a defesa no drible", "paga": "perde mais bolas", "motor": { "acoes": { "driblar": 2, "conduzir": 1.35, "curto": 0.8 } } },
     { "id": "lancar", "nome": "Lançar em profundidade", "ganha": "acha quem corre", "paga": "erra mais passes", "motor": { "acoes": { "longo": 2.1, "curto": 0.85 } } },
-    { "id": "chutar", "nome": "Chutar mais", "ganha": "mais finalizações", "paga": "chutes piores", "motor": { "acoes": { "finalizar": 1.9 } } }
+    { "id": "chutar", "nome": "Chutar mais", "ganha": "mais finalizações", "paga": "chutes piores", "motor": { "acoes": { "finalizar": 1.9 } } },
+    { "id": "cruzarCedo", "nome": "Cruzar cedo", "ganha": "bola na área antes de a zaga se armar", "paga": "dribla menos e devolve mais a bola", "serve": ["LD", "LE", "PD", "PE"], "motor": { "acoes": { "cruzar": 1.9, "driblar": 0.8 } } }
   ],
   "defesa": [
     { "id": "normal", "nome": "Defender com o time", "texto": "Guarda o lugar dele no bloco." },
     { "id": "pressionar", "nome": "Caçar a bola", "ganha": "aperta quem tem a bola", "paga": "cansa e sai do lugar", "motor": { "xDefesa": 0.7, "pressao": 1.45, "cansa": 1.22 } },
     { "id": "guardar", "nome": "Não sair do lugar", "ganha": "fecha o buraco e descansa", "paga": "aperta menos", "motor": { "xDefesa": -0.4, "pressao": 0.7, "cansa": 0.88 } },
-    { "id": "marcar", "nome": "Colar em alguém", "ganha": "tira esse jogador do jogo", "paga": "abre o lugar que era dele e cansa", "motor": { "cansa": 1.12 } }
+    { "id": "marcar", "nome": "Colar em alguém", "ganha": "tira esse jogador do jogo", "paga": "abre o lugar que era dele e cansa", "motor": { "cansa": 1.12 } },
+    { "id": "sobra", "nome": "Sobrar na defesa", "ganha": "cobre a bola nas costas", "paga": "aperta menos o atacante", "serve": ["ZAG"], "motor": { "x": -0.4, "xDefesa": -0.7, "pressao": 0.8 } },
+    { "id": "recompor", "nome": "Voltar para marcar", "ganha": "dobra a marcação no lado", "paga": "cansa e sai de longe no contra-ataque", "serve": ["PD", "PE"], "motor": { "x": -0.4, "xDefesa": -1.4, "cansa": 1.16, "pressao": 1.1 } },
+    { "id": "ficarNaFrente", "nome": "Esperar na frente", "ganha": "arma o contra-ataque e descansa", "paga": "um a menos para defender", "serve": ["PD", "PE", "ATA"], "motor": { "x": 0.5, "xDefesa": 0.5, "pressao": 0.8, "cansa": 0.88, "arrancada": 1.8, "recebeLongo": 1.9 } }
   ],
   "marcacao": { "_comentario": "Marcação individual: quanto a procura pelo marcado cai entre iguais, o ajuste por ponto de diferença e o reforço no duelo.", "procura": 0.44, "porPonto": 0.006, "limites": [0.32, 0.9], "duelo": 4, "chanceDuelo": 0.7, "segue": 0.32, "aperto": 0.6, "chute": 8 },
+  "freio": { "_comentario": "O preço da ordem quando muita gente a recebe: qualidade das chances que o time cria e cede com os dez de linha nela. Com menos gente, o efeito é proporcional.", "lancar": { "cria": 0.62, "cede": 1.2 }, "pressionar": { "cede": 1.24 }, "guardar": { "cede": 0.76 } },
   "rival": { "_comentario": "O técnico adversário olha o jogo nesses minutos e manda alguém colar no seu melhor jogador, se ele estiver decidindo.", "minutos": [28, 55, 68], "notaMinima": 0.35, "chance": 0.7 }
 }

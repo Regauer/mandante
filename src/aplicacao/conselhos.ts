@@ -29,7 +29,7 @@ export const pedeResposta = (m: Mensagem) => !!m.acao && !m.resolvida && m.acao.
 /** O que aparece no contador: escolhas em aberto e recados não lidos do último mês. Conselho e jornal não cobram atenção. */
 export const chamaAtencao = (m: Mensagem, hoje: number) => (pedeResposta(m) || (!m.lida && hoje - m.dia <= 30)) && !['conselhos', 'jornal'].includes(secaoDaMensagem(m));
 
-export interface Conselho { id: string; de: Remetente; titulo: string; texto: string; botao: string; irPara: string; jogadorId?: string }
+export interface Conselho { id: string; de: Remetente; titulo: string; texto: string; botao: string; irPara: string; jogadorId?: string; /** Conselho que abre o relatório do rival desta partida. */ partidaId?: string }
 
 const lista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : nomes[0]);
 
@@ -49,13 +49,7 @@ export function conselhos(jogo: Jogo): Conselho[] {
   const prox = jogo.proximaPartida(clube.id);
   if (prox) {
     const adv = jogo.clube(prox.mandanteId === clube.id ? prox.visitanteId : prox.mandanteId);
-    const jogos = jogo.partidasDoClube(adv.id).filter((p) => p.jogada && p.placar).slice(-5);
-    if (jogos.length >= 3) {
-      const [feitos, sofridos] = jogos.reduce(([f, s], p) => { const casa = p.mandanteId === adv.id; return [f + p.placar![casa ? 0 : 1], s + p.placar![casa ? 1 : 0]]; }, [0, 0]);
-      const media = (n: number) => (n / jogos.length).toFixed(1).replace('.', ',');
-      const dica = sofridos / jogos.length >= 1.5 ? 'A defesa deles anda aberta: dá para atacar mais.' : feitos / jogos.length >= 1.8 ? 'O ataque deles está forte: uma linha mais recuada pode ajudar.' : feitos / jogos.length <= 0.8 ? 'Eles marcam pouco: dá para adiantar a linha e pressionar.' : 'Jogo equilibrado: vale manter o plano e guardar uma troca ofensiva para o segundo tempo.';
-      saida.push({ id: 'rival', de: quem('auxiliar'), titulo: `Como jogar contra o ${adv.nomeCurto}`, texto: `Nos últimos ${jogos.length} jogos eles fizeram ${media(feitos)} e sofreram ${media(sofridos)} gols por partida. ${dica}`, botao: 'Ver a tática', irPara: 'tatica' });
-    }
+    const d = prox.dia - e.dia; saida.push({ id: 'rival', de: quem('auxiliar'), titulo: `Relatório do rival: ${adv.nomeCurto}`, texto: `O jogo é ${d <= 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`}.`, partidaId: prox.id, botao: 'Ver a tática', irPara: 'tatica' });
   }
 
   const vencendo = melhores.slice(0, 16).filter((j) => j.contrato && j.contrato.fim <= e.temporada && !j.emprestimo);
@@ -70,13 +64,13 @@ export function conselhos(jogo: Jogo): Conselho[] {
   const rodadas = Math.max(0, ...elenco.map((j) => j.temporada.jogos));
   if (rodadas >= 8) {
     const caros = melhores.slice(11).filter((j) => j.contrato && !j.emprestimo && j.lesaoDias === 0 && j.temporada.jogos <= rodadas * 0.2 && jogo.idade(j) >= 23).sort((a, b) => b.contrato!.salario - a.contrato!.salario)[0];
-    if (caros && elenco.length > 22) saida.push({ id: 'encostado', de: quem('diretor'), titulo: `${caros.apelido} quase não joga`, texto: `Foram ${caros.temporada.jogos} jogos no ano e ${dinheiro(caros.contrato!.salario)} de salário por mês. Vender ou emprestar alivia a folha.`, botao: 'Ver o elenco', irPara: 'elenco', jogadorId: caros.id });
+    if (caros && elenco.length > 22) saida.push({ id: 'encostado', de: quem('diretor'), titulo: `${caros.apelido} quase não joga`, texto: `${caros.temporada.jogos === 1 ? 'Foi 1 jogo' : `Foram ${caros.temporada.jogos} jogos`} no ano e ${dinheiro(caros.contrato!.salario)} de salário por mês. Vender ou emprestar alivia a folha.`, botao: 'Ver o elenco', irPara: 'elenco', jogadorId: caros.id });
     const triste = melhores.slice(0, 18).filter((j) => j.moral < 35).sort((a, b) => a.moral - b.moral)[0];
     if (triste) saida.push({ id: 'moral', de: quem('auxiliar'), titulo: `${triste.apelido} está desanimado`, texto: 'Mais minutos em campo e vitórias costumam resolver. Se continuar assim, pode pedir para sair.', botao: 'Ver o time', irPara: 'tatica', jogadorId: triste.id });
   }
 
   if (clube.financas.saldo < 0) saida.push({ id: 'caixa', de: quem('diretor'), titulo: 'O caixa está no vermelho', texto: `Faltam ${dinheiro(-clube.financas.saldo)}. Vender alguém ou renegociar as parcelas evita problema com a diretoria.`, botao: 'Ver finanças', irPara: 'financas' });
-  else if (janela && janela.fim - e.dia <= 12 && jogo.verbaRestante() > 0 && falta) saida.push({ id: 'verba', de: quem('diretor'), titulo: 'Ainda há verba para gastar', texto: `Sobram ${dinheiro(jogo.verbaRestante())} e a janela fecha em ${Math.max(1, janela.fim - e.dia)} dia(s).`, botao: 'Procurar jogador', irPara: 'mercado' });
+  else if (janela && janela.fim - e.dia <= 12 && jogo.verbaRestante() > 0 && falta) saida.push({ id: 'verba', de: quem('diretor'), titulo: 'Ainda há verba para gastar', texto: `Sobram ${dinheiro(jogo.verbaRestante())} e a janela fecha em ${janela.fim - e.dia <= 1 ? '1 dia' : `${janela.fim - e.dia} dias`}.`, botao: 'Procurar jogador', irPara: 'mercado' });
   return saida;
 }
 
@@ -84,6 +78,6 @@ export function conselhos(jogo: Jogo): Conselho[] {
 export function leituraDoJogo(jogo: Jogo, p: Partida): { titulo: string; ajuda: string[]; atrapalha: string[] } | null {
   const [m, v] = [p.mandanteId, p.visitanteId].map((id) => { const plano = id === jogo.estado.gestor.clubeId ? null : jogo.tecnico.plano(id, p); return { id, tatica: plano?.tatica ?? jogo.clube(id).tatica, titulares: plano?.titulares ?? jogo.elenco(id).filter((j) => j.lesaoDias <= 0 && !j.suspensoJogos).sort((a, b) => overall(b) - overall(a)).slice(0, 11).map((jogador) => ({ jogador })) }; });
   const d = diferencaDeAtributos(m, v); if (Math.abs(d) < PARAMETROS_MOTOR.zebra.diferencaComum) return null;
-  const casaMenor = d < 0, azarao = casaMenor ? m : v, l = motivosZebra(azarao, casaMenor ? v : m, casaMenor && !p.fase?.startsWith('Final')).sort((a, b) => Math.abs(b.peso) - Math.abs(a.peso));
+  const casaMenor = d < 0, azarao = casaMenor ? m : v, l = motivosZebra(azarao, casaMenor ? v : m, casaMenor && !jogo.copas.neutro(p)).sort((a, b) => Math.abs(b.peso) - Math.abs(a.peso));
   return { titulo: azarao.id === jogo.estado.gestor.clubeId ? 'Seu time é o azarão' : 'Seu time é favorito', ajuda: l.filter((x) => x.peso > 0).slice(0, 2).map((x) => x.texto), atrapalha: l.filter((x) => x.peso < 0).slice(0, 1).map((x) => x.texto) };
 }

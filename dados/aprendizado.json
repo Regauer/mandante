@@ -1,19 +1,175 @@
 {
   "_comentario": "Treino de posição e de característica. Semanas = tempo de quem parte do zero; já conhecer a posição, ser jovem, treinar num CT bom e jogar ali encurtam. Vagas = quantos jogadores treinam ao mesmo tempo: a base, mais uma a cada porNivelCT níveis do CT, mais as extras que o gestor abre (cada uma custa custoEmNiveis níveis do CT, e sobe a cada compra).",
-  "vagas": { "base": 3, "porNivelCT": 15, "extras": 5, "custoEmNiveis": 1.2, "naBase": { "minimo": 2, "porNivel": 30 } },
+  "vagas": {
+    "base": 3,
+    "porNivelCT": 15,
+    "extras": 5,
+    "custoEmNiveis": 1.2,
+    "naBase": {
+      "minimo": 2,
+      "porNivel": 30
+    }
+  },
   "dominio": 92,
-  "semanas": { "perto": 10, "media": 18, "longe": 30 },
+  "semanas": {
+    "perto": 10,
+    "media": 18,
+    "longe": 30
+  },
   "minimoDias": 14,
-  "perto": ["LD-LE", "PD-PE", "VOL-MC", "MC-MEI", "ZAG-VOL", "LD-PD", "LE-PE", "MEI-ATA", "PD-ATA", "PE-ATA", "MEI-PD", "MEI-PE"],
-  "media": ["ZAG-LD", "ZAG-LE", "VOL-LD", "VOL-LE", "MC-PD", "MC-PE", "MC-LD", "MC-LE", "VOL-MEI", "MC-ATA", "LD-PE", "LE-PD", "ZAG-MC"],
-  "idade": [[19, 0.8], [23, 0.9], [27, 1], [30, 1.15], [33, 1.35], [99, 1.6]],
+  "perto": [
+    "LD-LE",
+    "PD-PE",
+    "VOL-MC",
+    "MC-MEI",
+    "ZAG-VOL",
+    "LD-PD",
+    "LE-PE",
+    "MEI-ATA",
+    "PD-ATA",
+    "PE-ATA",
+    "MEI-PD",
+    "MEI-PE"
+  ],
+  "media": [
+    "ZAG-LD",
+    "ZAG-LE",
+    "VOL-LD",
+    "VOL-LE",
+    "MC-PD",
+    "MC-PE",
+    "MC-LD",
+    "MC-LE",
+    "VOL-MEI",
+    "MC-ATA",
+    "LD-PE",
+    "LE-PD",
+    "ZAG-MC"
+  ],
+  "idade": [
+    [
+      19,
+      0.8
+    ],
+    [
+      23,
+      0.9
+    ],
+    [
+      27,
+      1
+    ],
+    [
+      30,
+      1.15
+    ],
+    [
+      33,
+      1.35
+    ],
+    [
+      99,
+      1.6
+    ]
+  ],
   "diasPorJogo": 4,
-  "adaptacao": { "_comentario": "Ao dominar a posição, os atributos que ela pede sobem até o geral dela ficar a esta distância do geral na posição original.", "perto": 0, "media": 2, "longe": 5 },
-  "deVerdade": { "_comentario": "Quem já joga em outra posição na vida real começa sabendo: [conhecimento mínimo, parte da diferença de geral que os atributos fecham].", "partes": [[95, 0.85], [93, 0.75], [85, 0.6]] },
+  "adaptacao": {
+    "_comentario": "Ao dominar a posição, os atributos que ela pede sobem até o geral dela ficar a esta distância do geral na posição original.",
+    "perto": 0,
+    "media": 2,
+    "longe": 5
+  },
+  "deVerdade": {
+    "_comentario": "Quem já joga em outra posição na vida real começa sabendo: [conhecimento mínimo, parte da diferença de geral que os atributos fecham].",
+    "partes": [
+      [
+        95,
+        0.85
+      ],
+      [
+        93,
+        0.75
+      ],
+      [
+        85,
+        0.6
+      ]
+    ]
+  },
   "ritmoDataFifa": 2,
-  "semana": { "_comentario": "Plano da semana do elenco. energia = quanto o descanso rende por dia; ritmo = pontos de ritmo de jogo por dia sem jogar. jogo = ritmo ganho em 90 minutos; lesao = perda por dia parado. No campo, cada ponto de ritmo longe de `normal` muda os atributos em `peso`, dentro de `limite`.",
-    "planos": { "energia": { "energia": 1.45, "ritmo": -1.3 }, "equilibrado": { "energia": 1, "ritmo": -0.35 }, "ritmo": { "energia": 0.6, "ritmo": 1.5 } },
-    "comeco": 70, "normal": 70, "jogo": 9, "lesao": -1.2, "peso": 0.05, "limite": [-2, 1.5] },
-  "reforco": { "_comentario": "Treino para subir o geral em 1 ponto. semanas = até geral 65; porGeral = quanto cada ponto acima disso alonga; repete = cada reforço já feito na temporada alonga; limite = [idade até, quantos por temporada]; folgaPotencial = quanto passa do teto; pesoMinimo = foco só no que a posição usa; diasJogo = quanto cada jogo adianta; notaBoa/diasNota e notaOtima/diasOtima = adianta mais se jogar bem.", "semanas": 4.5, "porGeral": 0.035, "repete": 0.3, "limite": [[21, 5], [25, 4], [29, 3], [33, 2], [99, 1]], "folgaPotencial": 1, "pesoMinimo": 0.1, "noFoco": 0.7, "diasJogo": 3, "notaBoa": 7.2, "diasNota": 4.5, "notaOtima": 7.8, "diasOtima": 6 },
-  "caracteristica": { "semanas": 12, "maximo": 4, "facil": 0.7, "dificil": 1.5, "folga": 6 }
+  "semana": {
+    "_comentario": "Plano da semana do elenco. energia = quanto o descanso rende por dia; ritmo = pontos de ritmo de jogo por dia sem jogar. jogo = ritmo ganho em 90 minutos; lesao = perda por dia parado. No campo, cada ponto de ritmo longe de `normal` muda os atributos em `peso`, dentro de `limite`.",
+    "planos": {
+      "energia": {
+        "energia": 1.45,
+        "ritmo": -1.3
+      },
+      "equilibrado": {
+        "energia": 1,
+        "ritmo": -0.35
+      },
+      "ritmo": {
+        "energia": 0.6,
+        "ritmo": 1.5
+      }
+    },
+    "comeco": 70,
+    "normal": 70,
+    "jogo": 9,
+    "lesao": -1.2,
+    "peso": 0.05,
+    "limite": [
+      -2,
+      1.5
+    ]
+  },
+  "reforco": {
+    "_comentario": "Treino para subir o geral em 1 ponto, sem limite por temporada. Calibrado em 28/12/2026 para dar por ano o mesmo que a 0.9.3 (5 pontos até 21 anos, 4 até 25, 3 até 29, 2 até 33 e 1 depois), que o dono achou perfeito. semanas = base; porGeral = quanto cada ponto acima de 65 alonga; repete = cada reforço já feito na temporada alonga; porIdade = [idade até, vezes o prazo]; noTeto = quanto demora a mais no máximo esperado (1 = igual); acimaDoTeto = [idade até, pontos que o treino passa do potencial de partida]: chegou ali, o jogador só mantém (pedido do dono em 28/12/2026, depois de ver um time inteiro em 97); maximo = ninguém passa disso só treinando, a não ser quem já nasceu para mais; alto = [a partir de que geral, quanto cada ponto alonga o prazo]; diasJogo = quanto cada jogo adianta; notaBoa/diasNota e notaOtima/diasOtima = adianta mais se jogar bem.",
+    "semanas": 4.5,
+    "porGeral": 0.008,
+    "repete": 0.35,
+    "repeteAdulto": 0.35,
+    "acimaDoTeto": [[21, 6], [25, 5], [29, 3], [99, 1]],
+    "ajuste": { "_comentario": "Carreira de antes do limite: quem passou dele volta até lá aos poucos, se o gestor aceitar a reavaliação.", "porAno": 2, "minimo": 3 },
+    "maximo": 94,
+    "alto": [84, 0.16],
+    "folgaPotencial": 1,
+    "pesoMinimo": 0.1,
+    "noFoco": 0.7,
+    "diasJogo": 3,
+    "notaBoa": 7.2,
+    "diasNota": 4.5,
+    "notaOtima": 7.8,
+    "diasOtima": 6,
+    "porIdade": [
+      [
+        21,
+        2.05
+      ],
+      [
+        25,
+        2.5
+      ],
+      [
+        29,
+        3.45
+      ],
+      [
+        33,
+        4.7
+      ],
+      [
+        99,
+        8.4
+      ]
+    ],
+    "noTeto": 1
+  },
+  "caracteristica": {
+    "semanas": 12,
+    "maximo": 4,
+    "facil": 0.7,
+    "dificil": 1.5,
+    "folga": 6
+  }
 }

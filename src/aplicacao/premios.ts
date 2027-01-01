@@ -71,6 +71,9 @@ export class Premios {
     // cada liga tem a sua régua de notas: vale o quanto ele passou do jogador comum da liga dele
     const notas = new Map<string, number[]>(); for (const j of Object.values(this.e.jogadores)) if (j.clubeId && j.temporada.jogos >= 10) { const k = this.jogo.clube(j.clubeId).divisaoId; (notas.get(k) ?? notas.set(k, []).get(k)!).push(j.temporada.notaSoma / j.temporada.jogos); }
     const comum = new Map([...notas].map(([k, l]) => [k, l.sort((a, b) => a - b)[l.length >> 1]]));
+    const W = regras.vitrine, continente = new Set(conts.filter((c) => c.prioridade === menor || c.chave === 'lib').map((c) => resumo.campeoes[c.chave]).filter(Boolean));
+    /** Fora da Europa quase ninguém vê: para ganhar o mundo é preciso levar o continente e números de outro planeta. */
+    const vitrine = (j: Jogador, goleiro: boolean) => { if (this.jogo.confedDa(this.e.competicoes[this.jogo.clube(j.clubeId!).divisaoId]) === 'CEUR') return 1; const t = j.temporada, p = (t.gols + t.assistencias * 0.6) / Math.max(1, t.jogos); return goleiro ? W.goleiroBase + (continente.has(j.clubeId!) ? W.continente : 0) : W.base + (continente.has(j.clubeId!) ? W.continente : 0) + W.numeros * clamp((p - W.de) / (W.ate - W.de), 0, 1); };
     const saida: PremioMundial[] = [], todos = Object.values(this.e.jogadores).filter((j) => j.clubeId && j.temporada.jogos >= 10);
     for (const m of MUNDO) {
       const rng = criarRng(derivarSemente(this.e.semente, m.id, this.e.temporada)), l = todos.filter((j) => j.temporada.jogos >= m.jogos && (!m.posicao || j.posicao === m.posicao) && (!m.idade || this.jogo.idade(j) <= m.idade) && (!m.confed || this.jogo.confedDa(this.e.competicoes[this.jogo.clube(j.clubeId!).divisaoId]) === m.confed)).map((j) => {
@@ -78,8 +81,10 @@ export class Premios {
         if (m.soGols) { const g = this.numeros(j, liga)[1], c = regras.gols.find(([de]) => f >= de)![1]; return { j, nota: this.e.competicoes[liga].nivel === 1 ? g * c + t.assistencias * 0.001 : 0, valor: `${g} gols na ${this.e.competicoes[liga].nomeCurto}` }; }
         const semSofrer = Object.values(j.porComp ?? {}).reduce((s, n) => s + n[4], 0), s = (t.notaSoma / t.jogos - (comum.get(liga) ?? 6.6)) * (w.nota ?? 0) + Math.min(1.3, (t.gols + t.assistencias * 0.6) / t.jogos) * (w.gols ?? 0) + (overall(j) - 72) * (w.nivel ?? 0) + (doClube.get(j.clubeId!) ?? 0) * (w.titulos ?? 0) + (semSofrer / t.jogos) * (w.semSofrer ?? 0);
         // na América a liga pesa menos: a disputa já é entre vizinhos
-        return { j, nota: s * (m.confed ? 0.75 + 0.25 * f : f), valor: m.posicao === 'GOL' ? `${semSofrer} jogos sem sofrer gol` : `${t.gols} gols, ${t.assistencias} assistências` };
-      }).sort((a, b) => b.nota - a.nota || (a.j.id < b.j.id ? -1 : 1)).slice(0, V.indicados);
+        return { j, nota: s * (m.confed ? 0.75 + 0.25 * f : f * vitrine(j, m.posicao === 'GOL')), valor: m.posicao === 'GOL' ? `${semSofrer} jogos sem sofrer gol` : `${t.gols} gols, ${t.assistencias} assistências` };
+      }).sort((a, b) => b.nota - a.nota || (a.j.id < b.j.id ? -1 : 1)).slice(0, V.indicados * 2);
+      // dois craques do mesmo time dividem os votos
+      if (!m.soGols && !m.confed) { const ja = new Map<string, number>(); for (const x of l) { const n = ja.get(x.j.clubeId!) ?? 0; x.nota *= (1 - W.companheiro) ** n; ja.set(x.j.clubeId!, n + 1); } l.sort((a, b) => b.nota - a.nota); } l.length = Math.min(l.length, V.indicados);
       if (!l.length || l[0].nota <= 0) continue; const votos = l.map((x) => ({ ...x, v: m.soGols ? x.nota : Math.exp((x.nota + rng.normal(0, V.acaso)) * V.clareza) })).sort((a, b) => b.v - a.v), soma = votos.reduce((s, x) => s + x.v, 0);
       saida.push({ id: m.id, podio: votos.slice(0, 3).map((x) => ({ jogadorId: x.j.id, nome: x.j.nome, clubeId: x.j.clubeId, valor: x.valor, ...(m.soGols ? {} : { pontos: Math.round((x.v / soma) * V.pontos) }) })) });
     }

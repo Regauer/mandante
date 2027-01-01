@@ -2,6 +2,7 @@
  * Valor de mercado e decisões de venda (núcleo puro, sem estado global).
  * Escala do jogo: um titular de Série A vale alguns milhões; um craque, dezenas.
  */
+import { cru } from '../entidades/escala';
 import { clamp } from '../aleatoriedade/rng';
 import type { PerfilIA } from '../entidades/tipos';
 
@@ -13,6 +14,10 @@ export interface ParametrosMercado {
   /** Peso da idade no valor, dos 21 (ou menos) aos 37 (ou mais). */
   idades?: number[];
   /** Craques custam desproporcionalmente mais (opcional). */
+  contrato?: { ultimo: number; umAno: number };
+  /** Quanto o mercado acredita no teto conforme o geral de hoje. sonho = o que se paga só pela promessa, mesmo sem ela ter mostrado nada. */
+  certeza?: { de: number; cheia: number; minima: number; curva: number; sonho: { de: number; porPonto: number; curva: number } };
+  comum?: { abaixoDe: number; porPonto: number; piso: number };
   premioCraque?: { apartir: number; teto: number; mult: number; expoente: number };
 }
 
@@ -21,7 +26,8 @@ const IDADE = [1.15, 1.1, 1.06, 1.03, 1, 0.98, 0.95, 0.9, 0.82, 0.71, 0.59, 0.47
 export const PARAMETROS_PADRAO: ParametrosMercado = { multValor: 2.4, pesoPotencial: 0.55 };
 
 /** Salário-base mensal de referência pelo geral (o mesmo usado nos contratos). */
-export function salarioReferencia(ovr: number): number {
+export function salarioReferencia(geral: number): number {
+  const ovr = cru(geral);
   // abaixo de 58 a curva cai mais rápido: Séries C e D pagam pouco (R$ 3–25 mil)
   const f = ovr >= 58 ? 1 : Math.max(0.22, 1 - (58 - ovr) * 0.05);
   return 430 * Math.exp(0.09 * ovr) * f;
@@ -34,12 +40,16 @@ export function salarioReferencia(ovr: number): number {
  * @param anosContrato temporadas restantes de contrato (0 = termina nesta)
  */
 export function valorMercado(ovr: number, idade: number, potencial: number, anosContrato: number, p: ParametrosMercado = PARAMETROS_PADRAO): number {
-  const efetivo = idade <= 23 ? ovr + Math.max(0, potencial - ovr) * p.pesoPotencial * ((24 - idade) / 7) : ovr;
-  let v = salarioReferencia(efetivo) * 12 * p.multValor;
+  // promessa é aposta: com 50 de geral quase ninguém paga pelo teto; a partir dos 60 começa a pesar e perto dos 72 conta inteiro
+  const C = p.certeza, certeza = C ? clamp(C.minima + (1 - C.minima) * Math.pow(clamp((ovr - C.de) / (C.cheia - C.de), 0, 1), C.curva), 0, 1) : 1;
+  const efetivo = idade <= 23 ? ovr + Math.max(0, potencial - ovr) * p.pesoPotencial * ((24 - idade) / 7) * certeza : ovr;
+  let v = salarioReferencia(efetivo) * 12 * p.multValor; if (C && idade <= 21 && ovr < C.cheia && potencial > C.sonho.de) v += C.sonho.porPonto * Math.pow(potencial - C.sonho.de, C.sonho.curva) * ((24 - idade) / 7) * (1 - certeza * 0.5);
   const idades = p.idades ?? IDADE, fatorIdade = idades[Math.max(0, Math.min(idades.length - 1, idade - 21))];
-  const fatorContrato = anosContrato <= 0 ? 0.45 : anosContrato === 1 ? 0.8 : 1;
+  const fatorContrato = anosContrato <= 0 ? p.contrato?.ultimo ?? 0.62 : anosContrato === 1 ? p.contrato?.umAno ?? 0.87 : 1;
   const c = p.premioCraque;
   if (c && efetivo > c.apartir) v *= 1 + (c.mult - 1) * Math.pow(Math.min(1.2, (efetivo - c.apartir) / (c.teto - c.apartir)), c.expoente);
+  // jogador comum: no mercado de verdade, cada dois pontos e meio dobram o preço
+  const K = p.comum; if (K && efetivo < K.abaixoDe) v *= Math.max(K.piso, 1 - (K.abaixoDe - efetivo) * K.porPonto);
   v *= fatorIdade * fatorContrato;
   return arredondarValor(v);
 }
@@ -86,7 +96,6 @@ export function precoMinimoVenda(valor: number, importancia: Importancia, perfil
   m *= AJUSTE_PERFIL[perfil];
   if (perfil === 'formador' && idade <= 21) m *= 1.15;
   if (emDificuldade) m *= 0.82;
-  if (anosContrato <= 0) m *= 0.85;
   return arredondarValor(m);
 }
 

@@ -1,0 +1,21 @@
+{
+  "_comentario": "O que cada estilo de jogo muda no motor. Tudo pequeno de propósito: o estilo diz COMO ele joga, quem decide são os atributos. x/xDefesa: colunas à frente com a bola; sem ela, quanto vai em cima da bola na saída do rival. abre: positivo vai para a linha lateral, negativo fecha para o meio. passe, lanca, drible, conduz, cruza, bote, corta, alto: pontos somados à conta do lance. calma: quanto sente a pressão. disputa: quanto entra nos lances quando defende. vontade: quanto procura cada ação. chute: pontos na finalização por tipo. folego: quanto cansa. gol: do goleiro (perto, penalti, cruzamento).",
+  "saiJogando": { "passe": 4, "lanca": 3, "calma": 0.8 },
+  "pegadorPenalti": { "gol": { "penalti": 10 } },
+  "donoDaArea": { "gol": { "cruzamento": 0.05 } },
+  "reflexoDeGato": { "gol": { "perto": 5 } },
+  "zagueiroConstrutor": { "passe": 3, "lanca": 3, "vontade": { "longo": 1.15 } },
+  "antecipa": { "corta": 2.5, "disputa": 1.15 },
+  "xerife": { "bote": 2.5, "alto": 8 },
+  "lateralPorDentro": { "abre": -1.4, "passe": 2, "vontade": { "cruzar": 0.75, "curto": 1.08 } },
+  "lateralMarcador": { "x": -0.8, "bote": 2, "vontade": { "cruzar": 0.85 } },
+  "incansavel": { "folego": 0.85, "disputa": 1.1 },
+  "marcaNaFrente": { "xDefesa": 1, "disputa": 1.2, "corta": 1.5, "bote": 1.5, "folego": 1.06 },
+  "bolaParada": { "chute": { "falta": 12, "penalti": 5 }, "escanteio": 14 },
+  "cortaParaDentro": { "abre": -0.9, "chute": { "longe": 2 }, "vontade": { "chutar": 1.15, "cruzar": 0.75, "driblar": 1.08 } },
+  "vaiAoFundo": { "abre": 0.6, "cruza": 3, "vontade": { "cruzar": 1.35, "driblar": 1.1 } },
+  "carregaABola": { "conduz": 3, "vontade": { "conduzir": 1.25 } },
+  "falsoNove": { "x": -1.1, "passe": 3, "recebe": 1.12, "vontade": { "longo": 1.15 } },
+  "dePrimeira": { "chute": { "primeira": 12, "perto": 4 } },
+  "viraOJogo": { "lanca": 4, "vontade": { "longo": 1.15 } }
+}

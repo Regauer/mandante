@@ -18,10 +18,10 @@
         "PAR": 3,
         "PER": 3
       },
-      "diaSemana": 2,
+      "diaSemana": 3,
       "inicio": {
-        "mes": 3,
-        "dia": 2
+        "mes": 4,
+        "dia": 6
       },
       "fim": {
         "mes": 5,
@@ -50,7 +50,7 @@
           "nome": "Semifinal",
           "data": {
             "mes": 10,
-            "dia": 13
+            "dia": 20
           },
           "premio": 10000000
         },
@@ -58,7 +58,7 @@
           "nome": "Final",
           "data": {
             "mes": 11,
-            "dia": 21
+            "dia": 27
           },
           "premio": 25000000
         }
@@ -70,10 +70,37 @@
         "COL": "copa-col",
         "ECU": "copa-ecu",
         "PAR": "copa-par"
-      }
+      },
+      "datas": [
+        {
+          "mes": 4,
+          "dia": 7
+        },
+        {
+          "mes": 4,
+          "dia": 14
+        },
+        {
+          "mes": 4,
+          "dia": 28
+        },
+        {
+          "mes": 5,
+          "dia": 5
+        },
+        {
+          "mes": 5,
+          "dia": 19
+        },
+        {
+          "mes": 5,
+          "dia": 26
+        }
+      ]
     },
     {
       "chave": "sul",
+      "campeaoSobePara": "lib",
       "nome": "Copa do Continente Sul",
       "curto": "Continente Sul",
       "confed": "CSUL",
@@ -90,8 +117,8 @@
       },
       "diaSemana": 4,
       "inicio": {
-        "mes": 3,
-        "dia": 4
+        "mes": 4,
+        "dia": 8
       },
       "fim": {
         "mes": 5,
@@ -120,7 +147,7 @@
           "nome": "Semifinal",
           "data": {
             "mes": 10,
-            "dia": 15
+            "dia": 22
           },
           "premio": 4000000
         },
@@ -128,14 +155,40 @@
           "nome": "Final",
           "data": {
             "mes": 11,
-            "dia": 14
+            "dia": 20
           },
           "premio": 8000000
         }
       ],
       "vagasPorCopa": {
         "URU": "copa-uru"
-      }
+      },
+      "datas": [
+        {
+          "mes": 4,
+          "dia": 8
+        },
+        {
+          "mes": 4,
+          "dia": 15
+        },
+        {
+          "mes": 4,
+          "dia": 29
+        },
+        {
+          "mes": 5,
+          "dia": 6
+        },
+        {
+          "mes": 5,
+          "dia": 20
+        },
+        {
+          "mes": 5,
+          "dia": 27
+        }
+      ]
     },
     {
       "chave": "ucl",
@@ -162,7 +215,7 @@
         "DEN": 1,
         "CRO": 1
       },
-      "diaSemana": 2,
+      "diaSemana": 3,
       "inicio": {
         "mes": 3,
         "dia": 9
@@ -224,6 +277,7 @@
     },
     {
       "chave": "uel",
+      "campeaoSobePara": "ucl",
       "nome": "Copa da Europa",
       "curto": "Copa da Europa",
       "confed": "CEUR",
@@ -329,6 +383,7 @@
     },
     {
       "chave": "uecl",
+      "campeaoSobePara": "uel",
       "nome": "Taça das Nações Europeias",
       "curto": "Taça das Nações",
       "confed": "CEUR",
@@ -437,7 +492,7 @@
         "TUN": 4,
         "RSA": 4
       },
-      "diaSemana": 2,
+      "diaSemana": 3,
       "inicio": {
         "mes": 3,
         "dia": 9
@@ -548,7 +603,7 @@
         "UAE": 2,
         "CHN": 3
       },
-      "diaSemana": 2,
+      "diaSemana": 3,
       "inicio": {
         "mes": 3,
         "dia": 9
@@ -660,7 +715,7 @@
         "USA": 8,
         "MEX": 8
       },
-      "diaSemana": 2,
+      "diaSemana": 3,
       "inicio": {
         "mes": 3,
         "dia": 9

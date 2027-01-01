@@ -1,4 +1,5 @@
 /** Escolha do clube: país à esquerda, clubes no meio e o clube marcado à direita, com o botão sempre à vista. */
+import { Bandeira } from './bandeira';
 import { useMemo, useState, type ReactNode } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
 import { faixaNota } from '../nucleo/entidades/categorias';
@@ -71,7 +72,7 @@ export function EscolhaClube({ jogo, aoEscolher, aporte = 0, cabeca, aoTrocarPro
                 const aberto = continente === nome;
                 return <div key={nome}>
                   <button className="ec-continente" aria-expanded={aberto} onClick={() => setContinente(aberto ? null : nome)}>{nome}</button>
-                  {aberto && l.map((p) => <button key={p} className="ec-pais" aria-pressed={p === pais && !texto} onClick={() => { setPais(p); setLigaId(null); setBusca(''); setMarcado(null); }}>{p}</button>)}
+                  {aberto && l.map((p) => <button key={p} className="ec-pais" aria-pressed={p === pais && !texto} onClick={() => { setPais(p); setLigaId(null); setBusca(''); setMarcado(null); }}><Bandeira pais={p} tamanho={24} titulo={false} /> {p}</button>)}
                 </div>;
               })}
             </div>

@@ -13,7 +13,7 @@ import {
   barganhar, custoNaTemporada, iniciarBarganha, momentoJogador, valorPresentePlano, precoMinimoVenda, valorMercado, type RegrasBarganha, type Importancia, type RespostaVenda,
 } from '../nucleo/mercado/valor';
 import { distanciaContratacao, nivelContratacao, pacoteMensal, pesoDoVinculo, type NivelContratacao, type QuadroContratacao } from '../nucleo/mercado/dificuldade';
-import { diaDe, partes } from '../nucleo/tempo/datas';
+import { diaDe, partes, formatarDataCurta } from '../nucleo/tempo/datas';
 import { dinheiro, type Jogo, type ResultadoContratacao } from './jogo';
 import { NEGOCIOS, papel } from './negocios';
 
@@ -32,7 +32,8 @@ export class Mercado {
   }
 
   janelaAtual(): Janela | null {
-    return this.janelas().find((j) => this.e.dia >= j.inicio && this.e.dia <= j.fim) ?? null;
+    const jan = this.janelas().find((j) => this.e.dia >= j.inicio && this.e.dia <= j.fim) ?? null, f = this.e.fechamento;
+    return jan && f?.acabou && f.dia === this.e.dia ? null : jan; // passou da meia-noite do último dia
   }
 
   proximaJanela(): Janela {
@@ -69,7 +70,7 @@ export class Mercado {
   precoMinimo(j: Jogador): number {
     const vendedor = this.jogo.clube(j.clubeId!);
     const ovrs = this.jogo.elenco(vendedor.id).map((x) => overall(x));
-    return precoMinimoVenda(this.valor(j), importanciaNoElenco(overall(j), ovrs), vendedor.perfilIA, this.jogo.idade(j), this.emDificuldade(vendedor), this.anosContrato(j), this.momento(j));
+    return this.descontoDeLesao(j) * precoMinimoVenda(this.valor(j), importanciaNoElenco(overall(j), ovrs), vendedor.perfilIA, this.jogo.idade(j), this.emDificuldade(vendedor), this.anosContrato(j), this.momento(j));
   }
 
   momento(j: Jogador): number {
@@ -119,8 +120,8 @@ export class Mercado {
   aVenda(id: string) { return (this.e.aVenda ?? []).includes(id); }
 
   alternarAVenda(id: string) {
-    const l = (this.e.aVenda ??= []);
-    const i = l.indexOf(id);
+    const l = (this.e.aVenda ??= []), novo = this.e.jogadores[id];
+    const i = l.indexOf(id); if (i < 0 && novo && this.recemChegado(novo)) return;
     // tirar e pôr de novo logo em seguida não chama a primeira leva outra vez
     if (i < 0) { const v = (this.e.vitrine ??= {})[id]; if (!v || this.e.dia - v.dia >= regras.vitrine.relista) this.e.vitrine[id] = { dia: this.e.dia, clubes: [] }; }
     if (i >= 0) l.splice(i, 1); else { l.push(id); this.e.bloqueados = (this.e.bloqueados ?? []).filter((x) => x !== id); }
@@ -175,16 +176,23 @@ export class Mercado {
 
   // ---------------------------------------------------------------- compra pelo gestor
   /** Verba e caixa: por que a diretoria não deixaria pagar isso, ou null. */
-  private semDinheiro(meu: Clube, valor: number, plano: PlanoPagamento): string | null {
-    const entrada = valor * plano.entrada, parcelado = plano.entrada < 1, naTemporada = custoNaTemporada(valor, plano, this.jogo.mesesRestantesTemporada()), restante = this.jogo.verbaRestante();
-    if (naTemporada > restante) return `A diretoria vetou: essa compra pesa ${dinheiro(naTemporada)} na verba desta temporada e restam ${dinheiro(Math.max(0, restante))}. Parcele, adie parte para a próxima temporada, venda alguém ou peça mais verba.`;
+  private semDinheiro(meu: Clube, valor: number, plano: PlanoPagamento, jogadorId?: string): string | null {
+    const meses = this.jogo.mesesRestantesTemporada(), outros = this.acordosAbertos(jogadorId), reservado = this.separado(jogadorId);
+    const entrada = valor * plano.entrada, parcelado = plano.entrada < 1, naTemporada = custoNaTemporada(valor, plano, meses), restante = this.jogo.verbaRestante() - reservado, P = NEGOCIOS.pagamento;
+    if (parcelado && plano.entrada < P.entradaMinima - 0.001) return `Nenhum clube vende sem entrada: o mínimo é ${Math.round(P.entradaMinima * 100)}%.`;
+    if (parcelado) { const teto = receitaMensalBase(meu, this.e.competicoes[meu.divisaoId]) * P.dividaEmMeses, deve = this.parcelasDeCompras(meu) + outros.reduce((s, a) => s + a.valor * (1 - (a.plano?.entrada ?? 1)), 0); if (deve + valor - entrada > teto) return `A diretoria vetou: o clube ficaria devendo ${dinheiro(deve + valor - entrada)} em parcelas de compras, e o limite é ${dinheiro(teto)}.`; }
+    if (naTemporada > restante) return `A diretoria vetou: essa compra pesa ${dinheiro(naTemporada)} na verba desta temporada e restam ${dinheiro(Math.max(0, restante))}${reservado > 0 ? `, fora ${dinheiro(reservado)} separados para compras já acertadas` : ''}. Parcele, adie parte para a próxima temporada, venda alguém ou peça mais verba.`;
     if (meu.financas.saldo - entrada < this.jogo.limiteCredito(meu) * 0.5) return `O caixa não comporta ${parcelado ? 'a entrada de ' + dinheiro(entrada) : 'esse valor'}. Saldo atual: ${dinheiro(meu.financas.saldo)}.${parcelado ? '' : ' Tente parcelar.'}`;
     return null;
   }
+  /** Quanto o clube ainda deve em parcelas de jogadores comprados. */
+  parcelasDeCompras(c: Clube): number { return (c.financas.dividas ?? []).filter((d) => d.descricao.startsWith('Parcelas da compra')).reduce((s, d) => s + d.saldoDevedor, 0); }
+  /** Quem já assinou com outro clube para o ano que vem não pode mais ser comprado. */
+  private comprometido(j: Jogador): string | null { const p = this.jogo.pre.de(j.id); return p ? `${j.apelido} já assinou com o ${this.jogo.clube(p.paraId).nomeCurto} para a próxima temporada.` : null; }
   /** Último dia da janela: o que impede deixar esta proposta na mesa. */
   vetoDaCompra(j: Jogador, valor: number): string | null {
     const meu = this.jogo.clubeDoGestor(); if (!meu || !j.clubeId || j.clubeId === meu.id) return 'Operação inválida.';
-    if (valor <= 0) return 'Informe um valor.'; if (j.emprestimo) return `${j.apelido} está emprestado e só pode ser negociado na próxima temporada.`;
+    if (valor <= 0) return 'Informe um valor.'; if (j.emprestimo) return `${j.apelido} está emprestado e só pode ser negociado na próxima temporada.`; const pre = this.comprometido(j); if (pre) return pre;
     const irrita = this.diasIrritado(j.clubeId); if (irrita) return `O ${this.jogo.clube(j.clubeId).nomeCurto} se irritou com as propostas baixas e não quer conversa hoje.`;
     return this.semDinheiro(meu, valor, { entrada: 1, parcelas: 0, adiar: false });
   }
@@ -208,16 +216,18 @@ export class Mercado {
     if (!meu || !j || !j.clubeId || j.clubeId === meu.id) return { ok: false, motivo: 'Operação inválida.' };
     if (!this.janelaAtual()) return { ok: false, motivo: `A janela de transferências está fechada. Próxima: ${this.proximaJanela().nome.toLowerCase()}.` };
     if (j.emprestimo) return { ok: false, motivo: `${j.apelido} está emprestado e só pode ser negociado na próxima temporada.` };
+    const pre = this.comprometido(j); if (pre) return { ok: false, motivo: pre };
     const troca = extras.trocaId ? this.e.jogadores[extras.trocaId] : null;
     if (extras.trocaId && (!troca || troca.clubeId !== meu.id || troca.emprestimo)) return { ok: false, motivo: 'O jogador da troca não está disponível.' };
+    if ((extras.bonus?.valor ?? 0) > Math.max(0, this.jogo.verbaRestante())) return { ok: false, motivo: 'A diretoria vetou: o clube não teria como pagar esse bônus.' };
     if (troca) { const l = this.jogo.negocios.leituraTroca(troca.id, j); if (!l.ok) return { ok: false, motivo: l.texto }; }
     const doExtra = this.jogo.negocios.valorExtras(j, extras);
     const vendedor = this.jogo.clube(j.clubeId);
     const irrita = this.diasIrritado(vendedor.id);
     if (irrita) return { ok: false, motivo: `O ${vendedor.nomeCurto} se irritou com as propostas baixas. Volta a conversar com você em ${irrita} dia${irrita > 1 ? 's' : ''}.` };
-    valor = arredondarValor(valor);
+    valor = Math.min(valor, arredondarValor(valor)); // nunca arredonda para mais do que você ofereceu
     if (valor <= 0 && doExtra <= 0) return { ok: false, motivo: 'Informe um valor.' };
-    const semDinheiro = this.semDinheiro(meu, valor, plano); if (semDinheiro) return { ok: false, motivo: semDinheiro };
+    const semDinheiro = this.semDinheiro(meu, valor, plano, j.id); if (semDinheiro) return { ok: false, motivo: semDinheiro };
     const regrasB = (regras as unknown as { barganha: RegrasBarganha }).barganha;
     const janelaId = this.janelaAtual()!.inicio;
     const barg = (this.e.barganhas ??= {});
@@ -233,9 +243,9 @@ export class Mercado {
       return { ok: false, motivo: `O ${vendedor.nomeCurto} cansou da negociação e encerrou a conversa. Tente de novo daqui a ${regras.diasIrritado} dias.`, resposta: { tipo: 'recusa', motivo: 'Encerrou.' } };
     }
     if (r.tipo === 'aceita') {
-      this.e.acordos = [...(this.e.acordos ?? []).filter((a) => a.jogadorId !== j.id), { jogadorId: j.id, clubeId: vendedor.id, valor, parcelado, plano, extras, expira: this.e.dia + regras.diasValidadeAcordo }];
+      this.e.acordos = [...(this.e.acordos ?? []).filter((a) => a.jogadorId !== j.id), { jogadorId: j.id, clubeId: vendedor.id, valor, parcelado, plano, extras, expira: Math.min(this.e.dia + regras.diasValidadeAcordo, this.janelaAtual()!.fim) }];
       delete barg[j.id];
-      return { ok: true, motivo: `O ${vendedor.nomeCurto} aceitou ${dinheiro(valor)}. Agora acerte o contrato com ${j.apelido} em até ${regras.diasValidadeAcordo} dias.`, resposta: r };
+      return { ok: true, motivo: `O ${vendedor.nomeCurto} aceitou ${dinheiro(valor)}. Agora acerte o contrato com ${j.apelido} ${this.janelaAtual()!.fim - this.e.dia < regras.diasValidadeAcordo ? 'antes de a janela fechar' : `em até ${regras.diasValidadeAcordo} dias`}.`, resposta: r };
     }
     const pac = barg[j.id].paciencia;
     const aviso = pac <= 1 ? ' A diretoria dá sinais de impaciência.' : '';
@@ -287,7 +297,7 @@ export class Mercado {
     const nivel = this.dificuldade(j, funcao), cheio = this.salarioBase(j) * nivel.salario * papel(funcao).salario, hoje = j.clubeId ? j.contrato?.salario ?? 0 : 0, C = regrasContrato.compra;
     // quem já tem clube pede em cima do que ganha: um pouco mais para mudar, não o triplo
     const teto = hoje ? hoje * (C.teto + C.porNivel * nivel.id) * (cheio > hoje * 2.5 ? C.defasado : 1) : Infinity, salario = Math.round(Math.min(cheio, teto) / 500) * 500;
-    return { nivel, salario, luvas: Math.round((salario * (j.clubeId ? nivel.luvas : clamp(nivel.luvas, regras.luvasSemClube[0], regras.luvasSemClube[1]))) / 1000) * 1000 }; // sem clube, pede alguma luva, mas não pode exigir muito
+    return { nivel, salario, luvas: Math.round(Math.max(salario * (j.clubeId ? nivel.luvas : clamp(nivel.luvas, regras.luvasSemClube[0], regras.luvasSemClube[1])), j.clubeId ? 0 : this.valor(j) * 0.18) / 1000) * 1000 }; // sem clube, pede alguma luva, mas não pode exigir muito
   }
 
   /** O pacote convence? Mais salário compensa menos luvas, e o contrário também. */
@@ -313,7 +323,7 @@ export class Mercado {
   /** Preço mínimo quando quem compra é o gestor: talento de negociador e pressa do último dia contam. */
   precoParaMim(j: Jogador): number {
     const jan = this.janelaAtual();
-    return this.precoMinimo(j) * (this.intocavel(j) ? regras.contratacao.inegociavel : 1) * (1 + this.nomeAcima(j) * regras.contratacao.vinculo.precoPorPontoDeFama) * (1 - this.jogo.vivencia.talento('negociador') * 0.03) * (1 - this.jogo.comissao.ganho('diretor')) * (jan && jan.fim - this.e.dia <= 1 ? NEGOCIOS.ultimoDia : 1);
+    return this.precoMinimo(j) * (this.intocavel(j) ? regras.contratacao.inegociavel : 1) * (1 + this.nomeAcima(j) * regras.contratacao.vinculo.precoPorPontoDeFama) * (1 - this.jogo.vivencia.talento('negociador') * 0.03) * this.jogo.vivencia.traco('compra') * (1 - this.jogo.comissao.ganho('diretor')) * (jan && jan.fim - this.e.dia <= 1 ? NEGOCIOS.ultimoDia : 1);
   }
 
   /** Quem joga na Europa só atravessa o oceano por um clube bem maior, a não ser no fim da carreira ou para voltar para casa. */
@@ -330,6 +340,7 @@ export class Mercado {
     const j = this.e.jogadores[jogadorId];
     const ac = this.acordo(jogadorId);
     if (!meu || !j || !ac || j.clubeId !== ac.clubeId) return { ok: false, motivo: 'Não há acordo válido com o clube.' };
+    if (!this.janelaAtual()) return { ok: false, motivo: 'A janela fechou antes da assinatura. O acordo caiu.' };
     const elenco = this.jogo.elenco(meu.id);
     if (elenco.length - (ac.extras?.trocaId ? 1 : 0) >= regras.maxElenco) return { ok: false, motivo: `Elenco cheio (máximo ${regras.maxElenco}).` };
     const av = combinado ? null : this.avaliarContrato(j, salario, luvas, anos, funcao); // na conversa o empresário já aceitou
@@ -338,14 +349,16 @@ export class Mercado {
     const plano: PlanoPagamento = ac.plano ?? (ac.parcelado ? { entrada: 0.4, parcelas: 12, adiar: false } : { entrada: 1, parcelas: 0, adiar: false });
     const entrada = Math.round(ac.valor * plano.entrada);
     if (meu.financas.saldo - entrada - luvas < this.jogo.limiteCredito(meu) * 0.5) return { ok: false, motivo: `O caixa não comporta ${luvas > 0 ? 'a compra somada às luvas' : 'mais o valor acertado'}.` };
+    const semVerba = this.semDinheiro(meu, ac.valor, plano, j.id); if (semVerba) return { ok: false, motivo: semVerba };
     const vendedor = this.jogo.clube(j.clubeId);
     const x = ac.extras ?? {}, troca = x.trocaId ? this.e.jogadores[x.trocaId] : null;
     if (x.trocaId && (!troca || troca.clubeId !== meu.id || troca.emprestimo)) return { ok: false, motivo: 'O jogador da troca não está mais disponível. Refaça a proposta.' };
-    this.transferir(j, vendedor, meu, ac.valor, { salario, fim: this.e.temporada + anos - 1 });
+    const daTroca = troca ? this.jogo.negocios.valorDaTroca(troca, j) : 0;
+    this.transferir(j, vendedor, meu, ac.valor, { salario, fim: this.jogo.fimDeContratoNovo(anos) }); if (!this.jogo.negocios.pedeMulta(j)) j.semMulta = true; j.chegou = { dia: this.e.dia, valor: ac.valor + daTroca + luvas };
     if (luvas > 0) this.jogo.lancar(meu, 'Luvas', -luvas);
     if (troca) this.transferir(troca, meu, vendedor, 0, { salario: troca.contrato?.salario ?? this.jogo.demandaSalarial(troca, vendedor), fim: Math.max(troca.contrato?.fim ?? 0, this.e.temporada + 2) });
     if (x.revenda) j.revenda = { clubeId: vendedor.id, pct: x.revenda };
-    if (x.bonus?.valor) j.bonusPendente = { paraId: vendedor.id, ...x.bonus };
+    if (x.bonus?.valor) j.bonusPendente = { paraId: vendedor.id, ...x.bonus, temporada: this.e.temporada, desde: x.bonus.meta === 'jogos' ? j.temporada.jogos : j.temporada.gols };
     j.promessa = { papel: funcao, desde: this.e.dia };
     this.jogo.registrarGastoTransferencia(custoNaTemporada(ac.valor, plano, this.jogo.mesesRestantesTemporada()));
     if (plano.entrada < 1 && plano.parcelas > 0) {
@@ -368,13 +381,14 @@ export class Mercado {
     if (de) this.jogo.lancar(de, 'Venda de jogadores', valor);
     this.jogo.lancar(para, 'Compra de jogadores', -valor);
     const reg: RegistroTransferencia = { dia: this.e.dia, jogadorId: j.id, nome: j.nome, deId: de?.id ?? null, paraId: para.id, valor, posicao: j.posicao, geral: Math.round(overall(j)) };
-    this.e.transferencias = [reg, ...(this.e.transferencias ?? [])].slice(0, 250);
+    // os negócios do seu clube ficam todos; dos outros, os 250 mais novos
+    { const g = this.e.gestor.clubeId; let n = 0; this.e.transferencias = [reg, ...(this.e.transferencias ?? [])].filter((t) => (!!g && (t.deId === g || t.paraId === g)) || ++n <= 250); }
     this.jogo.conquistas.aposTransferencia(reg);
     if (de) this.jogo.negocios.aplicarRevenda(j, de, valor);
     delete j.multa; delete j.semMulta; delete j.promessa; delete j.bonusPendente; delete j.aprendizado; delete j.numero; this.e.preContratos = (this.e.preContratos ?? []).filter((p) => p.jogadorId !== j.id); this.e.bloqueados = (this.e.bloqueados ?? []).filter((x) => x !== j.id);
-    j.clubeId = para.id; delete j.exClube; this.jogo.invalidarElencos();
+    j.clubeId = para.id; delete j.exClube; this.jogo.trocouDeClube(j, de?.id ?? null);
     j.desdeClube = this.e.temporada; if (j.clubesNaCarreira) j.clubesNaCarreira++;
-    j.contrato = contrato;
+    j.contrato = contrato; if (para.id === this.e.gestor.clubeId) j.chegou = { dia: this.e.dia, valor }; else delete j.chegou;
     j.moral = clamp(j.moral + 8, 0, 100); if ([de?.id, para.id].includes(this.e.gestor.clubeId ?? '')) this.jogo.diretoria.conferir();
     this.e.aVenda = (this.e.aVenda ?? []).filter((id) => id !== j.id);
     for (const p of this.e.propostas ?? []) if (p.jogadorId === j.id) this.resolverMensagem(p.id, para.id === p.clubeId ? `Vendido por ${dinheiro(valor)}` : `Ele foi para o ${para.nomeCurto}`);
@@ -390,6 +404,7 @@ export class Mercado {
     if (!p || !meu || p.expira < this.e.dia) return { ok: false, motivo: 'A proposta não está mais válida.' };
     const j = this.e.jogadores[p.jogadorId];
     if (!j || j.clubeId !== meu.id || j.emprestimo) return { ok: false, motivo: 'O jogador não está mais no seu elenco.' };
+    if (!this.janelaAtual() && !p.emprestimo) return { ok: false, motivo: 'A janela está fechada. A venda fica para a próxima.' };
     if (p.emprestimo) { const r = this.jogo.negocios.emprestar(j.id, { clubeId: p.clubeId, ...p.emprestimo }); if (r.ok) this.resolverMensagem(id, `Emprestado ao ${this.jogo.clube(p.clubeId).nomeCurto}`); return r; }
     if (this.jogo.elenco(meu.id).length <= regras.minElenco) return { ok: false, motivo: `O elenco ficaria pequeno demais (mínimo ${regras.minElenco}).` };
     const comprador = this.jogo.clube(p.clubeId);
@@ -410,8 +425,8 @@ export class Mercado {
     this.resolverMensagem(id, 'Recusada');
     const j = this.e.jogadores[p.jogadorId];
     const volta = p.interesse === 'alto' ? 0.7 : p.interesse === 'medio' ? 0.3 : 0;
-    if (j && this.jogo.rng.chance(volta)) {
-      this.e.retornos = [...(this.e.retornos ?? []), { jogadorId: j.id, clubeId: p.clubeId, valor: arredondarValor(Math.min(p.teto * 1.05, p.valor * this.jogo.rng.range(1.1, 1.25))), dia: this.e.dia + this.jogo.rng.int(3, 7), ...(p.emprestimo ? { emprestimo: this.emprestimoMelhor(j, p) } : {}) }];
+    if (j && (p.voltas ?? 0) < regras.ofertas.voltas && this.jogo.rng.chance(volta)) {
+      this.e.retornos = [...(this.e.retornos ?? []), { jogadorId: j.id, clubeId: p.clubeId, valor: arredondarValor(Math.min(p.teto, p.valor * this.jogo.rng.range(1.1, 1.25))), teto: p.teto, voltas: (p.voltas ?? 0) + 1, dia: this.e.dia + this.jogo.rng.int(3, 7), ...(p.emprestimo ? { emprestimo: this.emprestimoMelhor(j, p) } : {}) }];
     }
     if (j && p.vontade === 'ficar') { j.moral = clamp(j.moral + 4, 0, 100); return { ok: true, motivo: `Proposta recusada. ${j.apelido} gostou de ficar.` }; }
     if (j && p.vontade === 'ir') { j.moral = clamp(j.moral - 9, 0, 100); return { ok: true, motivo: `Proposta recusada. ${j.apelido} queria a Europa e ficou chateado.` }; }
@@ -459,7 +474,20 @@ export class Mercado {
   }
 
   // ---------------------------------------------------------------- rotina diária
+  /** Quem está sem clube não espera o ano inteiro: toda semana alguns acertam com um time do nível deles, os melhores primeiro. */
+  private livresAssinam() {
+    const R = regras.livresPorSemana, rng = this.jogo.rng, livres = Object.values(this.e.jogadores).filter((j) => !j.clubeId && overall(j) >= R.geral && !this.jogo.pre.de(j.id)).sort((a, b) => overall(b) - overall(a)); let n = 0;
+    for (const j of livres) {
+      if (n >= R.quantos) break; if (!rng.chance(0.35)) continue; const o = overall(j), salario = (c: Clube) => Math.round(this.jogo.demandaSalarial(j, c) / 500) * 500;
+      const quer = Object.values(this.e.clubes).filter((c) => c.id !== this.e.gestor.clubeId && this.jogo.elenco(c.id).length < 30 && o >= this.nivelDoClube(c.id).media - 5 && o <= this.nivelDoClube(c.id).media + 5 && o >= this.melhorNaPosicao(c.id, j.posicao) - 4); if (!quer.length) continue;
+      const c = rng.weighted(quer, (x) => (this.emCasa(j, x.id) ? 6 : 1)); if (folhaSalarial(this.jogo.elenco(c.id)) + salario(c) > c.financas.limiteFolha * 1.05) continue;
+      this.transferir(j, null, c, 0, { salario: salario(c), fim: this.jogo.fimDeContratoNovo(this.jogo.idade(j) >= 32 ? 1 : 2) }); n++;
+      if (this.observado(j.id)) this.jogo.mensagem('comissao', `${j.apelido} acertou com o ${c.nomeCurto}`, `${j.nome} estava sem clube e na sua lista de observados. Assinou com o ${c.nome}.`, true, j.id);
+    }
+  }
+
   diario() {
+    if (partes(this.e.dia).semana === 2 && !this.e.calendario.temporadaEncerrada && this.jogo.rng.chance(0.75)) this.livresAssinam();
     const janela = this.janelaAtual();
     const expiradas = (this.e.propostas ?? []).filter((p) => p.expira < this.e.dia);
     for (const p of expiradas) this.resolverMensagem(p.id, 'Expirou');
@@ -495,7 +523,7 @@ export class Mercado {
     // garoto conta metade pelo que pode virar
     const valor = this.valor(j), geral = overall(j), nivel = this.jogo.idade(j) <= 23 ? Math.max(geral, (geral + (j.potEstimado[0] + j.potEstimado[1]) / 2) / 2) : geral;
     return Object.values(this.e.clubes).filter((c) => {
-      if (c.id === meu.id || fora.includes(c.id) || (!aVenda && c.reputacao < meu.reputacao - regras.ofertas.queda)) return false;
+      if (c.id === meu.id || fora.includes(c.id) || this.jogo.vidaDoClube.rivais(c, meu) || (!aVenda && c.reputacao < meu.reputacao - regras.ofertas.queda)) return false;
       const casa = this.jogo.paisDo(c.id) === this.jogo.paisDo(meu.id);
       if (this.podeGastar(c) < valor * (aVenda ? passo.caixa : 0.9) * (casa ? regras.ofertas.precoEmCasa : 1)) return false;
       if (geral > this.tetoDoClube(c.id)) return false;
@@ -511,7 +539,7 @@ export class Mercado {
     if (this.espontaneas() >= maximo) return;
     const rng = this.jogo.rng;
     for (const j of this.jogo.elenco(meu.id)) {
-      if (j.emprestimo || this.aVenda(j.id) || this.bloqueado(j.id) || this.jogo.pre.de(j.id)) continue;
+      if (j.emprestimo || this.aVenda(j.id) || this.bloqueado(j.id) || this.jogo.pre.de(j.id) || this.recemChegado(j)) continue;
       if (!rng.chance(regras.chanceDiariaPropostaPorJogador * clamp((overall(j) - 50) / 20, 0.2, 2) * forca)) continue;
       if ((this.e.propostas ?? []).some((p) => p.jogadorId === j.id)) continue;
       const valor = this.valor(j), candidatos = this.compradores(j, meu, false); if (!candidatos.length) continue;
@@ -521,14 +549,14 @@ export class Mercado {
         this.criarRumor(j, c, valor, true);
         return;
       }
-      this.criarProposta(j, c, valor * rng.range(0.9, 1.2), false);
+      this.criarProposta(j, c, valor * rng.range(0.9, 1.2) * [1, regras.ofertas.titular, regras.ofertas.chave][Math.max(0, this.importancia(j))] * (1 + this.jogo.vivencia.talento('vendedor') * 0.03), false);
       return;
     }
   }
   /** Quem está à venda: no dia seguinte já aparecem interessados, cada um de um clube diferente; depois o interesse vai esfriando. `prazo` = último dia, contado por hora. */
   private ofertasAVenda(prazo = false) {
     const meu = this.jogo.clubeDoGestor(), janela = this.janelaAtual(), V = regras.vitrine, rng = this.jogo.rng; if (!meu || !janela) return;
-    const l = this.jogo.elenco(meu.id).filter((j) => this.aVenda(j.id) && !j.emprestimo && !this.jogo.pre.de(j.id));
+    const l = this.jogo.elenco(meu.id).filter((j) => this.aVenda(j.id) && !j.emprestimo && !this.jogo.pre.de(j.id) && !this.recemChegado(j));
     for (const j of l) {
       const v = ((this.e.vitrine ??= {})[j.id] ??= { dia: this.e.dia - 1, clubes: [] }), primeira = v.janela !== janela.inicio; if (primeira && this.e.dia <= v.dia && !prazo) continue;
       const abertas = (this.e.propostas ?? []).filter((p) => p.jogadorId === j.id && !p.emprestimo).length; if (abertas >= V.maximo) continue;
@@ -555,7 +583,7 @@ export class Mercado {
   private proporEmprestimo(j: Jogador, c: Clube, termos: NonNullable<PropostaRecebida['emprestimo']>, retorno = false) {
     const of = { clubeId: c.id, ...termos }, interesse = this.jogo.negocios.interesseNoEmprestimo(j, of), p: PropostaRecebida = { id: this.jogo.novoId('p'), jogadorId: j.id, clubeId: c.id, valor: 0, teto: this.jogo.negocios.tetoEmprestimo(j, of, interesse), interesse, dia: this.e.dia, expira: this.e.dia + regras.diasValidadePropostaRecebida, contrapropostas: 0, emprestimo: termos };
     this.e.propostas = [...(this.e.propostas ?? []), p];
-    this.jogo.mensagem('diretoria', `Proposta de empréstimo do ${c.nomeCurto} por ${j.apelido}`, `O ${c.nome} ${retorno ? 'melhorou a proposta e ainda quer' : 'quer'} ${j.nome} (${j.posicao}, ${this.jogo.idade(j)} anos) emprestado até o fim da temporada.\nEles pagam ${Math.round(termos.paga * 100)}% do salário${termos.taxa ? `, mais ${dinheiro(termos.taxa)} de taxa,` : ''} e pretendem usá-lo como ${termos.papel === 'titular' ? 'titular' : 'opção de rodízio'}.`, true);
+    this.jogo.mensagem('diretoria', `Proposta de empréstimo do ${c.nomeCurto} por ${j.apelido}`, `O ${c.nomeCurto} ${retorno ? 'melhorou a proposta e ainda quer' : 'quer'} ${j.nome} (${j.posicao}, ${this.jogo.idade(j)} anos) emprestado até o fim da temporada.\nEles pagam ${Math.round(termos.paga * 100)}% do salário${termos.taxa ? `, mais ${dinheiro(termos.taxa)} de taxa,` : ''} e pretendem usá-lo como ${termos.papel === 'titular' ? 'titular' : 'opção de rodízio'}.`, true);
     this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'propostaRecebida', propostaId: p.id };
   }
   /** O que o clube põe a mais depois do não: primeiro o salário; com o salário todo pago, uma taxa. */
@@ -571,20 +599,34 @@ export class Mercado {
     return pontos >= 2 ? 'alto' : pontos >= 0.5 ? 'medio' : 'baixo';
   }
 
-  private criarProposta(j: Jogador, c: Clube, bruto: number, aVenda: boolean, retorno = false) {
+  /** Lesão longa derruba o preço, na venda e na compra. */
+  private descontoDeLesao(j: Jogador): number { return NEGOCIOS.machucado.find(([dias]) => j.lesaoDias > dias)?.[1] ?? 1; }
+  /** Quem acabou de chegar não rende lucro fácil: por um tempo ninguém paga muito mais do que ele custou. */
+  /** Chegou nesta mesma janela: só pode ser negociado na próxima. */
+  recemChegado(j: Jogador): boolean { const jan = this.janelaAtual(); return !!jan && !!j.chegou && j.chegou.dia >= jan.inicio; }
+  /** Quanto o mercado paga por um jogador seu hoje, com os descontos de lesão e de quem acabou de chegar. */
+  valorDeSaida(j: Jogador): number { return Math.min(this.tetoDeRecemChegado(j), this.valor(j) * this.descontoDeLesao(j)); }
+  /** Verba já prometida em compras acertadas com o outro clube, à espera do contrato do jogador. */
+  separado(menos?: string): number { const meses = this.jogo.mesesRestantesTemporada(); return this.acordosAbertos(menos).reduce((s, a) => s + custoNaTemporada(a.valor, a.plano ?? { entrada: 1, parcelas: 0, adiar: false }, meses), 0); }
+  private acordosAbertos(menos?: string) { return (this.e.acordos ?? []).filter((a) => a.jogadorId !== menos && a.expira >= this.e.dia && this.e.jogadores[a.jogadorId]?.clubeId === a.clubeId); }
+  /** Desiste de uma compra acertada: a verba volta e o clube segue com o jogador. */
+  desistirDoAcordo(jogadorId: string) { this.e.acordos = (this.e.acordos ?? []).filter((a) => a.jogadorId !== jogadorId); }
+  private tetoDeRecemChegado(j: Jogador): number { const c = j.chegou, R = NEGOCIOS.recemChegado; if (!c || this.e.dia - c.dia >= R.dias) return Infinity; return c.valor > 0 ? c.valor * R.teto : this.valor(j) * R.deGraca; }
+  private criarProposta(j: Jogador, c: Clube, bruto: number, aVenda: boolean, retorno?: { teto?: number; voltas?: number }) {
     const rng = this.jogo.rng;
     const valor = this.valor(j), O = regras.ofertas, idade = this.jogo.idade(j), casa = this.jogo.paisDo(j.clubeId!), ehEuropa = (id: string) => this.jogo.confedDa(this.e.competicoes[this.e.clubes[id].divisaoId]) === 'CEUR', sobe = ehEuropa(c.id) && !ehEuropa(j.clubeId!);
     const vontade: PropostaRecebida['vontade'] = idade >= O.idadeQuerFicar && this.jogo.paisDo(c.id) !== casa && !this.emCasa(j, c.id) ? (rng.chance(O.chanceQuerFicar) ? 'ficar' : undefined) : sobe && idade <= O.europaIdade && j.pers.ambicao > 45 ? 'ir' : undefined;
     const interesse = this.interesseDe(c, j, valor);
-    const oferta = arredondarValor(bruto * (retorno || aVenda ? 1 : this.jogo.paisDo(c.id) === casa ? O.precoEmCasa : sobe ? O.precoEuropa : 1));
+    const machucado = this.descontoDeLesao(j), novo = this.tetoDeRecemChegado(j);
+    const oferta = arredondarValor(Math.min(novo, bruto * machucado * (retorno || aVenda ? 1 : this.jogo.paisDo(c.id) === casa ? O.precoEmCasa : sobe ? O.precoEuropa : 1)));
     const fatorTeto = interesse === 'alto' ? rng.range(1.25, 1.5) : interesse === 'medio' ? rng.range(1.1, 1.3) : rng.range(1.02, 1.12);
-    const prop: PropostaRecebida = { id: this.jogo.novoId('p'), jogadorId: j.id, clubeId: c.id, valor: oferta, teto: arredondarValor(oferta * fatorTeto), dia: this.e.dia, expira: this.e.dia + regras.diasValidadePropostaRecebida, contrapropostas: 0, interesse, vontade };
+    const prop: PropostaRecebida = { id: this.jogo.novoId('p'), jogadorId: j.id, clubeId: c.id, valor: oferta, teto: retorno?.teto ? Math.max(oferta, retorno.teto) : arredondarValor(Math.min(novo, oferta * fatorTeto)), ...(retorno ? { voltas: retorno.voltas ?? 1 } : {}), dia: this.e.dia, expira: Math.min(this.e.dia + regras.diasValidadePropostaRecebida, this.janelaAtual()?.fim ?? Infinity), contrapropostas: 0, interesse, vontade };
     this.e.propostas = [...(this.e.propostas ?? []), prop];
-    const leitura = interesse === 'alto' ? 'Nos bastidores, o clube trata o jogador como prioridade: há espaço para pedir bem mais.'
-      : interesse === 'medio' ? 'O interesse parece real, mas o clube tem limite. Dá para negociar um pouco.'
-      : 'O clube está só sondando. Se pedir muito, deve desistir.';
+    const leitura = interesse === 'alto' ? 'É prioridade para eles: dá para pedir bem mais.'
+      : interesse === 'medio' ? 'O interesse é real, mas com limite: dá para pedir um pouco mais.'
+      : 'Estão só sondando: se pedir muito, desistem.';
     this.jogo.mensagem('diretoria', retorno ? `${c.nomeCurto} volta à carga por ${j.apelido}` : `Proposta do ${c.nomeCurto} por ${j.apelido}`,
-      `O ${c.nome} ${retorno ? 'melhorou a oferta e agora oferece' : 'ofereceu'} ${dinheiro(oferta)} por ${j.nome} (${j.posicao}, ${this.jogo.idade(j)} anos).\nValor de mercado estimado: ${dinheiro(valor)}.${aVenda ? '' : `\n${leitura}`}${vontade === 'ficar' ? `\n${j.apelido} tem família e vida feitas aqui e prefere ficar.` : vontade === 'ir' ? `\n${j.apelido} sonha em jogar na Europa e gostou da ideia.` : ''}\nVocê pode aceitar, recusar ou pedir mais. A proposta vale por ${regras.diasValidadePropostaRecebida} dias.`,
+      `O ${c.nomeCurto} ${retorno ? 'melhorou a oferta' : 'fez uma oferta'} por ${j.apelido}: ${dinheiro(oferta)}.${aVenda ? '' : `\n${leitura}`}${vontade === 'ficar' ? `\n${j.apelido} tem família e vida feitas aqui e prefere ficar.` : vontade === 'ir' ? `\n${j.apelido} sonha em jogar na Europa e gostou da ideia.` : ''}\n${prop.expira === this.e.dia ? 'A proposta vale só hoje, porque a janela fecha.' : `A proposta vale até ${formatarDataCurta(prop.expira)}.`}`,
       true);
     this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'propostaRecebida', propostaId: prop.id };
   }
@@ -598,7 +640,7 @@ export class Mercado {
       const j = this.e.jogadores[r.jogadorId];
       if (!meu || !j || j.clubeId !== meu.id || (this.e.propostas ?? []).some((p) => p.jogadorId === j.id)) continue;
       if (r.emprestimo) { this.proporEmprestimo(j, this.jogo.clube(r.clubeId), r.emprestimo, true); continue; }
-      if (r.valor > 0) this.criarProposta(j, this.jogo.clube(r.clubeId), r.valor, false, true); // zero era pedido de empréstimo recusado, em carreiras salvas antes da 0.9.1
+      if (r.valor > 0) this.criarProposta(j, this.jogo.clube(r.clubeId), r.valor, false, r); // zero era pedido de empréstimo recusado, em carreiras salvas antes da 0.9.1
     }
   }
 
@@ -606,10 +648,12 @@ export class Mercado {
     this.e.rumores = [...(this.e.rumores ?? []), { id: this.jogo.novoId('r'), jogadorId: j.id, clubeId: c.id, dia: this.e.dia, preco, verdadeiro }];
     const de = j.clubeId ? this.jogo.clube(j.clubeId) : null;
     const meu = j.clubeId === this.e.gestor.clubeId;
+    const g = this.e.gestor.clubeId; // o resto do mercado fica no jornal: na caixa, só quem é seu ou você observa, e um boato por jogador de cada vez
+    const repete = (this.e.rumores ?? []).some((r) => r.jogadorId === j.id && r.dia < this.e.dia), interessa = !repete && (meu || c.id === g || this.observado(j.id));
     const fonte = this.jogo.rng.pick(['segundo apuração da imprensa', 'segundo jornalistas próximos ao clube', 'de acordo com o noticiário', 'segundo um empresário ouvido pela reportagem']);
     const titulo = this.jogo.rng.pick([`${c.nomeCurto} de olho em ${j.apelido}`, `${j.apelido} na mira do ${c.nomeCurto}`, `Bastidores: ${c.nomeCurto} sonda ${j.apelido}`]);
-    this.jogo.mensagem('imprensa', titulo,
-      `O ${c.nome} estuda uma proposta por ${j.nome}${de ? ` (${de.nomeCurto})` : ''}, ${fonte}. Os valores giram em torno de ${dinheiro(arredondarValor(preco))}.${meu ? '\nSe a proposta chegar, ela aparece aqui na caixa de entrada.' : ''}`, false);
+    if (interessa) this.jogo.mensagem('imprensa', titulo,
+      `O ${c.nomeCurto} estuda uma proposta por ${j.nome}${de ? ` (${de.nomeCurto})` : ''}, ${fonte}. Os valores giram em torno de ${dinheiro(arredondarValor(preco))}.${meu ? '\nSe a proposta chegar, ela aparece aqui na caixa de entrada.' : ''}`, false);
   }
 
   private boatosFalsos() {
@@ -618,7 +662,7 @@ export class Mercado {
     const famosos = Object.values(this.e.jogadores).filter((x) => x.clubeId && overall(x) >= 72);
     if (!famosos.length) return;
     const j = rng.pick(famosos);
-    const clubes = Object.values(this.e.clubes).filter((c) => c.id !== j.clubeId && c.reputacao >= this.jogo.clube(j.clubeId!).reputacao - 5);
+    const clubes = Object.values(this.e.clubes).filter((c) => c.id !== j.clubeId && c.reputacao >= this.jogo.clube(j.clubeId!).reputacao - 5 && !this.jogo.vidaDoClube.rivais(c, this.jogo.clube(j.clubeId!)));
     if (!clubes.length) return;
     this.criarRumor(j, rng.pick(clubes), this.valor(j) * rng.range(1, 1.4), false);
   }
@@ -644,7 +688,7 @@ export class Mercado {
       }
       return l;
     };
-    let feitas = 0;
+    let feitas = 0; const resto: string[] = [];
     for (const c of compradores) {
       if (feitas >= porVez || (this.e.comprasJanela ?? 0) >= limite) break;
       const orc = this.podeGastar(c);
@@ -679,15 +723,20 @@ export class Mercado {
       if (boato && !noPrazo && this.e.dia - boato.dia < 3) continue;
       if (boato && !rng.chance(0.8)) {
         this.e.rumores = (this.e.rumores ?? []).filter((r) => r !== boato);
-        this.jogo.mensagem('imprensa', `Esfriou: ${alvo.x.apelido} fica no ${vendedor.nomeCurto}`, `As conversas entre ${c.nomeCurto} e ${vendedor.nomeCurto} por ${alvo.x.nome} não avançaram.`, false);
+        if (this.meInteressa(alvo.x, c, vendedor)) this.jogo.mensagem('imprensa', `Esfriou: ${alvo.x.apelido} fica no ${vendedor.nomeCurto}`, `As conversas entre ${c.nomeCurto} e ${vendedor.nomeCurto} por ${alvo.x.nome} não avançaram.`, false);
         continue;
       }
       this.transferir(alvo.x, vendedor, c, alvo.preco, { salario, fim: this.e.temporada + rng.int(2, 4) });
       this.e.comprasJanela = (this.e.comprasJanela ?? 0) + 1;
       feitas++;
       if (alvo.preco >= regras.noticiaValor || (alvo.preco >= regras.noticiaNoPais && !!meuId && this.jogo.paisDo(c.id) === this.jogo.paisDo(meuId))) {
-        this.jogo.mensagem('imprensa', `${c.nomeCurto} contrata ${alvo.x.apelido}`, `O ${c.nome} acertou a compra de ${alvo.x.nome} (${pos}), que estava no ${vendedor.nomeCurto}. Valor: ${dinheiro(alvo.preco)}.`, false);
+        if (this.meInteressa(alvo.x, c, vendedor)) this.jogo.mensagem('imprensa', `${c.nomeCurto} contrata ${alvo.x.apelido}`, `O ${c.nomeCurto} acertou a compra de ${alvo.x.nome} (${pos}), que estava no ${vendedor.nomeCurto}. Valor: ${dinheiro(alvo.preco)}.`, false);
+        else resto.push(`${alvo.x.nome} (${pos}): ${vendedor.nomeCurto} para ${c.nomeCurto}, ${dinheiro(alvo.preco)}`);
       }
     }
+    // o que é longe de você vira um recado só
+    if (resto.length) this.jogo.mensagem('imprensa', resto.length === 1 ? 'Mercado: 1 negócio pelo mundo' : `Mercado: ${resto.length} negócios pelo mundo`, resto.join('\n'), false);
   }
+  /** Notícia que merece recado próprio: seu time, sua liga, quem você observa ou quem já foi seu. */
+  private meInteressa(x: Jogador, c: Clube, v: Clube): boolean { const g = this.e.gestor.clubeId, liga = g ? this.jogo.clube(g).divisaoId : null; return !!g && (c.id === g || v.id === g || c.divisaoId === liga || v.divisaoId === liga || this.observado(x.id)); }
 }

@@ -1,4 +1,5 @@
 /** Ações de negociação na ficha: poucas opções grandes e claras; o que é raro ou perigoso fica em "Outras ações". */
+import { confirmar } from './confirmar';
 import { useMemo, useState, type ReactNode } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
 import type { Jogador } from '../nucleo/entidades/tipos';
@@ -39,13 +40,13 @@ export function NegociacaoJogador({ jogo, j, aoMudar }: { jogo: Jogo; j: Jogador
         <div className="acoes-neg">
           {ofertas.map((p, i) => <Acao key={p.id} icone="caixa" escudo={<Escudo clube={jogo.clube(p.clubeId)} tamanho={34} />} destaque={i === 0} titulo={`${jogo.clube(p.clubeId).nomeCurto} oferece ${dinheiro(p.valor)}`} texto={`Vale até ${formatarDataCurta(p.expira)}`} aoClicar={() => { setQual(p.id); setConversa('venda'); }} />)}
           <Acao icone="contrato" destaque={!ofertas.length} titulo="Renovar contrato" texto={`Combine papel, tempo e salário com o empresário. ${j.semMulta ? 'Contrato sem multa' : `Multa atual: ${dinheiro(n.multa(j))}`}`} aoClicar={() => setConversa('renovacao')} />
-          <Acao icone="vender" titulo={m.aVenda(j.id) ? 'Tirar da lista de venda' : 'Colocar à venda'} texto={m.aVenda(j.id) ? 'Os clubes param de receber a oferta' : `Vale ${dinheiro(m.valor(j))}. Clubes interessados mandam proposta`} aoClicar={() => { m.alternarAVenda(j.id); agir({ ok: true, motivo: m.aVenda(j.id) ? fechada ? 'À venda. As propostas chegam assim que a janela abrir.' : 'À venda. As primeiras propostas chegam amanhã.' : 'Retirado da lista de venda.' }); }} />
+          <Acao icone="vender" bloqueio={m.recemChegado(j) && !m.aVenda(j.id) ? 'Chegou nesta janela: só pode sair na próxima' : null} titulo={m.aVenda(j.id) ? 'Tirar da lista de venda' : 'Colocar à venda'} texto={m.aVenda(j.id) ? 'Os clubes param de receber a oferta' : `Vale ${dinheiro(m.valor(j))}. Clubes interessados mandam proposta`} aoClicar={() => { m.alternarAVenda(j.id); agir({ ok: true, motivo: m.aVenda(j.id) ? fechada ? 'À venda. As propostas chegam assim que a janela abrir.' : 'À venda. As primeiras propostas chegam amanhã.' : 'Retirado da lista de venda.' }); }} />
           <Acao icone="multa" titulo={m.bloqueado(j.id) ? 'Voltar a ouvir propostas' : 'Não ouvir propostas'} texto={m.bloqueado(j.id) ? 'Hoje ninguém manda oferta por ele. Só a multa tira ele daqui' : 'Vira inegociável: os clubes param de procurar'} aoClicar={() => { m.alternarBloqueio(j.id); aoMudar(); }} />
           <Acao icone="emprestimos" titulo="Emprestar" texto="Escolha o clube e combine salário, taxa e opção de compra" bloqueio={fechada} aoClicar={() => setCedendo((x) => !x)} />
         </div>
-        {cedendo && <div className="bloco ofertas-emp"><h3>Quem quer {j.apelido} emprestado</h3>
+        {cedendo && <div className="bloco ofertas-emp" ref={(el) => { if (el && !el.dataset.visto) { el.dataset.visto = '1'; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }}><h3>Quem quer {j.apelido} emprestado</h3>
           {interessados.length === 0 ? <p className="mudo">Nenhum clube se interessou agora.</p> : interessados.map((o) => <div key={o.clubeId} className="linha-emprestimo"><Escudo clube={jogo.clube(o.clubeId)} tamanho={38} /><strong>{jogo.clube(o.clubeId).nomeCurto}</strong><span className="mudo">paga {Math.round(o.paga * 100)}% do salário, {o.papel === 'titular' ? 'promete vaga de titular' : 'entra no rodízio'}</span><button className="btn primario" onClick={() => { n.abrirConversa(j.id, o); setCedendo(false); setRetorno(null); aoMudar(); }}>Negociar</button></div>)}</div>}
-        <details className="outras-acoes"><summary>Outras ações</summary><button className="btn perigo" onClick={() => agir(jogo.dispensar(j.id))}>Rescindir o contrato (custa {dinheiro(jogo.custoRescisao(j))})</button></details>
+        <details className="outras-acoes"><summary>Outras ações</summary><button className="btn perigo" onClick={async () => { if (await confirmar(`Rescindir o contrato de ${j.apelido}? Custa ${dinheiro(jogo.custoRescisao(j))} e não tem volta.`, 'Rescindir', true)) agir(jogo.dispensar(j.id)); }}>Rescindir o contrato (custa {dinheiro(jogo.custoRescisao(j))})</button></details>
       </>}
       {(() => { const p = jogo.pre.de(j.id); return p ? <p className="aviso">{p.paraId === meu.id ? 'Já assinou pré-contrato com você e chega na virada da temporada.' : `Assinou pré-contrato com o ${jogo.clube(p.paraId).nomeCurto} e sai no fim da temporada.`}</p> : null; })()}
       {!ehMeu && !emp && <div className="acoes-neg">

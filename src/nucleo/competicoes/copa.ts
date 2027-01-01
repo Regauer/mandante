@@ -1,11 +1,17 @@
 /** Copa em mata-mata (jogo único, pênaltis no empate). Núcleo puro. */
 import { clamp, type Rng } from '../aleatoriedade/rng';
 
+export interface Supercopa { id: string; nome: string; nomeCurto: string; pais?: string; liga?: string; copa?: string | null; /** Entre campeões de copas continentais. */ de?: [string, string]; times: number; duas: boolean; neutro: boolean; data: { mes: number; dia: number }; premio: number }
+/** Fases em ida e volta e fases em campo neutro. */
+export interface FormatoCopa { duas: string[]; neutro: string[] }
+
 export interface RegraCopa {
   id: string;
   nome: string;
   nomeCurto: string;
   entramDireto: number;
+  /** Quantos clubes a copa tem e em que fase (0 = primeira) entram os que não jogam o começo. */
+  participantes?: number; diretosNaFase?: number;
   /** A chave se ajusta ao número de clubes: os mais fortes entram na segunda fase disputada. */
   preliminar?: boolean;
   /** Só clubes de ligas com nível até este entram (ausente = todos). */
@@ -13,10 +19,10 @@ export interface RegraCopa {
   /** 'grupos': a copa nasce quando terminam as ligas de grupo indicadas em `grupos` (mata-mata da Série D). */
   gatilho?: 'grupos';
   /** Prefixo das competições de grupo e quantos avançam de cada uma. */
-  grupos?: { prefixo: string; classificados: number };
+  grupos?: { prefixo: string; classificados: number; /** Os primeiros que não jogam: já têm a vaga. */ pula?: number };
   /** Quantos dos últimos vivos sobem de divisão (semifinalistas = 4) e para onde. */
-  acesso?: { para: string; vagas: number };
-  fases: { nome: string; data: { mes: number; dia: number }; premio: number }[];
+  acesso?: { para: string; vagas: number; /** Sobe quem vence a última fase. */ playoff?: boolean };
+  fases: { nome: string; data: { mes: number; dia: number }; /** Dia do jogo de ida (padrão: uma semana antes). */ ida?: { mes: number; dia: number }; premio: number }[];
   premioCampeao: number;
   /** Só clubes de ligas deste país (código de 3 letras; ausente = todos). */
   pais?: string;
@@ -26,6 +32,8 @@ export interface RegraCopa {
   semSorteio?: boolean;
   /** Mata-mata de copa continental. */
   continental?: boolean;
+  /** Campeões do ano anterior frente a frente. */
+  supercopa?: Supercopa;
   /** Mata-mata de estadual: título que vale menos para a diretoria. */
   estadual?: boolean;
 }

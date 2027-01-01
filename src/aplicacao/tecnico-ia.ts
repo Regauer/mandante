@@ -2,14 +2,17 @@
 import { criarRng, derivarSemente, hashString } from '../nucleo/aleatoriedade/rng';
 import { overall } from '../nucleo/entidades/overall';
 import type { LinhaTabela } from '../nucleo/competicoes/liga';
-import type { Partida, Tatica } from '../nucleo/entidades/tipos';
+import type { ClubeReal } from '../nucleo/gerador/pacote';
+import type { FormacaoId, Partida, Tatica } from '../nucleo/entidades/tipos';
 import type { TimeEntrada } from '../nucleo/motor-partidas/motor';
 import { escalarPoupando, planejarJogo, type PlanoJogo, type RegrasTecnico, type Rodizio } from '../nucleo/tatica/tecnico';
 import regrasJson from '../../dados/tecnico-ia.json';
+import { ehSelecao } from './selecoes';
 import type { Jogo } from './jogo';
 
 const R = regrasJson as unknown as RegrasTecnico & typeof regrasJson;
 export type { Rodizio };
+export interface JeitoDoClube { nome: string; tatica: Partial<Tatica>; planoB: { nome: string; tatica: Partial<Tatica> }; formacoes: [FormacaoId, number][]; real: boolean }
 
 export class TecnicoIA {
   private chave = '';
@@ -61,7 +64,26 @@ export class TecnicoIA {
     return p ? { partida: p, importancia: this.importancia(p, clubeId), dias: p.dia - this.jogo.estado.dia } : null;
   }
 
-  perfil(clubeId: string) { return R.perfis[hashString(`tecnico:${this.jogo.estado.semente}:${clubeId}`) % R.perfis.length]; }
+  /** Quanto os rivais variam nesta carreira. */
+  private get varia() { return R.rivais[this.jogo.estado.modo.rivais ?? 'normal']; }
+  private jeitos = new Map<string, NonNullable<ClubeReal['jeito']>>();
+  private selecao(id: string) { const t = this.jogo.estado.selecoes?.times[id]; return t && this.jogo.pacote.selecoes?.[t.nacao]; }
+  /** O jeito real do clube, quando o pacote traz; vale também para carreiras antigas. */
+  private real(clubeId: string) { if (ehSelecao(clubeId)) return this.selecao(clubeId)?.jeito; if (!this.jeitos.size) for (const c of this.jogo.pacote.clubesReais ?? []) if (c.jeito) this.jeitos.set(c.nomeCurto, c.jeito); return this.jeitos.get(this.jogo.estado.clubes[clubeId]?.nomeCurto ?? ''); }
+  /** Jeito principal e segundo jeito do clube nesta temporada. De tempos em tempos o clube troca de técnico, e a ideia de jogo muda. */
+  perfil(clubeId: string): JeitoDoClube {
+    const e = this.jogo.estado, troca = this.varia.trocaTecnico * (ehSelecao(clubeId) ? R.rivais.trocaNaSelecao : 1), sorte = (k: string) => hashString(`tecnico:${e.semente}:${clubeId}${k}`), P = R.perfis as { id: string; nome: string; tatica: Partial<Tatica> }[]; let era = '';
+    for (let t = R.rivais.anoBase + 1; t <= e.temporada; t++) if ((sorte(`:troca:${t}`) % 1000) / 1000 < troca) era = `:${t}`;
+    const r = era ? undefined : this.real(clubeId), i = sorte(era) % P.length, b = P[(i + 1 + (sorte(`${era}:b`) % (P.length - 1))) % P.length];
+    return r ? { nome: r.nome, tatica: r.tatica, planoB: r.planoB ?? b, formacoes: r.formacoes as [FormacaoId, number][], real: true } : { nome: P[i].nome, tatica: P[i].tatica, planoB: b, formacoes: (era ? [] : (ehSelecao(clubeId) && this.selecao(clubeId)?.formacoes) || []) as [FormacaoId, number][], real: false };
+  }
+  /** A tática de sempre do clube, sem pensar em adversário: é a que aparece na página dele. */
+  base(clubeId: string): Tatica { const t = this.jogo.clube(clubeId).tatica, J = this.perfil(clubeId); return { ...t, ...J.tatica, formacao: J.formacoes[0]?.[0] ?? t.formacao, posicoes: null, escalacao: null }; }
+  /** O modo de jogo que o gestor mais usou nos últimos jogos, e em que parte deles. */
+  private habitoDoGestor(): { estilo: string; parte: number } {
+    const g = this.jogo.estado.gestor.clubeId!, atual = this.jogo.clube(g).tatica.estilo ?? 'equilibrado', l = this.jogo.partidasDoClube(g).filter((p) => p.jogada && p.taticaGestor).slice(-6).map((p) => p.taticaGestor!.estilo ?? atual); if (l.length < 3) return { estilo: atual, parte: 0 };
+    const n: Record<string, number> = {}; for (const x of l) n[x] = (n[x] ?? 0) + 1; const [estilo, vezes] = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; return { estilo, parte: vezes / l.length };
+  }
 
   private derrotasSeguidas(clubeId: string, compId: string): number {
     const u = this.jogo.estado.competicoes[compId] ? this.tabela(compId).find((l) => l.clubeId === clubeId)?.ultimos ?? [] : [];
@@ -70,10 +92,10 @@ export class TecnicoIA {
   }
 
   /** Plano do clube para a partida. Sempre o mesmo para a mesma partida no mesmo dia. */
-  plano(clubeId: string, p: Partida): PlanoJogo & { reage: NonNullable<TimeEntrada['reage']> } {
+  plano(clubeId: string, p: Partida): PlanoJogo & { preparou: boolean; reage: NonNullable<TimeEntrada['reage']> } {
     this.preparar();
     const adv = p.mandanteId === clubeId ? p.visitanteId : p.mandanteId, prox = this.proxima(clubeId);
-    return this.montar(clubeId, adv, p.id, p.mandanteId === clubeId ? R.postura.mando : -R.postura.mando, this.importancia(p, clubeId), prox, this.derrotasSeguidas(clubeId, p.competicaoId));
+    return this.montar(clubeId, adv, p.id, this.jogo.copas.neutro(p) ? 0 : p.mandanteId === clubeId ? R.postura.mando : -R.postura.mando, this.importancia(p, clubeId), prox, this.derrotasSeguidas(clubeId, p.competicaoId));
   }
 
   /** Amistoso ou jogo rápido: só varia formação, postura e escalação. */
@@ -81,9 +103,13 @@ export class TecnicoIA {
 
   private montar(clubeId: string, advId: string, chave: string, mando: number, importancia: number, proxima: { importancia: number; dias: number } | null, derrotasSeguidas: number) {
     const e = this.jogo.estado, diferenca = this.forca(clubeId) - this.forca(advId) + mando;
-    const plano = planejarJogo(this.jogo.elenco(clubeId), this.jogo.clube(clubeId).tatica, { importancia, proxima, diferenca, derrotasSeguidas, perfil: this.perfil(clubeId).tatica as Partial<Tatica>, temporada: e.temporada }, R,
+    const J = this.perfil(clubeId), V = this.varia, rng = criarRng(derivarSemente(e.semente, 'jeito', chave, clubeId)), base = this.jogo.clube(clubeId).tatica, casa = J.formacoes[0]?.[0] ?? base.formacao;
+    let muda = J.tatica, preparou = false; if (rng.chance(V.planoB / Math.max(0.01, V.planoB + V.perfil))) muda = J.planoB.tatica;
+    // quem enfrenta um time que joga sempre igual se prepara para aquilo
+    if (advId === e.gestor.clubeId && V.estuda) { const h = this.habitoDoGestor(); if (h.parte >= 0.5 && rng.chance(V.estuda * h.parte)) { const l = (R.antidotos as unknown as Record<string, Partial<Tatica>[]>)[h.estilo]; if (l) { muda = { ...J.tatica, ...rng.pick(l) }; preparou = true; } } }
+    const plano = planejarJogo(this.jogo.elenco(clubeId), { ...base, formacao: casa }, { importancia, proxima, diferenca, derrotasSeguidas, perfil: muda, chancePerfil: preparou ? 1 : V.perfil + V.planoB, usa: { formacoes: J.formacoes, chance: V.formacao }, temporada: e.temporada }, R,
       criarRng(derivarSemente(e.semente, 'tecnico', chave, clubeId)));
-    return { ...plano, reage: { favorito: diferenca >= R.postura.diferenca / 2, azarao: diferenca <= -R.postura.diferenca / 2 } };
+    return { ...plano, preparou, reage: { favorito: diferenca >= R.postura.diferenca / 2, azarao: diferenca <= -R.postura.diferenca / 2, virada: V.virada ? (muda === J.planoB.tatica ? J.tatica : J.planoB.tatica).estilo : undefined } };
   }
 
   /** Time do gestor com titulares poupados só para o jogo de hoje. */

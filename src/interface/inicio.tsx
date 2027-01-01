@@ -1,6 +1,6 @@
 /** Menu principal: continuar em destaque e o resto a um clique, sem textos sobrando. */
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Jogo } from '../aplicacao/jogo';
 import { Abertura } from './abertura';
 import { Escudo, Janela } from './componentes';
@@ -11,6 +11,7 @@ import { Logotipo } from './logo';
 import { acharClube, carregarPacote, MODO_PADRAO } from './pacotes';
 import type { ClubeReal } from '../nucleo/gerador/pacote';
 import * as saves from './persistencia';
+import { exportarCarreira, importarCarreira } from './arquivo-carreira';
 
 interface CarreiraSalva { base: string; recente: saves.InfoSave; arquivos: string[]; quem: string; clube: string; data: string; proximo?: string }
 
@@ -36,7 +37,8 @@ function EscudoSalvo({ nome, tamanho }: { nome: string; tamanho: number }) {
 }
 
 function Carregar({ carreiras, aoAbrir, aoApagar, aoFechar }: { carreiras: CarreiraSalva[]; aoAbrir: (c: CarreiraSalva) => void; aoApagar: (c: CarreiraSalva) => void; aoFechar: () => void }) {
-  const [apagar, setApagar] = useState<string | null>(null);
+  const [apagar, setApagar] = useState<string | null>(null), [enviada, setEnviada] = useState<{ base: string; texto: string } | null>(null);
+  const levar = (c: CarreiraSalva) => { setEnviada({ base: c.base, texto: 'Preparando o arquivo…' }); exportarCarreira(c.recente.nome, c.quem, c.clube).then((n) => setEnviada({ base: c.base, texto: `Pronto: ${n} está na Área de Trabalho.` })).catch((e) => setEnviada({ base: c.base, texto: `Não deu certo: ${e}` })); };
   return (
     <Janela aoFechar={aoFechar}>
       <h1>Suas carreiras</h1>
@@ -44,10 +46,10 @@ function Carregar({ carreiras, aoAbrir, aoApagar, aoFechar }: { carreiras: Carre
         {carreiras.map((c) => (
           <li key={c.base}>
             <EscudoSalvo nome={c.clube} tamanho={56} />
-            <div><strong>{c.clube}</strong><span>{c.quem}, {c.data}</span><small className="mudo">Salva em {quando(c.recente.modificado)}</small></div>
+            <div><strong>{c.clube}</strong><span>{c.quem}, {c.data}</span><small className="mudo">{enviada?.base === c.base ? enviada.texto : `Salva em ${quando(c.recente.modificado)}`}</small></div>
             {apagar === c.base
               ? <span className="confirmar"><span>Apagar de vez?</span><button className="btn perigo" onClick={() => { aoApagar(c); setApagar(null); }}>Apagar</button><button className="btn" onClick={() => setApagar(null)}>Manter</button></span>
-              : <span className="confirmar"><button className="btn" onClick={() => setApagar(c.base)}>Apagar</button><button className="btn primario" onClick={() => aoAbrir(c)}>Jogar</button></span>}
+              : <span className="confirmar"><button className="btn" onClick={() => setApagar(c.base)}>Apagar</button><button className="btn" title="Cria um arquivo na Área de Trabalho para abrir em outro computador" onClick={() => levar(c)}>Levar</button><button className="btn primario" onClick={() => aoAbrir(c)}>Jogar</button></span>}
           </li>
         ))}
       </ul>
@@ -58,7 +60,7 @@ function Carregar({ carreiras, aoAbrir, aoApagar, aoFechar }: { carreiras: Carre
 
 export function Inicio({ aoNovo, aoRapido, aoCarregar }: { aoNovo: () => void; aoRapido: () => void; aoCarregar: (j: Jogo) => void }) {
   const [lista, setLista] = useState<saves.InfoSave[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null), [aviso, setAviso] = useState<string | null>(null);
   const [janela, setJanela] = useState<'carregar' | 'config' | 'creditos' | null>(null);
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const reler = () => saves.listar().then(setLista).catch((e) => setErro(String(e)));
@@ -75,7 +77,8 @@ export function Inicio({ aoNovo, aoRapido, aoCarregar }: { aoNovo: () => void; a
     } catch (e) { setErro(`Não foi possível abrir esta carreira: ${e}`); setAbrindo(null); }
   };
   const apagar = async (c: CarreiraSalva) => { try { for (const n of c.arquivos) await saves.excluir(n); } catch (e) { setErro(`Não foi possível apagar: ${e}`); } await reler(); };
-  const topo = carreiras[0];
+  const topo = carreiras[0], escolher = useRef<HTMLInputElement>(null);
+  const trazer = async (f?: File) => { if (!f) return; setErro(null); setAviso('Trazendo a carreira…'); try { const n = await importarCarreira(f); await reler(); setAviso(`A carreira chegou: ${n}.`); setJanela('carregar'); } catch (e) { setAviso(null); setErro(`Não foi possível trazer a carreira: ${e instanceof Error ? e.message : e}.`); } };
   return (
     <main className="menu-inicial">
       <Abertura />
@@ -90,10 +93,13 @@ export function Inicio({ aoNovo, aoRapido, aoCarregar }: { aoNovo: () => void; a
         )}
         <button className={`menu-item ${lista && !topo ? 'destaque' : ''}`} onClick={aoNovo}><Icone nome="contrato" tamanho={24} /> Nova carreira</button>
         {carreiras.length > 0 && <button className="menu-item" onClick={() => setJanela('carregar')}><Icone nome="salvar" tamanho={24} /> Carregar carreira <span className="conta">{carreiras.length}</span></button>}
+        <button className="menu-item" title="Abrir um arquivo .mandante de outro computador" onClick={() => escolher.current?.click()}><Icone nome="transferencias" tamanho={24} /> Trazer carreira</button>
+        <input ref={escolher} type="file" accept=".mandante,.json" hidden onChange={(e) => { void trazer(e.target.files?.[0]); e.target.value = ''; }} />
         <button className="menu-item" onClick={aoRapido}><Icone nome="rapido" tamanho={24} /> Jogo rápido</button>
         <button className="menu-item" onClick={() => setJanela('config')}><Icone nome="config" tamanho={24} /> Configurações</button>
         <button className="menu-item" onClick={() => setJanela('creditos')}><Icone nome="gestor" tamanho={24} /> Créditos</button>
         {saves.noTauri() && <button className="menu-item" onClick={() => void getCurrentWindow().close()}><Icone nome="sair" tamanho={24} /> Sair do jogo</button>}
+        {aviso && <p className="mudo" role="status">{aviso}</p>}
         {erro && <div className="erro">{erro}</div>}
       </nav>
       {janela === 'config' && <Configuracoes aoFechar={() => setJanela(null)} />}

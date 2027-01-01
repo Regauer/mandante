@@ -18,6 +18,8 @@ export function coresDeBarra(casa: Uniforme, fora: Uniforme): [string, string] {
   return [a, [clarear(fora.camisa), clarear(fora.detalhe), '#dfe6f5', '#8fa3c7'].find((c) => distancia(c, a) > 90) ?? '#dfe6f5'];
 }
 const GRAMA = '#2f8f46';
+/** Metros de borda verde em volta das linhas (a rede tem 2,3 m), a cor do que não é campo e a altura da faixa do placar, em pixels. */
+const BORDA = 4, BORDA_Y = 4.6, FORA = '#0e1a2e', PLACAR = 62;
 
 /** Uniformes que não se confundem entre si nem com o gramado: se bater, o visitante joga de camisa reserva. */
 export function uniformes(m: [string, string], v: [string, string]): [Uniforme, Uniforme, string, string] {
@@ -31,6 +33,8 @@ export function uniformes(m: [string, string], v: [string, string]): [Uniforme, 
 
 export class Pintor {
   camera: Camera = 'campo';
+  /** Aproximação leve quando a bola ronda o gol (0 a 1) e tremida curta no gol ou na trave. */
+  foco = 0; tremor = 0; private aproxima = 0;
   /** Nome embaixo de todos os botões, ou só de quem está na jogada. */
   nomes: 'bola' | 'todos' = 'bola';
   comRastro = true;
@@ -38,16 +42,20 @@ export class Pintor {
   meu: Lado | null = null; escolhido: string | null = null; sinais = true;
   /** Linhas táticas ligadas ou não. É só o desenho; os jogadores se movem do mesmo jeito. */
   linhas = false;
+  /** Linha do impedimento e bandeira em quem está à frente dela. */
+  impedimento = true; private fio = { x: 0, a: 0 };
   /** Linhas do bloco de quem defende e triângulos em volta da bola. */
   private preso = new Map<string, number>(); private triangulos = new Map<string, { ids: [string, string, string]; a: number }>(); private bloco: [number, number] = [0, 0];
   /** Fator do tamanho das peças. */
   pecas = 1;
+  /** Com o campo todo à vista, o placar fica numa faixa fora do gramado, no alto; `desce` é quanto o campo se afasta dela. */
+  private desce = 0;
   private camX = CX / 2; private camY = CY / 2; private zoom = 1;
   private W = 0; private H = 0; private s = 1;
   private rastro: { x: number; y: number; z: number; t: number }[] = [];
   constructor(private cv: HTMLCanvasElement, private uni: [Uniforme, Uniforme, string, string], private cores: [string, string, string, string]) {}
 
-  private p(x: number, y: number): [number, number] { return [this.W / 2 + (x - this.camX) * this.s, this.H / 2 - (y - this.camY) * this.s]; }
+  private p(x: number, y: number): [number, number] { return [this.W / 2 + (x - this.camX) * this.s, this.H / 2 + this.desce - (y - this.camY) * this.s]; }
 
   /** Quem está debaixo do ponteiro (medidas da tela, dentro do canvas). */
   sob(c: Cena, px: number, py: number): Agente | null {
@@ -95,31 +103,47 @@ export class Pintor {
     g.globalAlpha = 1; g.lineCap = 'butt';
   }
 
+  /** Fio no penúltimo defensor, enquanto o time ataca. Quem está à frente ganha a bandeira do auxiliar. Depois do apito, a linha e a posição ficam congeladas no instante do passe. */
+  private linhaImpedimento(g: CanvasRenderingContext2D, c: Cena, dt: number) {
+    const f = c.flagrante, v = f ? null : c.linhaDoImpedimento(), risco = (x: number, cor: string, w: number, traco: number[]) => { const [px, y0] = this.p(x, 0), [, y1] = this.p(x, CY); g.strokeStyle = cor; g.lineWidth = w; g.setLineDash(traco); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y1); g.stroke(); g.setLineDash([]); };
+    if (f) { // o lance julgado: aparece mesmo com a linha desligada
+      const [ax, ay] = this.p(f.x, f.y), [lx] = this.p(f.linha, f.y), r = this.raio(); g.globalAlpha = Math.min(1, f.t * 2); g.fillStyle = 'rgba(255,122,61,.22)'; const [, y0] = this.p(0, 0), [, y1] = this.p(0, CY); g.fillRect(Math.min(lx, ax), Math.min(y0, y1), Math.abs(ax - lx), Math.abs(y1 - y0)); risco(f.linha, '#5cc8ff', 3, []); risco(f.x, '#ff7a3d', 3, []);
+      g.strokeStyle = '#ff7a3d'; g.lineWidth = 3; g.beginPath(); g.arc(ax, ay, r + 4, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; this.fio.a = 0; return;
+    }
+    const quer = this.impedimento && v ? 1 : 0; this.fio.a += (quer - this.fio.a) * Math.min(1, dt * 5); if (v) this.fio.x = v.x; if (this.fio.a < 0.04) return;
+    g.globalAlpha = this.fio.a * 0.85; risco(this.fio.x, '#5cc8ff', 2, [9, 6]);
+    if (v) for (const a of c.agentes) { if (a.lado !== v.lado || a === c.dono || a.vaga.pos === 'GOL' || c.irregular(a) <= 0) continue; const [x, y] = this.p(a.x, a.y), r = this.raio(); g.globalAlpha = this.fio.a; g.strokeStyle = '#ff7a3d'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 3, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#ff7a3d'; g.fillRect(x + r - 1, y - r - 13, 2, 14); g.beginPath(); g.moveTo(x + r + 1, y - r - 13); g.lineTo(x + r + 11, y - r - 9); g.lineTo(x + r + 1, y - r - 5); g.closePath(); g.fill(); }
+    g.globalAlpha = 1;
+  }
+
   private jogada(g: CanvasRenderingContext2D, c: Cena) {
     const s = c.sinal; if (!s || !this.sinais) return; const [x, y0] = this.p(s.quem.x, s.quem.y), y = y0 - this.raio() - 17; g.globalAlpha = Math.min(1, s.t * 2.2); g.font = '700 14px Bahnschrift, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(s.texto).width + 18;
     g.fillStyle = '#ffc23d'; g.beginPath(); g.roundRect(x - w / 2, y - 11, w, 22, 11); g.fill(); g.fillStyle = '#1a1406'; g.fillText(s.texto, x, y + 0.5); g.globalAlpha = 1;
   }
 
+  private treme = { x: 0, y: 0 }; private t0 = 0;
   private seguir(c: Cena, dt: number) {
-    const cabe = Math.min(this.W / (CX + 9), this.H / (CY + 7)), perto = this.camera === 'perto', k = c.corte > 0.9 ? 1 : 1 - Math.exp(-dt / 0.6);
-    this.zoom += ((perto ? 1.75 : 1) - this.zoom) * k; this.s = cabe * this.zoom;
+    const perto = this.camera === 'perto', cabe = perto ? Math.min(this.W / (CX + 9), this.H / (CY + 7)) : Math.min(this.W / (CX + 2 * BORDA + 0.6), (this.H - PLACAR) / (CY + 2 * BORDA_Y + 0.4)), k = c.corte > 0.9 ? 1 : 1 - Math.exp(-dt / 0.6);
+    this.aproxima += (this.foco - this.aproxima) * (1 - Math.exp(-dt / 0.9)); this.zoom += ((perto ? 1.75 + 0.2 * this.aproxima : 1) - this.zoom) * k; this.s = cabe * this.zoom; // campo todo é campo todo: os dois gols sempre à vista; quem aproxima no perigo é a câmera de perto
+    const alvoY = perto ? 0 : Math.max(0, PLACAR - (this.H - cabe * (CY + 2 * BORDA_Y)) / 2); this.desce += (alvoY - this.desce) * k;
     const mx = this.W / this.s / 2, my = this.H / this.s / 2, prende = (v: number, m: number, t: number, b: number) => (m * 2 >= t + b * 2 ? t / 2 : Math.min(t + b - m, Math.max(m - b, v)));
-    const ax = prende(c.bola.x + (perto ? (c.posse === 0 ? 5 : -5) : 0), mx, CX, 4.5), ay = prende(c.bola.y, my, CY, 3.5);
+    const ax = perto ? prende(c.bola.x + (c.posse === 0 ? 5 : -5), mx, CX, 4.5) : CX / 2, ay = perto ? prende(c.bola.y, my, CY, 3.5) : CY / 2;
     this.camX += (ax - this.camX) * k; this.camY += (ay - this.camY) * k;
+    if (this.tremor > 0.01) { this.tremor *= Math.exp(-dt * 5); this.treme = { x: Math.sin(this.t0 * 71) * this.tremor * 7, y: Math.cos(this.t0 * 93) * this.tremor * 5 }; this.t0 += dt; } else this.treme = { x: 0, y: 0 };
   }
 
   desenhar(c: Cena, dt: number, replay = false) {
     const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), L = cv.clientWidth, A = cv.clientHeight;
     if (cv.width !== Math.round(L * dpr) || cv.height !== Math.round(A * dpr)) { cv.width = Math.round(L * dpr); cv.height = Math.round(A * dpr); }
-    const g = cv.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = cv.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, this.treme.x * dpr, this.treme.y * dpr);
     this.W = L; this.H = A; if (!L || !A) return;
     this.seguir(c, dt);
-    g.fillStyle = '#23693a'; g.fillRect(0, 0, L, A);
+    g.fillStyle = FORA; g.fillRect(-12, -12, L + 24, A + 24);
     const [gx, gy] = this.p(-MARGEM, CY + MARGEM); g.save(); g.translate(gx, gy); g.scale(this.s, this.s); g.translate(MARGEM, MARGEM); this.pintarGramado(g); g.restore();
     this.trave(g, 0, c); this.trave(g, CX, c);
     this.linhaDoPasse(g, c, dt);
     const lista = [...c.agentes].sort((a, b) => Number(a === c.dono) - Number(b === c.dono) || b.y - a.y);
-    if (!replay) { if (this.linhas) this.desenhoTatico(g, c, dt); this.marcacoes(g, c); }
+    if (!replay) { if (this.linhas) this.desenhoTatico(g, c, dt); this.linhaImpedimento(g, c, dt); this.marcacoes(g, c); }
     for (const a of lista) this.botao(g, a, c);
     if (!replay) for (const a of lista) this.estado(g, a);
     for (const a of lista) if (a === c.dono || a === c.recebe || a.id === this.escolhido || this.nomes === 'todos') this.nome(g, a, a === c.dono);
@@ -139,8 +163,9 @@ export class Pintor {
 
   /** Gramado, listras e linhas, em metros. Desenhado direto na tela a cada quadro: uma imagem guardada podia ser descartada pelo Windows e o campo ficava liso. */
   private pintarGramado(g: CanvasRenderingContext2D) {
-    g.fillStyle = '#2a7a44'; g.beginPath(); g.roundRect(-3.2, -2.8, CX + 6.4, CY + 5.6, 1.5); g.fill();
-    for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#e9eef7' : this.cores[0]; for (const y of [-4.1, CY + 3]) g.fillRect((i * CX) / 12, y, CX / 12, 1.1); }
+    g.fillStyle = '#23693a'; g.beginPath(); g.roundRect(-BORDA, -BORDA_Y, CX + 2 * BORDA, CY + 2 * BORDA_Y, 1.8); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 0.22; g.stroke();
+    g.fillStyle = '#2a7a44'; g.beginPath(); g.roundRect(-3.2, -2.4, CX + 6.4, CY + 4.8, 1.2); g.fill();
+    this.pintarPlacas(g);
     for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? '#348e4f' : '#2f8549'; g.fillRect((i * CX) / 18, 0, CX / 18 + 0.02, CY); }
     g.strokeStyle = 'rgba(255,255,255,.86)'; g.lineWidth = 0.2; g.strokeRect(0, 0, CX, CY);
     const li = (x0: number, y0: number, x1: number, y1: number) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }, arco = (x: number, y: number, r: number, a0: number, a1: number) => { g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); };
@@ -152,6 +177,18 @@ export class Pintor {
       if (l) arco(X(11), m, 9.15, Math.PI - b, Math.PI + b); else arco(X(11), m, 9.15, -b, b);
     }
     arco(0, 0, 1, 0, Math.PI / 2); arco(CX, 0, 1, Math.PI / 2, Math.PI); arco(CX, CY, 1, Math.PI, Math.PI * 1.5); arco(0, CY, 1, Math.PI * 1.5, Math.PI * 2);
+  }
+
+  /** Placas de publicidade: marca, logo e nome. A fila de baixo começa por outra marca, para não repetir em frente. */
+  placas: { cor: string; tinta: string; curto: string; logo: [Path2D, string][] }[] = [];
+  private pintarPlacas(g: CanvasRenderingContext2D) {
+    const l = this.placas, n = l.length || 12, w = CX / n, h = l.length ? 1.75 : 1.1; g.save(); g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '800 10px Arial, sans-serif';
+    for (const [fila, y] of [l.length ? -4.45 : -4.1, CY + (l.length ? 2.7 : 3)].entries()) for (let i = 0; i < n; i++) {
+      const m = l[(i + fila * (n >> 1)) % n], x = i * w; g.fillStyle = m ? m.cor : i % 2 ? '#e9eef7' : this.cores[0]; g.fillRect(x, y, w, h); if (!m) continue;
+      const k = 0.135, larg = Math.min(w - 3, g.measureText(m.curto).width * k), x0 = x + (w - larg - 1.9) / 2; g.save(); g.translate(x0, y + 0.15); g.scale(1.45 / 24, 1.45 / 24); for (const [p, cor] of m.logo) { g.fillStyle = cor; g.fill(p, 'evenodd'); } g.restore();
+      g.save(); g.translate(x0 + 1.9, y + h / 2 + 0.06); g.scale(k, k); g.fillStyle = m.tinta; g.fillText(m.curto, 0, 0, (w - 3) / k); g.restore();
+    }
+    g.restore();
   }
 
   private trave(g: CanvasRenderingContext2D, x: number, c: Cena) {

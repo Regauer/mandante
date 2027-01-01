@@ -2,7 +2,7 @@
  * Retrato ilustrado gerado a partir de uma semente (nome da pessoa).
  * Mesmo nome ⇒ mesmo rosto. Não usa fotos de pessoas reais.
  */
-import { memo } from 'react';
+import { memo, useId } from 'react';
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -44,7 +44,7 @@ function visual(semente: string, idade: number, feminino?: boolean, chance = 26)
 }
 
 export const Rosto = memo(function Rosto({ semente, roupa = '#33405e', idade = 40, feminino, pele, formal, tamanho = 44, zoeira }: OpcoesRosto & { tamanho?: number }) {
-  const h = hash(semente);
+  const h = hash(semente), clip = `rc${useId().replace(/[^a-zA-Z0-9]/g, '')}`; // cada desenho com o seu recorte: dividido, ele some quando o primeiro da página está escondido
   const r = (n: number, k: number) => Math.floor(((h >>> k) % 1000) / 1000 * n);
   const tomPele = PELES[pele ?? r(PELES.length, 1)];
   const grisalho = idade >= 55 ? (r(2, 3) ? 5 : 6) : idade >= 45 && r(3, 5) === 0 ? 5 : -1;
@@ -58,8 +58,8 @@ export const Rosto = memo(function Rosto({ semente, roupa = '#33405e', idade = 4
   const sombra = 'rgba(0,0,0,.18)';
   return (
     <svg className="rosto" width={tamanho} height={tamanho} viewBox="0 0 100 100" aria-hidden="true">
-      <defs><clipPath id={`rc${h}`}><circle cx="50" cy="50" r="50" /></clipPath></defs>
-      <g clipPath={`url(#rc${h})`}>
+      <defs><clipPath id={clip}><circle cx="50" cy="50" r="50" /></clipPath></defs>
+      <g clipPath={`url(#${clip})`}>
         <rect width="100" height="100" fill={fundo} />
         {v.figura === 'black' && <circle cx="50" cy="34" r="29" fill={corCabelo} />}
         {v.figura === 'coque' && <circle cx="50" cy="13" r="9" fill={corCabelo} />}

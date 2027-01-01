@@ -51,6 +51,8 @@ export interface Contrato {
 }
 
 export interface Jogador {
+  /** Clube em cuja base cresceu (na carreira) e jogos feitos por ele. */
+  daBaseDe?: string; jogosPeloClube?: number;
   id: string;
   nome: string;
   apelido: string; // nome curto exibido
@@ -85,6 +87,8 @@ export interface Jogador {
   /** Base: quanto a comissão já conhece dele (0 a 100), se é acompanhado de perto, a última descoberta, os números no sub-20 e o veterano que cuida dele. */
   conhecido?: number; dePerto?: boolean; descobriu?: { dia: number; id: string }; sub20?: { jogos: number; gols: number; assist: number; notaSoma: number }; mentorId?: string;
   /** Temporada em que o clube avisou que não renova; até que dia a decisão foi adiada; temporada em que o clube voltou atrás. */
+  /** Quando e por quanto chegou ao clube do gestor. */
+  chegou?: { dia: number; valor: number };
   naoRenova?: number; adiaContrato?: number; magoado?: number;
   /** Pessoa real sem foto confirmada: a tela mostra uma silhueta, nunca um rosto inventado. */
   semFoto?: boolean;
@@ -102,17 +106,25 @@ export interface Jogador {
   /** Valor de mercado mês a mês, enquanto é do clube do gestor. */
   valores?: { dia: number; v: number }[];
   /** Último pedido de aumento: temporada, e geral que ele tinha. */
-  pediuAumento?: { temporada: number; geral: number };
-  emprestimo?: { donoId: string; fim: number; paga: number; opcao?: number; /** Papel combinado: titular entra jogando sempre que estiver inteiro. */ papel?: 'titular' | 'rodizio' };
+  /** Geral até onde ele volta aos poucos, depois da reavaliação do elenco. */
+  ajuste?: number;
+  /** Dia do último convite de um grande de fora. */
+  convidado?: number;
+  pediuAumento?: { temporada: number; geral: number; dia?: number };
+  /** Dia da última renovação: logo depois de assinar, ele não volta à mesa. */
+  renovou?: number; /** Quer multa no contrato: só aparece quando ele pede. */ querMulta?: boolean;
+  emprestimo?: { donoId: string; fim: number; paga: number; opcao?: number; /** Quantas vezes já se tentou acertar o preço da compra. */ conversasOpcao?: number; /** Avisos do fim do prazo já dados. */ avisos?: number; /** Papel combinado: titular entra jogando sempre que estiver inteiro. */ papel?: 'titular' | 'rodizio' };
   /** Multa rescisória combinada (ausente = calculada pelo valor). */
   multa?: number;
   /** Contrato sem multa: ninguém pode tirá-lo do clube só pagando. */
   semMulta?: boolean;
   /** Porcentagem da próxima venda que vai para outro clube. */
   revenda?: { clubeId: string; pct: number };
-  bonusPendente?: { paraId: string; valor: number; meta: 'jogos' | 'gols'; alvo: number };
+  bonusPendente?: { paraId: string; valor: number; meta: 'jogos' | 'gols'; alvo: number; /** O que ele já tinha quando chegou não conta. */ temporada?: number; desde?: number };
   /** Função prometida no contrato e desde quando conta. */
-  promessa?: { papel: PapelId; desde: number };
+  /** Maior degrau de geral já comemorado; se já foi avisado de que chegou ao topo; se já foi chamado pela seleção. */
+  despedida?: { ano: number; para: boolean; comissao?: boolean }; degrau?: number; topo?: boolean; convocado?: boolean;
+  promessa?: { papel: PapelId; desde: number; /** Último dia em que cobrou: só volta a escrever depois de um tempo. */ cobrou?: number };
   /** Condição física 0–100. */
   condicao: number;
   moral: number; // 0–100
@@ -127,6 +139,8 @@ export interface Jogador {
   /** Dias das últimas partidas disputadas (para lesões por desgaste). */
   ultimosJogos?: number[];
   suspensoJogos: number;
+  /** Amarelos e jogos a cumprir em cada competição. */
+  amarelosPor?: Record<string, number>; suspensoes?: Record<string, number>;
   /** Dias que ainda fica com a seleção (o clube não pode usá-lo). */
   naSelecao?: number;
   /** Jogos e gols pela seleção. */
@@ -143,6 +157,8 @@ export interface Jogador {
   notaRef?: number;
   golsRef?: number;
   potBase?: number;
+  /** Fim de contrato pesquisado e confirmado: a renovação antecipada do começo não mexe. */
+  contratoCerto?: boolean;
   /** Quanto a fase já somou ou tirou do GER. */
   saldoFase?: number;
   ovrMes?: number;
@@ -165,27 +181,29 @@ export interface Jogador {
 
 /** Treino em curso: uma posição ou uma característica. `feito` vai de 0 a 1; `de` é a familiaridade de partida. */
 /** `foco`: treino para subir o geral (categoria treinada, ou o que a posição pede); `de` é o geral de quando começou. */
-export interface Aprendizado { posicao?: Posicao; caracteristica?: Caracteristica; foco?: string; dias: number; feito: number; de?: number }
+export interface Aprendizado {
+  /** Falso: para ao terminar. Sem isso, emenda o próximo com o mesmo foco. */
+  repete?: boolean; posicao?: Posicao; caracteristica?: Caracteristica; foco?: string; dias: number; feito: number; de?: number }
 
 export interface MesaContrato { etapa: string; paciencia: number; anos: number; funcao: PapelId; errosAnos: number; rodada: number; falas: number; pede?: number; melhor?: number }
 export interface ConversaGuardada { dia: number; ref?: string; msgs: { de: 'eu' | 'eles' | 'aviso'; texto: string; destaque?: boolean }[]; mesa?: MesaContrato; campos: Record<string, number | string | boolean | null> }
-export type PapelId = 'estrela' | 'titular' | 'rodizio' | 'aposta';
+export type PapelId = 'estrela' | 'titular' | 'rodizio' | 'reserva' | 'aposta';
 /** O que vai além do dinheiro numa proposta de compra. */
 export interface Extras { trocaId?: string; revenda?: number; bonus?: { valor: number; meta: 'jogos' | 'gols'; alvo: number } }
 /** Olheiro do clube do gestor e o que ele já encontrou. */
 export interface AchadoOlheiro { jogadorId: string; dia: number; nota: number; posicao: Posicao; motivo: string }
-export interface Olheiro { id: string; pessoa: Remetente; nivel: number; /** posição pedida, ou o que o elenco precisa */ posicao: Posicao | 'auto'; perfil: string; proximo: number; achados: AchadoOlheiro[]; descartados?: string[] }
+export interface Olheiro { /** Quando saiu o último relatório e quantos nomes novos trouxe. */ ultimo?: { dia: number; n: number }; id: string; pessoa: Remetente; nivel: number; /** posição pedida, ou o que o elenco precisa */ posicao: Posicao | 'auto'; perfil: string; proximo: number; /** Mudou de missão desde o último relatório. */ trocou?: boolean; achados: AchadoOlheiro[]; descartados?: string[] }
 
 export type NivelDesafio = 'comum' | 'medio' | 'dificil';
 /** Meta da temporada: cumprir paga na hora e aumenta a verba do ano seguinte. */
 export interface Meta { id: string; tipo: 'liga' | 'copa' | 'extra'; titulo: string; texto: string; motivo?: string; alvo: number; ref?: string; desde?: number; premio: number; verba: number; estado: 'aberta' | 'cumprida' | 'falhou'; temporada: number }
 /** Desafio do mês. Quanto mais difícil, maior o prêmio. */
-export interface Desafio { nivel?: NivelDesafio; id: string; titulo: string; alvo: number; desde: number; ate: number; premio: number; feito: boolean }
+export interface Desafio { /** Já usou a troca do mês. */ trocado?: boolean; nivel?: NivelDesafio; id: string; titulo: string; alvo: number; desde: number; ate: number; premio: number; feito: boolean; /** Dia em que se cumpriu. */ feitoEm?: number }
 
 export type Mentalidade = 'defensiva' | 'equilibrada' | 'ofensiva';
 export type Nivel3 = 'baixa' | 'media' | 'alta';
 export type Ritmo = 'lento' | 'normal' | 'rapido';
-export type FormacaoId = '4-4-2' | '4-3-3' | '4-2-3-1' | '3-5-2' | '4-1-4-1';
+export type FormacaoId = '4-4-2' | '4-3-3' | '4-2-3-1' | '3-5-2' | '4-1-4-1' | '3-4-2-1' | '3-4-3' | '5-4-1' | '4-3-1-2';
 
 /** Modo de jogo com a bola. Ausente = equilibrado. */
 export type EstiloDeJogo = 'equilibrado' | 'posse' | 'pontas' | 'direto' | 'contra';
@@ -210,7 +228,11 @@ export interface Tatica {
   cobradores?: { penalti?: string; falta?: string; escanteio?: string };
   /** Ordens individuais por id do jogador. */
   ordens?: Record<string, Ordem>;
+  /** Organização do time em cada momento do jogo. */
+  plano?: PlanoDeJogo;
 }
+/** Id da opção escolhida em cada item (ver dados/plano-de-jogo.json). Sem o item: normal. */
+export interface PlanoDeJogo { saida?: string; lado?: string; chegada?: string; perdeu?: string; ganhou?: string; escanteio?: string; ganhando?: string; perdendo?: string; cera?: string }
 
 export type PerfilIA = 'formador' | 'comprador' | 'vendedor' | 'conservador' | 'apostador';
 
@@ -227,6 +249,8 @@ export interface Divida {
   /** Ritmo de pagamento escolhido pelo gestor (mínimo, normal ou acelerado) e a parcela de referência. */
   ritmo?: 'minimo' | 'normal' | 'acelerado';
   parcelaBase?: number;
+  /** Acordo com os credores do clube do gestor: o próximo acordo junta com este. */
+  acordo?: boolean;
   /** Parcelas não pagas por falta de caixa (acumulam com juros e multa). */
   atrasos?: number;
   /** Primeiro dia em que a parcela é cobrada (parcelas adiadas para a próxima temporada). */
@@ -248,7 +272,23 @@ export interface Financas {
   despesasTemporada: Record<string, number>;
 }
 
+export interface AmistosoFeito { clubeId: string; tipo: string; placar: [number, number]; renda: number; /** Torneio de que o jogo fez parte, e quem levou nos pênaltis. */ torneio?: string; penaltis?: 'nos' | 'eles' }
+/** Torneio da pré-temporada: semifinais [0,1] e [2,3]; depois a final e a disputa de terceiro. O clube do gestor é sempre o primeiro. */
+export interface TorneioDeVerao { nivel: string; nome: string; sede: string; cota: number; vitoria: number; titulo: number; times: string[]; fase: 'semi' | 'final' | 'terceiro' | 'fim'; rival: string; posicao?: number; ganhou: number; placares: { a: string; b: string; placar: [number, number]; passou: string }[] }
+/** Escolhas do fim do ano, aplicadas na virada. */
+export interface PreTemporada { ano: number; volta: string; amistosos: AmistosoFeito[]; torneio?: TorneioDeVerao; /** Amistoso marcado, à espera de ser jogado. */ marcado?: { clubeId: string; tipo: string }; ritmo?: number; energia?: number; moral?: number }
+export type EspacoPatrocinio = 'principal' | 'material' | 'costas' | 'manga' | 'calcao' | 'estadio';
+export interface OfertaPatrocinio { id: string; espaco: EspacoPatrocinio; marca: string; tipo: string; mensal: number; anos: number; luvas?: number; vitoria?: number; titulo?: number; teto: number; paciencia: number; expira: number; renova?: boolean }
+export interface ContratoPatrocinio { espaco: EspacoPatrocinio; marca: string; tipo: string; mensal: number; vitoria?: number; titulo?: number; desde: number; fim: number; /** Divisão em que assinou. */ nivel: number; /** Quem entra quando este acabar. */ depois?: ContratoPatrocinio }
+/** Marca que ainda estuda o clube: pode virar proposta melhor, ou não. Assinar com outra neste espaço (ou com uma concorrente) fecha a porta. */
+export interface SondagemPatrocinio { id: string; espaco: EspacoPatrocinio; marca: string; chega: number; /** 0 a 1. */ chance: number; vezes: number; perdida?: { valor: number; para: string } }
+export interface EstadoPatrocinios { clubeId: string; sondagens?: SondagemPatrocinio[]; contratos: ContratoPatrocinio[]; ofertas: OfertaPatrocinio[]; desde: number; visto: Partial<Record<EspacoPatrocinio, number>>; auto?: boolean }
+export type EstiloCamisa = 'liso' | 'listras' | 'finas' | 'faixas' | 'metades' | 'diagonal' | 'faixaPeito' | 'mangas' | 'quadros';
+export interface Uniforme { estilo: EstiloCamisa; cores: string[]; calcao?: string }
+
 export interface Clube {
+  /** Reputação e força do elenco quando a carreira começou: a fama gira em torno disso. */
+  famaBase?: [number, number];
   id: string;
   nome: string;
   nomeCurto: string;
@@ -263,8 +303,12 @@ export interface Clube {
   desenho?: string;
   reputacao: number; // 1–100
   torcida: number; // em milhares
-  estadio: { nome: string; capacidade: number };
+  estadio: { nome: string; capacidade: number; /** Nome antes de um patrocinador batizar. */ original?: string };
+  /** Camisa: desenho e cores (padrão "liso" com as cores do clube). */
+  uniforme?: Uniforme;
   natureza: 'associativo' | 'saf';
+  /** Rumo do clube por alguns anos: dinheiro novo, boa gestão ou crise. */
+  projeto?: Projeto;
   nivelBase: number; // 1–100: estrutura das categorias de base
   nivelTreino: number; // 1–100: estrutura do CT
   /** Vagas de treino que o gestor abriu além das que o CT já dá. */
@@ -277,6 +321,12 @@ export interface Clube {
   /** Ampliação do estádio em andamento. */
   obra?: { nome: string; lugares: number; inicio: number; fim: number };
 }
+
+export interface MissaoDaBase { id: string; pais: string; perfil: string; duracao: number; inicio: number; fim: number }
+export interface CartaDaBase { id: string; jogador: Jogador; ate: number; pais: string; vista?: boolean }
+export interface JogoDaCopinha { a: string; b: string; placar: [number, number]; penaltis?: [number, number]; gols?: string[] }
+export interface Copinha { temporada: number; vivos: string[]; fases: JogoDaCopinha[][]; campeao?: string }
+export interface Projeto { tipo: 'saf' | 'gestao' | 'crise'; desde: number; ate: number; motivo: string }
 
 export interface RegraCompeticao {
   id: string;
@@ -324,6 +374,8 @@ export interface GolPartida {
   jogadorId: string;
   assistenciaId: string | null;
   tipo: 'normal' | 'cabeca' | 'penalti' | 'falta' | 'contra';
+  /** Saiu de escanteio ou de falta cobrada na área. */
+  bolaParada?: boolean;
 }
 
 export interface EstatTime {
@@ -359,14 +411,22 @@ export interface Partida {
   escalacoes?: [string[], string[]];
   eventos?: EventoPartida[];
   publico?: number;
+  /** Primeiro jogo de um confronto em ida e volta: não decide nada sozinho. */
+  jogoDeIda?: boolean;
+  /** Jogo de volta: qual foi o de ida. A soma dos dois decide. */
+  ida?: string;
   /** Mata-mata: nome da fase, pênaltis e quem avançou. */
   fase?: string;
   penaltis?: [number, number];
+  /** Foi decidida (ou seguiu empatada) depois da prorrogação. */
+  prorroga?: boolean;
   arbitro?: string;
   /** Preleção do gestor e como o grupo reagiu. */
-  prelecao?: { tom: string; deu: boolean; texto: string; animo: number; moral: number };
+  prelecao?: { tom: string; texto: string; moral: number; /** Efeito por minutos de jogo. */ fases?: { dura: number; pontos?: number; passe?: number; pressao?: number; cansa?: number; cria?: number; cede?: number; cartao?: number }[]; /** Só em carreiras antigas, quando a fala era sorteada. */ deu?: boolean; animo?: number };
+  /** Por que o time do gestor não ganhou: o que mais pesou e, depois, o que dava para controlar. */
+  porQue?: string[];
   /** Tática com que o time do gestor começou o jogo. */
-  taticaGestor?: Pick<Tatica, 'mentalidade' | 'pressao' | 'linha' | 'ritmo'>;
+  taticaGestor?: Pick<Tatica, 'mentalidade' | 'pressao' | 'linha' | 'ritmo' | 'estilo'>;
   /** Melhor em campo (partidas detalhadas). */
   melhorId?: string;
   vencedorId?: string;
@@ -374,13 +434,19 @@ export interface Partida {
 
 export type TipoEvento =
   | 'inicio' | 'intervalo' | 'fim'
+  /** Fim do tempo normal com prorrogação pela frente, e a virada de campo dela. */
+  | 'prorroga' | 'meioProrroga'
   | 'passe' | 'passeErrado' | 'drible' | 'desarme' | 'conducao' | 'cruzamento'
   | 'finalizacao' | 'defesa' | 'fora' | 'bloqueio' | 'gol'
-  | 'falta' | 'amarelo' | 'vermelho' | 'escanteio' | 'penalti' | 'substituicao' | 'lesao';
+  | 'falta' | 'amarelo' | 'vermelho' | 'escanteio' | 'penalti' | 'substituicao' | 'lesao'
+  /** O técnico mudou o desenho com a bola rolando. */
+  | 'remonta';
 
+export type FinalDeJogada = 'sozinho' | 'rolada' | 'tabela' | '2x1' | 'drible' | 'cavadinha' | 'fominha';
 export interface EventoPartida {
   /** Expulsão: quem recuou para cobrir o lugar do expulso, e qual vaga. */
   remaneja?: { id: string; vaga: number };
+  remonta?: { formacao: FormacaoId; posicoes: { pos: Posicao; x: number; y: number }[] | null; lugares: Record<string, number> };
   min: number;
   seg: number;
   tipo: TipoEvento;
@@ -394,6 +460,10 @@ export interface EventoPartida {
   xg?: number;
   /** Lance de uma cobrança de pênalti. */
   penalti?: boolean;
+  /** Como nasceu o chute na frente do gol. */
+  final?: FinalDeJogada;
+  /** Cruzamento pelo alto (falso = rasteiro). */
+  alto?: boolean;
   texto?: string;
 }
 
@@ -407,7 +477,34 @@ export interface Objetivo {
   verba?: number;
 }
 
+/** Página do álbum da carreira. `peso` decide quem fica quando a temporada enche. */
+export interface Momento { dia: number; temporada: number; tipo: string; titulo: string; texto: string; jogadorId?: string; clubeId?: string; competicaoId?: string; partidaId?: string; peso: number; /** Refeito depois, sem o dia certo: a tela mostra só o ano. */ semDia?: boolean }
+export type Expressao = 'serio' | 'sorriso' | 'bravo' | 'calmo' | 'debochado' | 'piscada' | 'surpreso' | 'apaixonado' | 'cansado' | 'lingua';
+/** Como o técnico aparece no jogo. Só imagem e jeito, sem efeito nas contas. */
+export interface AparenciaTecnico { pele: number; cabelo: string; corCabelo: number; barba: string; oculos: string; roupa: string; acessorio: string; expressao: Expressao; idade: number; pais: string; mania: string;
+  /** Opções novas: ausentes nos técnicos criados antes delas. */
+  chapeu?: string; marca?: string; sobrancelha?: string; formato?: string; nariz?: string; olhos?: number; fundo?: string; bordao?: string;
+  /** Foto do técnico real escolhido (só no pacote real). Mudar a aparência volta ao desenho. */
+  foto?: string; }
 export interface Gestor {
+  tecnico?: AparenciaTecnico;
+  /** Preparação escolhida para o próximo jogo grande, e o retrospecto contra cada rival. */
+  preparo?: { partidaId: string; id: string }; /** Dia em que usou uma semana sem jogo (excursão, peneira...). */ folgaUsada?: number; rivais?: Record<string, { v: number; e: number; d: number; ultimo: 'v' | 'e' | 'd' }>;
+  /** Características do técnico (dados/tracos-tecnico.json). */
+  tracos?: string[];
+  /** Formação com que ele começa em cada clube novo (técnico real escolhido). */
+  formacao?: FormacaoId;
+  /** Contagens da carreira (vitórias, gols, zebras...). */
+  marcas?: Record<string, number>;
+  /** Quem saiu do clube enquanto o gestor mandava. */
+  ex?: Record<string, { dia: number; clubeId: string; valor: number; como: 'venda' | 'dispensa' | 'fim' }>;
+  album?: Momento[]; titulosVistos?: number;
+  /** Quem parou de jogar depois de fazer história com o gestor, e o que o último jogo deixou. */
+  lendas?: { id: string; nome: string; clubeId: string; jogos: number; gols: number }[]; doJogo?: { partidaId: string; linhas: { texto: string; tom: 'pos' | 'neutro' | 'neg' }[] }; feitosContados?: boolean;
+  /** A série que acabou no último jogo: vitórias (v) ou jogos sem perder (i). */
+  fimDaSequencia?: { dia: number; tipo: 'v' | 'i'; n: number };
+  /** Sonho da carreira em andamento e os já realizados. */
+  sonho?: { id: string; desde: number }; sonhosFeitos?: string[]; sonhoVolta?: number;
   nome: string;
   clubeId: string | null;
   reputacao: number; // 1–100
@@ -424,6 +521,10 @@ export interface Gestor {
   copasAnteriores?: Record<string, number>;
   historico: { temporada: number; clubeId: string; competicaoId: string; posicao: number; objetivo: number; jogos: number; vitorias: number; empates: number; derrotas: number }[];
   titulos: { temporada: number; competicaoId: string; clubeId: string }[];
+  /** Times que você acompanha: os jogos deles aparecem no Início. */
+  clubesSeguidos?: string[];
+  /** Assuntos em que o Continuar não para mais. */
+  naoPara?: string[];
   demissoes: number;
   ofertas: string[]; // ids de clubes que ofereceram emprego
   /** Motivo do fim da carreira (ex.: falência no modo Realista). */
@@ -439,6 +540,8 @@ export interface Gestor {
   taticasSalvas?: { nome: string; tatica: Tatica }[];
   /** Passo atual do guia para iniciantes (ausente = guia desligado). */
   tutorial?: number;
+  /** Tutorial em andamento: passos já feitos e o dia em que começou. */
+  guia?: { modo: 'tudo' | 'basico'; feitos: string[]; inicio: number };
   conquistas?: { id: string; dia: number; temporada: number; clubeId: string | null }[];
   /** Contadores de carreira para conquistas e recordes. */
   jogosTotal?: number;
@@ -534,6 +637,8 @@ export type AcaoMensagem =
 export interface TermosEmprestimo { paga: number; papel: 'titular' | 'rodizio'; taxa?: number; opcao?: number }
 
 export interface PropostaRecebida {
+  /** Quantas vezes já voltou depois de um não. */
+  voltas?: number;
   id: string;
   jogadorId: string;
   clubeId: string;
@@ -605,6 +710,8 @@ export interface ResumoTemporada {
   temporada: number;
   campeoes: Record<string, string>; // competicaoId -> clubeId
   tabelasFinais: Record<string, string[]>; // ordem dos clubes
+  /** Vice de cada copa (as supercopas usam). */
+  vices?: Record<string, string>;
   acessos: string[];
   rebaixados: string[];
   artilheiros: Record<string, { jogadorId: string; nome: string; clubeId: string | null; gols: number }>;
@@ -626,10 +733,25 @@ export interface PremiosTemporada {
   selecao: PremioJogador[];
 }
 
+/** Craque e técnico do mês na liga do gestor. */
+export interface DoMes { ano: number; mes: number; liga: string; craqueId: string; craque: string; clubeId: string; jogos: number; gols: number; assistencias: number; nota: number; tecnicoDe?: string; pontos?: number; deJogos?: number }
 export interface EstadoJogo {
+  doMes?: DoMes[]; /** Números de cada um na liga no começo do mês. */ contaDoMes?: { liga: string; ano: number; n: Record<string, number[]> };
+  patrocinios?: EstadoPatrocinios;
+  preTemporada?: PreTemporada;
+  /** Acontecimentos que uma escolha puxou e ainda vão aparecer. */
+  eventosPuxados?: { dia: number; id: string; jogadorId?: string; clubeId: string }[];
+  /** Pontos do ranking de clubes por ano. */
+  rankingClubes?: Record<number, Record<string, number>>;
   versao: 1;
   /** Revisão do pacote de dados que os jogadores já receberam. */
   revisaoPacote?: number;
+  /** 1 = gerais já na escala com piso de 50 (carreiras antigas passam para ela ao abrir). */
+  escala?: number;
+  /** A comissão já reavaliou quem tinha passado do limite de evolução. */
+  reavaliou?: boolean;
+  /** Ano em que as renovações antecipadas dos outros clubes já rodaram. */
+  renovouCedo?: number;
   /** Modo de jogo escolhido (copiado para o save). */
   modo: ModoJogo;
   semente: number;
@@ -683,7 +805,7 @@ export interface EstadoJogo {
   jogosBase?: { dia: number; advId: string; placar: [number, number]; melhorId: string; nota: number; gols: [string, number][] }[];
   /** Os números por competição já foram montados nesta carreira. */
   contaPorComp?: boolean;
-  retornos?: { jogadorId: string; clubeId: string; valor: number; dia: number; /** Quem pediu emprestado volta com um empréstimo melhor, não com uma compra. */ emprestimo?: NonNullable<PropostaRecebida['emprestimo']> }[];
+  retornos?: { jogadorId: string; clubeId: string; valor: number; dia: number; /** Limite da primeira oferta: a volta nunca passa dele. */ teto?: number; voltas?: number; /** Quem pediu emprestado volta com um empréstimo melhor, não com uma compra. */ emprestimo?: NonNullable<PropostaRecebida['emprestimo']> }[];
   /** Conversas para pegar alguém emprestado: quantas tentativas e quando foi a última. */
   conversasEmprestimo?: Record<string, { dia: number; n: number }>;
   /** Recusas seguidas por clube na janela atual (clubeId -> quantidade). */
@@ -697,7 +819,15 @@ export interface EstadoJogo {
   /** Clubes classificados para a copa nacional pelos estaduais (clubeId → estadual). */
   /** Trocas entre a Série D e os clubes sem divisão, definidas no fim da temporada. */
   seletiva?: { temporada: number; sobem: string[]; caem: string[] };
-  vagasCopaBrasil?: { temporada: number; clubes: Record<string, string> };
+  /** Olheiros da base viajando e as fichas que trouxeram. */
+  caca?: { missoes: MissaoDaBase[]; cartas: CartaDaBase[] };
+  /** O que a base procura (dados/base.json, filosofias). */
+  filosofiaBase?: string;
+  copinha?: Copinha;
+  noticiasDeProjeto?: { temporada: number; n: number };
+  /** Classificação de cada estadual no ano que passou: define as vagas das copas regionais. */
+  vagasRegionais?: { temporada: number; porUf: Record<string, string[]> };
+  vagasCopaBrasil?: { temporada: number; clubes: Record<string, string>; campeoes?: string[] };
   /** Barganhas abertas pelo gestor: jogadorId → estado (vale só para a janela em que começou). */
   barganhas?: Record<string, { pedido: number; piso: number; paciencia: number; rodadas: number; janela: number }>;
   /** Compras feitas pela IA na janela atual. */
@@ -747,6 +877,8 @@ export interface EstadoCopa {
   nome: string;
   temporada: number;
   faseAtual: number;
+  /** Fase em que entram os clubes que pularam o começo (padrão: a segunda disputada). */
+  entradaDosDiretos?: number;
   /** Fase em que a copa começou (quando há menos clubes que o chaveamento completo). */
   faseInicial?: number;
   diretos: string[];

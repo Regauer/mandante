@@ -33,6 +33,42 @@ const SIMBOLO: Record<Caracteristica, [Familia, ReactNode]> = {
   oportunista: ['ataque', <><path className="t medio" d="M24 8.500A15.5 15.5 0 1 1 24 39.500A15.5 15.5 0 1 1 24 8.500zM24 2.500V12M24 36V45.500M2.5 24H12M36 24H45.5" /><Bola x={24} y={24} r={8.5} /></>],
   // dono do tempo
   cadenciador: ['criacao', <><path className="t" d="M11 6H37M11 42H37" /><path className="t medio" d="M15 7C15 17 21.5 20 21.5 24S15 31 15 41M33 7C33 17 26.5 20 26.5 24S33 31 33 41" /><path className="c" d="M18.5 14H29.500C28 17.5 25 19 24 21.500C23 19 20 17.5 18.5 14zM17.5 39.500C18 33 23 32 24 29C25 32 30 33 30.5 39.500z" /></>],
+  // do gol para o ataque, com a bola no pé
+  saiJogando: ['defesa', <><Bola x={11} y={35.5} r={9} /><path className="t" d="M20 31C32 29 21 18 33 13.500" /><path className="c" d="M30 3.500L45 9 36 22z" /></>],
+  // a luva e a marca da cal
+  pegadorPenalti: ['defesa', <><path className="c" d="M13 44V31L5.5 22.500A3.2 3.2 0 0 1 10.500 18.500L15.500 23V10A3 3 0 0 1 21.500 10V20H23V6.500A3 3 0 0 1 29 6.500V20H30.500V9A3 3 0 0 1 36.500 9V22.500H38V15.500A3 3 0 0 1 44 15.500V32C44 39.500 39 44 33 44z" /><path className="v" d="M28.500 26A6.5 6.5 0 1 1 28.500 39A6.5 6.5 0 1 1 28.500 26z" /><path className="c" d="M28.500 30A2.500 2.500 0 1 1 28.500 35A2.500 2.500 0 1 1 28.500 30z" /></>],
+  // soca a bola por cima de todo mundo
+  donoDaArea: ['defesa', <><Bola x={24} y={10.5} r={8.5} /><path className="t medio" d="M5 45V24H14M43 45V24H34" /><path className="c" d="M17 23H31A3 3 0 0 1 34 26V31A6 6 0 0 1 30 36V45H18V36A6 6 0 0 1 14 31V26A3 3 0 0 1 17 23z" /></>],
+  // a pata do gato
+  reflexoDeGato: ['defesa', <path className="c" d="M24 23C32.500 23 39.500 31.500 38 38.500C36.500 45.500 29 42 24 42S11.500 45.500 10 38.500C8.500 31.500 15.500 23 24 23zM7.500 15A4.500 5.500 0 1 1 7.500 26A4.500 5.500 0 1 1 7.500 15zM17.500 5A4.700 6.500 0 1 1 17.500 18A4.700 6.500 0 1 1 17.500 5zM30.500 5A4.700 6.500 0 1 1 30.500 18A4.700 6.500 0 1 1 30.500 5zM40.500 15A4.500 5.500 0 1 1 40.500 26A4.500 5.500 0 1 1 40.500 15z" />],
+  // tijolo por tijolo
+  zagueiroConstrutor: ['criacao', <><path className="c" d="M3 32.500H22.500V44H3zM25.500 32.500H45V44H25.500zM14 18.500H34V30H14z" /><Bola x={24} y={9} r={7} /></>],
+  // vê antes e dá o bote
+  antecipa: ['defesa', <><path className="c" d="M2 24C9 9 39 9 46 24C39 39 9 39 2 24z" /><path className="v" d="M24 14.500A9.500 9.500 0 1 1 24 33.500A9.500 9.500 0 1 1 24 14.500z" /><path className="c" d="M26.500 15.500L17.500 25.500H23L21 33 30.500 22H25z" /></>],
+  // a estrela no peito
+  xerife: ['defesa', <><path className="c" d="M24 2.500L30.500 16.500 45.500 18.500 34.500 29 37.500 44.500 24 36.500 10.500 44.500 13.500 29 2.500 18.500 17.500 16.500z" /><path className="v" d="M24 19.500A5.500 5.500 0 1 1 24 30.500A5.500 5.500 0 1 1 24 19.500z" /></>],
+  // sai da linha e vira para o meio
+  lateralPorDentro: ['criacao', <><path className="t medio" d="M5 4V44" /><path className="t" d="M15 44V32C15 22 20 17.500 29 17.500" /><path className="c" d="M27.500 6L44.500 17.500 27.500 29z" /></>],
+  // rua fechada
+  lateralMarcador: ['defesa', <><path className="t" d="M12 26V44M36 26V44" /><path className="c" d="M4 9H44A2 2 0 0 1 46 11V26A2 2 0 0 1 44 28H4A2 2 0 0 1 2 26V11A2 2 0 0 1 4 9z" /><path className="v" d="M12 13H19L12 24H5zM26 13H33L26 24H19zM40 13H43V20L40.500 24H33z" /></>],
+  // bateria cheia
+  incansavel: ['mental', <><path className="c" d="M5 11H37A3 3 0 0 1 40 14V34A3 3 0 0 1 37 37H5A3 3 0 0 1 2 34V14A3 3 0 0 1 5 11zM42 18.500H46V29.500H42z" /><path className="v" d="M24.500 13.500L12.500 25.500H19.500L17 35 29.500 22.500H22.500z" /></>],
+  // o cerco
+  marcaNaFrente: ['defesa', <><Bola x={24} y={24} r={9} /><path className="c" d="M16.500 2H31.500L24 12.500zM16.500 46H31.500L24 35.500zM2 16.500V31.500L12.500 24zM46 16.500V31.500L35.500 24z" /></>],
+  // a bandeirinha de escanteio
+  bolaParada: ['criacao', <><path className="t" d="M9 45V4" /><path className="c" d="M11 4L38 13 11 23z" /><Bola x={32} y={36} r={9.5} /></>],
+  // da ponta para o meio
+  cortaParaDentro: ['ataque', <><path className="t medio" d="M43.500 4V44" /><path className="t" d="M34 4V15C34 25 28 29.500 20 29.500" /><path className="c" d="M21.500 18L4 29.500 21.500 41z" /></>],
+  // linha de fundo e cruzamento
+  vaiAoFundo: ['criacao', <><path className="t" d="M11 45V17" /><path className="c" d="M1.500 19L11 3 20.500 19z" /><path className="t medio" d="M25 10C35 10 39 16 39.500 24" /><Bola x={38} y={35} r={8.5} /></>],
+  // ninguém segura
+  carregaABola: ['ataque', <><Bola x={31} y={24} r={14} /><path className="t medio" d="M4 13H15M2 24H12.500M4 35H15" /></>],
+  // a máscara de quem engana a zaga
+  falsoNove: ['criacao', <><path className="c" d="M3 12C13 7.500 19 12.500 24 15.500C29 12.500 35 7.500 45 12C46.500 28 38.500 38 30 34.500C27 33 25 30 24 28.500C23 30 21 33 18 34.500C9.500 38 1.500 28 3 12z" /><path className="v" d="M9 19C14 15.500 19 18 20.500 23C16 26.500 10 25 9 19zM39 19C34 15.500 29 18 27.500 23C32 26.500 38 25 39 19z" /></>],
+  // um toque só
+  dePrimeira: ['ataque', <><path className="c" d="M4 14L17 4H22V44H12V17L4 22z" /><Bola x={36} y={33} r={9.5} /><path className="t medio" d="M29 18L32 13M37 17V10M44 20L47.500 15.500" /></>],
+  // de um lado ao outro
+  viraOJogo: ['criacao', <><Bola x={10} y={36} r={8.5} /><path className="t" d="M10 23C14 6 35 5 38 22" /><path className="c" d="M28 22L38.500 40 47 21z" /></>],
   // a coroa de quem manda no time
   lider: ['mental', <><path className="c" d="M5 13L14.5 21 24 6 33.5 21 43 13 39 33H9zM9 36H39V42.500H9zM5 6.500A3 3 0 1 1 5 12.500A3 3 0 1 1 5 6.500zM43 6.500A3 3 0 1 1 43 12.500A3 3 0 1 1 43 6.500z" /><path className="v" d="M24 21L28 26.5 24 32 20 26.500z" /></>],
 };
@@ -42,6 +78,11 @@ const BONUS: Record<Caracteristica, string> = {
   pivo: 'Segura melhor a bola e ganha mais pelo alto.', atacaEspaco: 'Recebe mais bolas nas costas da defesa.', driblador: 'Tenta mais dribles e acerta um pouco mais.',
   chuteDeLonge: 'Arrisca mais de fora da área, com um pouco mais de qualidade.', cabeceador: 'Mais procurado nos cruzamentos e um pouco melhor de cabeça.', lateralApoiador: 'Sobe mais e cruza um pouco melhor, deixando espaço atrás.',
   marcadorImplacavel: 'Entra em mais disputas e desarma um pouco mais.', garcom: 'Procura mais o passe para a frente.', oportunista: 'Chega primeiro nos rebotes e finaliza um pouco melhor.',
+  saiJogando: 'Passa melhor e sente menos a pressão na saída.', pegadorPenalti: 'Defende um pouco mais pênaltis.', donoDaArea: 'O rival acerta menos cruzamentos na área.', reflexoDeGato: 'Defende um pouco mais os chutes de perto.',
+  zagueiroConstrutor: 'Acerta mais passes e arrisca mais lançamentos.', antecipa: 'Corta mais passes.', xerife: 'Desarma um pouco mais e ganha mais pelo alto na defesa.',
+  lateralPorDentro: 'Joga por dentro, passa melhor e cruza menos.', lateralMarcador: 'Sobe menos e desarma mais.', incansavel: 'Cansa 15% menos e entra em mais lances.', marcaNaFrente: 'Rouba mais bolas lá na frente e cansa um pouco mais.',
+  bolaParada: 'Cobra melhor falta, escanteio e pênalti.', cortaParaDentro: 'Fecha para o meio, chuta mais e cruza menos.', vaiAoFundo: 'Joga aberto, cruza mais e melhor.', carregaABola: 'Conduz mais e perde menos a bola conduzindo.',
+  falsoNove: 'Recua para receber, passa melhor e serve os pontas.', dePrimeira: 'Finaliza melhor sem dominar.', viraOJogo: 'Acerta mais passes longos.',
   cadenciador: 'Sente menos a pressão e toca mais curto.', lider: 'Enquanto está em campo, o time todo rende um pouco mais.',
 };
 

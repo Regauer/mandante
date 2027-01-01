@@ -126,16 +126,120 @@
     "volume": 0.4
    }
   ],
+  "coracao": [
+   {
+    "arquivo": "coracao.wav",
+    "volume": 0.9
+   }
+  ],
+  "bateria": [
+   {
+    "arquivo": "bateria-1.wav",
+    "volume": 0.5
+   },
+   {
+    "arquivo": "bateria-2.wav",
+    "volume": 0.5
+   }
+  ],
+  "palmasRitmo": [
+   {
+    "arquivo": "palmas-ritmo.wav",
+    "volume": 0.5
+   }
+  ],
+  "ole": [
+   {
+    "arquivo": "ole.wav",
+    "volume": 0.7
+   }
+  ],
+  "fogos": [
+   {
+    "arquivo": "fogos.wav",
+    "volume": 0.9
+   }
+  ],
+  "rufo": [
+   {
+    "arquivo": "rufo.wav",
+    "volume": 0.7
+   }
+  ],
+  "impacto": [
+   {
+    "arquivo": "impacto.wav",
+    "volume": 0.9
+   }
+  ],
+  "subida": [
+   {
+    "arquivo": "subida.wav",
+    "volume": 0.6
+   }
+  ],
+  "trave": [
+   {
+    "arquivo": "trave.wav",
+    "volume": 0.9
+   }
+  ],
+  "rede": [
+   {
+    "arquivo": "rede.wav",
+    "volume": 0.6
+   }
+  ],
+  "fanfarra": [
+   {
+    "arquivo": "fanfarra-1.wav",
+    "volume": 0.75
+   },
+   {
+    "arquivo": "fanfarra-2.wav",
+    "volume": 0.75
+   }
+  ],
+  "conquista": [
+   {
+    "arquivo": "conquista.wav",
+    "volume": 0.45
+   }
+  ],
+  "nivel": [
+   {
+    "arquivo": "nivel.wav",
+    "volume": 0.4
+   }
+  ],
+  "pagina": [
+   {
+    "arquivo": "pagina.wav",
+    "volume": 0.22
+   }
+  ],
+  "assobio": [
+   {
+    "arquivo": "assobio.wav",
+    "volume": 0.5
+   }
+  ],
   "confirma": [
    {
     "arquivo": "confirma.wav",
-    "volume": 0.16
+    "volume": 0.24
    }
   ],
   "aviso": [
    {
     "arquivo": "aviso.wav",
-    "volume": 0.12
+    "volume": 0.24
+   }
+  ],
+  "toque": [
+   {
+    "arquivo": "toque.wav",
+    "volume": 0.16
    }
   ]
  }

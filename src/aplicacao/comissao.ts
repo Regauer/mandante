@@ -50,7 +50,7 @@ export class Comissao {
   /** Quatro nomes por cargo; a lista muda todo mês. */
   candidatos(id: CargoId): Candidato[] {
     if (!this.jogo.clubeDoGestor()) return []; const teto = this.teto();
-    return Array.from({ length: regras.candidatos }, (_, i) => { const chave = `cand:${id}:${this.mes}:${i}:${this.jogo.estado.semente}`, h = hashString(chave), surpresa = i === 0 && (h % 100) / 100 < regras.chanceSurpresa, estrelas = clamp(surpresa ? teto + 1 : teto - ((i + 1) >> 1) - ((h >>> 7) % 3 === 0 ? 1 : 0), 1, 5); return { ...this.criar(chave, estrelas), salario: this.salario(estrelas), luvas: this.salario(estrelas) * regras.luvas }; }).filter((c) => c.nome !== this.g.comissao?.[id]?.nome).sort((a, b) => b.estrelas - a.estrelas);
+    return Array.from({ length: regras.candidatos }, (_, i) => { const chave = `cand:${id}:${this.mes}:${i}:${this.jogo.estado.semente}`, h = hashString(chave), surpresa = i === 0 && (h % 100) / 100 < regras.chanceSurpresa, estrelas = clamp(surpresa ? teto + ((h % 100) / 100 < regras.chanceCraque ? 2 : 1) : teto - ((i + 1) >> 1) - ((h >>> 7) % 3 === 0 ? 1 : 0), 1, 5); return { ...this.criar(chave, estrelas), salario: this.salario(estrelas), luvas: this.salario(estrelas) * regras.luvas }; }).filter((c) => c.nome !== this.g.comissao?.[id]?.nome).sort((a, b) => b.estrelas - a.estrelas);
   }
   contratar(id: CargoId, semente: string): { ok: boolean; motivo: string } {
     const clube = this.jogo.clubeDoGestor(), c = this.candidatos(id).find((x) => x.semente === semente); if (!clube || !c) return { ok: false, motivo: 'Esse nome não está mais disponível.' };
@@ -62,6 +62,8 @@ export class Comissao {
   custoMensal(): number { return Object.values(this.g.comissao ?? {}).reduce((s, m) => s + this.salario(m.estrelas), 0); }
   mensal() {
     const c = this.jogo.clubeDoGestor(), v = this.custoMensal(), hoje = this.jogo.estado.dia; if (c && v) this.jogo.lancar(c, 'Comissão técnica', -v);
+    // de vez em quando alguém acima do que o clube costuma atrair quer vir: a comissão avisa
+    if (c && !this.jogo.estado.modo.simplificado) for (const { id, nome } of CARGOS) { const x = this.candidatos(id)[0]; if (x && x.estrelas > this.teto() && x.estrelas > this.membro(id).estrelas) { this.jogo.mensagem('comissao', `${x.nome}, ${x.estrelas} estrelas, topa vir`, `${x.nome} aceita ser ${nome.toLowerCase()} no seu clube: ${dinheiro(x.salario)} por mês e ${dinheiro(x.luvas)} de luvas. Gente desse nível raramente aparece, e a oferta vale só neste mês.\nVeja em Clube, Comissão técnica.`, true); break; } }
     // com o tempo de casa, quem tem margem ganha estrela
     for (const [id, m] of Object.entries(this.g.comissao ?? {})) if (m.desde !== undefined && m.estrelas < (m.ate ?? m.estrelas) && hoje - (m.subiu ?? m.desde) >= regras.evolucao.meses * 30) {
       m.estrelas++; m.subiu = hoje; this.jogo.mensagem('comissao', `${m.nome} evoluiu: ${m.estrelas} estrelas`, `O trabalho como ${cargoDe(id as CargoId).nome.toLowerCase()} deu resultado. Agora o cargo rende ${this.textoEfeito(id as CargoId, m).toLowerCase()}, e o salário sobe para ${dinheiro(this.salario(m.estrelas))} por mês.`, false);

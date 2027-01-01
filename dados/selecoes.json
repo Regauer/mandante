@@ -1,8 +1,14 @@
 {
  "_comentario": "Seleções: países, calendário (ciclo de 4 anos: resto do ano por 4), torneios e regras de convite. \"nivel\" é estimativa própria, usada só quando o país tem poucos jogadores no mundo do jogo. Dias dos torneios contam a partir de \"inicio\".",
+ "_artigos": "Artigo do nome do país na frase (do Peru, dos Estados Unidos, de Portugal). Quem não está em nenhuma lista leva \"a\".",
+ "artigos": {"o":["Brasil","Uruguai","Equador","Paraguai","Chile","Peru","México","Canadá","Panamá","Haiti","Suriname","Senegal","Egito","Mali","Congo","Gabão","Benin","Togo","Quênia","Zimbábue","Sudão","Malaui","Níger","Burundi","Chade","Lesoto","Sudão do Sul","Japão","Irã","Catar","Uzbequistão","Iraque","Barein","Líbano","Quirguistão","Tajiquistão","Kuwait","Turcomenistão","Iêmen","Afeganistão","Bangladesh","Vietnã","Taiti","Kosovo","Azerbaijão","Cazaquistão","País de Gales"],"os":["Estados Unidos","Camarões","Emirados Árabes"],"as":["Ilhas Faroé","Bermudas","Filipinas","Ilhas Salomão","Comores"],"nada":["Portugal","Israel","Montenegro","Luxemburgo","Chipre","Malta","Andorra","Gibraltar","Liechtenstein","San Marino","Honduras","El Salvador","Cuba","Curaçao","Trinidad e Tobago","Porto Rico","Granada","Santa Lúcia","São Cristóvão e Névis","Barbados","Antígua e Barbuda","Marrocos","Gana","Burquina Faso","Cabo Verde","Angola","Uganda","Moçambique","Madagascar","Ruanda","Botsuana","Essuatíni","Serra Leoa","Omã","Hong Kong","Singapura","Fiji","Vanuatu","Samoa"]},
  "convocados": {"GOL":3,"LD":2,"ZAG":4,"LE":2,"VOL":3,"MC":3,"MEI":2,"PD":2,"PE":2,"ATA":3},
  "escolha": {"pesoAtual":0.6,"pesoBase":0.4,"pesoForma":2.2,"minJogosForma":5},
- "janelas": {"mar":{"mes":3,"dia":22},"jun":{"mes":6,"dia":1},"set":{"mes":9,"dia":1},"out":{"mes":10,"dia":6},"nov":{"mes":11,"dia":10}},
+ "_janelas": "Calendário internacional da FIFA até 2030: 22 a 30/3, 7 a 15/6, 20/9 a 5/10 (janela única com quatro jogos) e 8 a 16/11 em 2027. O jogo começa na primeira quinta a partir do dia indicado; os convocados se apresentam na segunda anterior. janelasDoAno troca a data só naquele ano.",
+ "janelas": {"mar":{"mes":3,"dia":20},"jun":{"mes":6,"dia":1},"set":{"mes":9,"dia":20},"out":{"mes":9,"dia":27},"nov":{"mes":11,"dia":10}},
+ "janelasDoAno": {"2027":{"jun":{"mes":6,"dia":7}},"2029":{"set":{"mes":9,"dia":24},"out":{"mes":10,"dia":1}}},
+ "_paradas": "Paradas das ligas de um país por outro motivo (em 2027, a Copa do Mundo feminina no Brasil, calendário da CBF).",
+ "paradas": [{"ano":2027,"pais":"BRA","de":{"mes":6,"dia":24},"ate":{"mes":7,"dia":25}}],
  "amistosos": {"melhores":100,"distancia":14},
  "forca": {"golsBase":1.22,"porPonto":0.062,"mando":0.22,"elo":32},
  "torneios": [

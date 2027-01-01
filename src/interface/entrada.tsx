@@ -33,7 +33,7 @@ export function EntradaDiaDeJogo({ jogo, partida: p, aoFim }: { jogo: Jogo; part
         {final ? <div className="entrada-taca"><Trofeu jogo={jogo} id={p.competicaoId} tamanho={250} /></div> : <div className="entrada-x">x</div>}
         <div className="entrada-time vis" style={{ ['--cor' as string]: vis.cores[0] }}><Escudo clube={vis} tamanho={132} /><span>{vis.nomeCurto}</span></div>
       </div>
-      <p className="entrada-local">{mand.estadio.nome} · {formatarData(p.dia)}{p.arbitro ? ` · árbitro ${p.arbitro}` : ''}</p>
+      <p className="entrada-local">{jogo.copas.estadio(p)}{jogo.copas.neutro(p) ? ' (campo neutro)' : ''} · {formatarData(p.dia)}{p.arbitro ? ` · árbitro ${p.arbitro}` : ''}</p>
       <p className="entrada-pular">clique para continuar</p>
     </div>
   );

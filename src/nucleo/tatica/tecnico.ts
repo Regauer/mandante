@@ -1,7 +1,7 @@
 /** Decisões do técnico adversário: quem poupar, formação e postura para um jogo. Núcleo puro; os números vêm de dados/tecnico-ia.json. */
 import type { Rng } from '../aleatoriedade/rng';
 import type { FormacaoId, Jogador, Tatica } from '../entidades/tipos';
-import { escalar, valorNaVaga, type Escalacao } from './escalacao';
+import { comMemoria, escalar, valorNaVaga, type Escalacao } from './escalacao';
 import { LISTA_FORMACOES, vagasDaTatica } from './formacoes';
 
 export type Rodizio = 'completo' | 'misto' | 'reservas';
@@ -25,6 +25,10 @@ export interface SituacaoJogo {
   diferenca: number;
   derrotasSeguidas: number;
   perfil: Partial<Tatica>;
+  /** Chance de jogar com o `perfil` neste jogo; ausente = a regra geral. */
+  chancePerfil?: number;
+  /** Formações que este time costuma usar, com o peso de cada uma, e a chance de trocar a principal por outra delas. */
+  usa?: { formacoes: [FormacaoId, number][]; chance: number };
   temporada: number;
 }
 
@@ -51,8 +55,9 @@ export function escalarPoupando(elenco: Jogador[], tatica: Tatica, rodizio: Rodi
 
 const encaixe = (e: Escalacao, t: Tatica) => { const v = vagasDaTatica(t); return e.titulares.reduce((s, x) => s + valorNaVaga(x.jogador, v[x.vaga].pos), 0); };
 
-export function planejarJogo(elenco: Jogador[], base: Tatica, s: SituacaoJogo, r: RegrasTecnico, rng: Rng): PlanoJogo {
-  let tatica: Tatica = { ...base, escalacao: null, ...(rng.chance(r.chancePerfil) ? s.perfil : {}) };
+export function planejarJogo(elenco: Jogador[], base: Tatica, s: SituacaoJogo, r: RegrasTecnico, rng: Rng): PlanoJogo { return comMemoria(() => montarPlano(elenco, base, s, r, rng)); }
+function montarPlano(elenco: Jogador[], base: Tatica, s: SituacaoJogo, r: RegrasTecnico, rng: Rng): PlanoJogo {
+  let tatica: Tatica = { ...base, escalacao: null, ...(rng.chance(s.chancePerfil ?? r.chancePerfil) ? s.perfil : {}) };
   // postura conforme o tamanho do adversário, com alguma surpresa
   const pt = r.postura;
   if (s.diferenca >= pt.diferenca && rng.chance(pt.chance)) tatica.mentalidade = 'ofensiva';
@@ -65,9 +70,12 @@ export function planejarJogo(elenco: Jogador[], base: Tatica, s: SituacaoJogo, r
   const normal = escalar(elenco, tatica, undefined, peso);
 
   // formação: muda em má fase, contra time muito mais forte ou só para variar, desde que o elenco encaixe
+  // quem alterna desenhos na vida real alterna aqui também
+  const outras = s.usa?.formacoes.filter(([x]) => x !== base.formacao) ?? []; let habitual = normal;
+  if (outras.length && rng.chance(s.usa!.chance)) { const total = s.usa!.formacoes.reduce((a, [, n]) => a + n, 0); if (rng.chance(Math.min(0.85, outras.reduce((a, [, n]) => a + n, 0) / Math.max(1, total) + 0.25))) { const nova: Tatica = { ...tatica, formacao: rng.weighted(outras, ([, n]) => n)[0], posicoes: null }, outra = escalar(elenco, nova, undefined, peso); if (encaixe(outra, nova) >= encaixe(normal, tatica) * 0.93) { habitual = outra; tatica = nova; } } }
   const f = r.formacao, azarao = s.diferenca <= -pt.diferenca;
-  let mudouFormacao = false, escolhida = normal;
-  if (rng.chance(s.derrotasSeguidas >= f.derrotasMaFase ? f.chanceMaFase : azarao ? f.chanceAzarao : f.chance)) {
+  let mudouFormacao = tatica.formacao !== base.formacao, escolhida = habitual;
+  if (!mudouFormacao && rng.chance(s.derrotasSeguidas >= f.derrotasMaFase ? f.chanceMaFase : azarao ? f.chanceAzarao : f.chance)) {
     const opcoes = (azarao ? f.azarao as FormacaoId[] : LISTA_FORMACOES).filter((x) => x !== base.formacao);
     if (opcoes.length) {
       const nova: Tatica = { ...tatica, formacao: rng.pick(opcoes), posicoes: null };

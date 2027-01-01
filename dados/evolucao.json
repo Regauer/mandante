@@ -1,4 +1,7 @@
 {
+  "folego": { "_comentario": "Quanto o fôlego volta por dia: uma parte fixa e uma parte do que falta. Depois de 90 minutos ele fica perto de 70; com uma semana volta inteiro, com três dias volta a uns 85, e a sequência de jogos vai pesando. resistencia: [base, divisor]: quem tem 40 recupera a 77% do ritmo, quem tem 70 fica no normal e quem tem 90 vai a 117%.", "fixo": 1.4, "doQueFalta": 0.175, "resistencia": [0.45, 125] },
+  "minutos": { "_comentario": "Quanto o tempo de jogo pesa no crescimento. Garoto que não joga no profissional joga no sub-20: o piso dele é maior.", "jovemAte": 20, "pisoJovem": 0.7, "piso": 0.55, "maximo": 1.3 },
+  "arranque": { "_comentario": "Quem tem potencial e ainda está longe dele cresce a cada partida, bem rápido até `ate`; dali em diante vale o crescimento normal, vezes `depois`. porJogo = pontos de geral numa partida inteira com nota 7. idades = [até, peso]. falta = quantos pontos de teto sobrando dão o ritmo cheio.", "ate": 70, "depois": 1.25, "porJogo": 0.42, "falta": 10, "minima": 3, "idades": [[19, 1.25], [21, 1.1], [23, 0.85], [25, 0.5]], "nota": [5.8, 7], "chega": 5, "outros": 0.1, "outrosDepois": 1 },
   "tetoCrescimento": 96,
   "promessa": { "apartirDe": 76, "peso": 0.8 },
   "potencialDinamico": {

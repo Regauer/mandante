@@ -11,6 +11,9 @@ import { Cena, CX } from '../interface/partida/cena';
 import { Condutor } from '../interface/partida/condutor';
 import { taticaPadrao, vagasDaTatica } from '../nucleo/tatica/formacoes';
 import { lerPacote } from './pacote';
+import MOV from '../../dados/movimento.json';
+
+if (process.env.MOV) Object.assign(MOV, JSON.parse(process.env.MOV)); // a busca testa outros números sem mexer no arquivo
 
 export type P = { x: number; y: number }; const HZ = 5, CY = 68;
 /** Um instante: times com o goleiro na posição 0, o lado 0 sempre ataca para x maior; bola nula quando o jogo está parado. */
@@ -61,10 +64,10 @@ export function lerReal(pasta: string): Quadro[][] {
 }
 
 // ---------------------------------------------------------------- a nossa
-export function rodarNossa(jogos: number): Quadro[][] {
+export function rodarNossa(jogos: number, semente = 0): Quadro[][] {
   const modo = JSON.parse(fs.readFileSync('dados/modos.json', 'utf8'))[1], j = Jogo.novo(lerPacote(), 5, 'Lab', modo), cs = Object.values(j.estado.clubes).filter((c) => c.reputacao > 75), partes: Quadro[][] = [];
-  for (let n = 0; n < jogos; n++) {
-    const v = criarAmistoso(j, cs[n * 3 + 1].id, cs[n * 5 + 2].id, null, n), ts = ([0, 1] as const).map((l) => ({ ...taticaPadrao(), formacao: v.entradas[l].tatica.formacao })), cena = new Cena(([0, 1] as const).map((l) => { const vagas = vagasDaTatica(ts[l]); // tática neutra: linha alta ou retranca mudariam a comparação
+  for (let n = semente; n < semente + jogos; n++) {
+    const v = criarAmistoso(j, cs[(n * 3 + 1) % cs.length].id, cs[(n * 5 + 2) % cs.length].id, null, n), ts = ([0, 1] as const).map((l) => ({ ...taticaPadrao(), formacao: v.entradas[l].tatica.formacao })), cena = new Cena(([0, 1] as const).map((l) => { const vagas = vagasDaTatica(ts[l]); // tática neutra: linha alta ou retranca mudariam a comparação
       return { clube: v.clube(l), jogadores: v.inicial[l].map((t) => ({ jogador: t.jogador, vaga: vagas[t.vaga], i: t.vaga })), tatica: () => ts[l] }; }));
     let fim = false; const l: Quadro[] = [], c = new Condutor(v, cena, { corrido: () => true, pulo() {}, penalti() { v.motor.baterPenalti({ canto: 'esq', batida: 'forte' }); }, momento: (e) => ['gol', 'penalti', 'vermelho', 'lesao', 'intervalo', 'fim', 'inicio'].includes(e.tipo) || (e.xg ?? 0) > 0.1, registrar(e) { if (e.tipo === 'fim') fim = true; } });
     cena.aoSom = (s) => { if (['gol', 'defesa', 'quase', 'trave'].includes(s)) c.confirmar(); }; const DT = 1 / 30; let k = 0;

@@ -6,6 +6,7 @@ import manual from '../../../dados/manual-tatico.json';
 import type { Caracteristica } from '../entidades/caracteristicas';
 import type { Tatica } from '../entidades/tipos';
 import { FORMACOES } from './formacoes';
+import { cenaDoPlano } from './plano-de-jogo';
 
 export type Fase = 'saida' | 'criacao' | 'ataque' | 'defesa';
 /** `altura`: metros que a última linha sobe; `comeca`: distância do próprio gol em que o time passa a pressionar; `recupera`: segundos de pressão logo após perder a bola. */
@@ -20,6 +21,7 @@ export const FASES: Fase[] = ['saida', 'criacao', 'ataque', 'defesa'];
 export function conduta(t: Tatica): Conduta {
   const r: Record<string, number> = { ...manual.base }, escolhas = manual.escolhas as unknown as Record<string, Record<string, Record<string, number>>>;
   for (const k of ['estilo', 'linha', 'pressao', 'mentalidade', 'ritmo'] as const) for (const [c, v] of Object.entries(escolhas[k][t[k] ?? 'equilibrado'] ?? {})) r[c] = manual.somam.includes(c) ? r[c] + v : ['naArea', 'comeca', 'pressionam', 'recupera', 'longa', 'flanco', 'paciencia', 'sobra'].includes(c) ? v : r[c] * v;
+  for (const c of cenaDoPlano(t.plano)) for (const [k, v] of Object.entries(c)) r[k] = ['subida', 'arrancadas'].includes(k) ? r[k] * v : v;
   return r as unknown as Conduta;
 }
 

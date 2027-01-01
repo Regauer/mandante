@@ -1,5 +1,6 @@
 /** Negócios além da compra simples: empréstimos, multa rescisória, venda futura, bônus por meta e função prometida. */
 import regras from '../../dados/negocios.json';
+import CONTRATO from '../../dados/contrato.json';
 import { clamp, hashString } from '../nucleo/aleatoriedade/rng';
 import { overall } from '../nucleo/entidades/overall';
 import type { Clube, Extras, Jogador, PapelId, PropostaRecebida, TermosEmprestimo } from '../nucleo/entidades/tipos';
@@ -22,36 +23,46 @@ export class Negocios {
 
   // ---------------------------------------------------------------- multa rescisória
   multa(j: Jogador): number { return j.multa ?? arredondarValor(this.m.valor(j) * (this.m.importancia(j) === 2 ? regras.multa.destaque : regras.multa.comum)); }
+  /** Quem é ambicioso pede uma multa no contrato, para poder sair. Os outros assinam sem multa. */
+  pedeMulta(j: Jogador): boolean { return j.querMulta ?? j.pers.ambicao >= CONTRATO.descanso.pedeMulta; }
   /** Paga a multa à vista: o clube não pode recusar, nem por um intocável. Falta acertar com o jogador. */
   pagarMulta(id: string): ResultadoContratacao {
     const j = this.e.jogadores[id], meu = this.jogo.clubeDoGestor();
     if (!j?.clubeId || !meu || j.clubeId === meu.id || j.emprestimo) return { ok: false, motivo: 'Operação inválida.' };
     if (!this.m.janelaAtual()) return { ok: false, motivo: 'A janela de transferências está fechada.' };
+    const pre = this.jogo.pre.de(id); if (pre) return { ok: false, motivo: `${j.apelido} já assinou com o ${this.jogo.clube(pre.paraId).nomeCurto} para a próxima temporada.` };
     const v = this.multa(j), verba = this.jogo.verbaRestante();
     if (v > verba) return { ok: false, motivo: `A multa é de ${dinheiro(v)} e a verba da temporada tem ${dinheiro(Math.max(0, verba))}.` };
     if (meu.financas.saldo - v < this.jogo.limiteCredito(meu) * 0.5) return { ok: false, motivo: 'A multa é paga à vista e o caixa não comporta.' };
-    this.e.acordos = [...(this.e.acordos ?? []).filter((a) => a.jogadorId !== id), { jogadorId: id, clubeId: j.clubeId, valor: v, plano: { entrada: 1, parcelas: 0, adiar: false }, expira: this.e.dia + REGRAS_MERCADO.diasValidadeAcordo }];
+    this.e.acordos = [...(this.e.acordos ?? []).filter((a) => a.jogadorId !== id), { jogadorId: id, clubeId: j.clubeId, valor: v, plano: { entrada: 1, parcelas: 0, adiar: false }, expira: Math.min(this.e.dia + REGRAS_MERCADO.diasValidadeAcordo, this.m.janelaAtual()!.fim) }];
     return { ok: true, motivo: `Multa de ${dinheiro(v)} aceita: o ${this.jogo.clube(j.clubeId).nomeCurto} não pode segurar ${j.apelido}. Agora é com ele.` };
   }
+
+  /** Só paga a multa quem ganha um titular, ou uma joia de até 21 anos com teto acima do titular de lá. */
+  private serveParaMulta(j: Jogador, clubeId: string): boolean { const dono = this.m.melhorNaPosicao(clubeId, j.posicao), o = overall(j); return o >= dono - 1 && o >= this.m.nivelDoClube(clubeId).media - 2 || this.jogo.idade(j) <= 21 && j.potEstimado[0] > dono && o >= dono - 12; }
 
   // ---------------------------------------------------------------- extras da proposta
   /** Quanto os extras valem para o vendedor, em dinheiro de hoje. */
   valorExtras(alvo: Jogador, x: Extras): number {
     const idade = this.jogo.idade(alvo), v = this.m.valor(alvo);
     let s = (x.revenda ?? 0) * v * (idade <= 22 ? regras.revenda.pesoJovem : idade <= 27 ? regras.revenda.pesoMeio : regras.revenda.pesoVelho);
-    s += (x.bonus?.valor ?? 0) * regras.bonus.peso;
+    if (x.bonus?.valor) { const B = regras.bonus, chance = x.bonus.meta === 'gols' ? B.chance.gols[alvo.posicao] : B.chance.jogos; s += Math.min(x.bonus.valor, v * B.maximo / Math.max(0.05, chance)) * B.peso * chance; }
     const t = x.trocaId ? this.e.jogadores[x.trocaId] : null;
-    if (t) s += this.m.valor(t) * (this.serve(t, alvo) ? regras.troca.precisa : regras.troca.sobra);
+    if (t) s += this.valorDaTroca(t, alvo);
     return s;
   }
+  /** Quanto um jogador seu conta numa troca, com os mesmos cortes de uma venda. */
+  valorDaTroca(t: Jogador, alvo: Jogador): number { return this.m.valorDeSaida(t) * (this.serve(t, alvo) ? regras.troca.precisa : regras.troca.sobra); }
   private serve(t: Jogador, alvo: Jogador): boolean {
     const el = this.jogo.elenco(alvo.clubeId!).filter((x) => x.id !== alvo.id && x.posicao === t.posicao).map((x) => overall(x));
     return el.length < 2 || overall(t) >= Math.max(...el) - 3;
   }
   leituraTroca(tid: string, alvo: Jogador): { texto: string; ok: boolean } {
     const t = this.e.jogadores[tid], v = this.jogo.clube(alvo.clubeId!), meu = this.jogo.clubeDoGestor()!;
+    const pre = this.jogo.pre.de(tid); if (pre) return { ok: false, texto: `${t.apelido} já assinou com o ${this.jogo.clube(pre.paraId).nomeCurto} para a próxima temporada.` };
+    if (this.m.recemChegado(t)) return { ok: false, texto: `${t.apelido} chegou nesta janela e só pode sair na próxima.` };
     if (v.reputacao < meu.reputacao - 18) return { ok: false, texto: `${t.apelido} não aceita ir para o ${v.nomeCurto}.` };
-    return this.serve(t, alvo) ? { ok: true, texto: `O ${v.nomeCurto} gosta de ${t.apelido}: conta como ${dinheiro(this.m.valor(t) * regras.troca.precisa)}.` } : { ok: true, texto: `O ${v.nomeCurto} não precisa de ${t.apelido}: conta só como ${dinheiro(this.m.valor(t) * regras.troca.sobra)}.` };
+    return this.serve(t, alvo) ? { ok: true, texto: `O ${v.nomeCurto} gosta de ${t.apelido}: conta como ${dinheiro(this.valorDaTroca(t, alvo))}.` } : { ok: true, texto: `O ${v.nomeCurto} não precisa de ${t.apelido}: conta só como ${dinheiro(this.valorDaTroca(t, alvo))}.` };
   }
   /** Depois da transferência: quem tinha porcentagem recebe; os combinados novos ficam anotados. */
   aplicarRevenda(j: Jogador, de: Clube, valor: number) {
@@ -65,7 +76,7 @@ export class Negocios {
 
   // ---------------------------------------------------------------- empréstimos
   emprestadosParaMim() { return this.jogo.elenco(this.e.gestor.clubeId!).filter((j) => j.emprestimo); }
-  emprestadosPorMim() { return Object.values(this.e.jogadores).filter((j) => j.emprestimo?.donoId === this.e.gestor.clubeId); }
+  emprestadosPorMim() { return this.jogo.emprestados().filter((j) => j.emprestimo!.donoId === this.e.gestor.clubeId && this.e.jogadores[j.id] === j); }
 
   /** Bom demais para vir emprestado: quem está bem acima dos onze melhores do seu time prefere ficar onde está. */
   bomDemais(j: Jogador): boolean { const l = this.jogo.elenco(this.e.gestor.clubeId!).map((x) => overall(x)).sort((a, b) => b - a).slice(0, 11); return overall(j) > l.reduce((s, v) => s + v, 0) / Math.max(1, l.length) + regras.emprestimo.acimaDoTime; }
@@ -108,7 +119,7 @@ export class Negocios {
     if (nota < regras.emprestimo.aceita) {
       this.e.conversasEmprestimo[id] = { dia: this.e.dia, n: tentativas + 1 };
       // o dono diz o que serviria: primeiro mais salário; se nem tudo basta, completa com taxa
-      let falta = regras.emprestimo.aceita - nota; const parte = Math.min(1, Math.ceil((minhaParte + falta / 0.45) * 20) / 20); falta -= (parte - minhaParte) * 0.45; const mais = falta > 0.001 ? (Math.min(0.5, clamp((taxa / Math.max(1, this.m.valor(j))) * 4, 0, 0.5) + falta) / 4) * this.m.valor(j) : 0, novaTaxa = Math.max(taxa, arredondarValor(mais * 1.02)), ultima = tentativas + 1 >= regras.emprestimo.tentativas;
+      let falta = regras.emprestimo.aceita - nota; const parte = Math.min(1, Math.ceil((minhaParte + falta / 0.45) * 20) / 20); falta -= (parte - minhaParte) * 0.45; const mais = falta > 0.001 ? (Math.min(0.5, clamp((taxa / Math.max(1, this.m.valor(j))) * 4, 0, 0.5) + falta) / 4) * this.m.valor(j) : 0, novaTaxa = Math.max(taxa, Math.ceil((mais * 1.02) / 10000) * 10000), ultima = tentativas + 1 >= regras.emprestimo.tentativas;
       return { ok: false, motivo: `${regras.emprestimo.aceita - nota > 0.3 ? 'Assim não compensa para nós.' : 'Estamos perto.'} Fechamos se vocês pagarem ${Math.round(parte * 100)}% do salário${novaTaxa > 0 ? ` e ${dinheiro(novaTaxa)} de taxa` : ''}.${ultima ? ' É a nossa última palavra.' : ''}`, contra: { parte, taxa: novaTaxa } };
     }
     const peso = j.contrato.salario * minhaParte;
@@ -132,11 +143,24 @@ export class Negocios {
     delete j.emprestimo; this.m.transferir(j, this.jogo.clube(x.donoId), meu, x.opcao, { salario, fim: this.e.temporada + 3 }); this.jogo.registrarGastoTransferencia(x.opcao);
     return { ok: true, motivo: `${j.apelido} é seu em definitivo por ${dinheiro(x.opcao)}!` };
   }
+  /** Acerta ou renegocia o preço de compra de quem está emprestado ao seu clube. O dono cede um pouco a cada conversa. */
+  proporOpcao(id: string, valor: number): ResultadoContratacao & { contra?: number } {
+    const j = this.e.jogadores[id], meu = this.jogo.clubeDoGestor(), x = j?.emprestimo, C = regras.emprestimo.compra; if (!meu || !x || j.clubeId !== meu.id) return { ok: false, motivo: 'Ele não está emprestado ao seu clube.' };
+    const dono = this.jogo.clube(x.donoId), n = x.conversasOpcao ?? 0; if (n >= C.conversas) return { ok: false, motivo: `O ${dono.nomeCurto} não quer mais falar de preço nesta temporada.${x.opcao ? ` Vale o combinado: ${dinheiro(x.opcao)}.` : ''}` };
+    const justo = this.m.precoMinimo(j) * (j.temporada.jogos >= 15 ? 1.05 : 1), minimo = arredondarValor(justo * Math.max(C.minimo - 0.1, C.minimo + 0.12 - n * C.cede)), pede = x.opcao ? Math.min(x.opcao, minimo) : minimo; x.conversasOpcao = n + 1;
+    if (valor >= pede) { x.opcao = arredondarValor(Math.min(valor, x.opcao ?? valor)); return { ok: true, motivo: `Combinado: ${dinheiro(x.opcao)}. É só exercer a compra até o fim da temporada.` }; }
+    return { ok: false, contra: pede, motivo: valor < pede * 0.6 ? `Muito longe. Por menos de ${dinheiro(pede)} ele volta para casa.` : `Quase lá. Fechamos por ${dinheiro(pede)}.` };
+  }
+  /** Antes de o direito acabar, o clube lembra: dá tempo de comprar, acertar o preço ou deixar voltar. */
+  private avisarOpcoes() {
+    const falta = this.e.calendario.fimTemporada - this.e.dia; if (this.e.calendario.temporadaEncerrada) return;
+    regras.emprestimo.compra.avisos.forEach((dias, i) => { if (falta > dias) return; for (const j of this.emprestadosParaMim()) { const x = j.emprestimo!; if ((x.avisos ?? 0) > i) continue; x.avisos = i + 1; const dono = this.jogo.clube(x.donoId); this.jogo.mensagem('comissao', `${i ? 'Últimos dias' : 'Está chegando a hora'}: empréstimo de ${j.apelido}`, `${j.nome} volta ao ${dono.nomeCurto} em ${Math.max(1, falta)} dias. Até aqui: ${j.temporada.jogos} ${j.temporada.jogos === 1 ? 'jogo' : 'jogos'}, ${j.temporada.gols} ${j.temporada.gols === 1 ? 'gol' : 'gols'}, geral ${Math.round(overall(j))}.\n${x.opcao ? `Você tem o direito de comprar por ${dinheiro(x.opcao)}. Depois disso, o direito acaba.` : 'Não há preço de compra combinado. Dá para acertar um agora.'}\nVeja em Mercado, Empréstimos.`, true, j.id); } });
+  }
   /** Clubes que levariam o jogador emprestado, e o que oferecem. */
   interessados(j: Jogador): OfertaEmprestimo[] {
     const meu = this.jogo.clubeDoGestor(); if (!meu || j.clubeId !== meu.id || j.emprestimo || !j.contrato || !this.m.janelaAtual()) return [];
     const o = overall(j), pais = this.jogo.paisDo(meu.id);
-    return Object.values(this.e.clubes).filter((c) => c.id !== meu.id && this.jogo.paisDo(c.id) === pais && c.reputacao < meu.reputacao + 5 && c.reputacao >= o - 32).map((c) => {
+    return Object.values(this.e.clubes).filter((c) => c.id !== meu.id && !this.jogo.vidaDoClube.rivais(c, meu) && this.jogo.paisDo(c.id) === pais && c.reputacao < meu.reputacao + 5 && c.reputacao >= o - 32).map((c) => {
       const mesma = this.jogo.elenco(c.id).filter((x) => x.posicao === j.posicao).map((x) => overall(x)), melhor = Math.max(0, ...mesma), h = (hashString(`${j.id}:${c.id}:${this.e.temporada}`) % 100) / 100;
       return { c, h, dif: o - melhor };
     }).filter((x) => x.dif > -5 && x.dif < 14).sort((a, b) => b.h - a.h).slice(0, 3).map(({ c, h, dif }) => ({ clubeId: c.id, paga: Math.round(clamp(0.25 + h * 0.35 + dif * 0.02, 0.2, 0.85) * 20) / 20, papel: dif > 0 ? 'titular' as const : 'rodizio' as const }));
@@ -218,23 +242,23 @@ export class Negocios {
       const x = j.emprestimo; if (!x || !j.contrato || !j.clubeId) continue;
       const v = Math.round(j.contrato.salario * (1 - x.paga));
       this.jogo.lancar(this.jogo.clube(x.donoId), 'Salários de emprestados', -v);
-      if (x.donoId === gid) linhas.push(`• ${j.apelido} (${this.jogo.clube(j.clubeId).nomeCurto}): ${j.temporada.jogos} jogos, ${j.temporada.gols} gols, geral ${Math.round(overall(j))}`);
+      if (x.donoId === gid) linhas.push(`• ${j.apelido} (${this.jogo.clube(j.clubeId).nomeCurto}): ${j.temporada.jogos} ${j.temporada.jogos === 1 ? 'jogo' : 'jogos'}, ${j.temporada.gols} ${j.temporada.gols === 1 ? 'gol' : 'gols'}, geral ${Math.round(overall(j))}`);
     }
     if (linhas.length) this.jogo.mensagem('comissao', 'Notícias dos emprestados', linhas.join('\n'), false);
     if (!meu) return;
     for (const j of this.jogo.elenco(meu.id)) {
       const b = j.bonusPendente;
-      if (b && (b.meta === 'jogos' ? j.temporada.jogos : j.temporada.gols) >= b.alvo) { delete j.bonusPendente; this.jogo.lancar(meu, 'Compra de jogadores', -b.valor); const c = this.e.clubes[b.paraId]; if (c) this.jogo.lancar(c, 'Venda de jogadores', b.valor); this.jogo.mensagem('diretoria', `Bônus de ${j.apelido}`, `Ele chegou a ${b.alvo} ${b.meta} e o clube pagou ${dinheiro(b.valor)} ao ${c?.nomeCurto ?? 'antigo clube'}, como combinado.`, false); }
+      if (b && (b.meta === 'jogos' ? j.temporada.jogos : j.temporada.gols) - (b.temporada === this.e.temporada ? b.desde ?? 0 : 0) >= b.alvo) { delete j.bonusPendente; if (j.chegou) j.chegou.valor += b.valor; this.jogo.lancar(meu, 'Compra de jogadores', -b.valor); const c = this.e.clubes[b.paraId]; if (c) this.jogo.lancar(c, 'Venda de jogadores', b.valor); this.jogo.mensagem('diretoria', `Bônus de ${j.apelido}`, `Ele chegou a ${b.alvo} ${b.meta} e o clube pagou ${dinheiro(b.valor)} ao ${c?.nomeCurto ?? 'antigo clube'}, como combinado.`, false); }
       const p = j.promessa; if (!p) continue;
       const jogos = this.jogo.partidasDoClube(meu.id).filter((x) => x.jogada && x.dia > p.desde);
       if (jogos.length < 5) continue;
       const taxa = jogos.filter((x) => x.notas?.[j.id] !== undefined).length / jogos.length; p.desde = this.e.dia;
       if (j.lesaoDias > 0) continue;
-      if (taxa + 0.05 < papel(p.papel).jogos) { j.moral = clamp(j.moral - 14, 0, 100); this.jogo.mensagem('jogador', `${j.apelido} cobra a promessa`, `“Combinamos que eu seria ${papel(p.papel).nome.toLowerCase()}, e joguei ${Math.round(taxa * 100)}% das partidas. Preciso de mais minutos.”`, false, j.id); } else j.moral = clamp(j.moral + 3, 0, 100);
+      if (taxa + 0.05 < papel(p.papel).jogos) { const cobrou = p.cobrou !== undefined && this.e.dia - p.cobrou < 90; j.moral = clamp(j.moral - (cobrou ? 5 : 14), 0, 100); if (cobrou) continue; p.cobrou = this.e.dia; this.jogo.mensagem('jogador', `${j.apelido} cobra a promessa`, `“Combinamos que eu seria ${papel(p.papel).nome.toLowerCase()}, e joguei ${Math.round(taxa * 100)}% das partidas. Preciso de mais minutos.”`, false, j.id); } else j.moral = clamp(j.moral + 3, 0, 100);
     }
   }
   diario() {
-    const meu = this.jogo.clubeDoGestor(); if (!meu || this.e.modo.simplificado) return;
+    const meu = this.jogo.clubeDoGestor(); if (meu) this.avisarOpcoes(); if (!meu || this.e.modo.simplificado) return;
     const am = this.e.ameacaMulta;
     if (am && this.e.dia >= am.dia) {
       delete this.e.ameacaMulta; const j = this.e.jogadores[am.jogadorId], c = this.e.clubes[am.clubeId];
@@ -245,8 +269,8 @@ export class Negocios {
     }
     const jan = this.m.janelaAtual(); if (!jan || this.e.ameacaMulta || jan.fim - this.e.dia < regras.multa.diasAviso + 1) return;
     for (const j of this.jogo.elenco(meu.id)) {
-      if (j.emprestimo || j.semMulta || this.m.importancia(j) < 1 || !this.jogo.rng.chance(regras.multa.chanceAmeacaDia)) continue;
-      const v = this.multa(j), c = Object.values(this.e.clubes).filter((x) => x.id !== meu.id && x.reputacao >= meu.reputacao + 4 && x.financas.saldo > v * 1.3).sort((a, b) => hashString(a.id + this.e.dia) - hashString(b.id + this.e.dia))[0];
+      if (j.emprestimo || j.semMulta || this.jogo.pre.de(j.id) || (j.chegou && this.e.dia - j.chegou.dia < regras.recemChegado.dias) || this.jogo.idade(j) > 30 || this.m.importancia(j) < 1 || !this.jogo.rng.chance(regras.multa.chanceAmeacaDia)) continue;
+      const v = this.multa(j), c = Object.values(this.e.clubes).filter((x) => x.id !== meu.id && !this.jogo.vidaDoClube.rivais(x, meu) && x.reputacao >= meu.reputacao + 4 && x.financas.saldo > v * 1.3 && this.serveParaMulta(j, x.id)).sort((a, b) => hashString(a.id + this.e.dia) - hashString(b.id + this.e.dia))[0];
       if (!c) continue;
       this.e.ameacaMulta = { jogadorId: j.id, clubeId: c.id, valor: v, dia: this.e.dia + regras.multa.diasAviso };
       this.jogo.mensagem('diretoria', `${c.nomeCurto} quer pagar a multa de ${j.apelido}`, `Eles pretendem depositar ${dinheiro(v)} em ${regras.multa.diasAviso} dias. Se quiser segurar ${j.nome}, renove com uma multa maior, ou sem multa, antes disso. Se não fizer nada, ele sai e o dinheiro entra.`, true); return;

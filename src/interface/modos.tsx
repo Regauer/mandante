@@ -28,7 +28,7 @@ const GRUPOS: { titulo: string; itens: Alavanca[] }[] = [
     itens: [
       { chave: 'multSalarioPedido', rotulo: 'Salários pedidos', min: 0.6, max: 1.5, passo: 0.05, formato: pct, ajuda: 'Quanto os jogadores pedem para assinar.' },
       { chave: 'folgaAceitacao', rotulo: 'Atração do seu clube', min: 0, max: 25, passo: 1, formato: (v) => `+${v}`, ajuda: 'Pontos extras de reputação na hora de convencer jogadores.' },
-      { chave: 'multLesoes', rotulo: 'Duração das lesões', min: 0.2, max: 1.5, passo: 0.1, formato: pct, ajuda: 'Tempo que seus jogadores ficam fora.' },
+      { chave: 'multLesoes', rotulo: 'Quantidade de lesões', min: 0.2, max: 1.5, passo: 0.1, formato: pct, ajuda: 'Chance de um jogador seu se machucar.' },
       { chave: 'neblina', rotulo: 'Erro do olheiro', min: 0, max: 1.5, passo: 0.1, formato: (v) => (v === 0 ? 'exato' : pct(v)), ajuda: 'Quanto os números de jogadores de outros clubes podem errar.' },
     ],
   },
@@ -68,7 +68,7 @@ export function EditorPersonalizado({ modo, aoMudar }: { modo: ModoJogo; aoMudar
           </select></label>
         <label className="alavanca"><span className="alavanca-rot">Se o clube quebrar</span>
           <select value={modo.falencia} onChange={(e) => muda('falencia', e.target.value)}>
-            <option value="fimDeCarreira">Fim da carreira</option><option value="resgate">Diretoria resgata uma vez por temporada</option><option value="renegociar">Renegocia sozinho</option>
+            <option value="cobre">A diretoria cobre, sem dívida</option><option value="renegociar">Vira dívida parcelada</option><option value="resgate">Vira dívida, e a confiança cai</option><option value="fimDeCarreira">Fim da carreira</option>
           </select></label>
         <label className="marcar opcao"><input type="checkbox" checked={modo.sugestaoTatica === 'melhor'} onChange={(e) => muda('sugestaoTatica', e.target.checked ? 'melhor' : 'boa')} /> {SUGESTAO}<span className="mudo"> — Desligado, a comissão indica só uma das boas.</span></label>
         {OPCOES.map((o) => (
@@ -86,6 +86,6 @@ export function descreverPersonalizado(m: ModoJogo): string[] {
     `Receitas do clube em ${pct(m.multReceitaGestor)}`,
     `Salários pedidos em ${pct(m.multSalarioPedido)}`,
     m.pedidosDiretoria ? 'Com pedidos da diretoria' : 'Sem pedidos da diretoria',
-    m.falencia === 'fimDeCarreira' ? 'Falência encerra a carreira' : m.falencia === 'resgate' ? 'Um resgate por temporada' : 'Dívidas renegociadas sozinhas',
+    m.falencia === 'fimDeCarreira' ? 'Falência encerra a carreira' : m.falencia === 'cobre' ? 'Se faltar dinheiro, a diretoria cobre, sem dívida' : m.falencia === 'resgate' ? 'O que faltar vira dívida, e a confiança cai' : 'O que faltar vira dívida parcelada',
   ];
 }

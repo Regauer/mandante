@@ -1,4 +1,34 @@
 {
   "_comentario": "Trocas por cansaço. folego = abaixo disso (em %) o jogador de linha entra na sugestão; minuto = antes disso não se sugere nada; perda = quanto o reserva pode ser pior na posição (0,2 = até 20%); folegoCritico = abaixo disso a sugestão vale mesmo com reserva bem pior; insiste = queda de fôlego que faz uma sugestão recusada voltar; automaticas = máximo por janela (60, 70 e 80 minutos).",
-  "folego": 75, "minuto": 55, "perda": 0.2, "folegoCritico": 62, "insiste": 6, "automaticas": 2
+  "folego": 75,
+  "minuto": 55,
+  "perda": 0.2,
+  "folegoCritico": 62,
+  "insiste": 6,
+  "automaticas": 2,
+  "rival": {
+    "_comentario": "Trocas do técnico adversário em cada janela (minutos 60, 70 e 80). quantas = [mínimo, máximo] por janela. Pesos de quem sai: cansaco por ponto de fôlego abaixo de \"folego\", amarelo, nota ruim por ponto, frente (meio e ataque saem mais), sorte. perda = quanto o reserva pode valer a menos, a não ser que o titular esteja esgotado.",
+    "quantas": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "folego": 84,
+    "cansaco": 0.09,
+    "amarelo": 0.8,
+    "nota": 1.1,
+    "frente": 0.5,
+    "sorte": 1,
+    "perda": 7,
+    "esgotado": 62
+  }
 }

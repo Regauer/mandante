@@ -36,7 +36,7 @@ export function overallAtributos(atr: Atributos, pos: Posicao): number {
 export function familiaridade(j: Jogador, pos: Posicao): number {
   if (j.posicao === pos) return 100;
   const sabe = j.secundarias[pos]; if (sabe !== undefined) return sabe >= regras.dominio ? 100 : sabe; // posição dominada não perde nada
-  return (PROXIMAS.has(j.posicao + pos) ? 45 : 15);
+  return Math.max(5, Math.round((PROXIMAS.has(j.posicao + pos) ? 45 : 15) + ((j.ocultos.versatilidade ?? 55) - 55) * 0.3)); // quem é versátil se vira melhor onde não treinou
 }
 
 const PROXIMAS = new Set(['LDLE', 'PDPE', 'VOLMC', 'MCMEI', 'MEIATA', 'ZAGVOL', 'LDPD', 'LEPE', 'LELD', 'PEPD', 'MCVOL', 'MEIMC', 'ATAMEI', 'VOLZAG', 'PDLD', 'PELE']);

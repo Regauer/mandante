@@ -1,51 +1,64 @@
-/** Falas do técnico: chance de dar certo conforme o momento e o tamanho do efeito. Um empurrão pequeno, nunca o que decide o jogo. */
+/** Falas do técnico. Sem sorteio: cada uma dá uma coisa e cobra outra, e o momento aumenta o que ela dá. */
 import FALAS from '../../../dados/falas.json';
 import { clamp } from '../aleatoriedade/rng';
 
-export type Prelecao = 'nenhuma' | 'motivar' | 'tranquilizar' | 'cobrar';
+export type Prelecao = 'nenhuma' | 'confiar' | 'motivar' | 'tranquilizar' | 'cobrar' | 'cautela';
 export type JogoGrande = 'classico' | 'mataMata' | null;
-export type Grito = 'incentivar' | 'cobrar' | 'acalmar';
-export interface OpcaoFala<T extends string> { tom: T; nome: string; chance: number; recomendada: boolean; motivo: string }
+export type Grito = 'continua' | 'paraCima' | 'aperta' | 'calma' | 'fecha' | 'acorda';
+/** Efeito por um tempo. Pontos e passe somam; o resto multiplica. */
+export interface FaseFala { dura: number; pontos?: number; passe?: number; pressao?: number; cansa?: number; cria?: number; cede?: number; cartao?: number }
+export interface OpcaoFala<T extends string> { tom: T; nome: string; mais: string; menos: string; /** O momento ajuda esta fala. */ combina: boolean; motivo: string; fases: FaseFala[] }
 
-export interface MomentoPrelecao { forca: number; moral: number; jovens: number; temperamento: number; derrotas: number; vitorias: number; decisao: boolean; talento: number; /** Falas dos últimos jogos: repetir cansa o grupo. */ usadas?: string[]; /** clássico ou mata-mata: o grupo já entra ligado */ grande?: JogoGrande }
-export interface MomentoGrito { saldo: number; minuto: number; forca: number; moral: number; temperamento: number; pressao: number; repetido: boolean; talento: number; grande?: JogoGrande }
+export interface MomentoPrelecao { forca: number; moral: number; jovens: number; temperamento: number; derrotas: number; vitorias: number; talento: number; /** Falas dos últimos jogos: repetir cansa o grupo. */ usadas?: string[]; grande?: JogoGrande }
+export interface MomentoGrito { saldo: number; minuto: number; forca: number; temperamento: number; pressao: number; talento: number; vestiario?: boolean; grande?: JogoGrande }
 
-type Motivo = [vale: boolean, peso: number, texto: string];
-const P = FALAS.prelecao, G = FALAS.grito;
-/** Pavio curto: 0 com temperamento até 50, 1 com 90 ou mais. */
-const pavio = (t: number) => clamp((t - 50) / 40, 0, 1);
+type Motivo = [vale: boolean, vezes: number, texto: string];
+const M = FALAS.momento, P = FALAS.prelecao as Record<Prelecao, { nome: string; mais: string; menos: string; moral: number; semVencer?: number; bom: string; fases: FaseFala[] }>, G = FALAS.grito as Record<Grito, { nome: string; mais: string; menos: string; bom: string; fases: FaseFala[] }>;
 
-function montar<T extends string>(itens: { tom: T; nome: string; base: number; motivos: Motivo[] }[], extra: number, teto = FALAS.limites[1]): OpcaoFala<T>[] {
-  const l = itens.map(({ tom, nome, base, motivos }) => {
-    const ativos = motivos.filter((m) => m[0] && Math.abs(m[1]) >= 0.02).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    const chance = clamp(ativos.reduce((s, m) => s + m[1], base + extra), FALAS.limites[0], teto);
-    return { tom, nome, chance: Math.round(chance * 100) / 100, recomendada: false, motivo: ativos[0]?.[2] ?? 'Nada no momento pesa a favor ou contra.' };
-  });
-  l.reduce((a, b) => (b.chance > a.chance ? b : a)).recomendada = true;
-  return l;
+/** Aumenta ou diminui só a parte boa da fala. */
+function render(fases: FaseFala[], k: number, cartao = 1): FaseFala[] {
+  const soma = (v?: number) => (v && v > 0 ? v * k : v), vezes = (v: number | undefined, bomAcima: boolean) => (v !== undefined && v > 1 === bomAcima ? 1 + (v - 1) * k : v);
+  return fases.map((f) => { const r: FaseFala = { ...f, pontos: soma(f.pontos), passe: soma(f.passe), pressao: vezes(f.pressao, true), cria: vezes(f.cria, true), cede: vezes(f.cede, false), cartao: f.cartao && f.cartao > 1 ? 1 + (f.cartao - 1) * cartao : f.cartao }; for (const q of Object.keys(r) as (keyof FaseFala)[]) if (r[q] === undefined) delete r[q]; return r; });
+}
+function opcao<T extends string>(tom: T, f: { nome: string; mais: string; menos: string; fases: FaseFala[] }, motivos: Motivo[], geral: number, pavio: boolean): OpcaoFala<T> {
+  const ativos = motivos.filter((m) => m[0]), k = ativos.reduce((s, m) => s * m[1], geral), bom = ativos.find((m) => m[1] > 1), ruim = ativos.find((m) => m[1] < 1), v = ruim ?? bom;
+  return { tom, nome: f.nome, mais: f.mais, menos: pavio && f.fases.some((x) => (x.cartao ?? 1) > 1) ? `${f.menos}. Há gente de pavio curto` : f.menos, combina: !!bom && !ruim, motivo: v?.[2] ?? '', fases: render(f.fases, k, pavio ? FALAS.pavioCurto / 0.75 : 1) };
 }
 
 export function opcoesPrelecao(m: MomentoPrelecao): OpcaoFala<Prelecao>[] {
-  const azarao = m.forca < -5, favorito = m.forca > 10, ruim = m.derrotas >= 2, boa = m.derrotas === 0 && m.vitorias >= 2;
-  const cansou = (tom: Prelecao): Motivo => { const n = (m.usadas ?? []).filter((t) => t === tom).length; return [n > 0, n * FALAS.prelecaoRepetida, n > 1 ? 'O grupo já cansou de ouvir essa conversa.' : 'Você usou essa fala há pouco tempo.']; };
-  return montar<Prelecao>([
-    { tom: 'motivar', nome: P.motivar.nome, base: P.motivar.base, motivos: [cansou('motivar'), [!!m.grande, FALAS.classico.chance, m.grande === 'classico' ? 'É clássico: o grupo já entra querendo ouvir isso.' : 'É mata-mata: ninguém quer ir para casa hoje.'], [azarao, P.motivar.azarao, 'O adversário é mais forte: o grupo quer surpreender.'], [favorito && !m.grande, P.motivar.favorito, 'Contra um time mais fraco, o discurso empolga menos.'], [m.moral < 50, P.motivar.moralBaixa, 'O elenco está precisando de confiança.']] },
-    { tom: 'tranquilizar', nome: P.tranquilizar.nome, base: P.tranquilizar.base, motivos: [cansou('tranquilizar'), [m.jovens > 0.2, P.tranquilizar.jovens * m.jovens, 'Há muita gente jovem ou que sente a pressão.'], [m.decisao, P.tranquilizar.decisao, 'Jogo grande: controlar os nervos ajuda.'], [favorito, P.tranquilizar.favorito, 'O time é melhor e só precisa jogar o seu jogo.'], [ruim, P.tranquilizar.faseRuim, 'Na má fase, calma demais parece acomodação.']] },
-    { tom: 'cobrar', nome: P.cobrar.nome, base: P.cobrar.base, motivos: [cansou('cobrar'), [ruim, P.cobrar.faseRuim, 'A fase é ruim e o grupo sabe que precisa reagir.'], [boa, P.cobrar.faseBoa, 'O time vem bem: cobrar agora parece injusto.'], [favorito, P.cobrar.favorito, 'Com um time melhor, vencer é obrigação.'], [true, P.cobrar.temperamento * pavio(m.temperamento), 'Tem gente de pavio curto no elenco.']] },
-  ], m.talento * FALAS.talentoMotivador, m.grande ? FALAS.classico.limite : undefined);
+  const azarao = m.forca < -5, favorito = m.forca > 10, geral = 1 + m.talento * FALAS.talentoMotivador, pavio = m.temperamento > 65;
+  const repetiu = (tom: Prelecao): Motivo => { const n = (m.usadas ?? []).filter((t) => t === tom).length; return [n > 0, clamp(1 - n * FALAS.repetida, 0.25, 1), n > 1 ? 'O grupo cansou de ouvir essa conversa: rende menos.' : 'Você usou essa fala há pouco tempo: rende menos.']; };
+  const o = (tom: Prelecao, motivos: Motivo[]) => opcao(tom, P[tom], [repetiu(tom), ...motivos], geral, pavio);
+  return [
+    opcao('confiar', P.confiar, [], geral, false),
+    o('motivar', [[!!m.grande, M.classico, m.grande === 'classico' ? 'É clássico: vale mais hoje.' : 'É mata-mata: vale mais hoje.'], [azarao, M.azarao, 'O adversário é mais forte: o grupo quer surpreender.']]),
+    o('tranquilizar', [[m.jovens > 0.35, M.jovens, 'Há muita gente jovem ou que sente a pressão.']]),
+    o('cobrar', [[favorito, M.favorito, 'Com um time melhor, vencer é obrigação.'], [m.derrotas >= 2, M.faseRuim, 'A fase é ruim e o grupo sabe que precisa reagir.']]),
+    o('cautela', [[azarao, M.azarao, 'O adversário é mais forte: faz sentido se proteger.']]),
+  ];
 }
 
 export function opcoesGrito(m: MomentoGrito): OpcaoFala<Grito>[] {
-  const perdendo = m.saldo < 0, vencendo = m.saldo > 0, ouviu: Motivo = [m.repetido, G.repetido, 'O time acabou de ouvir você: espere alguns minutos.'];
-  return montar<Grito>([
-    { tom: 'incentivar', nome: G.incentivar.nome, base: G.incentivar.base, motivos: [ouviu, [!!m.grande, FALAS.classico.chance, m.grande === 'classico' ? 'É clássico: a torcida e o time respondem juntos.' : 'É mata-mata: o time joga a vida.'], [perdendo, G.incentivar.perdendo, 'O time está atrás e precisa de apoio.'], [m.saldo >= 2, G.incentivar.goleando, 'Com o jogo na mão, muda pouco.'], [m.moral < 50, G.incentivar.moralBaixa, 'O time está sem confiança.']] },
-    { tom: 'cobrar', nome: G.cobrar.nome, base: G.cobrar.base, motivos: [ouviu, [perdendo, G.cobrar.perdendo, 'O placar pede uma reação.'], [vencendo, G.cobrar.vencendo, 'Vencendo, a bronca pega mal.'], [m.forca > 5 && !vencendo, G.cobrar.favoritoSemVencer, 'O time é melhor e não está vencendo.'], [true, G.cobrar.temperamento * pavio(m.temperamento), 'Tem gente de pavio curto em campo.']] },
-    { tom: 'acalmar', nome: G.acalmar.nome, base: G.acalmar.base, motivos: [ouviu, [vencendo, G.acalmar.vencendo, 'Na frente, segurar a bola ajuda.'], [m.pressao < 50, G.acalmar.pressaoBaixa, 'O time sente a pressão.'], [perdendo && m.minuto >= 65, G.acalmar.perdendoNoFim, 'Perdendo e com pouco tempo, calma demais atrapalha.']] },
-  ], m.talento * FALAS.talentoMotivador, m.grande ? FALAS.classico.limite : undefined);
+  const perdendo = m.saldo < 0, vencendo = m.saldo > 0, V = FALAS.vestiario, geral = (1 + m.talento * FALAS.talentoMotivador) * (m.vestiario ? V.peso : 1), pavio = m.temperamento > 65;
+  const o = (tom: Grito, motivos: Motivo[]) => { const r = opcao(tom, G[tom], motivos, geral, pavio); return m.vestiario ? { ...r, fases: r.fases.slice(0, 1).map((f) => ({ ...f, dura: V.dura })) } : r; };
+  return [
+    o('continua', [[m.grande !== null && m.grande !== undefined, M.classico, 'Jogo grande: o apoio pesa mais.']]),
+    o('paraCima', [[perdendo, M.perdendo, 'O placar pede gente na frente.']]),
+    o('aperta', [[m.forca > 5 && !vencendo, M.favorito, 'O time é melhor e não está vencendo.']]),
+    o('calma', [[m.pressao < 50, M.pressao, 'O time está sentindo a pressão.']]),
+    o('fecha', [[vencendo && m.minuto >= 60, M.vencendo, 'Na frente e com pouco tempo.']]),
+    ...(vencendo ? [] : [o('acorda', [[perdendo, M.perdendo, 'O time precisa reagir.']])]),
+  ];
 }
+export const falaDaPrelecao = (tom: Prelecao) => P[tom] ?? P.nenhuma;
+export const textoDoGrito = (tom: Grito) => G[tom].bom;
+export const ESPERA_FALA = FALAS.esperaMinutos;
 
-/** Em clássico e mata-mata, motivar rende mais do que num jogo comum. */
-const forte = (tom: string, deu: boolean, grande?: JogoGrande) => (grande && deu && (tom === 'motivar' || tom === 'incentivar') ? FALAS.classico.efeito : 1);
-export const efeitoPrelecao = (tom: Prelecao, deu: boolean, grande?: JogoGrande) => ({ moral: P[tom][deu ? 'acerto' : 'erro'].moral * forte(tom, deu, grande), animo: P[tom][deu ? 'acerto' : 'erro'].animo * forte(tom, deu, grande), texto: P[tom][deu ? 'bom' : 'ruim'] });
-export const efeitoGrito = (tom: Grito, deu: boolean, grande?: JogoGrande) => ({ bonus: G[tom][deu ? 'acerto' : 'erro'] * forte(tom, deu, grande), texto: G[tom][deu ? 'bom' : 'ruim'] });
-export const DURACAO_GRITO = G.duracaoMinutos;
+/** Junta as falas que ainda valem num efeito só. */
+export function juntarFalas(falas: { fases: FaseFala[]; desde: number }[], minuto: number): Required<Omit<FaseFala, 'dura'>> | undefined {
+  let r: Required<Omit<FaseFala, 'dura'>> | undefined;
+  for (const f of falas) { let ate = f.desde; const fase = f.fases.find((x) => minuto < (ate += x.dura)); if (!fase) continue;
+    r ??= { pontos: 0, passe: 0, pressao: 1, cansa: 1, cria: 1, cede: 1, cartao: 1 };
+    r.pontos += fase.pontos ?? 0; r.passe += fase.passe ?? 0; for (const k of ['pressao', 'cansa', 'cria', 'cede', 'cartao'] as const) r[k] *= fase[k] ?? 1; }
+  return r;
+}

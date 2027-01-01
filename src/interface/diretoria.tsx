@@ -1,10 +1,9 @@
 /** Diretoria: confiança, metas da temporada, pedidos em aberto e saúde financeira. */
-import { CabecalhoCena } from './ambiente';
 import { dinheiro } from '../aplicacao/jogo';
 import { rotuloConfianca } from '../nucleo/administracao/diretoria';
 import { folhaSalarial } from '../nucleo/gerador/universo';
 import { formatarDataCurta } from '../nucleo/tempo/datas';
-import { NomeClube, Segmentado } from './componentes';
+import { NomeClube, Segmentado, Vazio } from './componentes';
 import { ListaMetas } from './gestor';
 import type { PropsTela } from './telas';
 
@@ -28,7 +27,7 @@ export function DiretoriaTela({ jogo, atualizar }: PropsTela) {
   const orc = jogo.orcamento();
   return (
     <>
-      <CabecalhoCena lugar="diretoria" cores={clube.cores}><div><h1>Diretoria</h1></div></CabecalhoCena>
+      <h1>Diretoria</h1>
       <div className="diretoria-topo">
         <div className="confianca-grande">
           <span className="rotulo">Confiança da diretoria</span>
@@ -52,7 +51,7 @@ export function DiretoriaTela({ jogo, atualizar }: PropsTela) {
 
       <h2 title="Com cobrança, falhar num pedido obrigatório ou no objetivo da liga tira confiança. Em “Só bônus”, você só ganha.">Pedidos da diretoria</h2>
       <Segmentado opcoes={[{ v: 'cobra', rotulo: 'Com cobrança' }, { v: 'bonus', rotulo: 'Só bônus' }, { v: 'desligado', rotulo: 'Sem pedidos' }]} valor={jogo.diretoria.cobranca} aoMudar={(v) => { jogo.diretoria.mudarCobranca(v); atualizar(); }} />
-      {pedidos.length + feitos.length === 0 ? <p className="vazio">Nenhum pedido em aberto.</p> : (
+      {pedidos.length + feitos.length === 0 ? <Vazio icone="diretoria" titulo="Nenhum pedido em aberto">A diretoria pede algo a cada poucas semanas, e você decide se aceita.</Vazio> : (
         <div className="grade-metas">
           {feitos.map((p) => <Meta key={p.id} dica={p.texto} titulo={p.titulo} estado="✓ Cumprido" tom="pos" texto={`A confiança subiu ${p.recompensa}.`} progresso={100} />)}
           {pedidos.map((p) => {

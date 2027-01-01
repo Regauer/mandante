@@ -1,0 +1,15 @@
+/** Quem finaliza e quem faz os gols, por posição e por nível do centroavante. Real (liga nacional e grandes ligas): centroavantes ~33% dos gols, pontas ~25%, meias ~24%, defesa ~13%, resto contra. Uso: npx tsx src/laboratorio/quem-faz-gol.ts [liga] [jogos] */
+import fs from 'node:fs';
+import { Jogo } from '../aplicacao/jogo';
+import { simularPartida } from '../nucleo/motor-partidas/motor';
+import { lerPacote } from './pacote';
+const liga = process.argv[2] ?? 'nac-b', N = Number(process.argv[3] ?? 300), j = Jogo.novo(lerPacote(), 5, 'Lab', JSON.parse(fs.readFileSync('dados/modos.json', 'utf8'))[2]), L = j.ligas().find((c) => c.id === liga)!.clubes, M = L.length, G: Record<string, number> = {}, C: Record<string, number> = {}, X: Record<string, number> = {}, porJogador = new Map<string, [number, number]>(), F: Record<string, [number, number]> = {}; let gols = 0, chutes = 0;
+for (let i = 0; i < N; i++) {
+  const a = L[i % M], b = L[(i + 1 + Math.floor(i / M)) % M]; if (a === b) continue; const ent = [a, b].map((id, k) => { const p = j.tecnico.avulso(id, [b, a][k], `q${i}`); return { clubeId: id, tatica: p.tatica, titulares: p.titulares, banco: p.banco }; });
+  const r = simularPartida({ mandante: ent[0], visitante: ent[1], semente: 900 + i, registrarEventos: true } as Parameters<typeof simularPartida>[0]), pos = new Map(ent.flatMap((t) => [...t.titulares.map((x) => x.jogador), ...t.banco].map((x) => [x.id, x.posicao] as const)));
+  for (const t of ent) for (const x of t.titulares) { const q = porJogador.get(x.jogador.id) ?? porJogador.set(x.jogador.id, [0, 0]).get(x.jogador.id)!; q[1]++; }
+  for (const e of r.eventos) if (['gol', 'defesa', 'fora', 'bloqueio', 'trave'].includes(e.tipo)) { const q = e as unknown as { jogadorId: string; outroId?: string; final?: string }, id = ['defesa', 'bloqueio'].includes(e.tipo) ? q.outroId! : q.jogadorId, p = pos.get(id) ?? '?'; C[p] = (C[p] ?? 0) + 1; X[p] = (X[p] ?? 0) + (e.xg ?? 0); chutes++; if (e.tipo === 'gol') { G[p] = (G[p] ?? 0) + 1; gols++; const w = porJogador.get(id); if (w) w[0]++; } const k = `${p === 'ATA' ? 'ATA' : 'outros'} ${q.final ?? 'outro lance'}`; F[k] ??= [0, 0]; F[k][1]++; if (e.tipo === 'gol') F[k][0]++; }
+}
+console.log(liga, `${(gols / N).toFixed(2)} gols e ${(chutes / N).toFixed(1)} chutes por jogo`); for (const p of Object.keys(C).sort((a, b) => (G[b] ?? 0) - (G[a] ?? 0))) console.log(p.padEnd(4), `gols ${(((G[p] ?? 0) / gols) * 100).toFixed(1)}%  chutes ${((C[p] / chutes) * 100).toFixed(1)}%  xG por chute ${(X[p] / C[p]).toFixed(3)}  gols por chute ${((G[p] ?? 0) / C[p]).toFixed(3)}`);
+console.log('maiores médias por jogo:', [...porJogador].filter(([, [, n]]) => n >= N / M / 1.4).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]).slice(0, 6).map(([id, [g, n]]) => `${j.estado.jogadores[id].apelido} ${(g / n).toFixed(2)}`).join(', '));
+console.log(Object.entries(F).sort((a, b) => b[1][0] - a[1][0]).map(([k, [g, c]]) => `${k}: ${((g / gols) * 100).toFixed(1)}% dos gols, ${((c / chutes) * 100).toFixed(1)}% dos chutes`).join('\n'));

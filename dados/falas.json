@@ -1,19 +1,25 @@
 {
-  "limites": [0.2, 0.88],
-  "talentoMotivador": 0.03,
-  "classico": { "_comentario": "Clássico e mata-mata mexem com o grupo: motivar e incentivar quase sempre funcionam e valem mais.", "chance": 0.36, "limite": 0.96, "efeito": 1.7 },
-  "prelecaoRepetida": -0.1,
+  "_comentario": "Cada fala faz sempre o que promete. 'dura' em minutos; pontos = pontos de atributo; passe = pontos no acerto; os outros são multiplicadores. O momento aumenta só o que a fala dá, nunca o preço.",
+  "talentoMotivador": 0.06,
+  "repetida": 0.25,
+  "vestiario": { "dura": 25, "peso": 0.6 },
+  "esperaMinutos": 10,
+  "momento": { "classico": 1.35, "mataMata": 1.35, "azarao": 1.2, "jovens": 1.35, "favorito": 1.3, "faseRuim": 1.25, "perdendo": 1.2, "vencendo": 1.2, "pressao": 1.2 },
+  "pavioCurto": 1.35,
   "prelecao": {
-    "motivar": { "nome": "Motivar", "base": 0.6, "azarao": 0.16, "favorito": -0.14, "moralBaixa": 0.08, "acerto": { "moral": 5, "animo": 0.8 }, "erro": { "moral": -2, "animo": -0.4 }, "bom": "O vestiário vibrou com a preleção. O time entra ligado.", "ruim": "O discurso soou repetido. O time entra meio frio." },
-    "tranquilizar": { "nome": "Tranquilizar", "base": 0.56, "jovens": 0.2, "decisao": 0.12, "favorito": 0.05, "faseRuim": -0.14, "acerto": { "moral": 4, "animo": 0.6 }, "erro": { "moral": -2, "animo": -0.3 }, "bom": "A calma passou para o grupo. Ninguém entra afobado.", "ruim": "Faltou energia: o time relaxou demais." },
-    "cobrar": { "nome": "Cobrar", "base": 0.46, "faseRuim": 0.26, "faseBoa": -0.18, "favorito": 0.1, "temperamento": -0.2, "acerto": { "moral": 6, "animo": 1.1 }, "erro": { "moral": -5, "animo": -0.8 }, "bom": "A bronca acordou o time. Entram para brigar por cada bola.", "ruim": "A cobrança pegou mal e parte do grupo ficou incomodada." },
-    "nenhuma": { "nome": "Deixar quieto", "acerto": { "moral": 0, "animo": 0 }, "erro": { "moral": 0, "animo": 0 }, "bom": "Você deixou o grupo se concentrar sozinho.", "ruim": "" }
+    "confiar": { "nome": "Confiar no trabalho", "mais": "Um pouco melhor o jogo todo", "menos": "Nada", "moral": 1, "bom": "O grupo entra tranquilo e sabendo o que fazer.", "fases": [{ "dura": 130, "pontos": 0.3 }] },
+    "motivar": { "nome": "Motivar", "mais": "Começo forte, até os 30 minutos", "menos": "Cansa mais e cai um pouco depois", "moral": 3, "bom": "O vestiário vibrou. O time entra ligado.", "fases": [{ "dura": 30, "pontos": 2.2, "cansa": 1.08 }, { "dura": 100, "pontos": -0.3, "cansa": 1.08 }] },
+    "tranquilizar": { "nome": "Tranquilizar", "mais": "Erra menos passes o jogo todo", "menos": "Marca com menos força", "moral": 2, "bom": "A calma passou para o grupo. Ninguém entra afobado.", "fases": [{ "dura": 130, "passe": 0.022, "pressao": 0.95 }] },
+    "cobrar": { "nome": "Cobrar", "mais": "Cria mais chances e marca mais forte", "menos": "Deixa mais espaço, mais cartões, e o moral cai se não ganhar", "moral": 0, "semVencer": -3, "bom": "O recado foi dado. Entram para brigar por cada bola.", "fases": [{ "dura": 130, "cria": 1.06, "pressao": 1.04, "cede": 1.06, "cartao": 1.2 }] },
+    "cautela": { "nome": "Pedir cautela", "mais": "O adversário cria menos", "menos": "Seu time também cria menos", "moral": 0, "bom": "Todo mundo sabe que hoje não dá para se expor.", "fases": [{ "dura": 130, "cede": 0.9, "cria": 0.92 }] },
+    "nenhuma": { "nome": "Deixar quieto", "mais": "", "menos": "", "moral": 0, "bom": "Você deixou o grupo se concentrar sozinho.", "fases": [] }
   },
   "grito": {
-    "duracaoMinutos": 8,
-    "repetido": -0.3,
-    "incentivar": { "nome": "Incentivar", "base": 0.6, "perdendo": 0.14, "goleando": -0.16, "moralBaixa": 0.08, "acerto": 1.3, "erro": -0.5, "bom": "O time respondeu na hora!", "ruim": "Ninguém deu muita bola para o incentivo." },
-    "cobrar": { "nome": "Cobrar", "base": 0.48, "perdendo": 0.2, "vencendo": -0.22, "favoritoSemVencer": 0.12, "temperamento": -0.2, "acerto": 1.9, "erro": -1.1, "bom": "A bronca funcionou: o time apertou o passo!", "ruim": "Não pegou bem: o time ficou nervoso." },
-    "acalmar": { "nome": "Acalmar", "base": 0.52, "vencendo": 0.22, "pressaoBaixa": 0.12, "perdendoNoFim": -0.28, "acerto": 1.2, "erro": -0.6, "bom": "O time colocou a bola no chão e se acertou.", "ruim": "O time esfriou na hora errada." }
+    "continua": { "nome": "Boa, continua!", "mais": "O time joga um pouco melhor", "menos": "Nada", "bom": "O time sentiu a confiança do banco.", "fases": [{ "dura": 10, "pontos": 0.8 }] },
+    "paraCima": { "nome": "Vamos para cima", "mais": "Cria mais chances", "menos": "Deixa mais espaço atrás", "bom": "O time subiu.", "fases": [{ "dura": 10, "cria": 1.15, "cede": 1.13 }] },
+    "aperta": { "nome": "Aperta!", "mais": "Marca mais forte e rouba mais bolas", "menos": "Cansa mais e faz mais faltas", "bom": "Todo mundo correu para cima da bola.", "fases": [{ "dura": 10, "pressao": 1.15, "cansa": 1.25, "cartao": 1.1 }] },
+    "calma": { "nome": "Calma, põe no chão", "mais": "Erra menos passes", "menos": "Chega menos ao gol", "bom": "O time botou a bola no chão.", "fases": [{ "dura": 10, "passe": 0.02, "cria": 0.94 }] },
+    "fecha": { "nome": "Fecha a casa", "mais": "O adversário cria menos", "menos": "Seu time cria menos", "bom": "O time recuou e se juntou.", "fases": [{ "dura": 10, "cede": 0.86, "cria": 0.88 }] },
+    "acorda": { "nome": "Acorda!", "mais": "Reação forte agora", "menos": "Cai logo depois e leva mais cartões", "bom": "A bronca pegou: o time acordou.", "fases": [{ "dura": 10, "pontos": 2.5, "cartao": 1.2 }, { "dura": 10, "pontos": -1 }] }
   }
 }

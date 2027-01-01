@@ -1,0 +1,4 @@
+{
+ "_comentario": "Simulação rápida dos jogos que ninguém vê. Lá no alto a escala de geral aperta (quase toda a Premier League fica entre 82 e 87), então cada ponto de diferença vale mais conforme a média dos dois times passa de `de`. Alvo: campeão inglês perto dos 88 a 90 pontos das temporadas reais.",
+ "separa": { "de": 78.5, "porPonto": 0.085, "maximo": 0.6 }
+}

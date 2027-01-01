@@ -1,6 +1,7 @@
 /** Prêmios individuais de cada temporada: os do mundo, com pódio, e os de uma liga por vez. */
 import { useState } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
+import { nomeDoMes } from '../aplicacao/idolos';
 import type { PremioLiga } from '../aplicacao/premios';
 import type { Jogador, PremioJogador } from '../nucleo/entidades/tipos';
 import { Escudo } from './componentes';
@@ -35,5 +36,20 @@ export function PremiosDaTemporada({ jogo, abrirJogador }: { jogo: Jogo; abrirJo
         <div className="premios-grade">{DA_LIGA.map((id) => pr[id] && <Vencedor key={id} jogo={jogo} id={id} compId={atual} p={pr[id]!} abrir={abrirJogador} />)}</div>
         <p className="premios-selecao"><strong>Seleção do campeonato</strong> {pr.selecao.map((s) => jogo.estado.jogadores[s.jogadorId]?.apelido ?? s.nome).join(', ')}</p></>}
     </div>
+  );
+}
+
+/** Craque e técnico de cada mês na liga do gestor, do mais novo ao mais antigo. */
+export function MelhoresDoMes({ jogo, abrirJogador }: { jogo: Jogo; abrirJogador: (j: Jogador) => void }) {
+  const l = jogo.estado.doMes ?? [], meu = jogo.estado.gestor.clubeId; if (!l.length) return null;
+  return (
+    <section className="do-mes"><h2>Melhores do mês</h2>
+      <table><thead><tr><th>Mês</th><th>Craque</th><th className="n">Gols</th><th className="n">Assist.</th><th className="n">Nota</th><th>Técnico do mês</th></tr></thead>
+        <tbody>{l.slice(0, 12).map((x) => { const j = jogo.estado.jogadores[x.craqueId]; return (
+          <tr key={`${x.ano}${x.mes}`}><td>{nomeDoMes(x.mes)} de {x.ano}</td>
+            <td><button className="link dm-quem" disabled={!j} onClick={() => j && abrirJogador(j)}>{j && <FotoJogador jogo={jogo} j={j} tamanho={34} />}<strong className={x.clubeId === meu ? 'pos' : ''}>{x.craque}</strong> <Escudo clube={jogo.clube(x.clubeId)} tamanho={20} /></button></td>
+            <td className="n">{x.gols}</td><td className="n">{x.assistencias}</td><td className="n">{x.nota.toFixed(1).replace('.', ',')}</td>
+            <td>{x.tecnicoDe ? <span className={`dm-quem${x.tecnicoDe === meu ? ' pos' : ''}`}><Escudo clube={jogo.clube(x.tecnicoDe)} tamanho={20} /> {x.tecnicoDe === meu ? 'Você' : `O do ${jogo.clube(x.tecnicoDe).nomeCurto}`}<small className="mudo"> {x.pontos} pontos em {x.deJogos} jogos</small></span> : '—'}</td></tr>); })}</tbody></table>
+    </section>
   );
 }

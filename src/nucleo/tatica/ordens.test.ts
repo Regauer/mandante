@@ -11,7 +11,7 @@ import type { PacoteUniverso } from '../gerador/pacote';
 import { recentrar } from '../gerador/jogador';
 import { Motor } from '../motor-partidas/motor';
 import { vagasDaTatica } from './formacoes';
-import { efeitoDaOrdem, opcoesPara, ORDENS, temOrdem } from './ordens';
+import { efeitoDaOrdem, opcoesPara, ORDENS, temOrdem, freioDasOrdens } from './ordens';
 
 const jogo = Jogo.novo(universo as unknown as PacoteUniverso, 8, 'T', modos[2] as unknown as ModoJogo), ids = jogo.ligas().find((c) => c.id === 'nac-a')!.clubes, entrada = (n: number) => ({ mandante: jogo.entradaTime(ids[n % 10]), visitante: jogo.entradaTime(ids[10 + (n % 10)]), semente: n + 1, registrarEventos: false });
 describe('ordens individuais', () => {
@@ -24,7 +24,11 @@ describe('ordens individuais', () => {
     const entra = s.banco.find((j) => j.posicao !== 'GOL')!; expect(m.trocar(0, p.jogador.id, entra.id)).toBe(true); expect(temOrdem(m.situacao(0).emCampo.find((x) => x.jogador.id === entra.id)!.ordem)).toBe(false);
   });
   it('colar no craque derruba os toques dele', () => {
-    let livre = 0, colado = 0; for (let n = 0; n < 60; n++) for (const cola of [false, true]) { const m = new Motor(entrada(n)); m.comecar(); const alvo = m.situacao(1).emCampo.find((x) => ['ATA', 'PD', 'PE'].includes(x.vaga.pos))!, vol = m.situacao(0).emCampo.find((x) => ['VOL', 'MC', 'ZAG'].includes(x.vaga.pos))!; if (cola) m.ordenar(0, vol.jogador.id, { defesa: 'marcar', marca: alvo.jogador.id }); while (m.passo()); const t = m.situacao(1).emCampo.find((x) => x.jogador.id === alvo.jogador.id)?.toques ?? 0; if (cola) colado += t; else livre += t; } expect(colado).toBeLessThan(livre * 0.85);
+    let livre = 0, colado = 0; for (let n = 0; n < 60; n++) for (const cola of [false, true]) { const m = new Motor(entrada(n)); m.comecar(); const alvo = m.situacao(1).emCampo.find((x) => ['ATA', 'PD', 'PE'].includes(x.vaga.pos))!, vol = m.situacao(0).emCampo.find((x) => ['VOL', 'MC', 'ZAG'].includes(x.vaga.pos))!; if (cola) m.ordenar(0, vol.jogador.id, { defesa: 'marcar', marca: alvo.jogador.id }); while (m.segundos < 58 * 60 && m.passo()); /* antes das trocas: quem sai de campo não conta toque */ const t = m.situacao(1).emCampo.find((x) => x.jogador.id === alvo.jogador.id)?.toques ?? 0; if (cola) colado += t; else livre += t; } expect(colado).toBeLessThan(livre * 0.85);
+  });
+  it('ordem dada ao time inteiro tem preço: lançar e caçar a bola juntos não viram atalho', () => {
+    const f = freioDasOrdens(Array.from({ length: 10 }, () => ({ decisao: 'lancar', defesa: 'pressionar' }))), um = freioDasOrdens([{ decisao: 'lancar' }]);
+    expect(f.cria).toBeLessThan(0.7); expect(f.cede).toBeGreaterThan(1.3); expect(um.cria).toBeGreaterThan(0.94); expect(freioDasOrdens([undefined])).toEqual({ cria: 1, cede: 1 });
   });
   it('a leitura do auxiliar só fala do que aconteceu e aponta alguém em campo', () => {
     let total = 0; for (let n = 0; n < 12; n++) { const m = new Motor(entrada(n)); m.comecar(); while (m.segundos < 70 * 60 && m.passo()); const l = lerPartida(m, 0, m.segundos), campo = [...m.situacao(0).emCampo, ...m.situacao(1).emCampo].map((x) => x.jogador.id); total += l.length; for (const x of l) if (x.jogadorId) expect(campo).toContain(x.jogadorId); expect([...l].sort((a, b) => b.peso - a.peso)).toEqual(l); } expect(total).toBeGreaterThan(6); const m = new Motor(entrada(3)); m.comecar(); expect(lerPartida(m, 0, 60)).toEqual([]);

@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest';
 import universo from '../../dados/universos/inventado/universo.json';
 import modos from '../../dados/modos.json';
 import { criarRng } from '../nucleo/aleatoriedade/rng';
-import { diasDaJanela, montarChave, montarGrupos, placarPorForca } from '../nucleo/competicoes/selecoes';
+import { montarChave, montarGrupos, placarPorForca } from '../nucleo/competicoes/selecoes';
 import type { ModoJogo } from '../nucleo/entidades/modo';
 import type { PacoteUniverso } from '../nucleo/gerador/pacote';
 import { escalar } from '../nucleo/tatica/escalacao';
 import { partes } from '../nucleo/tempo/datas';
 import { Jogo } from './jogo';
-import { pausasDeSelecoes, TORNEIOS } from './selecoes';
+import { diasDaFifa, pausasDeSelecoes, TORNEIOS } from './selecoes';
 
 const novo = () => { const j = Jogo.novo(universo as unknown as PacoteUniverso, 11, 'Teste', modos[2] as ModoJogo); j.escolherClube(j.ligas().find((c) => c.id === 'nac-a')!.clubes[0]); return j; };
 
 describe('regras das seleções', () => {
   it('janela: quinta e a terça seguinte, sempre dentro da pausa das ligas', () => {
-    for (let ano = 2027; ano < 2035; ano++) { const [a, b] = diasDaJanela(ano, { mes: 9, dia: 1 }); expect(partes(a).semana).toBe(4); expect(partes(b).semana).toBe(2); expect(pausasDeSelecoes(ano).some(([x, y]) => a >= x && b <= y)).toBe(true); }
+    for (let ano = 2027; ano < 2035; ano++) { const [a, b] = diasDaFifa(ano, 'set'); expect(partes(a).semana).toBe(4); expect(partes(b).semana).toBe(2); expect(pausasDeSelecoes(ano).some(([x, y]) => a >= x && b <= y)).toBe(true); }
   });
   it('grupos usam cada seleção uma vez e a chave não repete grupo quando dá para evitar', () => {
     const ids = Array.from({ length: 32 }, (_, i) => `t${i}`), g = montarGrupos(ids, 8, criarRng(3)); expect(new Set(g.flat()).size).toBe(32); expect(g.every((x) => x.length === 4)).toBe(true);

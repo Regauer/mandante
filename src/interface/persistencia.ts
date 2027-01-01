@@ -24,6 +24,38 @@ export async function salvar(nome: string, resumo: string, conteudo: string): Pr
   await banco('readwrite', (o) => o.put({ info: { nome, resumo, modificado: Date.now(), tamanho: conteudo.length }, conteudo } satisfies Guardado, nome));
 }
 
+const TAMANHO_ENVIO = 4 << 20;
+/** Devolve a vez à tela e volta logo em seguida (setTimeout repetido espera 4 ms à toa). */
+export const folga = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+/** Roda um caminho em passos sem parar a tela: no máximo `fatia` ms por vez. */
+export async function aosPoucos<T>(g: Generator<void, T>, fatia = 10): Promise<T> {
+  for (;;) { const t = performance.now(); let r: IteratorResult<void, T>; do r = g.next(); while (!r.done && performance.now() - t < fatia); if (r.done) return r.value; await folga(); }
+}
+/**
+ * Salva sem parar a tela: transforma a carreira em texto aos poucos (até `fatia` ms por vez) e manda ao Rust em blocos de bytes.
+ * Se a carreira mudar no meio (`versao` diferente), começa de novo; depois de algumas tentativas, faz de uma vez.
+ */
+export async function salvarAosPoucos(nome: string, resumo: string, partes: () => Iterable<string>, versao: () => unknown, desistir: () => boolean = () => false, espera: () => Promise<void> | null = () => null, fatia = 5): Promise<{ bytes: number; ms: number; tentativas: number } | null> {
+  const cod = new TextEncoder(), t0 = performance.now();
+  for (let tentativa = 1; ; tentativa++) {
+    for (let p = espera(); p; p = espera()) await p;
+    const v = versao(), semPausa = tentativa > 4, blocos: Uint8Array[] = []; let junto: Uint8Array[] = [], n = 0, bytes = 0, mudou = false, t = performance.now(), maior = 0;
+    const fecha = () => { if (!n) return; const b = new Uint8Array(n); let p = 0; for (const x of junto) { b.set(x, p); p += x.length; } blocos.push(b); junto = []; n = 0; };
+    for (const p of partes()) {
+      const b = cod.encode(p); junto.push(b); n += b.length; bytes += b.length; if (n >= TAMANHO_ENVIO) fecha();
+      const gasto = performance.now() - t; if (gasto < fatia || semPausa) continue;
+      maior = Math.max(maior, gasto); await folga(); if (desistir()) return null; if (versao() !== v) { mudou = true; break; } t = performance.now();
+    }
+    if (mudou) { await new Promise((r) => setTimeout(r, 250)); continue; }
+    fecha();
+    if (noTauri()) {
+      for (let i = 0; i < blocos.length; i++) await invoke('salvar_parte', blocos[i], { headers: { nome, primeira: i ? '0' : '1' } });
+      await invoke('salvar_fim', { nome, resumo, bytes });
+    } else await salvar(nome, resumo, await new Blob(blocos as BlobPart[]).text());
+    return { bytes, ms: Math.round(performance.now() - t0), tentativas: tentativa };
+  }
+}
+
 export async function carregar(nome: string): Promise<string> {
   if (noTauri()) return invoke('carregar_jogo', { nome });
   const c = (await banco<Guardado | undefined>('readonly', (o) => o.get(nome)))?.conteudo ?? localStorage.getItem(`save:${nome}`);

@@ -3,6 +3,7 @@
   "minimoMedia": 0.45,
   "liga": { "piso": 55, "topo": 92, "minimo": 0.4 },
   "votos": { "acaso": 0.1, "clareza": 1.5, "indicados": 10, "pontos": 1000 },
+  "vitrine": { "_comentario": "Prêmio do mundo para quem joga fora da Europa: o voto vale `base`; ganhar o continente devolve `continente`, e participar de muitos gols devolve até `numeros` (de `de` a `ate` participações por jogo, com assistência valendo 0,6). Só quem ganha tudo e destrói chega perto de 1. companheiro: cada colega de clube melhor votado tira esta parte dos votos.", "base": 0.58, "continente": 0.14, "numeros": 0.28, "de": 0.8, "ate": 1.3, "goleiroBase": 0.72, "companheiro": 0.13 },
   "titulos": { "continental": 1.5, "segundo": 0.5, "liga": 1, "copa": 0.35, "mundial": 0.8 },
   "gols": [[0.75, 2], [0.5, 1.5], [0, 1]],
   "mundo": [

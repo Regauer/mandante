@@ -1,0 +1,11 @@
+/** Artilheiros de cada liga numa temporada inteira: gols, jogos e quem é. Na vida real, 15 a 25 no Brasil, 22 a 36 nas grandes da Europa. Uso: npx tsx src/laboratorio/artilheiros.ts [semente] [carreira.json] */
+import fs from 'node:fs';
+import { Jogo } from '../aplicacao/jogo';
+import { overall } from '../nucleo/entidades/overall';
+import { lerPacote } from './pacote';
+const modo = JSON.parse(fs.readFileSync('dados/modos.json', 'utf8'))[2], j = process.argv[3] ? Jogo.carregar(fs.readFileSync(process.argv[3], 'utf8'), lerPacote(), modo) : Jogo.novo(lerPacote(), Number(process.argv[2] ?? 5), 'Lab', modo), e = j.estado; if (!e.gestor.clubeId) j.escolherClube(j.ligas().find((c) => c.id === 'nac-b')!.clubes[6]);
+const lentos: [number, string][] = [], T0 = Date.now(), limite = T0 + Number(process.env.LIMITE ?? 200) * 1000, ligas = ['nac-a', 'nac-b', 'nac-c', 'eng-1', 'esp-1', 'ita-1', 'ger-1', 'fra-1', 'arg-1', 'por-1', 'ned-1'];
+let p = j.continuar(); while (!e.calendario.temporadaEncerrada && Date.now() < limite) { const t = performance.now(); let q = ''; if (p.tipo === 'jogo') { if (p.partida.mandanteId.startsWith('sel:')) j.selecoes.jogarHoje(); else j.jogarDia(); q = 'jogarDia '; lentos.push([performance.now() - t, q + new Date(e.dia * 864e5).toISOString().slice(0, 10)]); } else if (p.tipo === 'fechamento') j.fechamento.avancar(24, true); const u = performance.now(), d = e.dia; p = j.continuar(); lentos.push([performance.now() - u, `continuar ${e.dia - d} dias até ${new Date(e.dia * 864e5).toISOString().slice(0, 10)}`]); }
+const TO = Object.values(e.jogadores);
+for (const id of ligas) { if (!e.competicoes[id]) continue; const l = TO.map((x) => ({ x, n: j.premios.numeros(x, id) })).filter((y) => y.n[1] > 0).sort((a, b) => b.n[1] - a.n[1]), jogos = e.partidas.filter((q) => q.competicaoId === id && q.jogada), g = jogos.reduce((s, q) => s + q.placar![0] + q.placar![1], 0) / Math.max(1, jogos.length); console.log(id.padEnd(6), `${g.toFixed(2)} gols/jogo |`, l.slice(0, 4).map(({ x, n }) => `${x.apelido} (${x.posicao} ${Math.round(overall(x))}) ${n[1]} em ${n[0]}`).join(', ')); }
+console.log('tempo', ((Date.now() - T0) / 1000).toFixed(0), 's até', new Date(e.dia * 864e5).toISOString().slice(0, 10), '| mais lentos:', lentos.sort((a, b) => b[0] - a[0]).slice(0, 5).map(([ms, q]) => `${q} ${ms.toFixed(0)} ms`).join(' | '));

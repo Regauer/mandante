@@ -14,6 +14,9 @@ export interface Jogada {
 export const JOGADAS = dados.comBola as unknown as Jogada[];
 export const RITMO_JOGADA = dados.ritmo as { tenta: number; descansa: [number, number]; folegoMinimo: number };
 export const SEM_BOLA = dados.semBola;
+/** A corrida depende de quem corre: lateral que apoia ultrapassa, lateral marcador quase nunca. */
+const QUEM_VAI = dados.quemVai as unknown as Record<string, ({ papel: Papel; base: number } & Partial<Record<Caracteristica, number>>) | undefined>;
+export function vontadeDeIr(jogada: string, papel: Papel, car: readonly Caracteristica[]): number { const q = QUEM_VAI[jogada]; if (!q || q.papel !== papel) return 1; const l = car.map((c) => q[c]).filter((v): v is number => v !== undefined); return l.length ? (Math.min(...l) < q.base && Math.max(...l) <= q.base ? Math.min(...l) : Math.max(...l)) : q.base; }
 const GOSTA = dados.gosta as Partial<Record<Caracteristica, Partial<Record<string, number>>>>;
 
 /** Situação em metros: `b` distância da bola ao próprio gol, `lado` distância dela ao meio do campo. */

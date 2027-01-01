@@ -7,7 +7,8 @@
 import { CampoDinheiro } from './campo-dinheiro';
 import { useEffect, useRef, useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
-import type { Extras, Jogador, PapelId } from '../nucleo/entidades/tipos';
+import { NOME_POSICAO, type Extras, type Jogador, type PapelId } from '../nucleo/entidades/tipos';
+import { faixaNota } from '../nucleo/entidades/categorias';
 import { NEGOCIOS, PAPEIS, papel } from '../aplicacao/negocios';
 import { Escudo } from './componentes';
 import { FotoJogador } from './foto';
@@ -34,7 +35,7 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
   const etapaInicial: Etapa = tipo === 'venda' ? 'venda' : tipo === 'emprestimo' ? 'emprestimo' : tipo === 'compra' && !acordoInicial ? 'valor' : 'papel';
   // conversa deixada pela metade: volta com as mensagens, a paciência dele e os valores que estavam na mesa
   const chave = proposta ? `${tipo}:${j.id}:${proposta.id}` : `${tipo}:${j.id}`, volta = useRef(conversaGuardada(jogo, chave, proposta?.id)).current, campo = ((k: string, v: unknown) => (volta && k in volta.campos ? volta.campos[k] : v)) as { (k: string, v: number): number; (k: string, v: string): string; (k: string, v: boolean): boolean; (k: string, v: null): number | null }, acabou = useRef(false);
-  const [multaOp, setMultaOp] = useState(campo('multaOp', 2));
+  const [multaOp, setMultaOp] = useState(campo('multaOp', 0));
   const [trocaId, setTrocaId] = useState(campo('trocaId', ''));
   const [revenda, setRevenda] = useState(campo('revenda', 0));
   const [bonus, setBonus] = useState(campo('bonus', 0));
@@ -43,7 +44,8 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
   const [taxa, setTaxa] = useState(campo('taxa', 0));
   const [opcao, setOpcao] = useState(campo('opcao', true));
   const extras: Extras = { trocaId: trocaId || undefined, revenda: revenda || undefined, bonus: bonus > 0 ? { valor: bonus, meta, alvo: NEGOCIOS.bonus[meta] } : undefined };
-  const multa = NEGOCIOS.multa.opcoes[multaOp];
+  // sem multa é o padrão; ela só entra na conversa quando ele pede
+  const pedeMulta = tipo === 'renovacao' && jogo.negocios.pedeMulta(j), multa = pedeMulta ? NEGOCIOS.multa.opcoes[multaOp] : { ...NEGOCIOS.multa.opcoes[0], salario: 1 };
   const contrata = tipo === 'compra' || tipo === 'livre' || tipo === 'pre';
   const multaAtual = useRef(multa); multaAtual.current = multa;
   const retomou = useRef(false), mesa = useRef<ConversaContrato | null>(null); if (!mesa.current && tipo !== 'venda' && tipo !== 'emprestimo') mesa.current = new ConversaContrato(jogo, j, tipo, () => (tipo === 'renovacao' ? multaAtual.current : undefined)); if (mesa.current && volta?.mesa && !retomou.current) mesa.current.continuar(volta.mesa); retomou.current = true;
@@ -119,10 +121,13 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
 
   /** Uma etapa por vez: ele responde, e só o sim abre a próxima. */
   const depois = (r: Resposta): Msg[] => { setEtapa(daMesa()); return [{ de: 'eles', texto: r.texto, destaque: M!.etapa === 'fechado' }, ...(r.aviso ? [{ de: 'aviso' as const, texto: r.aviso }] : [])]; };
-  const dizerPapel = (p: PapelId) => conversar({ estrela: 'Ele vai ser a estrela do time.', titular: 'Queremos ele como titular.', rodizio: 'Ele começa no rodízio e disputa a vaga.', aposta: 'É uma aposta para o futuro, sem promessa de jogo.' }[p], () => depois(M!.oferecerPapel(p)));
+  const dizerPapel = (p: PapelId) => conversar({ estrela: 'Ele vai ser a estrela do time.', titular: 'Queremos ele como titular.', rodizio: 'Ele começa no rodízio e disputa a vaga.', reserva: 'Ele vem para ser reserva e entrar quando precisar.', aposta: 'É uma aposta para o futuro, sem promessa de jogo.' }[p], () => depois(M!.oferecerPapel(p)));
   const dizerAnos = (n: number) => conversar(tipo === 'renovacao' ? `Queremos mais ${n} ano${n > 1 ? 's' : ''}, até o fim de ${jogo.fimDaRenovacao(j, n)}.` : `Pensamos em ${n} ano${n > 1 ? 's' : ''} de contrato.`, () => depois(M!.oferecerAnos(n)));
   const dizerSalario = (valor = salario) => conversar(`Oferecemos ${dinheiro(valor)} por mês${luvas > 0 && contrata ? ` e ${dinheiro(luvas)} de luvas` : ''}${tipo === 'renovacao' ? `, ${multa.mult ? `com multa ${multa.nome.toLowerCase()}` : 'sem multa'}` : ''}.`, () => depois(M!.oferecerSalario(valor, contrata ? luvas : 0)));
 
+  /** O que ele aceita sem conversa: papel esperado, anos e salário pedidos. Quem pede multa precisa ser ouvido. */
+  const pronto = M && etapa === 'papel' && !pedeMulta ? (() => { const p = M.esperado(), t = M.semDesgaste(p); return t && { papel: p, ...t }; })() : null;
+  const fecharTudo = () => pronto && conversar(`Topamos o que ele pede: ${papel(pronto.papel).nome.toLowerCase()}, ${pronto.anos} ${pronto.anos === 1 ? 'ano' : 'anos'} e ${dinheiro(pronto.salario)} por mês.`, () => { const a = M!.oferecerPapel(pronto.papel); if (!a.ok) return depois(a); const b = M!.oferecerAnos(pronto.anos); if (!b.ok) return depois(b); return depois(M!.oferecerSalario(M!.pedido(), 0)); });
   const [contraEmp, setContraEmp] = useState<{ parte: number; taxa: number } | null>(null);
   const pedirEmprestado = () => conversar(`Pagamos ${parte}% do salário${taxa > 0 ? ` e uma taxa de ${dinheiro(taxa)}` : ''}${opcao ? ', com opção de compra no fim' : ''}.`, () => {
     const r = jogo.negocios.pedirEmprestado(j.id, parte / 100, taxa, opcao); setContraEmp(r.contra ?? null);
@@ -160,6 +165,8 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
     if (plano.entrada >= 1) return ' à vista';
     return `: ${dinheiro(valor * plano.entrada)} agora e ${plano.parcelas}x de ${dinheiro((valor * (1 - plano.entrada)) / plano.parcelas)}${plano.adiar ? ' a partir da próxima temporada' : ''}`;
   }
+  const faixa = tipo === 'compra' && etapa === 'valor' ? m.leitura(j).faixa : null, entradaMin = Math.round(NEGOCIOS.pagamento.entradaMinima * 100);
+  const divisao = jogo.gestao.divisao(), livreNaFolha = Math.max(0, divisao.limite - divisao.folha), querGanhar = contrata && M ? (etapa === 'contrato' ? M.pedido(luvas) : m.salarioPedido(j)) : 0, faltaNaFolha = querGanhar - livreNaFolha, novoLimite = Math.min(divisao.maximo, divisao.limite + faltaNaFolha + 1000);
   const naTemporada = custoNaTemporada(oferta, plano, jogo.mesesRestantesTemporada());
   const verba = jogo.verbaRestante();
 
@@ -179,7 +186,12 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
           </div>
           <button className="btn fechar-conversa" onClick={aoFechar} aria-label="Fechar conversa">✕</button>
         </header>
-        {(tipo === 'compra' && etapa === 'valor') && <div className="conversa-leitura"><LeituraNegociacao jogo={jogo} j={j} /></div>}
+        <aside className="cv-quem">
+          <span className="cv-foto"><FotoJogador jogo={jogo} j={j} tamanho={118} /><b className={`nota ${faixaNota(Number(jogo.overallVisto(j)) || 0)}`}>{jogo.overallVisto(j)}</b></span><strong>{j.apelido}</strong><span className="mudo">{NOME_POSICAO[j.posicao]}, {jogo.idade(j)} anos</span>
+          <dl><div><dt>Vale</dt><dd>{dinheiro(valorVisto || m.valor(j))}</dd></div>{j.contrato && <div><dt>Ganha</dt><dd>{dinheiro(j.contrato.salario)}/mês</dd></div>}{contrata && querGanhar > 0 && <div><dt>Deve pedir</dt><dd>{dinheiro(querGanhar)}/mês</dd></div>}{j.contrato && <div><dt>Contrato</dt><dd>até {j.contrato.fim}</dd></div>}</dl>
+          {tipo === 'compra' && etapa === 'valor' && <div className="conversa-leitura"><LeituraNegociacao jogo={jogo} j={j} /></div>}
+          <div className="cv-folga"><h3>Sua folga</h3>{(tipo === 'compra' || tipo === 'emprestimo') && <div><span>Verba <b className={naTemporada > verba ? 'neg' : ''}>{dinheiro(Math.max(0, verba))}</b></span><i><b style={{ width: `${Math.min(100, (naTemporada / Math.max(1, verba)) * 100)}%`, background: naTemporada > verba ? 'var(--cartao)' : undefined }} /></i></div>}<div><span>Folha <b>{dinheiro(livreNaFolha)}/mês</b></span><i><b style={{ width: `${Math.min(100, ((querGanhar || (tipo === 'renovacao' && M ? Math.max(0, salario - (j.contrato?.salario ?? 0)) : 0)) / Math.max(1, livreNaFolha)) * 100)}%`, background: faltaNaFolha > 0 && contrata ? 'var(--cartao)' : undefined }} /></i></div></div>
+        </aside>
         <div className="conversa-msgs" aria-live="polite">
           {msgs.map((x, i) => <div key={i} className={`bolha ${x.de}${x.destaque ? ' destaque' : ''}`}>{x.texto}</div>)}
           {digitando && <div className="bolha eles digitando"><i /><i /><i /></div>}
@@ -187,29 +199,29 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
         </div>
 
         <footer className="conversa-acoes">
+          {contrata && etapa !== 'fim' && faltaNaFolha > 0 && <div className="aviso-folha"><span>Ele deve pedir {dinheiro(querGanhar)} por mês, e a folha tem {dinheiro(livreNaFolha)} livres.</span>{divisao.limite + faltaNaFolha <= divisao.maximo ? <button className="btn" title={`A verba de contratações vai de ${dinheiro(divisao.verba)} para ${dinheiro(jogo.gestao.verbaCom(novoLimite))}`} onClick={() => { jogo.gestao.dividir(novoLimite); aoMudar(); }}>Abrir espaço na folha</button> : <small>Venda ou empreste alguém antes.</small>}</div>}
           {etapa === 'valor' && (!janela
             ? <p className="mudo">A janela está fechada. Abre em {m.proximaJanela().nome.toLowerCase()}.</p>
             : <>
               {contra && <button className="resposta-rapida" disabled={digitando} onClick={() => { setOferta(contra); enviarValor(contra); }}>Aceitar os {dinheiro(contra)} pedidos</button>}
-              <div className="chips">
-                {[0.8, 0.9, 1, 1.15].map((x) => <button key={x} className="chip" onClick={() => setOferta(arred(valorVisto * x))}>{x === 1 ? 'Valor estimado' : `${Math.round(x * 100)}%`}</button>)}
-              </div>
+              <h3>Sua oferta</h3>
+              <Regua faixa={faixa} referencia={valorVisto} valor={oferta} aoMudar={(v) => setOferta(arred(v))} />
               <div className="compositor">
-                <CampoDinheiro teclas rotulo="Oferta" valor={oferta} aoMudar={setOferta} aoEnviar={() => { if (!digitando) enviarValor(oferta); }} />
+                <CampoDinheiro rotulo="Oferta" valor={oferta} aoMudar={setOferta} aoEnviar={() => { if (!digitando) enviarValor(oferta); }} />
                 <button className="btn primario" disabled={digitando} onClick={() => enviarValor(oferta)}>Enviar proposta</button>
               </div>
               <details className="plano-pagamento" open={nExtras > 0}>
-                <summary>Melhorar a proposta sem pagar mais: <b>{nExtras ? `extras valem ${dinheiro(valeExtras)} para eles` : 'troca, venda futura ou bônus'}</b></summary>
+                <summary>+ Pôr troca ou bônus <b>{nExtras ? `vale ${dinheiro(valeExtras)} para eles` : ''}</b></summary>
                 <label className="linha-extra"><span>Incluir um jogador seu</span><select value={trocaId} onChange={(e) => setTrocaId(e.target.value)}><option value="">Ninguém</option>{meus.map((x) => <option key={x.id} value={x.id}>{x.apelido} ({x.posicao}, {dinheiro(m.valor(x))})</option>)}</select></label>
                 {trocaId && (() => { const l = jogo.negocios.leituraTroca(trocaId, j); return <p className={`plano-resumo ${l.ok ? 'mudo' : 'neg'}`}>{l.texto}</p>; })()}
                 <div className="linha-extra"><span>Parte deles na próxima venda</span><div className="chips">{NEGOCIOS.revenda.opcoes.map((x) => <button key={x} className={`chip ${revenda === x ? 'ativo' : ''}`} onClick={() => setRevenda(x)}>{x ? `${Math.round(x * 100)}%` : 'Nada'}</button>)}</div></div>
                 <div className="linha-extra"><span>Bônus se ele render</span><div className="chips"><CampoDinheiro compacto rotulo="Valor do bônus" valor={bonus} aoMudar={setBonus} />{(['jogos', 'gols'] as const).map((k) => <button key={k} className={`chip ${meta === k ? 'ativo' : ''}`} onClick={() => setMeta(k)}>aos {NEGOCIOS.bonus[k]} {k}</button>)}</div></div>
               </details>
               <details className="plano-pagamento" open={entradaPct < 100}>
-                <summary>Forma de pagamento: <b>{entradaPct >= 100 ? 'à vista' : `${entradaPct}% agora + ${parcelas}x${adiar ? ' (na próxima temporada)' : ''}`}</b></summary>
+                <summary>+ Parcelar <b>{entradaPct >= 100 ? 'à vista' : `${entradaPct}% agora + ${parcelas}x${adiar ? ' (na próxima temporada)' : ''}`}</b></summary>
                 <div className="plano-linha">
-                  <label>Entrada agora <input type="range" min={0} max={100} step={5} value={entradaPct} onChange={(e) => setEntradaPct(Number(e.target.value))} /></label>
-                  <input type="number" min={0} max={100} step={5} value={entradaPct} onChange={(e) => setEntradaPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))} aria-label="Entrada em porcentagem" /><span>%</span>
+                  <label>Entrada agora <input type="range" min={entradaMin} max={100} step={5} value={entradaPct} onChange={(e) => setEntradaPct(Number(e.target.value))} /></label>
+                  <input type="number" min={entradaMin} max={100} step={5} value={entradaPct} onChange={(e) => setEntradaPct(Math.max(entradaMin, Math.min(100, Number(e.target.value) || 0)))} aria-label="Entrada em porcentagem" /><span>%</span>
                 </div>
                 {entradaPct < 100 && <>
                   <div className="plano-linha">
@@ -226,29 +238,31 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
                 <p className="mudo plano-resumo">
                   Agora: <b>{dinheiro(oferta * plano.entrada)}</b>
                   {plano.entrada < 1 && <> · depois {plano.parcelas}x de <b>{dinheiro((oferta * (1 - plano.entrada)) / plano.parcelas)}</b></>}
-                  {' · '}pesa <b className={naTemporada > verba ? 'neg' : ''}>{dinheiro(naTemporada)}</b> na verba desta temporada (restam {dinheiro(Math.max(0, verba))}).
-                  
+                  {' · '}<b className={naTemporada > verba ? 'neg' : ''}>{naTemporada > verba ? `Faltam ${dinheiro(naTemporada - verba)} de verba` : `Sobram ${dinheiro(verba - naTemporada)} de verba`}</b>
                 </p>
               </details>
-              <button className="link" disabled={digitando} onClick={pagarMulta}>Pagar a multa de {dinheiro(jogo.negocios.multa(j))} e pular esta conversa</button>
+              <button className="link" disabled={digitando} onClick={pagarMulta}>Pagar a multa: {dinheiro(jogo.negocios.multa(j))}</button>
             </>)}
 
           {etapa === 'emprestimo' && (!janela ? <p className="mudo">A janela está fechada. Abre em {m.proximaJanela().nome.toLowerCase()}.</p> : <>
             <div className="plano-linha"><label>Você paga do salário: {dinheiro((j.contrato?.salario ?? 0) * parte / 100)}/mês <input type="range" min={0} max={100} step={5} value={parte} onChange={(e) => setParte(Number(e.target.value))} /></label><b>{parte}%</b><span /></div>
             {contraEmp && (parte !== Math.round(contraEmp.parte * 100) || taxa !== contraEmp.taxa) && <button className="chip" disabled={digitando} onClick={() => { setParte(Math.round(contraEmp.parte * 100)); setTaxa(contraEmp.taxa); }}>Usar o que eles pediram: {Math.round(contraEmp.parte * 100)}% do salário{contraEmp.taxa > 0 ? ` e ${dinheiro(contraEmp.taxa)}` : ''}</button>}
-            <div className="compositor"><CampoDinheiro teclas rotulo="Taxa (opcional)" valor={taxa} passo={50000} aoMudar={setTaxa} /><button className="btn primario" disabled={digitando} onClick={pedirEmprestado}>Pedir emprestado</button></div>
+            <div className="compositor"><CampoDinheiro rotulo="Taxa (opcional)" valor={taxa} passo={50000} aoMudar={setTaxa} /><button className="btn primario" disabled={digitando} onClick={pedirEmprestado}>Pedir emprestado</button></div>
             <label className="marcar"><input type="checkbox" checked={opcao} onChange={(e) => setOpcao(e.target.checked)} /> Com opção de compra no fim</label>
           </>)}
 
           {(etapa === 'papel' || etapa === 'anos' || etapa === 'contrato') && M && <>
             <div className="nego-passos"><ol>{([['papel', 'Papel'], ['anos', 'Tempo'], ['contrato', 'Salário']] as const).map(([e, n], i) => { const k = ['papel', 'anos', 'contrato'].indexOf(etapa); return <li key={e} className={i < k ? 'feito' : i === k ? 'agora' : ''} aria-current={i === k ? 'step' : undefined}>{n}{e === 'papel' && i < k && <small>{papel(M.funcao).nome}</small>}{e === 'anos' && i < k && <small>{M.anos} ano{M.anos > 1 ? 's' : ''}</small>}</li>; })}</ol><span className="nego-humor" title="Paciência do empresário"><i className={M.humor > 0.6 ? '' : M.humor > 0.3 ? 'medio' : 'ruim'} style={{ width: `${M.humor * 100}%` }} /></span></div>
+            {pronto && etapa === 'papel' && <button className="resposta-rapida" disabled={digitando} title="Papel, tempo e salário de uma vez, pelo que ele pede. Conversar passo a passo pode sair mais barato" onClick={fecharTudo}>Fechar no que ele pede<small>{papel(pronto.papel).nome}, {pronto.anos} {pronto.anos === 1 ? 'ano' : 'anos'}, {dinheiro(pronto.salario)} por mês</small></button>}
+            {etapa === 'papel' && <h3>Ou combine o papel dele</h3>}
             {etapa === 'papel' && <div className="nego-respostas">{PAPEIS.map((p) => <button key={p.id} disabled={digitando} title={p.texto} onClick={() => dizerPapel(p.id)}><strong>{p.nome}</strong></button>)}</div>}
             {etapa === 'anos' && <div className="nego-anos">{[1, 2, 3, 4, 5].map((n) => <button key={n} disabled={digitando} onClick={() => dizerAnos(n)}><strong>{tipo === 'renovacao' ? `+${n}` : n}</strong><small>{tipo === 'renovacao' ? `até ${jogo.fimDaRenovacao(j, n)}` : n > 1 ? 'anos' : 'ano'}</small></button>)}</div>}
             {etapa === 'contrato' && <>
-              {tipo === 'renovacao' && <div className="linha-extra"><span>Multa rescisória</span><div className="chips">{NEGOCIOS.multa.opcoes.map((o, i) => <button key={o.nome} className={`chip ${multaOp === i ? 'ativo' : ''}`} onClick={() => setMultaOp(i)}>{o.mult ? `${o.nome}: ${dinheiro(m.valor(j) * o.mult)}` : o.nome}</button>)}</div></div>}
+              {tipo === 'renovacao' && !pedeMulta && <p className="mudo plano-resumo">Contrato <b>sem multa</b>: ninguém o leva sem negociar com você.</p>}
+              {pedeMulta && <div className="pede-multa"><strong>Ele pede uma multa no contrato</strong><span>Com multa, um clube que pagar o valor leva o jogador sem falar com você. Sem multa, ele cobra um salário maior.</span><div className="chips">{NEGOCIOS.multa.opcoes.map((o, i) => <button key={o.nome} className={`chip ${multaOp === i ? 'ativo' : ''}`} onClick={() => setMultaOp(i)}>{o.mult ? `${o.nome}: ${dinheiro(m.valor(j) * o.mult)}` : o.nome}</button>)}</div></div>}
               <button className="resposta-rapida" disabled={digitando} onClick={() => { const v = M.pedido(contrata ? luvas : 0); setSalario(v); setTimeout(() => dizerSalario(v), 0); }}>Aceitar os {dinheiro(M.pedido(contrata ? luvas : 0))} por mês que ele pede</button>
               <div className="compositor">
-                <CampoDinheiro teclas rotulo="Salário por mês" valor={salario} aoMudar={setSalario} aoEnviar={() => { if (!digitando && salario > 0) dizerSalario(); }} />
+                <CampoDinheiro rotulo="Salário por mês" valor={salario} aoMudar={setSalario} aoEnviar={() => { if (!digitando && salario > 0) dizerSalario(); }} />
                 {contrata && <CampoDinheiro rotulo="Luvas na assinatura" valor={luvas} passo={luvas < 200000 ? 10000 : undefined} aoMudar={setLuvas} />}
                 <button className="btn primario" disabled={digitando || salario <= 0} onClick={() => dizerSalario()}>Fazer oferta</button>
               </div>
@@ -271,4 +285,10 @@ export function ConversaNegociacao({ jogo, j, tipo, propostaId, aoFechar, aoMuda
       </div>
     </div>
   );
+}
+
+/** Régua da oferta: fraca à esquerda, a faixa que devem pedir no meio, certa à direita. */
+function Regua({ faixa, referencia, valor, aoMudar }: { faixa: [number, number] | null; referencia: number; valor: number; aoMudar: (v: number) => void }) {
+  const a = faixa?.[0] ?? referencia * 0.9, b = faixa?.[1] ?? referencia * 1.1, min = a * 0.6, max = b * 1.25, p = (v: number) => Math.max(0, Math.min(100, ((v - min) / Math.max(1, max - min)) * 100));
+  return <div className="cv-regua"><i style={{ background: `linear-gradient(90deg, #6d2a28 0, #6d2a28 ${p(a)}%, #7a6420 ${p(a)}%, #7a6420 ${p((a + b) / 2)}%, #1d6b45 ${p((a + b) / 2)}%, #1d6b45 100%)` }} /><input type="range" min={0} max={100} step={0.5} value={p(valor)} onChange={(e) => aoMudar(min + (Number(e.target.value) / 100) * (max - min))} aria-label="Valor da oferta" /><span style={{ left: `${p(a)}%` }}>{dinheiro(a)}</span><span style={{ left: `${p(b)}%` }}>{dinheiro(b)}</span><small>{valor < a ? 'Devem recusar' : valor < (a + b) / 2 ? 'Dá para conversar' : 'Boa chance de fechar'}</small></div>;
 }

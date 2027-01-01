@@ -1,6 +1,7 @@
 /** O que cada escolha tática dá e o que ela custa. Os pesos ficam em parametros.ts; a força do elenco continua mandando. */
 import type { EstatTime, Tatica } from '../entidades/tipos';
 import { PARAMETROS_MOTOR } from '../motor-partidas/parametros';
+import { vagasDaTatica } from './formacoes';
 
 export type EscolhaTatica = 'mentalidade' | 'pressao' | 'linha' | 'ritmo' | 'estilo';
 const ESCOLHAS: EscolhaTatica[] = ['mentalidade', 'pressao', 'linha', 'ritmo', 'estilo'];
@@ -12,7 +13,14 @@ function fator(t: Tatica, peso: Peso): number {
 }
 
 /** Quanto a tática dos dois times muda a qualidade das chances de quem ataca. */
-export const qualidadeDaChance = (ataca: Tatica, defende: Tatica) => fator(ataca, 'cria') * fator(defende, 'cede') * encaixeContra(ataca, defende);
+export const qualidadeDaChance = (ataca: Tatica, defende: Tatica) => fator(ataca, 'cria') * fator(defende, 'cede') * encaixeContra(ataca, defende) * pesoDoDesenho(ataca).cria * pesoDoDesenho(defende).cede;
+const desenhos = new WeakMap<Tatica, { cria: number; cede: number }>();
+/** Quatro ou mais na linha de frente, ou cinco ou mais atrás. */
+export function pesoDoDesenho(t: Tatica): { cria: number; cede: number } {
+  const ja = desenhos.get(t); if (ja) return ja; const v = vagasDaTatica(t), D = PARAMETROS_MOTOR.desenho, r = { cria: 1, cede: 1 };
+  if (v.filter((x) => x.x >= 7.9).length >= D.atacantes) { r.cria *= D.comMuitos.cria; r.cede *= D.comMuitos.cede; } if (v.filter((x) => x.pos !== 'GOL' && x.x < 3.6).length >= D.defensores) { r.cria *= D.comLinhaDe5.cria; r.cede *= D.comLinhaDe5.cede; }
+  desenhos.set(t, r); return r;
+}
 
 const MOTIVO: Record<string, string> = {
   'contra:linhaAlta': 'a linha alta deles deixa campo para o contra-ataque', 'contra:linhaBaixa': 'o bloco baixo deles tira o espaço do contra-ataque', 'direto:pressaoAlta': 'a bola longa pula a pressão alta deles', 'direto:linhaBaixa': 'com a área cheia, a bola longa rende pouco',
@@ -71,7 +79,7 @@ export function taticaNoJogo(t: Pick<Tatica, EscolhaTatica>, meu: EstatTime, del
   if (t.mentalidade === 'ofensiva') l.push(`A postura ofensiva rendeu ${meu.finalizacoes} finalizações e abriu espaço para ${deles.finalizacoes}.`);
   if (t.mentalidade === 'defensiva') l.push(`A postura defensiva segurou o adversário em ${deles.finalizacoes} finalizações, e seu time teve ${meu.finalizacoes}.`);
   if (t.ritmo === 'rapido') l.push(`O ritmo acelerado abriu o jogo: ${meu.finalizacoes + deles.finalizacoes} finalizações somando os dois times.`);
-  if (t.ritmo === 'lento') l.push(`O ritmo cadenciado esfriou o jogo: ${meu.finalizacoes + deles.finalizacoes} finalizações somando os dois times.`);
+  if (t.ritmo === 'lento' && meu.finalizacoes + deles.finalizacoes < 24) l.push(`O ritmo cadenciado esfriou o jogo: ${meu.finalizacoes + deles.finalizacoes} finalizações somando os dois times.`);
   if (t.estilo === 'posse') l.push(`O toque de bola rendeu ${meu.passesCertos} passes certos, contra ${deles.passesCertos} do adversário.`);
   if (t.estilo === 'contra') l.push(meu.nasCostas ? `O contra-ataque deixou seu time na cara do gol ${meu.nasCostas === 1 ? '1 vez' : `${meu.nasCostas} vezes`}.` : 'O contra-ataque não achou espaço nas costas da defesa.');
   if (!l.length) l.push(`Time no equilíbrio: ${meu.finalizacoes} finalizações contra ${deles.finalizacoes}, e ${bolas} roubadas perto do gol deles.`);

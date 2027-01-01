@@ -1,32 +1,460 @@
 {
-  "conquistas": [
-    { "id": "estreia", "nome": "Primeira vitória", "descricao": "Vença seu primeiro jogo no comando.", "nivel": "bronze" },
-    { "id": "goleada", "nome": "Atropelo", "descricao": "Vença uma partida por 4 ou mais gols de diferença.", "nivel": "bronze" },
-    { "id": "virada", "nome": "Virada histórica", "descricao": "Vença um jogo depois de estar perdendo.", "nivel": "bronze" },
-    { "id": "sequencia5", "nome": "Embalado", "descricao": "Vença 5 jogos seguidos.", "nivel": "prata" },
-    { "id": "invicto10", "nome": "Muralha", "descricao": "Fique 10 jogos sem perder.", "nivel": "prata" },
-    { "id": "invicto20", "nome": "Imbatível", "descricao": "Fique 20 jogos sem perder.", "nivel": "ouro" },
-    { "id": "jogos100", "nome": "Centenário", "descricao": "Comande 100 jogos na carreira.", "nivel": "prata" },
-    { "id": "objetivo", "nome": "Palavra cumprida", "descricao": "Cumpra o objetivo da diretoria em uma temporada.", "nivel": "bronze" },
-    { "id": "superou", "nome": "Acima das expectativas", "descricao": "Termine 5 posições acima do objetivo da diretoria.", "nivel": "ouro" },
-    { "id": "titulo", "nome": "Primeiro troféu", "descricao": "Conquiste seu primeiro título.", "nivel": "prata" },
-    { "id": "liga", "nome": "Campeão nacional", "descricao": "Vença a Série A.", "nivel": "ouro" },
-    { "id": "copa", "nome": "Rei de copas", "descricao": "Vença a Copa Nacional.", "nivel": "ouro" },
-    { "id": "estadual", "nome": "Dono do estado", "descricao": "Vença o campeonato estadual.", "nivel": "prata" },
-    { "id": "triplice", "nome": "Ano perfeito", "descricao": "Na mesma temporada, vença o estadual, a Copa Nacional e a Série A.", "nivel": "lenda" },
-    { "id": "dobradinha", "nome": "Dobradinha", "descricao": "Vença liga e Copa Nacional na mesma temporada.", "nivel": "lenda" },
-    { "id": "acesso", "nome": "Subiu!", "descricao": "Conquiste o acesso para a divisão de cima.", "nivel": "prata" },
-    { "id": "fuga", "nome": "Fuga do rebaixamento", "descricao": "Evite a queda num clube que tinha esse objetivo.", "nivel": "bronze" },
-    { "id": "artilheiro", "nome": "Fábrica de gols", "descricao": "Tenha o artilheiro do campeonato no seu elenco.", "nivel": "prata" },
-    { "id": "craque", "nome": "O melhor do Brasil", "descricao": "Tenha o craque do campeonato no seu elenco.", "nivel": "ouro" },
-    { "id": "revelacao", "nome": "Olho de lince", "descricao": "Tenha a revelação do campeonato no seu elenco.", "nivel": "prata" },
-    { "id": "base", "nome": "Prata da casa", "descricao": "Dê 15 jogos numa temporada a um jogador de até 19 anos.", "nivel": "bronze" },
-    { "id": "vendaMilionaria", "nome": "Negociador", "descricao": "Venda um jogador por R$ 10 milhões ou mais.", "nivel": "prata" },
-    { "id": "contratacaoImpacto", "nome": "Contratação de impacto", "descricao": "Contrate um jogador com geral 80 ou mais.", "nivel": "prata" },
-    { "id": "pechincha", "nome": "Pechincha", "descricao": "Contrate um livre que vira titular (10 jogos na temporada).", "nivel": "bronze" },
-    { "id": "semDividas", "nome": "Contas em dia", "descricao": "Quite todas as dívidas de longo prazo do clube.", "nivel": "ouro" },
-    { "id": "fiel", "nome": "Ídolo da torcida", "descricao": "Complete 3 temporadas seguidas no mesmo clube.", "nivel": "prata" },
-    { "id": "pedidos5", "nome": "Homem de confiança", "descricao": "Cumpra 5 pedidos da diretoria.", "nivel": "prata" },
-    { "id": "lotacao", "nome": "Casa cheia", "descricao": "Jogue com o estádio lotado.", "nivel": "bronze" }
-  ]
+ "conquistas": [
+  {
+   "id": "estreia",
+   "nome": "Primeira vitória",
+   "descricao": "Vença seu primeiro jogo no comando.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "goleada",
+   "nome": "Atropelo",
+   "descricao": "Vença uma partida por 4 ou mais gols de diferença.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "virada",
+   "nome": "Virada histórica",
+   "descricao": "Vença um jogo depois de estar perdendo.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "sequencia5",
+   "nome": "Embalado",
+   "descricao": "Vença 5 jogos seguidos.",
+   "nivel": "prata"
+  },
+  {
+   "id": "invicto10",
+   "nome": "Muralha",
+   "descricao": "Fique 10 jogos sem perder.",
+   "nivel": "prata"
+  },
+  {
+   "id": "invicto20",
+   "nome": "Imbatível",
+   "descricao": "Fique 20 jogos sem perder.",
+   "nivel": "ouro"
+  },
+  {
+   "id": "jogos100",
+   "nome": "Centenário",
+   "descricao": "Comande 100 jogos na carreira.",
+   "nivel": "prata"
+  },
+  {
+   "id": "objetivo",
+   "nome": "Palavra cumprida",
+   "descricao": "Cumpra o objetivo da diretoria em uma temporada.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "superou",
+   "nome": "Acima das expectativas",
+   "descricao": "Termine 5 posições acima do objetivo da diretoria.",
+   "nivel": "ouro"
+  },
+  {
+   "id": "titulo",
+   "nome": "Primeiro troféu",
+   "descricao": "Conquiste seu primeiro título.",
+   "nivel": "prata"
+  },
+  {
+   "id": "liga",
+   "nome": "Campeão nacional",
+   "descricao": "Vença a Série A.",
+   "nivel": "ouro"
+  },
+  {
+   "id": "copa",
+   "nome": "Rei de copas",
+   "descricao": "Vença a Copa Nacional.",
+   "nivel": "ouro"
+  },
+  {
+   "id": "estadual",
+   "nome": "Dono do estado",
+   "descricao": "Vença o campeonato estadual.",
+   "nivel": "prata"
+  },
+  {
+   "id": "triplice",
+   "nome": "Ano perfeito",
+   "descricao": "Na mesma temporada, vença o estadual, a Copa Nacional e a Série A.",
+   "nivel": "lenda"
+  },
+  {
+   "id": "dobradinha",
+   "nome": "Dobradinha",
+   "descricao": "Vença liga e Copa Nacional na mesma temporada.",
+   "nivel": "lenda"
+  },
+  {
+   "id": "acesso",
+   "nome": "Subiu!",
+   "descricao": "Conquiste o acesso para a divisão de cima.",
+   "nivel": "prata"
+  },
+  {
+   "id": "fuga",
+   "nome": "Fuga do rebaixamento",
+   "descricao": "Evite a queda num clube que tinha esse objetivo.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "artilheiro",
+   "nome": "Fábrica de gols",
+   "descricao": "Tenha o artilheiro do campeonato no seu elenco.",
+   "nivel": "prata"
+  },
+  {
+   "id": "craque",
+   "nome": "O melhor do Brasil",
+   "descricao": "Tenha o craque do campeonato no seu elenco.",
+   "nivel": "ouro"
+  },
+  {
+   "id": "revelacao",
+   "nome": "Olho de lince",
+   "descricao": "Tenha a revelação do campeonato no seu elenco.",
+   "nivel": "prata"
+  },
+  {
+   "id": "base",
+   "nome": "Prata da casa",
+   "descricao": "Dê 15 jogos numa temporada a um jogador de até 19 anos.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "vendaMilionaria",
+   "nome": "Negociador",
+   "descricao": "Venda um jogador por R$ 10 milhões ou mais.",
+   "nivel": "prata"
+  },
+  {
+   "id": "contratacaoImpacto",
+   "nome": "Contratação de impacto",
+   "descricao": "Contrate um jogador com geral 80 ou mais.",
+   "nivel": "prata"
+  },
+  {
+   "id": "pechincha",
+   "nome": "Pechincha",
+   "descricao": "Contrate um livre que vira titular (10 jogos na temporada).",
+   "nivel": "bronze"
+  },
+  {
+   "id": "semDividas",
+   "nome": "Contas em dia",
+   "descricao": "Quite todas as dívidas de longo prazo do clube.",
+   "nivel": "ouro"
+  },
+  {
+   "id": "fiel",
+   "nome": "Ídolo da torcida",
+   "descricao": "Complete 3 temporadas seguidas no mesmo clube.",
+   "nivel": "prata"
+  },
+  {
+   "id": "pedidos5",
+   "nome": "Homem de confiança",
+   "descricao": "Cumpra 5 pedidos da diretoria.",
+   "nivel": "prata"
+  },
+  {
+   "id": "lotacao",
+   "nome": "Casa cheia",
+   "descricao": "Jogue com o estádio lotado.",
+   "nivel": "bronze"
+  },
+  {
+   "id": "vit50",
+   "nome": "Cinquentão",
+   "descricao": "Some 50 vitórias na carreira.",
+   "nivel": "bronze",
+   "marca": "vitorias",
+   "alvo": 50
+  },
+  {
+   "id": "vit150",
+   "nome": "Rotina de vencer",
+   "descricao": "Some 150 vitórias na carreira.",
+   "nivel": "prata",
+   "marca": "vitorias",
+   "alvo": 150
+  },
+  {
+   "id": "vit400",
+   "nome": "Professor",
+   "descricao": "Some 400 vitórias na carreira.",
+   "nivel": "ouro",
+   "marca": "vitorias",
+   "alvo": 400
+  },
+  {
+   "id": "gols100",
+   "nome": "Cem gols",
+   "descricao": "Chegue a 100 gols dos seus times.",
+   "nivel": "bronze",
+   "marca": "gols",
+   "alvo": 100
+  },
+  {
+   "id": "gols500",
+   "nome": "Quinhentos",
+   "descricao": "Chegue a 500 gols dos seus times.",
+   "nivel": "prata",
+   "marca": "gols",
+   "alvo": 500
+  },
+  {
+   "id": "zerado10",
+   "nome": "Porta trancada",
+   "descricao": "Termine 10 jogos sem sofrer gol.",
+   "nivel": "bronze",
+   "marca": "semSofrer",
+   "alvo": 10
+  },
+  {
+   "id": "zerado60",
+   "nome": "Cofre",
+   "descricao": "Termine 60 jogos sem sofrer gol.",
+   "nivel": "ouro",
+   "marca": "semSofrer",
+   "alvo": 60
+  },
+  {
+   "id": "viradas10",
+   "nome": "Nunca desistimos",
+   "descricao": "Vença 10 jogos de virada.",
+   "nivel": "prata",
+   "marca": "viradas",
+   "alvo": 10
+  },
+  {
+   "id": "fora25",
+   "nome": "Visitante de respeito",
+   "descricao": "Vença 25 jogos fora de casa.",
+   "nivel": "prata",
+   "marca": "fora",
+   "alvo": 25
+  },
+  {
+   "id": "zebra1",
+   "nome": "Golias caiu",
+   "descricao": "Vença um time bem maior que o seu.",
+   "nivel": "bronze",
+   "marca": "zebras",
+   "alvo": 1
+  },
+  {
+   "id": "zebra10",
+   "nome": "Especialista em zebra",
+   "descricao": "Vença 10 times bem maiores que o seu.",
+   "nivel": "ouro",
+   "marca": "zebras",
+   "alvo": 10
+  },
+  {
+   "id": "classico5",
+   "nome": "A cidade é nossa",
+   "descricao": "Vença 5 clássicos.",
+   "nivel": "prata",
+   "marca": "classicos",
+   "alvo": 5
+  },
+  {
+   "id": "classico20",
+   "nome": "Freguês",
+   "descricao": "Vença 20 clássicos.",
+   "nivel": "ouro",
+   "marca": "classicos",
+   "alvo": 20
+  },
+  {
+   "id": "tarde5",
+   "nome": "Aos 45 do segundo",
+   "descricao": "Vença 5 jogos com gol depois dos 88 minutos.",
+   "nivel": "prata",
+   "marca": "tarde",
+   "alvo": 5
+  },
+  {
+   "id": "hat5",
+   "nome": "Pediu música",
+   "descricao": "Tenha 5 jogos com um jogador marcando 3 gols.",
+   "nivel": "prata",
+   "marca": "hat",
+   "alvo": 5
+  },
+  {
+   "id": "chocolate",
+   "nome": "Chocolate",
+   "descricao": "Marque 6 gols em um jogo.",
+   "nivel": "prata",
+   "marca": "seis",
+   "alvo": 1
+  },
+  {
+   "id": "penaltis3",
+   "nome": "Nervos de aço",
+   "descricao": "Vença 3 disputas de pênaltis.",
+   "nivel": "prata",
+   "marca": "penaltis",
+   "alvo": 3
+  },
+  {
+   "id": "elite",
+   "nome": "Copa é copa",
+   "descricao": "Elimine um time de divisão acima da sua.",
+   "nivel": "prata",
+   "marca": "elite",
+   "alvo": 1
+  },
+  {
+   "id": "elite5",
+   "nome": "Caça-gigantes",
+   "descricao": "Elimine 5 times de divisão acima da sua.",
+   "nivel": "ouro",
+   "marca": "elite",
+   "alvo": 5
+  },
+  {
+   "id": "garoto20",
+   "nome": "Futuro presente",
+   "descricao": "Some 20 gols de jogadores de até 20 anos.",
+   "nivel": "prata",
+   "marca": "golsJovens",
+   "alvo": 20
+  },
+  {
+   "id": "bola10",
+   "nome": "Escola de falta",
+   "descricao": "Some 10 gols de falta.",
+   "nivel": "prata",
+   "marca": "golsFalta",
+   "alvo": 10
+  },
+  {
+   "id": "cabeca40",
+   "nome": "Bola na cabeça",
+   "descricao": "Some 40 gols de cabeça.",
+   "nivel": "bronze",
+   "marca": "golsCabeca",
+   "alvo": 40
+  },
+  {
+   "id": "super",
+   "nome": "Campeão dos campeões",
+   "descricao": "Vença uma supercopa.",
+   "nivel": "prata",
+   "marca": "supercopas",
+   "alvo": 1
+  },
+  {
+   "id": "continental",
+   "nome": "Rei do continente",
+   "descricao": "Vença uma copa do continente.",
+   "nivel": "lenda",
+   "marca": "continentais",
+   "alvo": 1
+  },
+  {
+   "id": "taças5",
+   "nome": "Vitrine cheia",
+   "descricao": "Vença 5 títulos na carreira.",
+   "nivel": "ouro",
+   "marca": "titulos",
+   "alvo": 5
+  },
+  {
+   "id": "taças15",
+   "nome": "Sala de troféus",
+   "descricao": "Vença 15 títulos na carreira.",
+   "nivel": "lenda",
+   "marca": "titulos",
+   "alvo": 15
+  },
+  {
+   "id": "acesso2",
+   "nome": "Elevador",
+   "descricao": "Suba de divisão 2 vezes.",
+   "nivel": "ouro",
+   "marca": "acessos",
+   "alvo": 2
+  },
+  {
+   "id": "dezanos",
+   "nome": "Dez anos de banco",
+   "descricao": "Complete 10 temporadas na carreira.",
+   "nivel": "ouro",
+   "marca": "temporadas",
+   "alvo": 10
+  },
+  {
+   "id": "base3",
+   "nome": "Pratas da casa",
+   "descricao": "Tenha 3 garotos da base com 30 jogos pelo clube.",
+   "nivel": "prata",
+   "marca": "daBase",
+   "alvo": 3
+  },
+  {
+   "id": "leiDoEx",
+   "nome": "Lei do ex",
+   "descricao": "Leve gol de um jogador que você vendeu ou dispensou.",
+   "nivel": "bronze",
+   "marca": "golsDeEx",
+   "alvo": 1
+  },
+  {
+   "id": "leiDoEx5",
+   "nome": "Aprendeu comigo",
+   "descricao": "Leve 5 gols de quem já foi seu.",
+   "nivel": "prata",
+   "marca": "golsDeEx",
+   "alvo": 5
+  },
+  {
+   "id": "publico1",
+   "nome": "Um milhão de vozes",
+   "descricao": "Some 1 milhão de torcedores em casa.",
+   "nivel": "prata",
+   "marca": "publicoMil",
+   "alvo": 1000
+  },
+  {
+   "id": "disciplina",
+   "nome": "Time de cavalheiros",
+   "descricao": "Termine 25 jogos sem levar cartão.",
+   "nivel": "bronze",
+   "marca": "semCartao",
+   "alvo": 25
+  },
+  {
+   "id": "sonho",
+   "nome": "Sonho realizado",
+   "descricao": "Realize o sonho da carreira.",
+   "nivel": "lenda",
+   "marca": "sonhos",
+   "alvo": 1
+  },
+  {
+   "id": "copinha",
+   "nome": "Fábrica de campeões",
+   "descricao": "Ganhe o torneio de juniores com a sua base.",
+   "nivel": "ouro",
+   "marca": "copinhas",
+   "alvo": 1
+  },
+  {
+   "id": "garimpo",
+   "nome": "Garimpeiro",
+   "descricao": "Traga 10 garotos achados pelos olheiros da base.",
+   "nivel": "prata",
+   "marca": "fichas",
+   "alvo": 10
+  }
+ ]
 }

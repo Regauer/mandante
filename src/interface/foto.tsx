@@ -35,9 +35,9 @@ export const FotoJogador = memo(function FotoJogador({ jogo, j, tamanho = 48 }: 
   const url = urlFoto(j.foto);
   const [falhou, setFalhou] = useState(false);
   // sem arquivo (pacote incompleto): retrato padrão
-  if (url && !falhou) return <img className="foto" src={url} alt="" width={tamanho} height={tamanho} loading="lazy" decoding="async" draggable={false} onError={() => setFalhou(true)} />;
+  if (url && !falhou) return <img className="foto" data-jogador={j.id} src={url} alt="" width={tamanho} height={tamanho} loading="lazy" decoding="async" draggable={false} onError={() => setFalhou(true)} />;
   const clube = j.clubeId ? jogo.estado.clubes[j.clubeId] : null;
   // garoto criado pelo jogo não é ninguém de verdade: rosto desenhado, só dele
-  if (!j.inventado && (j.semFoto || url || pacoteComFotos(jogo))) return <RetratoPadrao tamanho={tamanho} cores={clube?.cores} />;
-  return <Rosto semente={j.id + j.nome} idade={jogo.idade(j) + (j.inventado ? 0 : 5)} roupa={clube?.cores[0] ?? '#4a5568'} tamanho={tamanho} zoeira={0} />;
+  if (!j.inventado && (j.semFoto || url || pacoteComFotos(jogo))) return <span data-jogador={j.id} style={{ display: 'contents' }}><RetratoPadrao tamanho={tamanho} cores={clube?.cores} /></span>;
+  return <span data-jogador={j.id} style={{ display: 'contents' }}><Rosto semente={j.id + j.nome} idade={jogo.idade(j) + (j.inventado ? 0 : 5)} roupa={clube?.cores[0] ?? '#4a5568'} tamanho={tamanho} zoeira={0} /></span>;
 });

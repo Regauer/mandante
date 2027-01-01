@@ -1,13 +1,372 @@
 {
-  "_comentario": "Categorias de base do clube do gestor. idade = chegada. origem = de onde vêm: do próprio país, de um vizinho do continente ou de qualquer lugar. ritmo = velocidade de evolução até o geral `ate` e depois dele, quando só o profissional faz crescer. sai = idade em que deixa a base sem ser promovido.",
-  "idade": [15, 18],
-  "origem": { "casa": 0.5, "continente": 0.2 },
-  "maximo": 16,
-  "chegadaMensal": 0.28,
-  "ritmo": { "ate": 65, "antes": 1.9, "depois": 0.6 },
-  "sai": 21,
-  "descoberta": { "_comentario": "Quanto se conhece de cada garoto, de 0 a 100. porDia: no ritmo normal; dePerto: vezes mais rápido para os acompanhados; jogo: a cada jogo do sub-20. etapas: em que ponto cada coisa aparece. antigos: quem já estava na base antes disso existir.", "porDia": 0.3, "dePerto": 2.5, "vagas": 2, "jogo": 3, "antigos": 45, "larguraNoComeco": 1.7, "larguraNoFim": 0.5, "etapas": { "forte": 12, "notas": 25, "jeito": 40, "fraco": 55, "teto": 70, "posicao": 85, "dom": 100 } },
-  "sub20": { "dias": 14, "minimo": 3, "base": 34, "porNivel": 0.22, "golDosSeus": 0.75, "guarda": 6 },
-  "mentor": { "idade": 29, "profissional": 62, "porMes": 2 },
-  "conselho": { "banco": 23, "titular": 11, "folgaBanco": 1, "folgaTitular": 2, "semFuturo": 3 }
+ "_comentario": "Categorias de base do clube do gestor. idade = chegada. origem = de onde vêm: do próprio país, de um vizinho do continente ou de qualquer lugar. ritmo = velocidade de evolução até o geral `ate` e depois dele, quando só o profissional faz crescer. sai = idade em que deixa a base sem ser promovido. caca = olheiros da base mandados a um país; filosofia = o que a base procura; copinha = torneio de juniores em janeiro.",
+ "idade": [
+  15,
+  18
+ ],
+ "origem": {
+  "casa": 0.5,
+  "continente": 0.2
+ },
+ "maximo": 16,
+ "chegadaMensal": 0.28,
+ "ritmo": {
+  "ate": 65,
+  "antes": 1.9,
+  "depois": 0.6
+ },
+ "sai": 21,
+ "descoberta": {
+  "_comentario": "Quanto se conhece de cada garoto, de 0 a 100. porDia: no ritmo normal; dePerto: vezes mais rápido para os acompanhados; jogo: a cada jogo do sub-20. etapas: em que ponto cada coisa aparece. antigos: quem já estava na base antes disso existir.",
+  "porDia": 0.3,
+  "dePerto": 2.5,
+  "vagas": 2,
+  "jogo": 3,
+  "antigos": 45,
+  "larguraNoComeco": 1.7,
+  "larguraNoFim": 0.5,
+  "etapas": {
+   "forte": 12,
+   "notas": 25,
+   "jeito": 40,
+   "fraco": 55,
+   "teto": 70,
+   "posicao": 85,
+   "dom": 100
+  }
+ },
+ "sub20": {
+  "dias": 14,
+  "minimo": 3,
+  "base": 34,
+  "porNivel": 0.22,
+  "golDosSeus": 0.75,
+  "guarda": 6
+ },
+ "mentor": {
+  "idade": 29,
+  "profissional": 62,
+  "porMes": 2
+ },
+ "conselho": {
+  "banco": 23,
+  "titular": 11,
+  "folgaBanco": 1,
+  "folgaTitular": 2,
+  "semFuturo": 3
+ },
+ "filosofias": [
+  {
+   "id": "livre",
+   "nome": "Livre",
+   "texto": "Chega de tudo um pouco.",
+   "atr": [],
+   "pos": []
+  },
+  {
+   "id": "tecnica",
+   "nome": "Bola no pé",
+   "texto": "Mais meias e pontas de passe e drible.",
+   "atr": [
+    "passe",
+    "drible",
+    "tecnica",
+    "primeiroToque",
+    "visao"
+   ],
+   "pos": [
+    "MEI",
+    "MC",
+    "PE",
+    "PD"
+   ]
+  },
+  {
+   "id": "velocidade",
+   "nome": "Velocidade",
+   "texto": "Mais laterais e pontas que correm.",
+   "atr": [
+    "velocidade",
+    "aceleracao",
+    "agilidade"
+   ],
+   "pos": [
+    "LD",
+    "LE",
+    "PD",
+    "PE",
+    "ATA"
+   ]
+  },
+  {
+   "id": "raca",
+   "nome": "Raça",
+   "texto": "Mais volantes e zagueiros de marcação.",
+   "atr": [
+    "desarme",
+    "marcacao",
+    "forca",
+    "determinacao"
+   ],
+   "pos": [
+    "ZAG",
+    "VOL",
+    "LD",
+    "LE"
+   ]
+  },
+  {
+   "id": "gol",
+   "nome": "Faro de gol",
+   "texto": "Mais atacantes que finalizam.",
+   "atr": [
+    "finalizacao",
+    "cabeceio",
+    "compostura"
+   ],
+   "pos": [
+    "ATA",
+    "PE",
+    "PD"
+   ]
+  }
+ ],
+ "filosofiaForca": {
+  "bonus": 5,
+  "peso": 3
+ },
+ "caca": {
+  "vagasPorNivel": [
+   0,
+   45,
+   72
+  ],
+  "validade": 30,
+  "maxCartas": 12,
+  "luvas": 9000,
+  "luvasPorPonto": 1400,
+  "distancia": {
+   "casa": 1,
+   "continente": 1.8,
+   "mundo": 2.6
+  },
+  "custoPorDia": 900,
+  "custoPorNivel": 26,
+  "duracoes": [
+   {
+    "dias": 21,
+    "nome": "Visita rápida",
+    "achados": [
+     1,
+     2
+    ],
+    "bonus": 0,
+    "joia": 0.03
+   },
+   {
+    "dias": 45,
+    "nome": "Peneira",
+    "achados": [
+     2,
+     3
+    ],
+    "bonus": 1,
+    "joia": 0.07
+   },
+   {
+    "dias": 90,
+    "nome": "Temporada inteira",
+    "achados": [
+     3,
+     4
+    ],
+    "bonus": 2,
+    "joia": 0.13
+   }
+  ],
+  "perfis": [
+   {
+    "id": "todos",
+    "nome": "Qualquer um",
+    "pos": []
+   },
+   {
+    "id": "gol",
+    "nome": "Goleiros",
+    "pos": [
+     "GOL"
+    ]
+   },
+   {
+    "id": "defesa",
+    "nome": "Defesa",
+    "pos": [
+     "ZAG",
+     "LD",
+     "LE"
+    ]
+   },
+   {
+    "id": "meio",
+    "nome": "Meio-campo",
+    "pos": [
+     "VOL",
+     "MC",
+     "MEI"
+    ]
+   },
+   {
+    "id": "ataque",
+    "nome": "Ataque",
+    "pos": [
+     "PD",
+     "PE",
+     "ATA"
+    ]
+   },
+   {
+    "id": "joia",
+    "nome": "Joia bruta",
+    "pos": [],
+    "idade": [
+     14,
+     15
+    ],
+    "alvo": -5,
+    "bonus": 3,
+    "texto": "Bem novo e cru, com teto alto."
+   },
+   {
+    "id": "pronto",
+    "nome": "Quase pronto",
+    "pos": [],
+    "idade": [
+     17,
+     18
+    ],
+    "alvo": 6,
+    "bonus": -3,
+    "texto": "Mais velho, para subir logo."
+   }
+  ],
+  "_escolas": "O jeito de jogar mais comum de cada escola, só como tempero dos atributos.",
+  "escolas": {
+   "drible": {
+    "nome": "Ginga e drible",
+    "atr": [
+     "drible",
+     "agilidade",
+     "criatividade"
+    ],
+    "paises": [
+     "Brasil",
+     "Colômbia",
+     "Marrocos",
+     "Argélia",
+     "Costa do Marfim",
+     "Equador"
+    ]
+   },
+   "posse": {
+    "nome": "Passe e domínio",
+    "atr": [
+     "passe",
+     "primeiroToque",
+     "visao"
+    ],
+    "paises": [
+     "Espanha",
+     "Portugal",
+     "Holanda",
+     "Japão",
+     "Croácia",
+     "México"
+    ]
+   },
+   "raca": {
+    "nome": "Raça e malandragem",
+    "atr": [
+     "determinacao",
+     "compostura",
+     "desarme"
+    ],
+    "paises": [
+     "Argentina",
+     "Uruguai",
+     "Paraguai",
+     "Chile",
+     "Turquia",
+     "Sérvia"
+    ]
+   },
+   "tatica": {
+    "nome": "Leitura de jogo",
+    "atr": [
+     "posicionamento",
+     "marcacao",
+     "antecipacao"
+    ],
+    "paises": [
+     "Itália",
+     "Alemanha",
+     "Suíça",
+     "Áustria",
+     "Dinamarca",
+     "Bélgica",
+     "Coreia do Sul"
+    ]
+   },
+   "fisico": {
+    "nome": "Força e velocidade",
+    "atr": [
+     "velocidade",
+     "forca",
+     "aceleracao"
+    ],
+    "paises": [
+     "França",
+     "Senegal",
+     "Nigéria",
+     "Gana",
+     "Camarões",
+     "Mali",
+     "RD Congo",
+     "Inglaterra",
+     "Estados Unidos"
+    ]
+   },
+   "aereo": {
+    "nome": "Altura e jogo aéreo",
+    "atr": [
+     "cabeceio",
+     "impulsao",
+     "forca"
+    ],
+    "paises": [
+     "Suécia",
+     "Noruega",
+     "Polônia",
+     "República Tcheca",
+     "Escócia",
+     "Ucrânia",
+     "Grécia"
+    ]
+   }
+  }
+ },
+ "copinha": {
+  "dias": [
+   12,
+   15,
+   18,
+   21,
+   25
+  ],
+  "times": 32,
+  "golDosSeus": 0.8,
+  "premioPorFase": 60000,
+  "premioCampeao": 900000,
+  "fama": 1,
+  "conhecer": 4
+ }
 }

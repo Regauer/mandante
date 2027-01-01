@@ -22,7 +22,14 @@ export function efeitoDaOrdem(o?: Ordem): EfeitoOrdem | undefined {
   return r;
 }
 
+/** O preço das ordens dadas a muita gente: multiplica a qualidade das chances que o time cria e cede. */
+export function freioDasOrdens(ordens: (Ordem | undefined)[]): { cria: number; cede: number } {
+  const F = dados.freio as unknown as Record<string, { cria?: number; cede?: number }>, r = { cria: 1, cede: 1 };
+  for (const o of ordens) for (const id of [o?.decisao, o?.defesa]) { const f = id ? F[id] : undefined; if (!f) continue; r.cria *= (f.cria ?? 1) ** 0.1; r.cede *= (f.cede ?? 1) ** 0.1; }
+  return r;
+}
+
 /** Quanto o jogador serve para uma ordem, de 0 a 100, pelos atributos que ela usa. Ajuda a escolher sem dizer qual é a melhor. */
-const USA: Record<string, (keyof Jogador['atr'])[]> = { segurar: ['posicionamento', 'marcacao'], subir: ['resistencia', 'velocidade', 'cruzamento'], abrir: ['cruzamento', 'velocidade', 'drible'], dentro: ['tecnica', 'passe', 'finalizacao'], buscar: ['primeiroToque', 'passe', 'visao'], costas: ['velocidade', 'aceleracao', 'antecipacao'], simples: ['passe', 'decisoes'], arriscar: ['drible', 'agilidade', 'aceleracao'], lancar: ['passe', 'visao'], chutar: ['finalizacao', 'chuteLonge', 'compostura'], pressionar: ['resistencia', 'agressividade', 'velocidade'], guardar: ['posicionamento', 'concentracao'], marcar: ['marcacao', 'concentracao', 'aceleracao'] };
+const USA: Record<string, (keyof Jogador['atr'])[]> = { chegar: ['resistencia', 'finalizacao', 'antecipacao'], construir: ['passe', 'tecnica', 'decisoes'], entreZagueiros: ['passe', 'compostura', 'posicionamento'], pivo: ['forca', 'primeiroToque', 'cabeceio'], area: ['finalizacao', 'cabeceio', 'posicionamento'], cruzarCedo: ['cruzamento', 'visao'], sobra: ['velocidade', 'antecipacao', 'posicionamento'], recompor: ['resistencia', 'marcacao', 'trabalhoEquipe'], ficarNaFrente: ['velocidade', 'aceleracao', 'finalizacao'], segurar: ['posicionamento', 'marcacao'], subir: ['resistencia', 'velocidade', 'cruzamento'], abrir: ['cruzamento', 'velocidade', 'drible'], dentro: ['tecnica', 'passe', 'finalizacao'], buscar: ['primeiroToque', 'passe', 'visao'], costas: ['velocidade', 'aceleracao', 'antecipacao'], simples: ['passe', 'decisoes'], arriscar: ['drible', 'agilidade', 'aceleracao'], lancar: ['passe', 'visao'], chutar: ['finalizacao', 'chuteLonge', 'compostura'], pressionar: ['resistencia', 'agressividade', 'velocidade'], guardar: ['posicionamento', 'concentracao'], marcar: ['marcacao', 'concentracao', 'aceleracao'] };
 export function combina(j: Jogador, id: string): number | null { const l = USA[id]; return l ? Math.round(l.reduce((s, a) => s + (j.atr[a] ?? 50), 0) / l.length) : null; }
 export const comoCombina = (n: number | null) => (n === null ? null : n >= 72 ? { texto: 'Combina muito com ele', tom: 'pos' } : n >= 58 ? { texto: 'Ele dá conta', tom: '' } : { texto: 'Não é o forte dele', tom: 'neg' });

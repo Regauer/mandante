@@ -4,14 +4,14 @@
       "id": "copa-br",
       "nome": "Copa Nacional",
       "nomeCurto": "Copa Nacional",
-      "_comentario": "Mata-mata em jogo único com pênaltis em caso de empate. Mando para o clube de menor reputação. Clubes de maior reputação entram direto na 2ª fase.",
-      "entramDireto": 24,
+      "_comentario": "68 clubes: 48 jogam a 1ª fase, 24 a 2ª, e a primeira divisão entra na 3ª (no regulamento da CBF, entra na quinta, com 126 clubes). Jogo único nas duas primeiras; ida e volta da 3ª à semifinal; final única.",
+      "entramDireto": 20,
       "fases": [
         {
           "nome": "1ª fase",
           "data": {
-            "mes": 2,
-            "dia": 18
+            "mes": 3,
+            "dia": 11
           },
           "premio": 600000
         },
@@ -19,39 +19,63 @@
           "nome": "2ª fase",
           "data": {
             "mes": 3,
-            "dia": 18
+            "dia": 17
           },
           "premio": 1000000
         },
         {
-          "nome": "Oitavas de final",
+          "nome": "3ª fase",
           "data": {
             "mes": 5,
-            "dia": 20
+            "dia": 12
           },
-          "premio": 1800000
+          "premio": 1400000,
+          "ida": {
+            "mes": 4,
+            "dia": 21
+          }
+        },
+        {
+          "nome": "Oitavas de final",
+          "data": {
+            "mes": 6,
+            "dia": 23
+          },
+          "premio": 1800000,
+          "ida": {
+            "mes": 6,
+            "dia": 2
+          }
         },
         {
           "nome": "Quartas de final",
           "data": {
-            "mes": 7,
-            "dia": 22
+            "mes": 9,
+            "dia": 1
           },
-          "premio": 3000000
+          "premio": 3000000,
+          "ida": {
+            "mes": 8,
+            "dia": 25
+          }
         },
         {
           "nome": "Semifinal",
           "data": {
-            "mes": 8,
-            "dia": 26
+            "mes": 11,
+            "dia": 3
           },
-          "premio": 5000000
+          "premio": 5000000,
+          "ida": {
+            "mes": 10,
+            "dia": 27
+          }
         },
         {
           "nome": "Final",
           "data": {
-            "mes": 10,
-            "dia": 21
+            "mes": 12,
+            "dia": 8
           },
           "premio": 12000000
         }
@@ -60,7 +84,9 @@
       "nivelMaximo": 3,
       "pais": "BRA",
       "vagasEstaduais": true,
-      "_vagas": "64 vagas: Série A + classificados dos estaduais do ano anterior (campeão e os melhores da primeira fase; mais vagas nos estaduais maiores) + Série B e C por reputação até completar."
+      "_vagas": "Série A + classificados dos estaduais e das copas regionais do ano anterior + Séries B e C por reputação até completar.",
+      "participantes": 68,
+      "diretosNaFase": 2
     },
     {
       "id": "serie-d",
@@ -128,6 +154,37 @@
         }
       ],
       "premioCampeao": 1000000,
+      "pais": "BRA"
+    },
+    {
+      "id": "acesso-b",
+      "nome": "Playoffs de acesso à Série A",
+      "nomeCurto": "Playoffs da Série B",
+      "_comentario": "Do 3º ao 6º da Série B, em ida e volta: 3º contra 6º e 4º contra 5º. Os dois vencedores sobem com os dois primeiros (regra da CBF desde 2026).",
+      "entramDireto": 0,
+      "semSorteio": true,
+      "gatilho": "grupos",
+      "grupos": {
+        "prefixo": "nac-b",
+        "classificados": 6,
+        "pula": 2
+      },
+      "acesso": {
+        "para": "nac-a",
+        "vagas": 2,
+        "playoff": true
+      },
+      "fases": [
+        {
+          "nome": "Playoff de acesso",
+          "data": {
+            "mes": 11,
+            "dia": 27
+          },
+          "premio": 2000000
+        }
+      ],
+      "premioCampeao": 0,
       "pais": "BRA"
     },
     {
@@ -467,8 +524,8 @@
     },
     {
       "id": "copa-por",
-      "nome": "Taça de Portugal",
-      "nomeCurto": "Taça de Portugal",
+      "nome": "Copa de Portugal",
+      "nomeCurto": "Copa de Portugal",
       "entramDireto": 0,
       "preliminar": true,
       "pais": "POR",
@@ -1120,7 +1177,7 @@
           "nome": "Semifinal",
           "data": {
             "mes": 9,
-            "dia": 27
+            "dia": 13
           },
           "premio": 2400000
         },
@@ -2728,7 +2785,7 @@
           "nome": "Semifinal",
           "data": {
             "mes": 9,
-            "dia": 27
+            "dia": 13
           },
           "premio": 600000
         },
@@ -2795,7 +2852,7 @@
           "nome": "Semifinal",
           "data": {
             "mes": 9,
-            "dia": 27
+            "dia": 13
           },
           "premio": 420000
         },
@@ -2862,7 +2919,7 @@
           "nome": "Semifinal",
           "data": {
             "mes": 9,
-            "dia": 27
+            "dia": 13
           },
           "premio": 600000
         },

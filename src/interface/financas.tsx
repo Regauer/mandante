@@ -13,35 +13,31 @@ import { BarrasDeValor, EntradasESaidas, LegendaCaixa, LinhaDoCaixa, LinhaPequen
 import { ObrasEstadio } from './obras';
 import type { PropsTela } from './telas';
 
-type Aba = 'geral' | 'dividir' | 'salarios' | 'elenco' | 'estadio' | 'dividas';
+type Aba = 'geral' | 'dividir' | 'elenco' | 'estadio' | 'dividas';
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], soma = (r: Record<string, number>) => Object.values(r).reduce((s, v) => s + v, 0);
 const SETORES: [string, string[]][] = [['Goleiros', ['GOL']], ['Defesa', ['LD', 'ZAG', 'LE']], ['Meio-campo', ['VOL', 'MC', 'MEI']], ['Ataque', ['PD', 'PE', 'ATA']]];
 let ultima: Aba = 'geral';
 
-export function Financas({ jogo, atualizar, abrirJogador }: PropsTela) {
+export function Financas({ jogo, atualizar, abrirJogador, irPara }: PropsTela) {
   const clube = jogo.clubeDoGestor()!, f = clube.financas, G = jogo.gestao, d = G.divisao(), folha = folhaSalarial(jogo.elenco(clube.id));
   const [aba, setAba] = useState<Aba>(ultima), [msg, setMsg] = useState<string | null>(null), trocar = (a: Aba) => { ultima = a; setAba(a); setMsg(null); }, avisar = (m: string) => { setMsg(m); atualizar(); };
   const credito = jogo.limiteCredito(clube), saldoDoAno = soma(f.receitasTemporada) - soma(f.despesasTemporada), devendo = jogo.dividaTotal(clube);
-  const abas: { v: Aba; rotulo: string }[] = [{ v: 'geral', rotulo: 'Visão geral' }, { v: 'dividir', rotulo: 'Dividir o dinheiro' }, { v: 'salarios', rotulo: 'Salários' }, { v: 'elenco', rotulo: 'Valor do elenco' }, { v: 'estadio', rotulo: 'Estádio e ingresso' }, ...(jogo.estado.modo.simplificado ? [] : [{ v: 'dividas' as const, rotulo: 'Dívidas e empréstimos' }])];
+  const abas: { v: Aba; rotulo: string }[] = [{ v: 'geral', rotulo: 'Resumo' }, { v: 'dividir', rotulo: 'Dividir o dinheiro' }, { v: 'elenco', rotulo: 'Elenco' }, { v: 'estadio', rotulo: 'Estádio e ingresso' }, ...(jogo.estado.modo.simplificado ? [] : [{ v: 'dividas' as const, rotulo: 'Dívidas' }])], usa = Math.round((folha / Math.max(1, d.limite)) * 100), [visao, setVisao] = useState<'salarios' | 'valor'>('salarios');
   return (
     <>
-      <div className="fin-topo">
-        <h1>Finanças</h1>
-        <div className="fin-numeros">
-          <div><span>Em caixa</span><strong className={f.saldo < 0 ? 'neg' : ''}>{dinheiro(f.saldo)}</strong></div>
-          <div><span>Para contratar</span><strong>{dinheiro(d.verba)}</strong></div>
-          <div><span>Folga nos salários</span><strong className={d.limite < folha ? 'neg' : ''}>{dinheiro(d.limite - folha)} por mês</strong></div>
-          <div><span>Resultado do ano</span><strong className={saldoDoAno < 0 ? 'neg' : 'pos'}>{dinheiro(saldoDoAno)}</strong></div>
-          {devendo > 0 && <div><span>Dívidas</span><strong>{dinheiro(devendo)}</strong></div>}
-        </div>
+      <div className="fin-cartoes">
+        <button onClick={() => trocar('geral')}><span>Em caixa</span><strong className={f.saldo < 0 ? 'neg' : ''}>{dinheiro(f.saldo)}</strong><small className={saldoDoAno < 0 ? 'neg' : 'pos'}>{saldoDoAno < 0 ? '−' : '+'}{dinheiro(Math.abs(saldoDoAno))} no ano</small></button>
+        <button onClick={() => trocar('dividir')}><span>Para contratar</span><strong>{dinheiro(d.verba)}</strong><small>Mudar a divisão</small></button>
+        <button onClick={() => { setVisao('salarios'); trocar('elenco'); }}><span>Folha por mês</span><strong className={usa > 100 ? 'neg' : ''}>{dinheiro(folha)}</strong><i><b style={{ width: `${Math.min(100, usa)}%`, background: usa > 100 ? 'var(--cartao)' : usa > 92 ? 'var(--placar)' : 'var(--positivo)' }} /></i><small>{usa}% do limite de {dinheiro(d.limite)}</small></button>
+        <button onClick={() => irPara?.('patrocinios')}><span>Patrocínios por mês</span><strong>{dinheiro(jogo.patrocinios.mensal())}</strong><small>{jogo.patrocinios.vagos().length ? `${jogo.patrocinios.vagos().length} ${jogo.patrocinios.vagos().length === 1 ? 'espaço' : 'espaços'} à venda` : 'Tudo vendido'}</small></button>
+        {devendo > 0 && <button onClick={() => trocar(jogo.estado.modo.simplificado ? 'geral' : 'dividas')}><span>Dívidas</span><strong>{dinheiro(devendo)}</strong><small>Ver parcelas</small></button>}
       </div>
       <div className="fin-abas"><Segmentado opcoes={abas} valor={aba} aoMudar={trocar} /></div>
       {msg && <p className="aviso" role="status">{msg}</p>}
       {f.saldo < 0 && <p className={f.saldo < credito ? 'aviso' : 'mudo'}>Cheque especial em uso. Limite antes da insolvência: {dinheiro(credito)}{(f.mesesNoVermelho ?? 0) > 0 ? `, ${f.mesesNoVermelho} mês(es) acima do limite` : ''}.</p>}
       {aba === 'geral' && <VisaoGeral jogo={jogo} />}
-      {aba === 'dividir' && <div className="fin-meio"><DividirDinheiro jogo={jogo} avisar={avisar} /><ContasEmOrdem jogo={jogo} /></div>}
-      {aba === 'salarios' && <Salarios jogo={jogo} abrir={abrirJogador} />}
-      {aba === 'elenco' && <ValorDoElenco jogo={jogo} abrir={abrirJogador} />}
+      {aba === 'dividir' && <DividirDinheiro jogo={jogo} avisar={avisar} />}
+      {aba === 'elenco' && <><div className="fin-filtro"><Segmentado opcoes={[{ v: 'salarios', rotulo: 'Salários' }, { v: 'valor', rotulo: 'Valor de mercado' }]} valor={visao} aoMudar={setVisao} /></div>{visao === 'salarios' ? <Salarios jogo={jogo} abrir={abrirJogador} /> : <ValorDoElenco jogo={jogo} abrir={abrirJogador} />}</>}
       {aba === 'estadio' && <><Ingresso key={clube.precoIngresso} jogo={jogo} avisar={avisar} /><ObrasEstadio jogo={jogo} avisar={avisar} /></>}
       {aba === 'dividas' && <Dividas jogo={jogo} setMsg={setMsg} atualizar={atualizar} />}
     </>
@@ -70,20 +66,20 @@ function VisaoGeral({ jogo }: { jogo: Jogo }) {
   const itens = (r: Record<string, number>) => Object.entries(r).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ id: k, nome: k, v })), fim = futuro.at(-1)!, muda = fim.saldo - f.saldo, proximo = mes === 12 ? [ano + 1, 1] : [ano, mes + 1], tipico = G.mesPrevisto(proximo[0], proximo[1]);
   return (
     <>
+      <div className="fin-resumo">
+        <section className="bloco fin-caixa"><h2>Caixa <Ajuda>A linha tracejada é a previsão: contas fixas, patrocínios, parcelas e bilheteria dos jogos em casa já marcados. Não conta compras, vendas nem prêmios.</Ajuda></h2>
+          <p className="fin-frase">{muda >= 0 ? 'Nesse ritmo, sobe' : 'Nesse ritmo, cai'} para <strong className={fim.saldo < 0 ? 'neg' : 'pos'}>{dinheiro(fim.saldo)}</strong> até {formatarDataCurta(fim.dia)}.</p>
+          <LinhaDoCaixa pontos={pontos} eixo={eixo} altura={330} /></section>
+        <section className="bloco fin-contas"><div className="fin-periodo"><Segmentado opcoes={[{ v: 'ano', rotulo: 'No ano' }, { v: 'mes', rotulo: 'Neste mês' }]} valor={periodo} aoMudar={setPeriodo} /></div>
+          <h3><span>De onde veio</span><strong className="num pos">{dinheiro(soma(rec))}</strong></h3>{itens(rec).length ? <BarrasDeValor itens={itens(rec).slice(0, 5)} total={soma(rec)} lado="entra" /> : <p className="mudo">Nada entrou ainda.</p>}
+          <h3><span>Para onde foi</span><strong className="num neg">{dinheiro(soma(desp))}</strong></h3>{itens(desp).length ? <BarrasDeValor itens={itens(desp).slice(0, 6)} total={soma(desp)} lado="sai" /> : <p className="mudo">Nada saiu ainda.</p>}</section>
+      </div>
       <div className="fin-graficos">
-        <section className="bloco"><h2>Caixa <Ajuda>A linha tracejada é a previsão: contas fixas, parcelas e bilheteria dos jogos em casa já marcados. Não conta compras, vendas nem prêmios.</Ajuda></h2>
-          <p className="fin-frase">{muda >= 0 ? 'Nesse ritmo, sobe' : 'Nesse ritmo, cai'} para <strong className={fim.saldo < 0 ? 'neg' : ''}>{dinheiro(fim.saldo)}</strong> até {formatarDataCurta(fim.dia)}.</p>
-          <LinhaDoCaixa pontos={pontos} eixo={eixo} /></section>
         <section className="bloco"><h2>Entrou e saiu, por mês</h2><LegendaCaixa /><EntradasESaidas meses={[...feitos, ...previstos]} /><p className="mudo fin-nota">Colunas vazadas são previsão.</p></section>
-      </div>
-      <div className="fin-filtro"><Segmentado opcoes={[{ v: 'ano', rotulo: 'Temporada' }, { v: 'mes', rotulo: 'Este mês' }]} valor={periodo} aoMudar={setPeriodo} /></div>
-      <div className="fin-graficos">
-        <section className="bloco"><h2>De onde vem <strong className="num">{dinheiro(soma(rec))}</strong></h2>{itens(rec).length ? <BarrasDeValor itens={itens(rec)} lado="entra" /> : <p className="mudo">Nada entrou ainda.</p>}</section>
-        <section className="bloco"><h2>Para onde vai <strong className="num">{dinheiro(soma(desp))}</strong></h2>{itens(desp).length ? <BarrasDeValor itens={itens(desp)} lado="sai" /> : <p className="mudo">Nada saiu ainda.</p>}</section>
-      </div>
-      <div className="fin-graficos">
-        <section className="bloco"><h2>Conta do próximo mês</h2><table className="fin-conta"><tbody>{tipico.itens.map(([r, v]) => <tr key={r}><td>{r}{r === 'Bilheteria' && <small className="mudo"> {tipico.jogos} {tipico.jogos === 1 ? 'jogo' : 'jogos'} em casa</small>}</td><td className={`n num ${v < 0 ? '' : 'pos'}`}>{v < 0 ? '−' : '+'}{dinheiro(Math.abs(v))}</td></tr>)}</tbody><tfoot><tr><td>Sobra</td><td className={`n num ${tipico.itens.reduce((s, [, v]) => s + v, 0) < 0 ? 'neg' : 'pos'}`}>{dinheiro(tipico.itens.reduce((s, [, v]) => s + v, 0))}</td></tr></tfoot></table></section>
-        <ContasEmOrdem jogo={jogo} />
+        <div>
+          <details className="bloco fin-detalhe" open><summary>Conta do próximo mês <strong className={tipico.itens.reduce((s, [, v]) => s + v, 0) < 0 ? 'neg' : 'pos'}>{tipico.itens.reduce((s, [, v]) => s + v, 0) < 0 ? 'faltam' : 'sobram'} {dinheiro(Math.abs(tipico.itens.reduce((s, [, v]) => s + v, 0)))}</strong></summary><table className="fin-conta"><tbody>{tipico.itens.map(([r, v]) => <tr key={r}><td>{r}{r === 'Bilheteria' && <small className="mudo"> {tipico.jogos} {tipico.jogos === 1 ? 'jogo' : 'jogos'} em casa</small>}</td><td className={`n num ${v < 0 ? '' : 'pos'}`}>{v < 0 ? '−' : '+'}{dinheiro(Math.abs(v))}</td></tr>)}</tbody></table></details>
+          <ContasEmOrdem jogo={jogo} />
+        </div>
       </div>
     </>
   );
@@ -141,19 +137,18 @@ function Dividas({ jogo, setMsg, atualizar }: { jogo: Jogo; setMsg: (m: string) 
         <div className="bloco">
           <h2>Dívidas</h2>
           {dividas.length === 0 ? <p className="mudo">O clube não tem dívidas de longo prazo.</p> : (
-            <table>
-              <thead><tr><th>Descrição</th><th className="n">Falta pagar</th><th className="n">Parcela/mês</th><th>Ritmo</th><th>Pagar agora</th><th /></tr></thead>
-              <tbody>{dividas.map((d) => (
-                <tr key={d.id}><td>{d.descricao}{(d.atrasos ?? 0) > 0 && <span className="neg"> · {d.atrasos} parcela(s) atrasada(s)</span>}</td><td className="n">{dinheiro(d.saldoDevedor)}</td><td className="n">{dinheiro(d.parcela)}</td>
-                  <td>{d.emprestimo ? <span className="mudo">fixo</span> : (
-                    <select value={d.ritmo ?? 'normal'} onChange={(e) => { setMsg(jogo.definirRitmoDivida(d.id, e.target.value as 'minimo' | 'normal' | 'acelerado').motivo); atualizar(); }} aria-label="Ritmo de pagamento">
-                      <option value="minimo">Mínimo (½ parcela)</option><option value="normal">Normal</option><option value="acelerado">Acelerado (2×)</option>
-                    </select>)}</td>
-                  <td><span className="amortizar"><CampoDinheiro compacto rotulo="Valor para amortizar" vazio="valor" valor={amortizar[d.id] || 0} aoMudar={(v) => setAmortizar((a) => ({ ...a, [d.id]: v }))} />
-                    <button className="btn mini" disabled={!amortizar[d.id]} onClick={() => { setMsg(jogo.amortizarDivida(d.id, amortizar[d.id]).motivo); setAmortizar((a) => ({ ...a, [d.id]: 0 })); atualizar(); }}>Pagar</button></span></td>
-                  <td className="n"><button className="btn mini" disabled={f.saldo < d.saldoDevedor} onClick={() => { setMsg(jogo.quitarDivida(d.id).motivo); atualizar(); }}>Quitar</button></td></tr>
-              ))}</tbody>
-            </table>
+            <ul className="dividas">{dividas.map((d) => (
+              <li key={d.id}>
+                <div className="dv-nome"><strong>{d.descricao}</strong>{(d.atrasos ?? 0) > 0 && <span className="neg">{d.atrasos} {d.atrasos === 1 ? 'parcela atrasada' : 'parcelas atrasadas'}</span>}</div>
+                <dl><div><dt>Falta pagar</dt><dd>{dinheiro(d.saldoDevedor)}</dd></div><div><dt>Por mês</dt><dd>{dinheiro(d.parcela)}</dd></div><div><dt>Ritmo</dt><dd>{d.emprestimo ? 'Fixo' : (
+                  <select value={d.ritmo ?? 'normal'} onChange={(e) => { setMsg(jogo.definirRitmoDivida(d.id, e.target.value as 'minimo' | 'normal' | 'acelerado').motivo); atualizar(); }} aria-label="Ritmo de pagamento">
+                    <option value="minimo">Mínimo (½ parcela)</option><option value="normal">Normal</option><option value="acelerado">Acelerado (2×)</option>
+                  </select>)}</dd></div></dl>
+                <div className="dv-pagar"><CampoDinheiro compacto rotulo="Valor para adiantar" vazio="Adiantar valor" valor={amortizar[d.id] || 0} aoMudar={(v) => setAmortizar((a) => ({ ...a, [d.id]: v }))} />
+                  <button className="btn" disabled={!amortizar[d.id]} onClick={() => { setMsg(jogo.amortizarDivida(d.id, amortizar[d.id]).motivo); setAmortizar((a) => ({ ...a, [d.id]: 0 })); atualizar(); }}>Adiantar</button>
+                  <button className="btn" disabled={f.saldo < d.saldoDevedor} title={f.saldo < d.saldoDevedor ? 'O caixa não cobre o total' : 'Paga tudo de uma vez'} onClick={() => { setMsg(jogo.quitarDivida(d.id).motivo); atualizar(); }}>Quitar tudo</button></div>
+              </li>
+            ))}</ul>
           )}
         </div>
         <div className="bloco">

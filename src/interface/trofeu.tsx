@@ -3,7 +3,7 @@ import type { Jogo } from '../aplicacao/jogo';
 import type { Partida } from '../nucleo/entidades/tipos';
 import { chaveLogo } from './logo-competicao';
 
-type Forma = 'liga' | 'copa' | 'continental' | 'mundial' | 'estadual' | 'selecoes' | 'placa';
+type Forma = 'liga' | 'copa' | 'continental' | 'mundial' | 'estadual' | 'selecoes' | 'placa' | 'super';
 type Metal = 'ouro' | 'prata' | 'bronze';
 /** Taças em 3D feitas por ferramentas/trofeus: arte própria, usada quando o pacote não tem a foto. */
 const ARTE = import.meta.glob<string>('./imagens/trofeus/*.png', { eager: true, query: '?url', import: 'default' });
@@ -17,6 +17,8 @@ function tipoDe(jogo: Jogo, id: string): [Forma, Metal] {
   if (r?.estadual || c?.estadual) return ['estadual', 'prata'];
   if (['lib', 'ucl', 'cafcl', 'afccl', 'ccc'].includes(id)) return ['continental', 'prata'];
   if (['sul', 'uel', 'uecl', 'cafcc', 'afc2'].includes(id)) return ['continental', 'bronze'];
+  if (id === 'super-sul' || id === 'super-uefa' || id === 'super-caf') return ['super', 'ouro'];
+  if (id.startsWith('super-')) return ['super', 'prata'];
   if (id === 'serie-d') return ['placa', 'bronze'];
   return ['copa', 'ouro'];
 }

@@ -152,7 +152,7 @@ describe('partida ao vivo', () => {
     const sai = s.emCampo.find((x) => x.vaga.pos !== 'GOL')!.jogador.id, entra = s.banco.find((x) => x.posicao !== 'GOL')!.id;
     expect(viva.motor.trocar(lado, sai, entra)).toBe(true);
     expect(viva.motor.situacao(lado).emCampo.some((x) => x.jogador.id === entra)).toBe(true);
-    expect(viva.gritosAgora().filter((x) => x.recomendada)).toHaveLength(1); expect(viva.gritar('incentivar')?.texto).toBeTruthy();
+    expect(viva.gritosAgora().length).toBeGreaterThan(4); expect(viva.gritar('continua')?.texto).toBeTruthy();
     const r = viva.concluir(); viva.concluir();
     expect(partida.jogada).toBe(true); expect(partida.placar).toEqual(r.placar);
     expect(j.continuar().tipo).toBeTruthy();
@@ -163,9 +163,8 @@ describe('partida ao vivo', () => {
     const j = mundo(); const ids = Object.keys(j.estado.clubes);
     const antes = j.serializar();
     const v = criarAmistoso(j, ids[2], ids[3], 0, 1);
-    const g = (v.motor as unknown as { gritos: unknown[] });
-    v.gritar('incentivar'); expect(g.gritos[0]).not.toBeNull();
-    v.concluir(); expect(g.gritos[0]).toBeNull();
+    v.gritar('continua'); const time = () => (v.motor as unknown as { times: { fx?: unknown }[] }).times[0]; expect(time().fx).toBeTruthy();
+    v.concluir(); expect(time().fx).toBeUndefined();
     expect(j.serializar()).toBe(antes);
   });
 });

@@ -1,0 +1,9 @@
+{
+  "_comentario": "Onde o empate no mata-mata leva a 30 minutos de prorrogação antes dos pênaltis. sempre: em toda fase eliminatória; semi: na semifinal (na volta) e na final; final: só na decisão. Quem não está aqui vai direto aos pênaltis: copa nacional do Brasil, estaduais, regionais, copa da Argentina, copas africanas de clubes, supercopas nacionais e a europeia.",
+  "_conferido": "Pesquisado em 28/12/2026: lib, sul, super-sul, ucl, copa-ita, copa-eng, copa-eng-liga, copa-esp, copa-ger, copa-por, copa-bel, copa-tur, copa-sco, copa-sco-liga, copa-ksa, afccl, intercontinental, mundial, seleções (mundo, américa, norte, áfrica) e as africanas. As outras seguem o regulamento conhecido, sem confirmação na pesquisa.",
+  "sempre": ["ucl", "uel", "uecl", "mundial", "intercontinental", "afccl", "afc2", "copa-eng", "copa-esp", "copa-ger", "copa-por", "copa-ned", "copa-bel", "copa-tur", "copa-sco", "copa-sco-liga", "copa-usa", "copa-ksa", "copa-jpn", "copa-kor", "copa-aut", "copa-sui", "copa-gre", "copa-pol", "copa-cro", "copa-cze", "copa-den", "copa-aus", "super-sul", "sel-mundo", "sel-euro", "sel-africa", "sel-asia", "sel-oceania", "sel-repescagem", "sel-nacoes"],
+  "semi": ["copa-ita", "copa-eng-liga"],
+  "final": ["lib", "sul", "ccc", "copa-fra", "sel-america", "sel-norte"],
+  "substituicoes": 1,
+  "descanso": 3
+}

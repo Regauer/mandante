@@ -1,0 +1,552 @@
+{
+  "_comentario": "Supercopas: campeão da liga contra campeão da copa do ano anterior. Se for o mesmo clube, entra o vice da liga. times 4 = campeões e vices em semifinal e final. neutro falso = o campeão da liga recebe. \"de\" = entre campeões de copas continentais.",
+  "copas": [
+    {
+      "id": "super-bra",
+      "nome": "Supercopa Nacional",
+      "nomeCurto": "Supercopa Nacional",
+      "pais": "BRA",
+      "liga": "nac-a",
+      "copa": "copa-br",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 24
+      },
+      "premio": 11000000
+    },
+    {
+      "id": "super-sul",
+      "nome": "Recopa do Continente Sul",
+      "nomeCurto": "Recopa",
+      "de": [
+        "lib",
+        "sul"
+      ],
+      "times": 2,
+      "duas": true,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 26
+      },
+      "premio": 10000000
+    },
+    {
+      "id": "super-uefa",
+      "nome": "Supercopa da Europa",
+      "nomeCurto": "Supercopa da Europa",
+      "de": [
+        "ucl",
+        "uel"
+      ],
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 8,
+        "dia": 12
+      },
+      "premio": 12000000
+    },
+    {
+      "id": "super-caf",
+      "nome": "Supercopa da África",
+      "nomeCurto": "Supercopa da África",
+      "de": [
+        "cafcl",
+        "cafcc"
+      ],
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 21
+      },
+      "premio": 2500000
+    },
+    {
+      "id": "super-eng",
+      "nome": "Supercopa da Inglaterra",
+      "nomeCurto": "Supercopa da Inglaterra",
+      "pais": "ENG",
+      "liga": "eng-1",
+      "copa": "copa-eng",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 6000000
+    },
+    {
+      "id": "super-esp",
+      "nome": "Supercopa da Espanha",
+      "nomeCurto": "Supercopa da Espanha",
+      "pais": "ESP",
+      "liga": "esp-1",
+      "copa": "copa-esp",
+      "times": 4,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 6000000
+    },
+    {
+      "id": "super-ita",
+      "nome": "Supercopa da Itália",
+      "nomeCurto": "Supercopa da Itália",
+      "pais": "ITA",
+      "liga": "ita-1",
+      "copa": "copa-ita",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 6000000
+    },
+    {
+      "id": "super-ger",
+      "nome": "Supercopa da Alemanha",
+      "nomeCurto": "Supercopa da Alemanha",
+      "pais": "GER",
+      "liga": "ger-1",
+      "copa": "copa-ger",
+      "times": 2,
+      "duas": false,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 6000000
+    },
+    {
+      "id": "super-fra",
+      "nome": "Supercopa da França",
+      "nomeCurto": "Supercopa da França",
+      "pais": "FRA",
+      "liga": "fra-1",
+      "copa": "copa-fra",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 4000000
+    },
+    {
+      "id": "super-por",
+      "nome": "Supercopa de Portugal",
+      "nomeCurto": "Supercopa de Portugal",
+      "pais": "POR",
+      "liga": "por-1",
+      "copa": "copa-por",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-ned",
+      "nome": "Supercopa da Holanda",
+      "nomeCurto": "Supercopa da Holanda",
+      "pais": "NED",
+      "liga": "ned-1",
+      "copa": "copa-ned",
+      "times": 2,
+      "duas": false,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-bel",
+      "nome": "Supercopa da Bélgica",
+      "nomeCurto": "Supercopa da Bélgica",
+      "pais": "BEL",
+      "liga": "bel-1",
+      "copa": "copa-bel",
+      "times": 2,
+      "duas": false,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-tur",
+      "nome": "Supercopa da Turquia",
+      "nomeCurto": "Supercopa da Turquia",
+      "pais": "TUR",
+      "liga": "tur-1",
+      "copa": "copa-tur",
+      "times": 4,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-gre",
+      "nome": "Supercopa da Grécia",
+      "nomeCurto": "Supercopa da Grécia",
+      "pais": "GRE",
+      "liga": "gre-1",
+      "copa": "copa-gre",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-pol",
+      "nome": "Supercopa da Polônia",
+      "nomeCurto": "Supercopa da Polônia",
+      "pais": "POL",
+      "liga": "pol-1",
+      "copa": "copa-pol",
+      "times": 2,
+      "duas": false,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-cro",
+      "nome": "Supercopa da Croácia",
+      "nomeCurto": "Supercopa da Croácia",
+      "pais": "CRO",
+      "liga": "cro-1",
+      "copa": "copa-cro",
+      "times": 2,
+      "duas": false,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-bul",
+      "nome": "Supercopa da Bulgária",
+      "nomeCurto": "Supercopa da Bulgária",
+      "pais": "BUL",
+      "liga": "bul-1",
+      "copa": "copa-bul",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-cyp",
+      "nome": "Supercopa do Chipre",
+      "nomeCurto": "Supercopa do Chipre",
+      "pais": "CYP",
+      "liga": "cyp-1",
+      "copa": "copa-cyp",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-rus",
+      "nome": "Supercopa da Rússia",
+      "nomeCurto": "Supercopa da Rússia",
+      "pais": "RUS",
+      "liga": "rus-1",
+      "copa": "copa-rus",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-arg",
+      "nome": "Supercopa da Argentina",
+      "nomeCurto": "Supercopa da Argentina",
+      "pais": "ARG",
+      "liga": "arg-1",
+      "copa": "copa-arg",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-uru",
+      "nome": "Supercopa do Uruguai",
+      "nomeCurto": "Supercopa do Uruguai",
+      "pais": "URU",
+      "liga": "uru-1",
+      "copa": "copa-uru",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-chi",
+      "nome": "Supercopa do Chile",
+      "nomeCurto": "Supercopa do Chile",
+      "pais": "CHI",
+      "liga": "chi-1",
+      "copa": "copa-chi",
+      "times": 4,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-col",
+      "nome": "Supercopa da Colômbia",
+      "nomeCurto": "Supercopa da Colômbia",
+      "pais": "COL",
+      "liga": "col-1",
+      "copa": null,
+      "times": 2,
+      "duas": true,
+      "neutro": false,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-ecu",
+      "nome": "Supercopa do Equador",
+      "nomeCurto": "Supercopa do Equador",
+      "pais": "ECU",
+      "liga": "ecu-1",
+      "copa": "copa-ecu",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-par",
+      "nome": "Supercopa do Paraguai",
+      "nomeCurto": "Supercopa do Paraguai",
+      "pais": "PAR",
+      "liga": "par-1",
+      "copa": "copa-par",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-per",
+      "nome": "Supercopa do Peru",
+      "nomeCurto": "Supercopa do Peru",
+      "pais": "PER",
+      "liga": "per-1",
+      "copa": "copa-per",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 1,
+        "dia": 31
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-jpn",
+      "nome": "Supercopa do Japão",
+      "nomeCurto": "Supercopa do Japão",
+      "pais": "JPN",
+      "liga": "jpn-1",
+      "copa": "copa-jpn",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-chn",
+      "nome": "Supercopa da China",
+      "nomeCurto": "Supercopa da China",
+      "pais": "CHN",
+      "liga": "chn-1",
+      "copa": "copa-chn",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-kor",
+      "nome": "Supercopa da Coreia do Sul",
+      "nomeCurto": "Supercopa da Coreia do Sul",
+      "pais": "KOR",
+      "liga": "kor-1",
+      "copa": "copa-kor",
+      "times": 2,
+      "duas": false,
+      "neutro": false,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-ksa",
+      "nome": "Supercopa da Arábia Saudita",
+      "nomeCurto": "Supercopa da Arábia Saudita",
+      "pais": "KSA",
+      "liga": "ksa-1",
+      "copa": "copa-ksa",
+      "times": 4,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 4000000
+    },
+    {
+      "id": "super-qat",
+      "nome": "Supercopa do Catar",
+      "nomeCurto": "Supercopa do Catar",
+      "pais": "QAT",
+      "liga": "qat-1",
+      "copa": "copa-qat",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-uae",
+      "nome": "Supercopa dos Emirados",
+      "nomeCurto": "Supercopa dos Emirados",
+      "pais": "UAE",
+      "liga": "uae-1",
+      "copa": "copa-uae",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-egy",
+      "nome": "Supercopa do Egito",
+      "nomeCurto": "Supercopa do Egito",
+      "pais": "EGY",
+      "liga": "egy-1",
+      "copa": "copa-egy",
+      "times": 4,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    },
+    {
+      "id": "super-tun",
+      "nome": "Supercopa da Tunísia",
+      "nomeCurto": "Supercopa da Tunísia",
+      "pais": "TUN",
+      "liga": "tun-1",
+      "copa": "copa-tun",
+      "times": 2,
+      "duas": false,
+      "neutro": true,
+      "data": {
+        "mes": 2,
+        "dia": 8
+      },
+      "premio": 1500000
+    }
+  ]
+}

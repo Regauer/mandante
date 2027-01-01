@@ -24,7 +24,7 @@ describe('manual tático', () => {
   });
   it('as linhas do campo são as que a tática defende', () => {
     const forma = (t: ReturnType<typeof taticaPadrao>) => { const c = conduta(t); return linhasDaDefesa([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], (i) => lugares(t, i, [], c).defesa.f).map((l) => l.length).join('-'); };
-    expect(Object.fromEntries(LISTA_FORMACOES.map((f) => [f, forma({ ...taticaPadrao(), formacao: f })]))).toEqual({ '4-4-2': '4-4-2', '4-3-3': '4-1-4-1', '4-2-3-1': '4-4-2', '3-5-2': '5-3-2', '4-1-4-1': '4-1-4-1' });
+    expect(Object.fromEntries(LISTA_FORMACOES.map((f) => [f, forma({ ...taticaPadrao(), formacao: f })]))).toEqual({ '4-4-2': '4-4-2', '4-3-3': '4-1-4-1', '4-2-3-1': '4-4-2', '3-5-2': '5-3-2', '4-1-4-1': '4-1-4-1', '3-4-2-1': '5-4-1', '3-4-3': '5-4-1', '5-4-1': '5-4-1', '4-3-1-2': '4-3-1-2' });
     const lista = (Array.isArray(prontas) ? prontas : (prontas as { taticas: unknown[] }).taticas) as (Parameters<typeof usarPronta>[1] & { id: string })[], por = Object.fromEntries(lista.map((p) => [p.id, forma(usarPronta(taticaPadrao(), p))])); console.log(JSON.stringify(por));
     for (const l of Object.values(por)) { const n = l.split('-').map(Number); expect(n[0]).toBeGreaterThanOrEqual(3); expect(n.reduce((a, b) => a + b, 0)).toBe(10); expect(n.length).toBeLessThanOrEqual(5); }
   });

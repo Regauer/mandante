@@ -1,0 +1,5 @@
+{
+  "_comentario": "Escala do geral (GER). O pacote e os geradores usam a escala crua, de 15 a 92; aqui ela vira a que aparece no jogo. piso = o pior profissional. De `junta` para cima nada muda. curva maior = o fundo fica mais junto do piso. de = geral cru que cai exatamente no piso.",
+  "piso": 50, "de": 20, "junta": 66, "curva": 1.2,
+  "contraste": { "_comentario": "Nas divisões de baixo os gerais ficam mais próximos, então no motor cada ponto de atributo pesa mais. Pares [média de atributos em campo, peso de cada ponto], conferidos em laboratorio/favorito.ts.", "pontos": [[50, 3.6], [54, 3.7], [57, 2.9], [60, 2], [64, 1.35], [68, 1]] }
+}

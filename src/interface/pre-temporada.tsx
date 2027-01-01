@@ -1,0 +1,36 @@
+/** Pré-temporada: quando o grupo volta, torneios para escolher, amistosos e o próximo jogo, que dá para jogar na tela ou simular. */
+import { useMemo, useState } from 'react';
+import { dinheiro, type Jogo } from '../aplicacao/jogo';
+import type { PartidaViva } from '../aplicacao/partida-viva';
+import { RIVAIS, VOLTAS } from '../aplicacao/pre-temporada';
+import { Escudo } from './componentes';
+import { AoVivo } from './partida/aovivo';
+import { toque } from './sons';
+
+const LUGAR = ['', 'Campeão', 'Vice-campeão', 'Terceiro lugar', 'Quarto lugar'];
+export function PreTemporadaTela({ jogo, atualizar, aoTatica, aoVivo }: { jogo: Jogo; atualizar: () => void; aoTatica: () => void; /** avisa quando a partida ocupa a tela */ aoVivo: (v: boolean) => void }) {
+  const P = jogo.preTemporada, p = P.plano, c = jogo.clubeDoGestor()!, t = p.torneio, prev = P.previsao(), cabem = P.cabem(), vez = P.daVez(), convites = useMemo(() => P.convites(), [jogo, p.ano]), [viva, setViva] = useState<PartidaViva | null>(null); // eslint-disable-line react-hooks/exhaustive-deps
+  const mudou = () => { toque('aplicar'); atualizar(); }, abrir = () => { const v = P.partida(); if (v) { setViva(v); aoVivo(true); } }, fim = () => { viva?.concluir(); setViva(null); aoVivo(false); atualizar(); };
+  const rival = vez ? jogo.clube(vez.rivalId) : null, resultado = (a: number, b: number, pen?: string) => (a > b || pen === 'nos' ? 'V' : a < b || pen === 'eles' ? 'D' : 'E');
+  return (
+    <div className="pt2">
+      <section className="pt2-volta"><h2>Volta das férias</h2><div className="pt2-tres">{VOLTAS.map((v) => <button key={v.id} className="pt2-opcao" aria-pressed={p.volta === v.id} disabled={P.comecou() && p.volta !== v.id} title={P.comecou() && p.volta !== v.id ? 'Já há jogo marcado para a data escolhida' : undefined} onClick={() => { P.escolher(v.id); mudou(); }}><strong>{v.nome}<small>{v.quando}</small></strong><span>{v.mais}.</span>{v.menos !== 'Nada' && <span className="neg">{v.menos}.</span>}</button>)}</div></section>
+
+      {vez && rival && <section className="pt2-vez"><div className="pt2-duelo"><span><Escudo clube={c} tamanho={84} /><strong>{c.nomeCurto}</strong></span><i>x</i><span><Escudo clube={rival} tamanho={84} /><strong>{rival.nomeCurto}</strong></span></div>
+        <div className="pt2-info"><h2>{vez.titulo}</h2><p>{vez.paga}. {vez.torneio && t ? `Campo neutro, ${t.sede}.` : 'Em casa.'}</p><div className="linha-acoes"><button className="btn primario grande-btn" onClick={abrir}>Jogar</button><button className="btn" onClick={() => { P.simular(); mudou(); }}>Simular</button><button className="btn" onClick={aoTatica}>Ajustar o time</button>{!vez.torneio && <button className="link" onClick={() => { P.desmarcar(); atualizar(); }}>Desmarcar</button>}{vez.torneio && t && !t.placares.length && <button className="link" onClick={() => { P.desistir(); atualizar(); }}>Desistir do torneio</button>}</div></div></section>}
+
+      <section><h2>{t ? t.nome : 'Torneios'} <small>{t ? `${t.sede}${t.posicao ? `. ${LUGAR[t.posicao]}, ${dinheiro(t.ganhou)} no total` : ''}` : cabem >= 2 ? 'escolha um: são dois jogos' : 'precisam de dois jogos livres na agenda'}</small></h2>
+        {t ? <div className="pt2-chave">{([['Semifinal', [0, 1]], ['Semifinal', [2, 3]]] as [string, [number, number]][]).map(([nome, [x, y]], i) => { const a = t.times[x], b = t.times[y], g = t.placares.find((q) => q.a === a && q.b === b && t.placares.indexOf(q) < 2); return <div key={i}><small>{nome}</small>{[a, b].map((id, k) => <span key={id} className={g && g.passou !== id ? 'fora' : ''}><Escudo clube={jogo.clube(id)} tamanho={26} />{jogo.clube(id).nomeCurto}<b>{g ? g.placar[k] : ''}</b></span>)}</div>; })}
+          {t.placares.length < 2 && [`Final: ${dinheiro(t.titulo)}`, 'Terceiro lugar'].map((n, i) => <div key={n} className={i ? '' : 'final'}><small>{n}</small><span className="fora"><i />{i ? 'Quem perder a semifinal' : 'Vencedor de uma semifinal'}</span><span className="fora"><i />{i ? 'Quem perder a outra' : 'Vencedor da outra'}</span></div>)}
+          {t.placares.length >= 2 && (() => { const s = t.placares.slice(0, 2), fin = s.map((q) => q.passou), f3 = s.map((q) => (q.passou === q.a ? q.b : q.a)); return ([['Final', fin], ['Terceiro lugar', f3]] as [string, string[]][]).map(([nome, l]) => { const g = t.placares.slice(2).find((q) => l.includes(q.a) && l.includes(q.b)); return <div key={nome} className={nome === 'Final' ? 'final' : ''}><small>{nome}{nome === 'Final' ? `: ${dinheiro(t.titulo)}` : ''}</small>{l.map((id) => <span key={id} className={g && g.passou !== id ? 'fora' : ''}><Escudo clube={jogo.clube(id)} tamanho={26} />{jogo.clube(id).nomeCurto}<b>{g ? g.placar[g.a === id ? 0 : 1] : ''}</b></span>)}</div>; }); })()}</div>
+          : <div className="pt2-tres">{convites.map((v) => <article key={v.nivel} className="pt2-convite"><header><small>{v.rotulo}</small><strong>{v.nome}</strong><span>{v.sede}</span></header><div className="pt2-rivais">{v.rivais.map((id) => <span key={id} title={jogo.clube(id).nome}><Escudo clube={jogo.clube(id)} tamanho={40} /><small>{jogo.clube(id).nomeCurto}</small></span>)}</div><dl><div><dt>Campeão</dt><dd>{dinheiro(v.titulo)}</dd></div><div><dt>Por vitória</dt><dd>{dinheiro(v.vitoria)}</dd></div><div><dt>Só por jogar</dt><dd>{dinheiro(v.cota)}</dd></div></dl><p>{v.dica}</p><button className="btn" disabled={cabem < 2} onClick={() => { if (P.aceitar(v.nivel)) mudou(); }}>Aceitar convite</button></article>)}</div>}</section>
+
+      <section><h2>Amistosos <small>{cabem > 0 ? `cabem mais ${cabem}` : 'agenda cheia'}</small></h2>
+        <div className="pt2-tres">{RIVAIS.map((r) => { const x = P.contas(r.id); return <button key={r.id} className="pt2-opcao" disabled={cabem <= 0 || !!p.marcado} title={p.marcado ? 'Jogue o amistoso já marcado antes de marcar outro' : undefined} onClick={() => { if (P.marcar(r.id)) mudou(); }}><strong>{r.nome}</strong><span>{r.dica}.</span><span className="pos">{dinheiro(x.fixo)}, e mais {dinheiro(x.vitoria)} se ganhar</span></button>; })}</div>
+        {p.amistosos.length > 0 && <ul className="ft-jogos">{p.amistosos.map((a, i) => { const r = jogo.clube(a.clubeId), q = resultado(a.placar[0], a.placar[1], a.penaltis); return <li key={i}><Escudo clube={c} tamanho={28} /><b className={`res ${q}`}>{a.placar[0]} a {a.placar[1]}</b><Escudo clube={r} tamanho={28} /><span>{r.nomeCurto}{a.penaltis ? `, ${a.penaltis === 'nos' ? 'vitória' : 'derrota'} nos pênaltis` : ''}</span><small className={a.renda ? 'pos' : 'mudo'}>{a.renda ? `+${dinheiro(a.renda)}` : a.torneio ?? ''}</small></li>; })}</ul>}</section>
+
+      <section className="ft-previsao"><h2>Como o elenco começa o ano</h2><dl><div><dt>Energia</dt><dd><i><b style={{ width: `${prev.energia}%` }} /></i>{Math.round(prev.energia)}%</dd></div><div><dt>Ritmo de jogo</dt><dd><i><b className="azul" style={{ width: `${prev.ritmo}%` }} /></i>{Math.round(prev.ritmo)}%</dd></div><div><dt>Moral</dt><dd className={prev.moral > 0 ? 'pos' : prev.moral < 0 ? 'neg' : ''}>{prev.moral > 0 ? '+' : prev.moral < 0 ? '−' : ''}{Math.abs(prev.moral) || 'igual'}</dd></div></dl></section>
+      {viva && <AoVivo jogo={jogo} viva={viva} aoFim={fim} />}
+    </div>
+  );
+}

@@ -43,9 +43,13 @@ function confrontosDaLista(clubes: string[]): [string, string][][] {
  * espalhadas pela temporada (o calendário apertado é característica, não defeito).
  * `pausas`: períodos sem rodada (jogos de seleções), do mais curto ao mais longo; só valem se o resto do calendário comportar.
  */
-export function datasRodadas(temporada: number, comp: Competicao, numRodadas: number, pausas: [number, number][] = []): number[] {
+// O mesmo dia do mês cai em dia da semana diferente a cada ano: usa o mais perto da data com o dia certo (quarta de copa continua quarta).
+export const noDiaDaSemana = (dia: number, semana?: number): number => { if (semana === undefined) return dia; const d = (semana - partes(dia).semana + 7) % 7; return dia + (d > 3 ? d - 7 : d); };
+/** As datas de dados/ foram escritas para 2027: nos outros anos vale o mesmo dia da semana, perto da data. */
+export const naTemporada = (temporada: number, d: { mes: number; dia: number }): number => noDiaDaSemana(diaDe(temporada, d.mes, d.dia), partes(diaDe(2027, d.mes, d.dia)).semana);
+export function datasRodadas(temporada: number, comp: Competicao, numRodadas: number, pausas: [number, number][] = [], ocupados: number[] = []): number[] {
   if (comp.datas?.length) {
-    const ds = comp.datas.map((d) => diaDe(temporada, d.mes, d.dia));
+    const ds = comp.datas.map((d) => noDiaDaSemana(diaDe(temporada, d.mes, d.dia), comp.diaSemana));
     while (ds.length < numRodadas) ds.push(ds[ds.length - 1] + 3);
     return ds.slice(0, numRodadas);
   }
@@ -70,19 +74,20 @@ export function datasRodadas(temporada: number, comp: Competicao, numRodadas: nu
   }
   const faltam = Math.max(0, numRodadas - domingos.length);
   // Quartas-feiras espalhadas sem repetir (cada domingo empresta no máximo uma quarta).
-  const k = Math.min(faltam, domingos.length);
-  const quartas: number[] = [];
-  for (let i = 0; i < k; i++) quartas.push(domingos[Math.floor(((i + 0.5) * domingos.length) / k)] + 3);
+  // as semanas de copa e as de seleção ficam por último
+  const livres = domingos.map((d) => d + 3).filter((q) => !pausas.some(([a, b]) => q >= a && q <= b)), calmas = livres.filter((q) => !ocupados.some((x) => Math.abs(x - q) < 3)), resto = domingos.map((d) => d + 3).filter((q) => !calmas.includes(q));
+  const espalhar = (l: number[], n: number) => Array.from({ length: n }, (_, i) => l[Math.floor(((i + 0.5) * l.length) / n)]);
+  const k = Math.min(faltam, domingos.length), n1 = Math.min(k, calmas.length), quartas = [...espalhar(calmas, n1), ...espalhar(resto, k - n1)];
   const datas = [...domingos, ...quartas].sort((a, b) => a - b);
   // Calendário curto demais até para isso: acrescenta datas depois do fim (nunca deixa rodada sem dia).
   while (datas.length < numRodadas) datas.push((datas[datas.length - 1] ?? inicio) + (datas.length % 2 ? 3 : 4));
   return datas.slice(0, numRodadas);
 }
 
-export function gerarPartidasLiga(temporada: number, comp: Competicao, rng: Rng, novoId: (p: string) => string, pausas?: [number, number][]): Partida[] {
+export function gerarPartidasLiga(temporada: number, comp: Competicao, rng: Rng, novoId: (p: string) => string, pausas?: [number, number][], ocupados?: number[]): Partida[] {
   // fase de liga: a ordem dos clubes já foi escolhida (suico.ts), então não se embaralha
-  const rodadas = comp.rodadasDaFase ? confrontosDaLista(comp.clubes).slice(0, comp.rodadasDaFase) : gerarConfrontos(comp.clubes, comp.turnos, rng);
-  const datas = datasRodadas(temporada, comp, rodadas.length, pausas);
+  const rodadas = comp.rodadasDaFase ? confrontosDaLista(comp.estadual ? rng.shuffle([...comp.clubes]) : comp.clubes).slice(0, comp.rodadasDaFase) : gerarConfrontos(comp.clubes, comp.turnos, rng);
+  const datas = datasRodadas(temporada, comp, rodadas.length, pausas, ocupados);
   const partidas: Partida[] = [];
   rodadas.forEach((rod, i) => {
     for (const [m, v] of rod) {

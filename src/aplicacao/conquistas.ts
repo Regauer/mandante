@@ -1,10 +1,10 @@
 /** Conquistas da carreira, recordes, melhor em campo e prêmios de fim de temporada. */
 import conquistasJson from '../../dados/conquistas.json';
-import { overall } from '../nucleo/entidades/overall';
 import type { Jogador, Partida, POSICOES, PremioJogador, PremiosTemporada, RegistroTransferencia, ResumoTemporada } from '../nucleo/entidades/tipos';
+import FEITOS from '../../dados/feitos.json';
 import { dinheiro, type Jogo } from './jogo';
 
-export interface Conquista { id: string; nome: string; descricao: string; nivel: 'bronze' | 'prata' | 'ouro' | 'lenda' }
+export interface Conquista { id: string; nome: string; descricao: string; nivel: 'bronze' | 'prata' | 'ouro' | 'lenda'; /** Contagem de memoria.ts que libera sozinha ao chegar no alvo. */ marca?: string; alvo?: number }
 const CONQUISTAS = conquistasJson.conquistas as Conquista[];
 
 type Pos = (typeof POSICOES)[number];
@@ -50,6 +50,7 @@ export class Conquistas {
     this.g.jogosTotal = (this.g.jogosTotal ?? 0) + 1;
     const venceu = meus > deles || (meus === deles && p.vencedorId === gid);
     const perdeu = meus < deles || (meus === deles && p.vencedorId && p.vencedorId !== gid);
+    { const v = this.g.vitoriasSeguidas ?? 0, i = this.g.invicto ?? 0; if (perdeu && i >= FEITOS.invencibilidade && i > v) this.g.fimDaSequencia = { dia: p.dia, tipo: 'i', n: i }; else if (!(venceu && meus > deles) && v >= FEITOS.sequencia) this.g.fimDaSequencia = { dia: p.dia, tipo: 'v', n: v }; }
     this.g.vitoriasSeguidas = venceu && meus > deles ? (this.g.vitoriasSeguidas ?? 0) + 1 : 0;
     this.g.invicto = perdeu ? 0 : (this.g.invicto ?? 0) + 1;
     if (meus > deles) this.desbloquear('estreia');
@@ -70,12 +71,14 @@ export class Conquistas {
     if (meus > deles) this.recorde('maiorVitoria', (meus - deles) * 100 + meus, `${meus} a ${deles} no ${adv.nomeCurto}`);
     this.recorde('maiorSequencia', this.g.vitoriasSeguidas ?? 0, `${this.g.vitoriasSeguidas} vitórias seguidas`);
     this.recorde('maiorInvencibilidade', this.g.invicto ?? 0, `${this.g.invicto} jogos sem perder`);
+    this.jogo.memoria.aposJogo(p);
     if (lado === 0 && p.publico) this.recorde('maiorPublico', p.publico, `${p.publico.toLocaleString('pt-BR')} torcedores contra o ${adv.nomeCurto}`);
   }
 
   aposTransferencia(t: RegistroTransferencia) {
     const gid = this.g.clubeId;
     if (!gid) return;
+    this.jogo.memoria.aposTransferencia(t);
     if (t.deId === gid) {
       if (t.valor >= 10e6) this.desbloquear('vendaMilionaria');
       this.recorde('maiorVenda', t.valor, `${t.nome} por ${dinheiro(t.valor)}`);
@@ -89,6 +92,7 @@ export class Conquistas {
   diario() {
     const clube = this.jogo.clubeDoGestor();
     if (!clube) return;
+    if (this.g.titulosVistos !== undefined && this.g.titulosVistos < this.g.titulos.length) this.jogo.memoria.conferir();
     if ((this.e.pedidos ?? []).filter((p) => p.status === 'cumprido').length >= 5) this.desbloquear('pedidos5');
   }
 
@@ -101,8 +105,8 @@ export class Conquistas {
     const porNota = [...regulares].sort((a, b) => media(b) - media(a));
     // craque: a nota manda, com um empurrão para quem decide jogos e para quem levou o time ao topo
     const peso = (j: Jogador) => media(j) + Math.min(0.35, ((n(j)[1] + n(j)[2] * 0.7) / n(j)[0]) * 0.3) + 0.25 * (1 - (ordem.get(j.clubeId!) ?? 20) / Math.max(1, ordem.size)), craque = [...regulares].sort((a, b) => peso(b) - peso(a))[0];
-    const artilheiro = [...elenco].sort((a, b) => n(b)[1] - n(a)[1] || n(b)[2] - n(a)[2])[0];
-    const garcom = [...elenco].sort((a, b) => n(b)[2] - n(a)[2] || n(b)[1] - n(a)[1])[0];
+    const artilheiro = [...elenco].sort((a, b) => n(b)[1] - n(a)[1] || n(a)[0] - n(b)[0] || (a.id < b.id ? -1 : 1))[0]; // mesmo desempate da lista de líderes
+    const garcom = [...elenco].sort((a, b) => n(b)[2] - n(a)[2] || n(a)[0] - n(b)[0] || (a.id < b.id ? -1 : 1))[0];
     const revelacao = porNota.find((j) => this.jogo.idade(j) <= 21);
     const goleiro = porNota.find((j) => j.posicao === 'GOL');
     const grupos: [Pos[], number][] = [[['GOL'], 1], [['LD', 'ZAG', 'LE'], 4], [['VOL', 'MC', 'MEI'], 3], [['PD', 'PE', 'ATA'], 3]];
@@ -154,6 +158,6 @@ export class Conquistas {
     let n = 0;
     for (const h of seguidas) { if (h.clubeId === gid) n++; else break; }
     if (n >= 3) this.desbloquear('fiel');
-    void overall;
+    this.jogo.memoria.fimTemporada(resumo.acessos.includes(gid));
   }
 }

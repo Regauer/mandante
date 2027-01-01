@@ -1,28 +1,178 @@
 {
-  "multa": { "comum": 2.6, "destaque": 3.4, "opcoes": [ { "mult": 0, "salario": 1.08, "nome": "Sem multa" }, { "mult": 1.6, "salario": 0.94, "nome": "Baixa" }, { "mult": 2.6, "salario": 1, "nome": "Normal" }, { "mult": 4.5, "salario": 1.08, "nome": "Alta" }, { "mult": 8, "salario": 1.18, "nome": "Blindagem" } ], "chanceAmeacaDia": 0.0012, "diasAviso": 7 },
+  "multa": {
+    "comum": 2.6,
+    "destaque": 3.4,
+    "opcoes": [
+      {
+        "mult": 0,
+        "salario": 1.08,
+        "nome": "Sem multa"
+      },
+      {
+        "mult": 1.6,
+        "salario": 0.94,
+        "nome": "Baixa"
+      },
+      {
+        "mult": 2.6,
+        "salario": 1,
+        "nome": "Normal"
+      },
+      {
+        "mult": 4.5,
+        "salario": 1.08,
+        "nome": "Alta"
+      },
+      {
+        "mult": 8,
+        "salario": 1.18,
+        "nome": "Blindagem"
+      }
+    ],
+    "chanceAmeacaDia": 0.0012,
+    "diasAviso": 7
+  },
   "papeis": [
-    { "id": "estrela", "nome": "Estrela do time", "salario": 0.9, "folga": 6, "jogos": 0.8, "texto": "Joga quase tudo. Aceita ganhar menos, mas cobra se ficar no banco." },
-    { "id": "titular", "nome": "Titular", "salario": 0.95, "folga": 4, "jogos": 0.6, "texto": "Começa a maioria dos jogos." },
-    { "id": "rodizio", "nome": "Rodízio", "salario": 1, "folga": 0, "jogos": 0.25, "texto": "Entra conforme o calendário pede." },
-    { "id": "aposta", "nome": "Aposta para o futuro", "salario": 1.05, "folga": -3, "jogos": 0, "texto": "Sem promessa de minutos." }
+    {
+      "id": "estrela",
+      "nome": "Estrela do time",
+      "salario": 0.9,
+      "folga": 6,
+      "jogos": 0.8,
+      "texto": "Joga quase tudo. Aceita ganhar menos, mas cobra se ficar no banco."
+    },
+    {
+      "id": "titular",
+      "nome": "Titular",
+      "salario": 0.95,
+      "folga": 4,
+      "jogos": 0.6,
+      "texto": "Começa a maioria dos jogos."
+    },
+    {
+      "id": "rodizio",
+      "nome": "Rodízio",
+      "salario": 1,
+      "folga": 0,
+      "jogos": 0.25,
+      "texto": "Entra conforme o calendário pede."
+    },
+    {
+      "id": "reserva",
+      "nome": "Reserva",
+      "salario": 1.03,
+      "folga": -2,
+      "jogos": 0.08,
+      "texto": "Fica no banco e entra quando precisar. Pede um pouco mais de salário, e quase não cobra jogo."
+    },
+    {
+      "id": "aposta",
+      "nome": "Aposta para o futuro",
+      "salario": 1.05,
+      "folga": -3,
+      "jogos": 0,
+      "texto": "Sem promessa de minutos."
+    }
   ],
-  "revenda": { "opcoes": [0, 0.1, 0.2, 0.3], "pesoJovem": 0.9, "pesoMeio": 0.55, "pesoVelho": 0.2 },
-  "bonus": { "peso": 0.5, "jogos": 15, "gols": 8 },
-  "troca": { "precisa": 0.92, "sobra": 0.55 },
+  "revenda": {
+    "opcoes": [
+      0,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "pesoJovem": 0.9,
+    "pesoMeio": 0.55,
+    "pesoVelho": 0.2
+  },
+  "bonus": {
+    "_comentario": "O bônus vale para o vendedor pela chance de acontecer, por posição, e no máximo uma parte do preço.",
+    "peso": 0.8,
+    "maximo": 0.2,
+    "jogos": 15,
+    "gols": 8,
+    "chance": {
+      "jogos": 0.7,
+      "gols": {
+        "GOL": 0,
+        "ZAG": 0.03,
+        "LD": 0.04,
+        "LE": 0.04,
+        "VOL": 0.08,
+        "MC": 0.2,
+        "MEI": 0.4,
+        "PD": 0.45,
+        "PE": 0.45,
+        "ATA": 0.65
+      }
+    }
+  },
+  "pagamento": {
+    "_comentario": "Entrada mínima, e quanto o clube pode dever em parcelas de compras, em meses de receita.",
+    "entradaMinima": 0.2,
+    "dividaEmMeses": 6
+  },
+  "recemChegado": {
+    "_comentario": "Quem você contratou não sai na mesma janela. Depois, por esse prazo, ninguém paga muito mais do que ele custou (com luvas, troca e bônus), nem o preço cheio por quem veio de graça.",
+    "dias": 365,
+    "teto": 1.1,
+    "deGraca": 0.4
+  },
+  "machucado": [
+    [
+      90,
+      0.5
+    ],
+    [
+      30,
+      0.8
+    ]
+  ],
+  "troca": {
+    "precisa": 0.92,
+    "sobra": 0.55
+  },
   "emprestimo": {
     "aceita": 0.8,
     "acimaDoTime": 5,
-    "retorno": { "valor": 0.04, "salario": 1, "minimo": 100000, "foraDaJanela": 1.5 },
+    "retorno": {
+      "valor": 0.04,
+      "salario": 1,
+      "minimo": 100000,
+      "foraDaJanela": 1.5
+    },
     "maxElencoEmprestados": 6,
     "opcaoMult": 1.15,
-    "rodadas": { "baixo": 2, "medio": 3, "alto": 4 },
-    "folgaSalario": { "baixo": 0.1, "medio": 0.25, "alto": 0.45 },
-    "taxaMaxima": { "baixo": 0.005, "medio": 0.02, "alto": 0.05 },
+    "rodadas": {
+      "baixo": 2,
+      "medio": 3,
+      "alto": 4
+    },
+    "folgaSalario": {
+      "baixo": 0.1,
+      "medio": 0.25,
+      "alto": 0.45
+    },
+    "taxaMaxima": {
+      "baixo": 0.005,
+      "medio": 0.02,
+      "alto": 0.05
+    },
     "abuso": 1.7,
     "opcaoAgrada": 0.03,
     "minutosCusta": 0.12,
     "tentativas": 4,
-    "esfria": 6
+    "esfria": 6,
+    "compra": {
+      "_comentario": "Compra do emprestado: avisos quando faltam estes dias para o fim da temporada, menor preço que o dono aceita (vezes o preço de venda) e quantas conversas ele topa.",
+      "avisos": [
+        60,
+        15
+      ],
+      "minimo": 0.95,
+      "cede": 0.06,
+      "conversas": 4
+    }
   },
   "ultimoDia": 0.92
 }

@@ -1,0 +1,20 @@
+{
+  "_comentario": "O sonho da carreira: um objetivo que passa de uma temporada para a outra. O gestor escolhe um entre três e pode trocar quando quiser. 'conta' é lida em src/aplicacao/memoria.ts.",
+  "xp": 900, "reputacao": 3,
+  "sonhos": [
+    { "id": "escada", "nome": "Do porão ao topo", "texto": "Suba de divisão 3 vezes", "conta": "acessos", "alvo": 3, "icone": "subir" },
+    { "id": "fabrica", "nome": "Fábrica de craques", "texto": "Tenha 5 garotos da base com 30 jogos pelo clube", "conta": "daBase", "alvo": 5, "icone": "t-formador" },
+    { "id": "mundo", "nome": "Técnico do mundo", "texto": "Seja campeão em 3 países", "conta": "paises", "alvo": 3, "icone": "selecao" },
+    { "id": "dinastia", "nome": "Dinastia", "texto": "Vença 3 ligas nacionais seguidas", "conta": "ligasSeguidas", "alvo": 3, "icone": "tabela" },
+    { "id": "continente", "nome": "Dono do continente", "texto": "Vença a principal copa do continente 2 vezes", "conta": "continentais", "alvo": 2, "icone": "tabela" },
+    { "id": "planeta", "nome": "Topo do planeta", "texto": "Vença um torneio mundial de clubes", "conta": "mundiais", "alvo": 1, "icone": "selecao" },
+    { "id": "patria", "nome": "Pela pátria", "texto": "Seja campeão com uma seleção", "conta": "selecoes", "alvo": 1, "icone": "selecao" },
+    { "id": "casa", "nome": "Uma vida no clube", "texto": "Fique 8 temporadas no mesmo clube", "conta": "temporadasNoClube", "alvo": 8, "icone": "diretoria" },
+    { "id": "gols", "nome": "Futebol de gols", "texto": "Tenha o artilheiro da liga 4 vezes", "conta": "artilheiros", "alvo": 4, "icone": "alvo" },
+    { "id": "davi", "nome": "Matador de gigantes", "texto": "Vença 25 times bem maiores que o seu", "conta": "zebras", "alvo": 25, "icone": "alvo" },
+    { "id": "joalheiro", "nome": "Joalheiro", "texto": "Venda garotos da base por R$ 150 milhões, somando todos", "conta": "vendaDaBaseMi", "alvo": 150, "icone": "t-vendedor" },
+    { "id": "colecao", "nome": "Coleção completa", "texto": "Vença liga, copa nacional, copa do continente e supercopa", "conta": "tiposDeTaca", "alvo": 4, "icone": "tabela" },
+    { "id": "mil", "nome": "Mil gols", "texto": "Chegue a 1.000 gols dos seus times", "conta": "gols", "alvo": 1000, "icone": "alvo" },
+    { "id": "arquibancada", "nome": "Povo na arquibancada", "texto": "Some 5 milhões de torcedores em casa", "conta": "publicoMil", "alvo": 5000, "icone": "diretoria" }
+  ]
+}

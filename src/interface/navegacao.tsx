@@ -7,7 +7,7 @@ import { Escudo } from './componentes';
 import { FotoJogador } from './foto';
 import { Icone } from './icones';
 
-export type Secao = 'painel' | 'caixa' | 'noticias' | 'tatica' | 'elenco' | 'treino' | 'base' | 'partidas' | 'tabela' | 'mercado' | 'observados' | 'negociacoes' | 'emprestimos' | 'transferencias' | 'fechamento' | 'diretoria' | 'comissao' | 'financas' | 'gestor' | 'historico' | 'rapido' | 'selecao' | 'convocacao' | 'selecao-tatica' | 'selecao-torneios';
+export type Secao = 'painel' | 'caixa' | 'noticias' | 'tatica' | 'elenco' | 'treino' | 'base' | 'partidas' | 'tabela' | 'mercado' | 'observados' | 'negociacoes' | 'emprestimos' | 'transferencias' | 'fechamento' | 'diretoria' | 'comissao' | 'financas' | 'patrocinios' | 'gestor' | 'historico' | 'rapido' | 'selecao' | 'convocacao' | 'selecao-tatica' | 'selecao-torneios';
 export interface Area { id: string; rotulo: string; resumo: string; itens: { id: Secao; rotulo: string; dica: string }[] }
 export const AREAS: Area[] = [
   { id: 'inicio', rotulo: 'Início', resumo: 'Painel e notificações', itens: [
@@ -22,7 +22,7 @@ export const AREAS: Area[] = [
   { id: 'selecao', rotulo: 'Seleção', resumo: 'Convites e convocação', itens: [
     { id: 'selecao', rotulo: 'Visão geral', dica: 'Convites, contrato e próximos jogos' }, { id: 'convocacao', rotulo: 'Convocação', dica: 'Quem você chama' }, { id: 'selecao-tatica', rotulo: 'Escalação e tática', dica: 'Como a seleção joga' }, { id: 'selecao-torneios', rotulo: 'Torneios e ranking', dica: 'Copa, continentais, eliminatórias e ranking' }] },
   { id: 'clube', rotulo: 'Clube', resumo: 'Diretoria e dinheiro', itens: [
-    { id: 'diretoria', rotulo: 'Diretoria', dica: 'Metas, verba e estrutura' }, { id: 'comissao', rotulo: 'Comissão técnica', dica: 'Quem trabalha com você' }, { id: 'financas', rotulo: 'Finanças', dica: 'Receitas, gastos e dívidas' }] },
+    { id: 'diretoria', rotulo: 'Diretoria', dica: 'Metas, verba e estrutura' }, { id: 'comissao', rotulo: 'Comissão técnica', dica: 'Quem trabalha com você' }, { id: 'financas', rotulo: 'Finanças', dica: 'Receitas, gastos e dívidas' }, { id: 'patrocinios', rotulo: 'Patrocínios', dica: 'Uniforme, marcas e nome do estádio' }] },
   { id: 'voce', rotulo: 'Você', resumo: 'Metas, desafios e troféus', itens: [
     { id: 'gestor', rotulo: 'Metas e desafios', dica: 'Metas da temporada, desafios do mês e talentos' }, { id: 'historico', rotulo: 'Troféus e recordes', dica: 'Sua história e as conquistas' }] },
   { id: 'rapido', rotulo: 'Jogo rápido', resumo: 'Amistoso e copa', itens: [{ id: 'rapido', rotulo: 'Jogo rápido', dica: 'Amistoso e copa relâmpago' }] },
@@ -37,7 +37,7 @@ export const areaDe = (s: Secao) => AREAS.find((a) => a.itens.some((i) => i.id =
 export function pendencias(jogo: Jogo): Partial<Record<Secao, number>> {
   const e = jogo.estado, gid = e.gestor.clubeId;
   if (!gid) return {};
-  return { selecao: jogo.selecoes.carreira.st.convites.length, mercado: jogo.olheiros.novos(), caixa: e.caixa.filter((m) => chamaAtencao(m, e.dia)).length, base: jogo.novosNaBase().length, elenco: jogo.contratos.pendentes().length, negociacoes: (e.propostas?.length ?? 0) + (e.acordos ?? []).filter((a) => a.expira >= e.dia).length, gestor: Math.max(0, jogo.vivencia.nivel().pontos), observados: 0 };
+  return { patrocinios: jogo.patrocinios.vagos().filter((x) => jogo.patrocinios.ofertas(x.id).length).length, selecao: jogo.selecoes.carreira.st.convites.length, mercado: jogo.olheiros.novos(), caixa: e.caixa.filter((m) => chamaAtencao(m, e.dia)).length, base: jogo.novosNaBase().length, elenco: jogo.contratos.pendentes().length, negociacoes: (e.propostas?.length ?? 0) + (e.acordos ?? []).filter((a) => a.expira >= e.dia).length, gestor: Math.max(0, jogo.vivencia.nivel().pontos), observados: 0 };
 }
 
 export function AbasDaArea({ jogo, secao, aoIr, conta }: { jogo: Jogo; secao: Secao; aoIr: (s: Secao) => void; conta: Partial<Record<Secao, number>> }) {
@@ -57,7 +57,11 @@ export function AbasDaArea({ jogo, secao, aoIr, conta }: { jogo: Jogo; secao: Se
 const simples = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Palavras que o usuário pode digitar para achar uma função. */
 const FUNCOES: { secao: Secao; nome: string; termos: string }[] = [
-  { secao: 'tatica', nome: 'Mudar a formação', termos: 'formacao esquema 442 433 titular escalar banco' },
+  { secao: 'patrocinios', nome: 'Patrocínios e uniforme', termos: 'patrocinio patrocinador camisa uniforme marca material naming rights nome do estadio propaganda' },
+  { secao: 'tatica', nome: 'Mudar a formação', termos: 'trocar substituir escalacao tatica formacao esquema 442 433 titular escalar banco' },
+  { secao: 'elenco', nome: 'Ver quem está machucado ou suspenso', termos: 'machucado lesao lesionado contundido suspenso cartao departamento medico fisico' },
+  { secao: 'base', nome: 'Subir um garoto da base', termos: 'subir juvenil garoto promover base sub20 jovem' },
+  { secao: 'financas', nome: 'Ver o dinheiro do clube', termos: 'dinheiro caixa saldo receita despesa financas gasto' },
   { secao: 'elenco', nome: 'Renovar contrato', termos: 'renovar contrato salario multa rescisoria' },
   { secao: 'elenco', nome: 'Colocar jogador à venda', termos: 'vender venda lista dispensar rescindir' },
   { secao: 'caixa', nome: 'Ver ofertas e recados', termos: 'notificacao mensagem recado oferta proposta conselho caixa' },
@@ -65,7 +69,7 @@ const FUNCOES: { secao: Secao; nome: string; termos: string }[] = [
   { secao: 'treino', nome: 'Treinar nova posição', termos: 'treino treinar aprender posicao funcao caracteristica estilo ct' },
   { secao: 'emprestimos', nome: 'Pedir ou ceder emprestado', termos: 'emprestimo emprestar emprestado' },
   { secao: 'mercado', nome: 'Olheiros', termos: 'olheiro observador indicacao achados' },
-  { secao: 'mercado', nome: 'Contratar jogador', termos: 'comprar contratar reforco proposta livre' },
+  { secao: 'mercado', nome: 'Contratar jogador', termos: 'comprar contratar reforco proposta livre goleiro zagueiro lateral volante meia ponta atacante' },
   { secao: 'diretoria', nome: 'Pedir mais verba', termos: 'verba orcamento dinheiro pedir estrutura ct estadio' },
   { secao: 'comissao', nome: 'Contratar comissão técnica', termos: 'comissao auxiliar preparador medico treinador estrelas dirigente staff' },
   { secao: 'financas', nome: 'Ver dívidas e pagar', termos: 'divida pagar juros folha receita injetar' },

@@ -1,0 +1,55 @@
+{
+  "_comentario": "Organização do time em cada momento do jogo. Tudo no normal deixa a partida igual à de sempre. 'motor' é lido em motor.ts (lerPlano): pesos das ações e pontos no acerto do passe na saída (casas 0 a 3), nos lances seguintes à virada da bola e nos escanteios; 'cena' muda o jeito de se mexer na tela (manual-tatico.json).",
+  "lances": 3,
+  "momentos": [
+    { "id": "comBola", "nome": "Com a bola", "itens": ["estilo", "saida", "lado", "chegada", "ritmo"] },
+    { "id": "semBola", "nome": "Sem a bola", "itens": ["mentalidade", "pressao", "linha"] },
+    { "id": "virada", "nome": "Na virada da bola", "itens": ["perdeu", "ganhou"] },
+    { "id": "placar", "nome": "Bola parada e placar", "itens": ["escanteio", "ganhando", "perdendo"] }
+  ],
+  "itens": {
+    "saida": { "nome": "Saída de bola", "opcoes": [
+      { "id": "normal", "nome": "Conforme o lance" },
+      { "id": "curta", "nome": "Sair tocando", "ganha": "erra menos passes lá atrás e chama o rival", "paga": "perder a bola ali vira chance deles", "motor": { "curtoAtras": 1.25, "longoAtras": 0.6, "passeAtras": 0.058 }, "cena": { "paciencia": 5, "curto": 1.6 } },
+      { "id": "longa", "nome": "Sair longo", "ganha": "pula a pressão alta", "paga": "devolve a bola mais vezes", "motor": { "curtoAtras": 0.8, "longoAtras": 1.6, "longoErra": 0.14, "pulaPressao": 1 }, "cena": { "longa": 1 } }
+    ] },
+    "lado": { "nome": "Por onde atacar", "opcoes": [
+      { "id": "normal", "nome": "Todo o campo" },
+      { "id": "esquerda", "nome": "Pela esquerda", "ganha": "junta gente no lado em que você é melhor", "paga": "fica previsível: eles fecham aquele lado", "motor": { "rumo": 1, "chance": 0.4 } },
+      { "id": "meio", "nome": "Pelo meio", "ganha": "mais bolas na frente da área", "paga": "fica previsível: eles fecham o meio", "motor": { "rumo": 0, "chance": 0.4 } },
+      { "id": "direita", "nome": "Pela direita", "ganha": "junta gente no lado em que você é melhor", "paga": "fica previsível: eles fecham aquele lado", "motor": { "rumo": -1, "chance": 0.4 } }
+    ] },
+    "chegada": { "nome": "Gente na área", "opcoes": [
+      { "id": "pouca", "nome": "Pouca", "ganha": "sobra gente para evitar o contra-ataque", "paga": "cria menos", "motor": { "cria": 0.93, "cede": 0.92 }, "cena": { "naArea": 2, "subida": 0.85 } },
+      { "id": "normal", "nome": "Normal" },
+      { "id": "muita", "nome": "Muita", "ganha": "cria mais", "paga": "o contra-ataque deles acha espaço, e cansa mais", "motor": { "cria": 1.09, "cede": 1.07, "cansa": 1.03 }, "cena": { "naArea": 5, "subida": 1.2 } }
+    ] },
+    "perdeu": { "nome": "Perdeu a bola", "opcoes": [
+      { "id": "recompor", "nome": "Voltar e fechar", "ganha": "corta o contra-ataque deles", "paga": "não rouba a bola lá na frente", "motor": { "pressao": 0.86, "transicaoDeles": -1 }, "cena": { "recupera": 0 } },
+      { "id": "normal", "nome": "Conforme o lance" },
+      { "id": "apertar", "nome": "Apertar na hora", "ganha": "rouba logo de volta", "paga": "cansa, e se passarem saem com espaço", "motor": { "pressao": 1.6, "transicaoDeles": 1, "cansa": 1.06 }, "cena": { "recupera": 6 } }
+    ] },
+    "ganhou": { "nome": "Roubou a bola", "opcoes": [
+      { "id": "segurar", "nome": "Segurar e respirar", "ganha": "não devolve a bola à toa", "paga": "deixa eles se arrumarem", "motor": { "passe": 0.05, "transicaoMinha": -1 }, "cena": { "transicao": 0.4, "arrancadas": 0.7 } },
+      { "id": "normal", "nome": "Conforme o lance" },
+      { "id": "acelerar", "nome": "Acelerar", "ganha": "pega a defesa deles aberta", "paga": "perde mais bolas e cansa", "motor": { "longo": 1.35, "conduzir": 1.3, "passe": -0.03, "cansa": 1.04 }, "cena": { "transicao": 1.8, "arrancadas": 1.3 } }
+    ] },
+    "escanteio": { "nome": "Escanteio a favor", "opcoes": [
+      { "id": "pouca", "nome": "Poucos sobem", "ganha": "ninguém pega seu time aberto", "paga": "menos chance de gol", "motor": { "acerto": -0.05, "contra": 0 } },
+      { "id": "normal", "nome": "Normal" },
+      { "id": "muita", "nome": "Zagueiros na área", "ganha": "mais chance de gol", "paga": "se não entrar, vem contra-ataque", "motor": { "acerto": 0.06, "contra": 3 } }
+    ] },
+    "ganhando": { "nome": "Se estiver ganhando", "dica": "Vale sozinho a partir dos 70 minutos, com um gol de vantagem.", "minuto": 70, "opcoes": [
+      { "id": "normal", "nome": "Continuar igual" },
+      { "id": "controlar", "nome": "Controlar a bola", "ganha": "cansa menos e o jogo passa", "paga": "cria menos", "muda": { "ritmo": "lento" }, "plano": { "ganhou": "segurar" } },
+      { "id": "fechar", "nome": "Fechar a casa", "ganha": "protege a vantagem", "paga": "chama o adversário para cima", "muda": { "mentalidade": "defensiva", "linha": "baixa" }, "plano": { "chegada": "pouca", "perdeu": "recompor" } },
+      { "id": "cera", "nome": "Gastar o tempo", "ganha": "menos jogo para eles reagirem", "paga": "cartões, mais acréscimo e quase não ataca", "muda": { "ritmo": "lento" }, "plano": { "cera": "sim" } }
+    ] },
+    "perdendo": { "nome": "Se estiver perdendo", "dica": "Vale sozinho a partir dos 65 minutos.", "minuto": 65, "opcoes": [
+      { "id": "normal", "nome": "Continuar igual" },
+      { "id": "pressionar", "nome": "Pressionar", "ganha": "cria mais e rouba mais", "paga": "cansa e abre espaço", "muda": { "mentalidade": "ofensiva", "pressao": "alta" } },
+      { "id": "tudo", "nome": "Ir para o tudo ou nada", "ganha": "quatro na frente: cria bem mais", "paga": "cede bem mais", "muda": { "mentalidade": "ofensiva", "ritmo": "rapido" }, "desenho": "4-2-4", "plano": { "chegada": "muita" } }
+    ] }
+  },
+  "cera": { "tempo": 1.2, "cria": 0.8, "cartao": 1.25, "acrescimo": 0.6 }
+}

@@ -1,39 +1,17 @@
 {
+  "_comentario": "Tutorial de fazer, não de ler: cada passo pede uma ação, acende o lugar e avança sozinho (condições em src/aplicacao/tutorial.ts). 'basico' = entra também em \"Só o básico\". Os que têm 'quando' esperam a hora certa.",
   "passos": [
-    {
-      "secao": "painel",
-      "titulo": "Bem-vindo ao comando",
-      "texto": "Este é o Painel: próximo jogo, desafios do mês, dinheiro e avisos. À esquerda ficam as áreas do jogo; ao abrir uma, as telas dela aparecem em abas no alto. Procurando algo? Use Buscar (Ctrl+K)."
-    },
-    {
-      "secao": "elenco",
-      "titulo": "Conheça seus jogadores",
-      "texto": "Em Meu time, aba Jogadores e contratos, estão todos os jogadores. O número grande é o geral (de 1 a 99). Clique em um jogador para abrir a ficha e, nela, renovar, vender ou emprestar."
-    },
-    {
-      "secao": "tatica",
-      "titulo": "Monte o time",
-      "texto": "Na aba Escalação e tática você escolhe a formação e quem joga. Arraste os jogadores no campo para trocar posições. Se preferir, deixe a escalação automática ligada: o auxiliar escala os melhores."
-    },
-    {
-      "secao": "caixa",
-      "titulo": "Fique por dentro",
-      "texto": "O envelope no alto da tela abre as notificações. O que pede uma decisão vem primeiro, e as ofertas, os conselhos e o jornal ficam nas seções ao lado. Cada resposta mexe com o elenco, o caixa ou a diretoria."
-    },
-    {
-      "secao": "mercado",
-      "titulo": "Reforce o elenco",
-      "texto": "No Mercado você procura jogadores e negocia: compra parcelada, troca, venda futura, bônus, multa ou empréstimo. As janelas abrem em janeiro e em julho; quem está sem clube pode ser contratado a qualquer momento."
-    },
-    {
-      "secao": "financas",
-      "titulo": "Cuide do dinheiro",
-      "texto": "Em Clube, aba Finanças, você acompanha receitas, salários e dívidas. Folha acima do limite irrita a diretoria. Se o caixa ficar negativo, o clube paga juros."
-    },
-    {
-      "secao": "painel",
-      "titulo": "Hora de jogar",
-      "texto": "O botão amarelo Continuar avança os dias e para em mensagem importante ou dia de jogo. No dia do jogo você assiste ao vivo, em 1x, 2x ou 3x, ou vai direto ao resultado. Boa sorte!"
-    }
+    { "id": "calendario", "basico": true, "secao": "painel", "titulo": "Comece pelo próximo jogo", "texto": "O Início mostra os próximos dias, o jogo que vem e o que pede a sua decisão.", "tarefa": "Clique no próximo adversário, no calendário ou no quadro grande", "alvo": ".fd:has(.fd-jogo)" },
+    { "id": "rival", "basico": true, "secao": "painel", "titulo": "Qualquer escudo abre o time", "texto": "Aqui estão o time deles, o elenco e os jogos. Vale para todo clube do mundo.", "tarefa": "Dê uma olhada e feche a janela", "alvo": ".janela-fechar" },
+    { "id": "escalar", "basico": true, "secao": "tatica", "titulo": "Monte o time", "texto": "Arraste para trocar, ou clique num jogador e veja quem pode entrar. O botão Desfazer volta atrás.", "tarefa": "Troque um titular ou uma posição", "alvo": ".campo-tatico" },
+    { "id": "plano", "basico": true, "secao": "tatica", "titulo": "Diga como o time joga", "texto": "Com a bola, sem ela, quando perde e quando rouba. Cada escolha melhora uma coisa e piora outra.", "tarefa": "Abra Como jogar e mude uma escolha", "alvo": ".mt-abas button:nth-child(2)" },
+    { "id": "treino", "secao": "treino", "titulo": "Treino sobe o geral", "texto": "Cada treino ocupa uma vaga e recomeça sozinho. Os jovens sobem mais rápido.", "tarefa": "Clique em Preencher", "alvo": ".tr-topo .btn" },
+    { "id": "patrocinio", "secao": "patrocinios", "titulo": "Venda espaço na camisa", "texto": "Compare as propostas. Pedir mais funciona até o limite deles. O que você não escolher, o diretor fecha.", "tarefa": "Assine um patrocínio", "alvo": ".pt-oferta .btn.primario" },
+    { "id": "jogo", "basico": true, "secao": "painel", "titulo": "Agora, à partida", "texto": "Continuar passa os dias e para quando algo pede você. Ao vivo, use Comando para trocar e mudar o plano com a bola rolando. A tecla G abre o time inteiro.", "tarefa": "Avance até o jogo e jogue ou simule", "alvo": ".btn-continuar" },
+    { "id": "direito", "secao": "elenco", "titulo": "Atalho no botão direito", "texto": "Em qualquer jogador ou escudo, o botão direito do mouse abre as ações.", "tarefa": "Clique com o botão direito num jogador", "quando": "jogou", "alvo": "[data-jogador]" },
+    { "id": "contratos", "secao": "painel", "titulo": "Contratos em grupo", "texto": "Marque quem fica e renove todos de uma vez, pelo que pedem. Conversar um por um pode sair mais barato.", "tarefa": "No Início, clique em Decidir, nos contratos no fim", "quando": "contratos", "alvo": ".ini-dec .btn" },
+    { "id": "oferta", "secao": "caixa", "titulo": "Chegou uma oferta", "texto": "Compare com o quanto ele vale. Pedir mais não tem pressa, mas elas vencem.", "tarefa": "Responda do jeito que quiser", "quando": "oferta", "alvo": ".cx-rapido .btn" },
+    { "id": "mercado", "secao": "mercado", "titulo": "Quem o time precisa", "texto": "No alto do Mercado estão os indicados por carência do elenco e pelo seu modo de jogo. A estrela na ficha põe o jogador em observação.", "tarefa": "Marque um jogador com a estrela", "quando": "jogou", "alvo": ".mc-indicados" },
+    { "id": "financas", "secao": "financas", "titulo": "De olho na folha", "texto": "Folha acima do limite irrita a diretoria. Em Dividir o dinheiro, você passa verba para salário e volta.", "tarefa": "Abra Finanças", "quando": "mes", "alvo": ".fin-cartoes button" }
   ]
 }

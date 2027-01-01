@@ -1,53 +1,476 @@
 {
   "perfis": [
-    { "id": "exjogador", "nome": "Ex-jogador", "texto": "O vestiário te respeita desde o primeiro dia.", "reputacao": 45, "talentos": { "motivador": 1 } },
-    { "id": "base", "nome": "Vindo da base", "texto": "Seus jovens evoluem mais rápido.", "reputacao": 34, "talentos": { "formador": 1 } },
-    { "id": "mercado", "nome": "Negociador", "texto": "Os clubes pedem menos quando você compra.", "reputacao": 38, "talentos": { "negociador": 1 } },
-    { "id": "administrador", "nome": "Administrador", "texto": "O clube arrecada um pouco mais.", "reputacao": 36, "talentos": { "financista": 1 } },
-    { "id": "preparador", "nome": "Preparador físico", "texto": "As lesões do elenco duram menos.", "reputacao": 34, "talentos": { "preparador": 1 } },
-    { "id": "zero", "nome": "Começando do zero", "texto": "Quase ninguém te conhece, mas você aprende 30% mais rápido.", "reputacao": 22, "talentos": {}, "xp": 1.3 }
+    {
+      "id": "exjogador",
+      "nome": "Ex-jogador",
+      "texto": "O vestiário te respeita desde o primeiro dia.",
+      "reputacao": 45,
+      "talentos": {
+        "motivador": 1
+      }
+    },
+    {
+      "id": "base",
+      "nome": "Vindo da base",
+      "texto": "Seus jovens evoluem mais rápido.",
+      "reputacao": 34,
+      "talentos": {
+        "formador": 1
+      }
+    },
+    {
+      "id": "mercado",
+      "nome": "Negociador",
+      "texto": "Os clubes pedem menos quando você compra.",
+      "reputacao": 38,
+      "talentos": {
+        "negociador": 1
+      }
+    },
+    {
+      "id": "administrador",
+      "nome": "Administrador",
+      "texto": "O clube arrecada um pouco mais.",
+      "reputacao": 36,
+      "talentos": {
+        "financista": 1
+      }
+    },
+    {
+      "id": "preparador",
+      "nome": "Preparador físico",
+      "texto": "As lesões do elenco duram menos.",
+      "reputacao": 34,
+      "talentos": {
+        "preparador": 1
+      }
+    },
+    {
+      "id": "zero",
+      "nome": "Começando do zero",
+      "texto": "Quase ninguém te conhece, mas você aprende 30% mais rápido.",
+      "reputacao": 22,
+      "talentos": {},
+      "xp": 1.3
+    }
   ],
   "estilos": [
-    { "id": "clube", "nome": "Manter o do clube", "texto": "Fica a formação que o time já usa." },
-    { "id": "posse", "nome": "Posse de bola", "texto": "4-3-3, toque cadenciado e linha alta.", "tatica": { "formacao": "4-3-3", "mentalidade": "equilibrada", "pressao": "media", "linha": "alta", "ritmo": "lento" } },
-    { "id": "pressao", "nome": "Pressão alta", "texto": "4-2-3-1, marcação na saída e jogo acelerado.", "tatica": { "formacao": "4-2-3-1", "mentalidade": "ofensiva", "pressao": "alta", "linha": "alta", "ritmo": "rapido" } },
-    { "id": "contra", "nome": "Contra-ataque", "texto": "4-4-2, espera atrás e sai em velocidade.", "tatica": { "formacao": "4-4-2", "mentalidade": "equilibrada", "pressao": "baixa", "linha": "baixa", "ritmo": "rapido" } },
-    { "id": "retranca", "nome": "Defesa forte", "texto": "4-1-4-1, bloco baixo e pouco risco.", "tatica": { "formacao": "4-1-4-1", "mentalidade": "defensiva", "pressao": "baixa", "linha": "baixa", "ritmo": "normal" } },
-    { "id": "alas", "nome": "Pelos lados", "texto": "3-5-2, com alas apoiando o ataque.", "tatica": { "formacao": "3-5-2", "mentalidade": "ofensiva", "pressao": "media", "linha": "media", "ritmo": "normal" } }
+    {
+      "id": "clube",
+      "nome": "Manter o do clube",
+      "texto": "Fica a formação que o time já usa."
+    },
+    {
+      "id": "posse",
+      "nome": "Posse de bola",
+      "texto": "4-3-3, toque cadenciado e linha alta.",
+      "tatica": {
+        "formacao": "4-3-3",
+        "mentalidade": "equilibrada",
+        "pressao": "media",
+        "linha": "alta",
+        "ritmo": "lento"
+      }
+    },
+    {
+      "id": "pressao",
+      "nome": "Pressão alta",
+      "texto": "4-2-3-1, marcação na saída e jogo acelerado.",
+      "tatica": {
+        "formacao": "4-2-3-1",
+        "mentalidade": "ofensiva",
+        "pressao": "alta",
+        "linha": "alta",
+        "ritmo": "rapido"
+      }
+    },
+    {
+      "id": "contra",
+      "nome": "Contra-ataque",
+      "texto": "4-4-2, espera atrás e sai em velocidade.",
+      "tatica": {
+        "formacao": "4-4-2",
+        "mentalidade": "equilibrada",
+        "pressao": "baixa",
+        "linha": "baixa",
+        "ritmo": "rapido"
+      }
+    },
+    {
+      "id": "retranca",
+      "nome": "Defesa forte",
+      "texto": "4-1-4-1, bloco baixo e pouco risco.",
+      "tatica": {
+        "formacao": "4-1-4-1",
+        "mentalidade": "defensiva",
+        "pressao": "baixa",
+        "linha": "baixa",
+        "ritmo": "normal"
+      }
+    },
+    {
+      "id": "alas",
+      "nome": "Pelos lados",
+      "texto": "3-5-2, com alas apoiando o ataque.",
+      "tatica": {
+        "formacao": "3-5-2",
+        "mentalidade": "ofensiva",
+        "pressao": "media",
+        "linha": "media",
+        "ritmo": "normal"
+      }
+    }
   ],
-  "aportes": [0, 5000000, 20000000, 50000000, 100000000, 300000000],
+  "aportes": [
+    0,
+    5000000,
+    20000000,
+    50000000,
+    100000000,
+    300000000
+  ],
   "ajustes": [
-    { "id": "dinheiro", "rotulo": "Dinheiro do clube", "ajuda": "Caixa na chegada e receitas do ano.", "opcoes": [
-      { "nome": "Real", "valores": { "saldoInicialGestor": "sorteado", "multReceitaGestor": 1 } },
-      { "nome": "No azul", "valores": { "saldoInicialGestor": "positivo", "multReceitaGestor": 1.08 } },
-      { "nome": "Folgado", "valores": { "saldoInicialGestor": "reforcado", "multReceitaGestor": 1.25 } },
-      { "nome": "De sobra", "valores": { "saldoInicialGestor": "reforcado", "multReceitaGestor": 1.5 } } ] },
-    { "id": "emprego", "rotulo": "Seu emprego", "ajuda": "Quanto a diretoria aguenta de maus resultados.", "opcoes": [
-      { "nome": "Seguro", "valores": { "confiancaInicial": 85, "multPerdaConfianca": 0.4, "multGanhoConfianca": 1.3, "limiteDemissaoJogo": 0, "limiteDemissaoFim": 8 } },
-      { "nome": "Paciente", "valores": { "confiancaInicial": 75, "multPerdaConfianca": 0.6, "multGanhoConfianca": 1.2, "limiteDemissaoJogo": 3, "limiteDemissaoFim": 20 } },
-      { "nome": "Normal", "valores": { "confiancaInicial": 65, "multPerdaConfianca": 1, "multGanhoConfianca": 1, "limiteDemissaoJogo": 6, "limiteDemissaoFim": 30 } },
-      { "nome": "Por um fio", "valores": { "confiancaInicial": 55, "multPerdaConfianca": 1.25, "multGanhoConfianca": 0.9, "limiteDemissaoJogo": 10, "limiteDemissaoFim": 35 } } ] },
-    { "id": "contratar", "rotulo": "Contratar jogadores", "ajuda": "Salário pedido e quanto o seu clube atrai.", "opcoes": [
-      { "nome": "Muito fácil", "valores": { "multSalarioPedido": 0.75, "folgaAceitacao": 15 } },
-      { "nome": "Fácil", "valores": { "multSalarioPedido": 0.85, "folgaAceitacao": 10 } },
-      { "nome": "Normal", "valores": { "multSalarioPedido": 1, "folgaAceitacao": 4 } },
-      { "nome": "Difícil", "valores": { "multSalarioPedido": 1.1, "folgaAceitacao": 0 } } ] },
-    { "id": "lesoes", "rotulo": "Duração das lesões", "ajuda": "Tempo que os seus jogadores ficam fora.", "opcoes": [
-      { "nome": "Curtas", "valores": { "multLesoes": 0.4 } },
-      { "nome": "Médias", "valores": { "multLesoes": 0.6 } },
-      { "nome": "Normais", "valores": { "multLesoes": 0.9 } },
-      { "nome": "Reais", "valores": { "multLesoes": 1 } } ] },
-    { "id": "informacao", "rotulo": "Números dos outros times", "ajuda": "Se o que você vê de jogadores de fora é exato.", "opcoes": [
-      { "nome": "Exatos", "valores": { "neblina": 0 } },
-      { "nome": "Quase certos", "valores": { "neblina": 0.4 } },
-      { "nome": "Incertos", "valores": { "neblina": 1 } } ] },
-    { "id": "falencia", "rotulo": "Se o dinheiro acabar", "ajuda": "O que acontece quando o clube quebra.", "opcoes": [
-      { "nome": "Renegocia", "valores": { "falencia": "renegociar" } },
-      { "nome": "Diretoria salva", "valores": { "falencia": "resgate" } },
-      { "nome": "Fim da carreira", "valores": { "falencia": "fimDeCarreira" } } ] },
-    { "id": "pedidos", "rotulo": "Objetivos e pedidos", "ajuda": "Com cobrança, falhar tira confiança da diretoria. Só com ela muito baixa vem a demissão.", "opcoes": [
-      { "nome": "Com cobrança", "valores": { "pedidosDiretoria": true, "pedidosSemCobranca": false } }, { "nome": "Só bônus", "valores": { "pedidosDiretoria": true, "pedidosSemCobranca": true } }, { "nome": "Sem pedidos", "valores": { "pedidosDiretoria": false, "pedidosSemCobranca": false } } ] },
-    { "id": "financas", "rotulo": "Finanças", "ajuda": "Simples esconde dívidas e empréstimos.", "opcoes": [
-      { "nome": "Simples", "valores": { "simplificado": true } }, { "nome": "Completas", "valores": { "simplificado": false } } ] }
+    {
+      "id": "dinheiro",
+      "rotulo": "Dinheiro do clube",
+      "ajuda": "Caixa na chegada e receitas do ano.",
+      "opcoes": [
+        {
+          "nome": "Real",
+          "explica": "O caixa de verdade do clube. Alguns já chegam no vermelho.",
+          "valores": {
+            "saldoInicialGestor": "sorteado",
+            "multReceitaGestor": 1
+          }
+        },
+        {
+          "nome": "No azul",
+          "explica": "Você começa com dinheiro em caixa, e o clube arrecada 8% a mais.",
+          "valores": {
+            "saldoInicialGestor": "positivo",
+            "multReceitaGestor": 1.08
+          }
+        },
+        {
+          "nome": "Folgado",
+          "explica": "Começa com cinco meses de receita guardados e arrecada 25% a mais.",
+          "valores": {
+            "saldoInicialGestor": "reforcado",
+            "multReceitaGestor": 1.25
+          }
+        },
+        {
+          "nome": "De sobra",
+          "explica": "Começa com cinco meses de receita guardados e arrecada 50% a mais.",
+          "valores": {
+            "saldoInicialGestor": "reforcado",
+            "multReceitaGestor": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "emprego",
+      "rotulo": "Seu emprego",
+      "ajuda": "Quanto a diretoria aguenta de maus resultados.",
+      "opcoes": [
+        {
+          "nome": "Seguro",
+          "explica": "Ninguém demite você no meio do ano. Só um desastre completo no fim da temporada custa o emprego.",
+          "valores": {
+            "confiancaInicial": 85,
+            "multPerdaConfianca": 0.4,
+            "multGanhoConfianca": 1.3,
+            "limiteDemissaoJogo": 0,
+            "limiteDemissaoFim": 8
+          }
+        },
+        {
+          "nome": "Paciente",
+          "explica": "Só uma sequência muito longa de derrotas dá demissão.",
+          "valores": {
+            "confiancaInicial": 75,
+            "multPerdaConfianca": 0.6,
+            "multGanhoConfianca": 1.2,
+            "limiteDemissaoJogo": 3,
+            "limiteDemissaoFim": 20
+          }
+        },
+        {
+          "nome": "Normal",
+          "explica": "Perder muito derruba a confiança. Abaixo de 6% no meio do ano, ou de 30% no fim, vem a demissão.",
+          "valores": {
+            "confiancaInicial": 65,
+            "multPerdaConfianca": 1,
+            "multGanhoConfianca": 1,
+            "limiteDemissaoJogo": 6,
+            "limiteDemissaoFim": 30
+          }
+        },
+        {
+          "nome": "Por um fio",
+          "explica": "Poucas derrotas seguidas já ameaçam o cargo.",
+          "valores": {
+            "confiancaInicial": 55,
+            "multPerdaConfianca": 1.25,
+            "multGanhoConfianca": 0.9,
+            "limiteDemissaoJogo": 10,
+            "limiteDemissaoFim": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "contratar",
+      "rotulo": "Contratar jogadores",
+      "ajuda": "Salário pedido e quanto o seu clube atrai.",
+      "opcoes": [
+        {
+          "nome": "Muito fácil",
+          "explica": "Jogadores pedem 25% menos salário e topam ir para clubes bem menores.",
+          "valores": {
+            "multSalarioPedido": 0.75,
+            "folgaAceitacao": 15
+          }
+        },
+        {
+          "nome": "Fácil",
+          "explica": "Pedem 15% menos e aceitam descer um pouco de nível.",
+          "valores": {
+            "multSalarioPedido": 0.85,
+            "folgaAceitacao": 10
+          }
+        },
+        {
+          "nome": "Normal",
+          "explica": "Pedem o que o mercado paga. Os melhores querem clubes do nível deles.",
+          "valores": {
+            "multSalarioPedido": 1,
+            "folgaAceitacao": 4
+          }
+        },
+        {
+          "nome": "Difícil",
+          "explica": "Pedem 10% a mais e só aceitam clubes do nível deles.",
+          "valores": {
+            "multSalarioPedido": 1.1,
+            "folgaAceitacao": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesoes",
+      "rotulo": "Lesões",
+      "ajuda": "Quantas o seu time tem. A duração é a da vida real.",
+      "opcoes": [
+        {
+          "nome": "Poucas",
+          "explica": "Menos da metade das lesões reais.",
+          "valores": {
+            "multLesoes": 0.4
+          }
+        },
+        {
+          "nome": "Menos",
+          "explica": "Seis em cada dez lesões reais.",
+          "valores": {
+            "multLesoes": 0.6
+          }
+        },
+        {
+          "nome": "Quase reais",
+          "explica": "Um pouco menos que na vida real.",
+          "valores": {
+            "multLesoes": 0.9
+          }
+        },
+        {
+          "nome": "Reais",
+          "explica": "Tantas quanto na vida real.",
+          "valores": {
+            "multLesoes": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rivais",
+      "rotulo": "Jeito de jogar dos rivais",
+      "ajuda": "Se cada time joga sempre igual ou muda de plano. Em “Bem variados”, eles estudam a sua tática.",
+      "opcoes": [
+        {
+          "nome": "Sempre igual",
+          "explica": "Cada time joga sempre do mesmo jeito.",
+          "valores": {
+            "rivais": "fixo"
+          }
+        },
+        {
+          "nome": "Variam",
+          "explica": "Às vezes um time muda de plano conforme o adversário.",
+          "valores": {
+            "rivais": "normal"
+          }
+        },
+        {
+          "nome": "Bem variados",
+          "explica": "Mudam muito e se preparam contra a sua tática.",
+          "valores": {
+            "rivais": "dinamico"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arbitro",
+      "rotulo": "Árbitros",
+      "ajuda": "Quantos cartões saem. Menos cartões, menos suspensos.",
+      "opcoes": [
+        {
+          "nome": "Bem tranquilos",
+          "explica": "Quase não saem cartões.",
+          "valores": {
+            "multCartoes": 0.4
+          }
+        },
+        {
+          "nome": "Tranquilos",
+          "explica": "Cerca de metade dos cartões reais.",
+          "valores": {
+            "multCartoes": 0.55
+          }
+        },
+        {
+          "nome": "Normais",
+          "explica": "Um pouco menos cartões que na vida real.",
+          "valores": {
+            "multCartoes": 0.7
+          }
+        },
+        {
+          "nome": "Rigorosos",
+          "explica": "Cartões como na vida real: mais suspensos.",
+          "valores": {
+            "multCartoes": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "informacao",
+      "rotulo": "Números dos outros times",
+      "ajuda": "Se o que você vê de jogadores de fora é exato.",
+      "opcoes": [
+        {
+          "nome": "Exatos",
+          "explica": "Geral, teto e atributos de todo mundo aparecem certos.",
+          "valores": {
+            "neblina": 0
+          }
+        },
+        {
+          "nome": "Quase certos",
+          "explica": "Jogadores de outros clubes aparecem com um erro pequeno.",
+          "valores": {
+            "neblina": 0.4
+          }
+        },
+        {
+          "nome": "Incertos",
+          "explica": "Sem olheiro bom, você pode se enganar feio numa contratação.",
+          "valores": {
+            "neblina": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "falencia",
+      "rotulo": "Se o dinheiro acabar",
+      "ajuda": "O que acontece quando o clube gasta mais do que ganha.",
+      "opcoes": [
+        {
+          "nome": "A diretoria cobre",
+          "explica": "O clube nunca fica devendo. Se faltar dinheiro no fim do mês, a diretoria põe o que falta. Sem dívida, sem bronca, sem risco para a carreira.",
+          "valores": {
+            "falencia": "cobre"
+          }
+        },
+        {
+          "nome": "Vira dívida",
+          "explica": "O que faltar vira uma dívida, paga em parcelas todo mês. Sobra menos para contratar, mas a carreira nunca acaba por isso.",
+          "valores": {
+            "falencia": "renegociar"
+          }
+        },
+        {
+          "nome": "Dívida e bronca",
+          "explica": "Depois de dois meses no vermelho, o rombo vira dívida e a diretoria perde 20 pontos de confiança em você. Confiança baixa pode dar demissão.",
+          "valores": {
+            "falencia": "resgate"
+          }
+        },
+        {
+          "nome": "Fim da carreira",
+          "explica": "Três meses seguidos muito no vermelho e o clube quebra. A carreira termina ali.",
+          "valores": {
+            "falencia": "fimDeCarreira"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pedidos",
+      "rotulo": "Objetivos e pedidos",
+      "ajuda": "Com cobrança, falhar tira confiança da diretoria. Só com ela muito baixa vem a demissão.",
+      "opcoes": [
+        {
+          "nome": "Com cobrança",
+          "explica": "A diretoria pede coisas. Cumprir dá confiança e prêmio; falhar tira confiança.",
+          "valores": {
+            "pedidosDiretoria": true,
+            "pedidosSemCobranca": false
+          }
+        },
+        {
+          "nome": "Só bônus",
+          "explica": "Cumprir dá prêmio. Falhar não custa nada.",
+          "valores": {
+            "pedidosDiretoria": true,
+            "pedidosSemCobranca": true
+          }
+        },
+        {
+          "nome": "Sem pedidos",
+          "explica": "Ninguém pede nada a você.",
+          "valores": {
+            "pedidosDiretoria": false,
+            "pedidosSemCobranca": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "financas",
+      "rotulo": "Finanças",
+      "ajuda": "Simples esconde dívidas e empréstimos.",
+      "opcoes": [
+        {
+          "nome": "Simples",
+          "explica": "Dívidas e empréstimos não aparecem nem contam.",
+          "valores": {
+            "simplificado": true
+          }
+        },
+        {
+          "nome": "Completas",
+          "explica": "Você vê e administra dívidas, parcelas e empréstimos.",
+          "valores": {
+            "simplificado": false
+          }
+        }
+      ]
+    }
   ]
 }

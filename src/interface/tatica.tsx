@@ -1,4 +1,6 @@
 /** Montar o time: campo, banco e reservas na mesma vista, tudo arrastável. Clicar mostra o jogador; as táticas ficam ao lado. */
+import { parteDoCampo, useMedida } from './medida';
+import { nomeQueCabe } from './campo-time';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { derivarSemente } from '../nucleo/aleatoriedade/rng';
 import { faixaNota } from '../nucleo/entidades/categorias';
@@ -8,17 +10,20 @@ import { porNoBanco, quemDaLugar, tirarDoBanco } from '../nucleo/tatica/banco';
 import { disponivel, escalar, valorNaVaga } from '../nucleo/tatica/escalacao';
 import { leituraDoEncaixe } from '../nucleo/tatica/efeitos';
 import { capitaoNatural } from '../nucleo/tatica/especialistas';
-import { desenhoDaTatica, LISTA_FORMACOES, NOMES_TATICA, posicaoPorLugar, vagasDaTatica, type Vaga } from '../nucleo/tatica/formacoes';
-import { colocarNaVaga, encaixe, escalarPara, mesmaTatica, OBJETIVOS, setores, sugestaoContra, TATICAS_PRONTAS, trocarNoBanco, usarPronta, type TaticaPronta } from '../nucleo/tatica/montagem';
+import { desenhoDaTatica, nomeDoDesenho, LISTA_FORMACOES, NOMES_TATICA, posicaoPorLugar, vagasDaTatica, type Vaga } from '../nucleo/tatica/formacoes';
+import { colocarNaVaga, encaixe, escalarPara, manterTitulares, mesmaTatica, OBJETIVOS, setores, sugestaoContra, TATICAS_PRONTAS, trocarNoBanco, usarPronta, type TaticaPronta } from '../nucleo/tatica/montagem';
 import { notaMedia } from './cartao-jogador';
 import { Escudo, Segmentado } from './componentes';
 import { Especialistas } from './especialistas';
 import { FotoJogador } from './foto';
-import { MedidorTatica, TrocaTatica } from './medidor-tatica';
+import { MedidorTatica } from './medidor-tatica';
+import { PlanoDeJogoPainel } from './plano-de-jogo';
 import { temOrdem } from '../nucleo/tatica/ordens';
 import { OrdensJogador } from './ordens-jogador';
 import { PainelJogador, situacao } from './painel-jogador';
+import { ALCA, useGaveta, useGavetaAoPuxar } from './gaveta';
 import { usePuxar } from './puxar';
+import { semBater } from './sem-bater';
 import { toque } from './sons';
 import type { PropsTela } from './telas';
 
@@ -31,7 +36,7 @@ type Mostra = 'geral' | 'condicao' | 'moral' | 'media';
 interface Puxado { j: Jogador; vaga: number | null }
 
 /** Campo em miniatura com o desenho da tática. */
-function Desenho({ vagas }: { vagas: Vaga[] }) {
+export function Desenho({ vagas }: { vagas: Vaga[] }) {
   return <svg className="mini-campo" viewBox="0 0 70 92" aria-hidden="true"><rect x="1" y="1" width="68" height="90" rx="5" /><path d="M1 46H69M22 1v11h26V1M22 91V80h26v11" /><circle className="meio" cx="35" cy="46" r="9" />{vagas.map((v, i) => <circle key={i} className="p" cx={((7 - v.y) / 7) * 58 + 6} cy={86 - (v.x / 11) * 78} r="4" />)}</svg>;
 }
 
@@ -39,19 +44,7 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
   const clube = jogo.clubeDoGestor()!, t = clube.tatica, elenco = jogo.elenco(clube.id), prox = jogo.proximaPartida(clube.id), limite = jogo.limiteBanco(prox?.competicaoId), esc = escalar(elenco, t, limite, jogo.pesoDaComissao()), vagas = vagasDaTatica(t), titular = new Map(esc.titulares.map((x) => [x.vaga, x.jogador]));
   const [foco, setFoco] = useState<string | null>(null), [aba, setAba] = useState<'prontas' | 'ajustes' | 'bola'>('prontas'), [mostra, setMostra] = useState<Mostra>('geral'), [setor, setSetor] = useState<keyof typeof SETOR>('todos'), [nome, setNome] = useState('');
   /** Aba dos reservas: 0 mostra só a alça, 1 vai até metade do campo e 2 cobre quase tudo. Abre arrastando a alça ou com um clique. */
-  const [nivel, setNivel] = useState(0), aberta = nivel > 0, abaRef = useRef<HTMLDivElement>(null), [altura, setAltura] = useState<number | null>(null), arrastouAlca = useRef(false);
-  const alturas = () => { const h = abaRef.current?.parentElement?.clientHeight ?? 640; return [56, Math.max(h * 0.56, 370), h * 0.88]; };
-  const puxarAlca = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.button !== 0) return;
-    const y0 = e.clientY, h0 = abaRef.current!.getBoundingClientRect().height, niveis = alturas(); arrastouAlca.current = false; let h = h0, ultimoY = y0, sentido = 0;
-    const mover = (m: PointerEvent) => { if (!arrastouAlca.current && Math.abs(m.clientY - y0) < 5) return; arrastouAlca.current = true; m.preventDefault(); if (m.clientY !== ultimoY) sentido = Math.sign(ultimoY - m.clientY); ultimoY = m.clientY; h = limitar(h0 + y0 - m.clientY, 56, niveis[2]); setAltura(h); };
-    const fim = () => {
-      removeEventListener('pointermove', mover); removeEventListener('pointerup', fim); removeEventListener('pointercancel', fim); setAltura(null); if (!arrastouAlca.current) return;
-      // para onde a mão ia: um empurrão curto já leva ao próximo degrau
-      const alvoH = h + sentido * 70, perto = niveis.map((x, i) => ({ i, d: Math.abs(x - alvoH) })).sort((a, b) => a.d - b.d)[0].i; toque('soltar'); setNivel(perto);
-    };
-    addEventListener('pointermove', mover, { passive: false }); addEventListener('pointerup', fim); addEventListener('pointercancel', fim);
-  };
+  const gaveta = useGaveta((h) => [ALCA, Math.max(h * 0.56, 370), h * 0.88]), { nivel, setNivel, aberta, altura, ref: abaRef } = gaveta;
   const [passado, setPassado] = useState<Tatica[]>([]), campo = useRef<HTMLDivElement>(null);
   const mudar = (parcial: Partial<Tatica>) => { setPassado((p) => [...p.slice(-19), t]); jogo.definirTatica({ ...t, ...parcial }); atualizar(); };
   const desfazer = () => { const ant = passado.at(-1); if (!ant) return; setPassado((p) => p.slice(0, -1)); jogo.definirTatica(ant); atualizar(); };
@@ -63,13 +56,15 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
     const sai = titular.get(vaga), eraTitular = vagaDe(j.id) !== null; if (sai?.id === j.id) return;
     mudar({ escalacao: colocarNaVaga(atual(), vaga, j.id), ...(!eraTitular && sai && banco.includes(j.id) ? { banco: trocarNoBanco(banco, sai.id, j.id) } : {}) });
   };
+  const medida = useMedida(campo), baixo = medida.h > 0 && (medida.h <= 540 || medida.w <= 560), ocupa = parteDoCampo(medida, baixo ? 84 : 96, baixo ? 78 : 104);
+  const postos = semBater(vagas.map(paraTela), ocupa.larg, ocupa.alt, (i) => vagas[i].pos === 'GOL');
   const vagaSob = (p: { x: number; y: number }, raio: number, menos: number | null) => {
     const r = campo.current?.getBoundingClientRect(); if (!r || p.x < r.left - 12 || p.x > r.right + 12 || p.y < r.top - 12 || p.y > r.bottom + 12) return -1;
-    const l = vagas.map((v, i) => { const q = paraTela(v); return { i, d: Math.hypot(r.left + (q.left / 100) * r.width - p.x, r.top + (q.top / 100) * r.height - p.y) }; }).filter((x) => x.i !== menos).sort((a, b) => a.d - b.d)[0]; return l && l.d < raio ? l.i : -1;
+    const l = vagas.map((_, i) => { const q = postos[i]; return { i, d: Math.hypot(r.left + (q.left / 100) * r.width - p.x, r.top + (q.top / 100) * r.height - p.y) }; }).filter((x) => x.i !== menos).sort((a, b) => a.d - b.d)[0]; return l && l.d < raio ? l.i : -1;
   };
   const lugarSob = (p: { x: number; y: number }) => { const r = campo.current?.getBoundingClientRect(); if (!r || p.x < r.left || p.x > r.right || p.y < r.top || p.y > r.bottom) return null; const q = daTela(((p.x - r.left) / r.width) * 100, ((p.y - r.top) / r.height) * 100); return { x: limitar(q.x, 1.4, 10), y: limitar(q.y, 0.2, 6.8) }; };
   const reservaSob = (p: { x: number; y: number }) => { const id = (document.elementFromPoint(p.x, p.y)?.closest('[data-reserva]') as HTMLElement | null)?.dataset.reserva; return id ? elenco.find((j) => j.id === id) ?? null : null; };
-  const naAba = (p: { x: number; y: number }) => { const r = abaRef.current?.getBoundingClientRect(); return !!r && p.x >= r.left && p.x <= r.right && p.y >= r.top - 4; };
+  const naAba = gaveta.sobre;
   const grupoSob = (p: { x: number; y: number }) => (document.elementFromPoint(p.x, p.y)?.closest('[data-grupo]') as HTMLElement | null)?.dataset.grupo ?? null;
   const levar = (j: Jogador, sai?: Jogador | null) => mudar({ banco: porNoBanco(esc.banco, j, limite, sai) });
   const foraDoBanco = () => elenco.filter((j) => disponivel(j) && vagaDe(j.id) === null && !banco.includes(j.id));
@@ -91,7 +86,9 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
   });
   // enquanto o ponteiro está na aba ela fica aberta, para trocar banco e fora do banco; saiu para o campo, ela desce; voltou, ela sobe
   const levando = !!puxando, doBanco = puxando?.item.vaga === null, sobreAba = !!puxando && naAba(puxando);
-  useEffect(() => { if (levando) setNivel((n) => (sobreAba ? Math.max(1, n) : 0)); }, [levando, sobreAba]);
+  useGavetaAoPuxar(levando, sobreAba, setNivel);
+  // Esc fecha primeiro o que está aberto aqui; só depois volta de tela
+  const fechavel = useRef<() => boolean>(() => false); useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && fechavel.current()) { e.preventDefault(); e.stopImmediatePropagation(); } }; addEventListener('keydown', f, true); return () => removeEventListener('keydown', f, true); }, []);
   useEffect(() => { if (!aberta || levando) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setNivel(0); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [aberta, levando]);
   const alvo = puxando ? alvoDe(puxando.item, puxando) : -1, livre = puxando && puxando.item.vaga !== null && alvo < 0 && !sobreAba && vagas[puxando.item.vaga].pos !== 'GOL' ? lugarSob(puxando) : null, reservaAlvo = puxando ? reservaSob(puxando) : null, grupoAlvo = puxando && doBanco && sobreAba ? grupoSob(puxando) : null;
 
@@ -118,10 +115,11 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
   const [ver, setVer] = useState<{ id: string; top: number } | null>(null), caixa = useRef<HTMLDivElement>(null);
   const abrir = (id: string, el: HTMLElement) => setVer((v) => (v?.id === id ? null : { id, top: el.getBoundingClientRect().top - caixa.current!.getBoundingClientRect().top }));
   const Cartao = ({ id, nome: n, vagas: v, emUso, rotulo, dica }: { id: string; nome: string; vagas: Vaga[]; emUso: boolean; rotulo?: string; dica?: string }) => <button title={dica} aria-label={rotulo ? `${n}, ${rotulo}` : n} className={`${emUso ? 'em-uso' : ''}${ver?.id === id ? ' aberta' : ''}`} aria-expanded={ver?.id === id} onClick={(e) => abrir(id, e.currentTarget)}><Desenho vagas={v} /><strong>{rotulo ?? n}</strong></button>;
+  fechavel.current = () => { const m = caixa.current?.querySelector<HTMLDetailsElement>('details.mt-menu[open]'); if (document.querySelector('.veu')) return false; if (m) { m.open = false; return true; } if (ver) { setVer(null); return true; } if (nivel) { setNivel(0); return true; } if (foco) { setFoco(null); return true; } return false; };
   const minha = ver?.id.startsWith('minha:') ? salvas.find((x) => `minha:${x.nome}` === ver.id) : undefined, pronta = ver ? TATICAS_PRONTAS.find((p) => p.id === ver.id) : undefined;
   const vista = minha ? usarPronta(t, minha.tatica as never) : pronta ? usarPronta(t, pronta) : null;
   const pegou = puxando?.item.j.id; useEffect(() => { if (pegou) toque('pegar'); }, [pegou]);
-  const usar = (p: Omit<TaticaPronta, 'id' | 'nome' | 'desenho' | 'descricao'>) => { toque('aplicar'); mudar(usarPronta(t, p)); };
+  const usar = (p: Omit<TaticaPronta, 'id' | 'nome' | 'desenho' | 'descricao'>) => { toque('aplicar'); const nova = usarPronta(t, p); mudar(t.escalacao ? { ...nova, escalacao: manterTitulares(esc.titulares, nova, elenco.filter(disponivel)) } : nova); };
   return (
     <div className="montagem" ref={caixa}>
       <div className="mt-esq">
@@ -139,14 +137,14 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
         <div ref={campo} className={`campo-tatico${puxando ? ' arrastando' : ''}`} aria-label="Campo com a escalação" onPointerDown={(e) => { if (e.target === e.currentTarget) setNivel(0); }}>
           <div className="area cima" /><div className="area baixo" />
           {livre && <span className="mt-fantasma" style={{ left: `${paraTela(livre).left}%`, top: `${paraTela(livre).top}%` }}>{posicaoPorLugar(livre.x, livre.y)}</span>}
-          {vagas.map((v, i) => { const j = titular.get(i), q = paraTela(v), n = j ? valorDe(j, v.pos) : null; return (
+          {vagas.map((v, i) => { const j = titular.get(i), q = postos[i], n = j ? valorDe(j, v.pos) : null; return (
             <button key={i} className={`peca${foco && j?.id === foco ? ' selecionada' : ''}${puxando?.item.vaga === i ? ' saindo' : ''}${alvo === i ? ' alvo' : ''}`} style={{ left: `${q.left}%`, top: `${q.top}%` }} onPointerDown={(e) => { if (j) comecar({ j, vaga: i }, e); }} onClick={() => { if (!foiArrasto() && j) escolher(j); }} onDoubleClick={() => j && abrirJogador(j)} aria-label={`${v.pos}${j ? `, ${j.nome}` : ', vaga vazia'}`}>
               <span className={`disco${j ? ' com-foto' : ''}`} style={{ background: clube.cores[0], color: clube.cores[0] === '#ffffff' ? '#111' : '#fff', borderColor: clube.cores[1] ?? '#000' }}>{j ? <FotoJogador jogo={jogo} j={j} tamanho={60} /> : v.pos}{j && <span className="disco-pos">{v.pos}</span>}{j && j.id === capitaoId && <span className="disco-capitao" title="Capitão">C</span>}{j && temOrdem(t.ordens?.[j.id]) && <span className="disco-ordem" title="Tem ordens suas" />}{n && <span className={`disco-nota ${n.faixa}`}>{n.texto}</span>}</span>
-              <span className="nome">{j ? j.apelido : 'vazio'}{j && <i className="folego-mini" title={`Fôlego ${Math.round(j.condicao)}%`}><b style={{ width: `${j.condicao}%` }} className={j.condicao < 60 ? 'ruim' : j.condicao < 78 ? 'medio' : ''} /></i>}</span>
+              <span className="nome">{j ? nomeQueCabe(j.apelido) : 'vazio'}{j && <i className="folego-mini" title={`Fôlego ${Math.round(j.condicao)}%`}><b style={{ width: `${j.condicao}%` }} className={j.condicao < 60 ? 'ruim' : j.condicao < 78 ? 'medio' : ''} /></i>}</span>
             </button>); })}
         </div>
         <div ref={abaRef} className={`mt-reservas${aberta || altura !== null ? ' aberta' : ''}${levando ? ' levando' : ''}${altura !== null ? ' pegando' : ''}`} style={altura !== null ? { height: altura } : nivel ? { height: nivel === 1 ? 'max(56%, 370px)' : '88%' } : undefined}>
-          <button className="mt-alca" aria-expanded={aberta} aria-controls="mt-reservas-lista" title="Arraste para cima ou clique" onPointerDown={puxarAlca} onClick={() => { if (arrastouAlca.current) { arrastouAlca.current = false; return; } setNivel(aberta ? 0 : 1); }} onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setNivel((n) => limitar(n + (e.key === 'ArrowUp' ? 1 : -1), 0, 2)); } }}><i aria-hidden="true" /><strong>Reservas</strong><span className="mt-alca-fotos" aria-hidden="true">{esc.banco.map((j) => <FotoJogador key={j.id} jogo={jogo} j={j} tamanho={32} />)}</span><small>{aberta ? 'Fechar' : `Ver os ${elenco.length - esc.titulares.length}`}</small></button>
+          <button className="mt-alca" aria-controls="mt-reservas-lista" {...gaveta.alca}><i aria-hidden="true" /><strong>Reservas</strong><span className="mt-alca-fotos" aria-hidden="true">{esc.banco.map((j) => <FotoJogador key={j.id} jogo={jogo} j={j} tamanho={32} />)}</span><small>{aberta ? 'Fechar' : `Ver os ${elenco.length - esc.titulares.length}`}</small></button>
           <div className="mt-corpo" id="mt-reservas-lista" data-rola inert={!aberta && altura === null}>
           <div className="mt-filtros"><Segmentado opcoes={[{ v: 'todos', rotulo: 'Todos' }, { v: 'defesa', rotulo: 'Defesa' }, { v: 'meio', rotulo: 'Meio' }, { v: 'ataque', rotulo: 'Ataque' }]} valor={setor} aoMudar={setSetor} /><label>Mostrar <select value={mostra} onChange={(e) => setMostra(e.target.value as Mostra)}><option value="geral">Geral{posFoco ? ` de ${posFoco}` : ''}</option><option value="condicao">Fôlego</option><option value="moral">Moral</option><option value="media">Nota média</option></select></label></div>
           {grupos.map(([g, r, l]) => (l.length > 0 || levando) && <div key={g} data-grupo={g} className={`mt-grupo${grupoAlvo === g && banco.includes(puxando!.item.j.id) !== (g === 'banco') ? ' alvo' : ''}`}><h3 title={g === 'banco' ? `${prox ? jogo.copas.nome(prox.competicaoId) : 'A competição'} permite ${limite} reservas` : undefined}>{r}{g === 'banco' && <b>{esc.banco.length} de {limite}</b>}</h3><div className="mt-fichas">{l.map((j) => Ficha({ j }))}</div></div>)}
@@ -170,15 +168,15 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
             {melhorVaga && <button className={`btn${banco.includes(focado.id) ? ' primario' : ''}`} onClick={() => colocar(melhorVaga.i, focado)}>Colocar de {vagas[melhorVaga.i].pos}{titular.get(melhorVaga.i) ? ` no lugar de ${titular.get(melhorVaga.i)!.apelido}` : ''}</button>}
           </PainelJogador>
         ) : <>
-          <div className="mt-abas" role="tablist">{([['prontas', 'Táticas'], ['ajustes', 'Ajustes'], ['bola', 'Bola parada']] as const).map(([id, r]) => <button key={id} role="tab" aria-selected={aba === id} onClick={() => { setAba(id); setVer(null); }}>{r}</button>)}</div>
+          <div className="mt-abas" role="tablist">{([['prontas', 'Táticas'], ['ajustes', 'Como jogar'], ['bola', 'Bola parada']] as const).map(([id, r]) => <button key={id} role="tab" aria-selected={aba === id} onClick={() => { setAba(id); setVer(null); }}>{r}</button>)}</div>
           {aba === 'prontas' && <div className="mt-prontas">
-            {rival && <button className={`mt-rival${ver?.id === 'rival' ? ' aberta' : ''}`} aria-expanded={ver?.id === 'rival'} onClick={(e) => abrir('rival', e.currentTarget)}><Escudo clube={rival.clube} tamanho={34} /><span><strong>Contra o {rival.clube.nomeCurto}</strong><small className={saldo > 0 ? 'pos' : saldo < 0 ? 'neg' : ''}>{saldo > 0 ? 'Sua tática leva vantagem' : saldo < 0 ? 'Sua tática leva desvantagem' : 'Encaixe neutro'}</small></span></button>}
+            {rival && <button className={`mt-rival${ver?.id === 'rival' ? ' aberta' : ''}`} aria-expanded={ver?.id === 'rival'} onClick={(e) => abrir('rival', e.currentTarget)}><Escudo clube={rival.clube} tamanho={34} /><span><strong>Rival: {rival.clube.nomeCurto}</strong><small className={saldo > 0 ? 'pos' : saldo < 0 ? 'neg' : ''}>{saldo > 0 ? 'Sua tática leva vantagem' : saldo < 0 ? 'Sua tática leva desvantagem' : 'Encaixe neutro'}</small></span></button>}
             {salvas.length > 0 && <><h3>Suas táticas</h3><div className="mt-grade">{salvas.map((x) => <Cartao key={x.nome} id={`minha:${x.nome}`} nome={x.nome} vagas={vagasDaTatica(x.tatica)} emUso={mesmaTatica(t, x.tatica as never)} />)}</div><h3>Prontas</h3></>}
             <div className="mt-grade">{TATICAS_PRONTAS.map((p) => <Cartao key={p.id} id={p.id} nome={p.nome} rotulo={p.desenho} dica={`${p.nome}. ${p.descricao}`} vagas={vagasDaTatica(usarPronta(t, p))} emUso={mesmaTatica(t, p)} />)}</div>
           </div>}
           {aba === 'ajustes' && <div className="mt-ajustes">
-            <div className="campo"><label>Formação</label><Segmentado opcoes={LISTA_FORMACOES.map((f) => ({ v: f, rotulo: f }))} valor={t.formacao} aoMudar={(f) => mudar({ formacao: f, escalacao: null, posicoes: null })} /></div>
-            {(['estilo', 'mentalidade', 'pressao', 'linha', 'ritmo'] as const).map((k) => <div key={k} className="campo"><label>{ROTULO[k]}</label><Segmentado opcoes={Object.entries(NOMES_TATICA[k]).map(([v, rotulo]) => ({ v, rotulo }))} valor={t[k] ?? 'equilibrado'} aoMudar={(v) => mudar({ [k]: v } as Partial<Tatica>)} />{(k === 'estilo' || (t[k] ?? 'equilibrado') !== taticaNeutra[k]) && <TrocaTatica escolha={k} valor={t[k] ?? 'equilibrado'} />}</div>)}
+            <div className="campo"><label>Formação</label><Segmentado opcoes={LISTA_FORMACOES.map((f) => ({ v: f, rotulo: f }))} valor={t.formacao} aoMudar={(f) => { const nova = { ...t, formacao: f, posicoes: null }; mudar({ formacao: f, posicoes: null, escalacao: t.escalacao ? manterTitulares(esc.titulares, nova, elenco.filter(disponivel)) : null }); }} /></div>
+            <PlanoDeJogoPainel t={t} aoAjustar={(k, v) => { toque('aplicar'); mudar({ [k]: v } as Partial<Tatica>); }} aoPlano={(plano) => { toque('aplicar'); mudar({ plano }); }} />
             <h3>O que muda no jogo</h3><MedidorTatica tatica={t} />
             <form className="mt-salvar" onSubmit={(e) => { e.preventDefault(); const n = nome.trim(); if (!n) return; jogo.estado.gestor.taticasSalvas = [...salvas.filter((s) => s.nome !== n), { nome: n, tatica: { ...t, escalacao: null, banco: null, ordens: undefined, capitao: null, cobradores: undefined, posicoes: t.posicoes ? t.posicoes.map((p) => ({ ...p })) : null } }].slice(-6); setNome(''); setAba('prontas'); atualizar(); }}><input type="text" placeholder="Nome para guardar esta tática" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={24} aria-label="Nome da tática" /><button className="btn" disabled={!nome.trim()}>Salvar</button></form>
           </div>}
@@ -186,18 +184,18 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
         </>}
       </aside>
       {ver && !focado && aba === 'prontas' && (vista || (ver.id === 'rival' && rival)) && (
-        <section className="mt-quadro" style={{ top: `clamp(0px, ${Math.round(ver.top)}px, calc(100% - 410px))` }} aria-label="Detalhes da tática">
+        <section className="mt-quadro" key={ver.id} ref={(el) => { if (!el) return; el.style.marginTop = ''; const r = el.getBoundingClientRect(), passa = r.bottom - (innerHeight - 14); if (passa > 0) el.style.marginTop = `-${Math.min(passa, Math.max(0, r.top - 90))}px`; }} style={{ top: `clamp(0px, ${Math.round(ver.top)}px, calc(100% - 410px))` }} aria-label="Detalhes da tática">
           <button className="pj-fechar" onClick={() => setVer(null)} aria-label="Fechar detalhes">✕</button>
           {vista ? <>
             <header><Desenho vagas={vagasDaTatica(vista)} /><div><h2>{minha?.nome ?? pronta!.nome}</h2><span>{pronta?.desenho ?? (vista.posicoes ? desenhoDaTatica(vista.posicoes) : vista.formacao)}</span><span className="mt-nota">Seu melhor time nela <b className={`nota ${faixaNota(encaixe(elenco, vista))}`}>{encaixe(elenco, vista)}</b></span></div></header>
             {pronta && <p>{pronta.descricao}</p>}
             <ul>{(['estilo', 'mentalidade', 'pressao', 'linha', 'ritmo'] as const).map((k) => <li key={k}><span>{ROTULO[k]}</span><strong>{(NOMES_TATICA[k] as Record<string, string>)[vista[k] ?? 'equilibrado']}</strong></li>)}</ul>
             <MedidorTatica tatica={vista} />
-            {rival && leituraDoEncaixe(vista, rival.tatica).map((l) => <p key={l.texto} className={l.bom ? 'pos' : 'neg'}>{l.bom ? '+' : '−'} Contra o {rival.clube.nomeCurto}: {l.texto}.</p>)}
+            {rival && leituraDoEncaixe(vista, rival.tatica).map((l) => <p key={l.texto} className={l.bom ? 'pos' : 'neg'}>{l.bom ? '+' : '−'} {rival.clube.nomeCurto}: {l.texto}.</p>)}
             <div className="linha-acoes"><button className="btn primario" onClick={() => { usar(vista as never); setVer(null); }}>Usar esta tática</button>{minha && <button className="btn" onClick={() => { jogo.estado.gestor.taticasSalvas = salvas.filter((x) => x !== minha); setVer(null); atualizar(); }}>Apagar</button>}</div>
           </> : rival && <>
             <header><Escudo clube={rival.clube} tamanho={54} /><div><h2>{rival.clube.nomeCurto}</h2><span>Como deve jogar</span></div></header>
-            <ul><li><span>Formação</span><strong>{rival.tatica.formacao}</strong></li>{(['estilo', 'mentalidade', 'pressao', 'linha'] as const).map((k) => <li key={k}><span>{ROTULO[k]}</span><strong>{(NOMES_TATICA[k] as Record<string, string>)[rival.tatica[k] ?? 'equilibrado']}</strong></li>)}</ul>
+            <ul><li><span>Formação</span><strong>{nomeDoDesenho(rival.tatica)}</strong></li>{(['estilo', 'mentalidade', 'pressao', 'linha'] as const).map((k) => <li key={k}><span>{ROTULO[k]}</span><strong>{(NOMES_TATICA[k] as Record<string, string>)[rival.tatica[k] ?? 'equilibrado']}</strong></li>)}</ul>
             {rival.leitura.map((l) => <p key={l.texto} className={l.bom ? 'pos' : 'neg'}>{l.bom ? '+' : '−'} {l.texto[0].toUpperCase() + l.texto.slice(1)}.</p>)}{!rival.leitura.length && <p>Sua tática nem ajuda nem atrapalha contra o jeito deles.</p>}
             {!mesmaTatica(t, rival.sugestao) && <button className="btn primario" onClick={() => setVer({ id: rival.sugestao.id, top: ver.top })}>Ver a sugerida: {rival.sugestao.nome}</button>}
           </>}
@@ -208,4 +206,3 @@ export function TaticaTela({ jogo, atualizar, abrirJogador, jogadorAberto }: Pro
   );
 }
 const ROTULO = { estilo: 'Modo de jogo', mentalidade: 'Mentalidade', pressao: 'Pressão sem a bola', linha: 'Linha defensiva', ritmo: 'Ritmo' };
-const taticaNeutra = { estilo: 'equilibrado', mentalidade: 'equilibrada', pressao: 'media', linha: 'media', ritmo: 'normal' };

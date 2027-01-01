@@ -25,7 +25,7 @@ for (const c of cenas) {
     const casa = p.mandanteId === id, rival = casa ? p.visitanteId : p.mandanteId, plano = jogo.entradaTime(rival, p), t = c.t(plano.tatica), guarda = eu.tatica; eu.tatica = t; const base = jogo.entradaTime(id, { ...p, prelecao: undefined }); eu.tatica = guarda;
     const zerar = (e: TimeEntrada, moral = 0): TimeEntrada => ({ ...e, titulares: e.titulares.map((x) => ({ ...x, jogador: { ...x.jogador, condicao: 92, moral: Math.min(100, x.jogador.moral + moral) } })), banco: e.banco.map((j) => ({ ...j, condicao: 95 })) });
     const meu = { ...zerar(base, c.fala ? 5 : 0), animo: c.fala ? 0.8 : undefined }, dele = zerar(plano), m = new Motor({ mandante: casa ? meu : dele, visitante: casa ? dele : meu, semente: s * 7919 + n * 31 + 5, registrarEventos: false }), lado = casa ? 0 : 1; if (c.grito) m.humano = lado; m.trocasAuto = true; m.comecar(); let ultimo = 0;
-    while (m.passo()) if (c.grito) { const min = (m as unknown as { t: number }).t / 60; if (min - ultimo > 9) { ultimo = min; const o = m.gritosAgora(lado).find((x) => x.recomendada); if (o) m.gritar(lado, o.tom); } }
+    while (m.passo()) if (c.grito) { const min = (m as unknown as { t: number }).t / 60; if (min - ultimo > 9) { ultimo = min; const o = m.gritosAgora(lado).find((x) => x.combina); if (o) m.gritar(lado, o.tom); } }
     const [a, b] = m.placarAtual, x = casa ? a : b, y = casa ? b : a; r[x > y ? 0 : x === y ? 1 : 2]++; g[0] += x; g[1] += y; pts += x > y ? 3 : x === y ? 1 : 0; n++;
   }
   console.log(`${c.nome.padEnd(34)} V ${((r[0] / n) * 100).toFixed(0)}%  E ${((r[1] / n) * 100).toFixed(0)}%  D ${((r[2] / n) * 100).toFixed(0)}%  gols ${(g[0] / n).toFixed(2)} x ${(g[1] / n).toFixed(2)}  pontos em 38: ${((pts / n) * 38).toFixed(0)}  (${n} jogos)`);

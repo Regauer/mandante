@@ -9,8 +9,8 @@ import { Icone } from './icones';
 import { LogoCompeticao } from './logo-competicao';
 
 export const ETIQUETA: Record<Assunto, { nome: string; icone: string; tom: 'ouro' | 'azul' | 'verde' | 'vermelho' | 'neutro' }> = {
-  premio: { nome: 'Prêmio', icone: 'tabela', tom: 'ouro' }, oferta: { nome: 'Oferta', icone: 'negociacoes', tom: 'ouro' }, emprestimo: { nome: 'Empréstimo', icone: 'emprestimos', tom: 'azul' }, lesao: { nome: 'Lesão', icone: 'lesao', tom: 'vermelho' }, conquista: { nome: 'Conquista', icone: 'tabela', tom: 'verde' },
-  sorteio: { nome: 'Sorteio', icone: 'tabela', tom: 'azul' }, selecao: { nome: 'Seleção', icone: 'selecao', tom: 'azul' }, diretoria: { nome: 'Diretoria', icone: 'diretoria', tom: 'ouro' }, conversa: { nome: 'Conversa', icone: 'caixa', tom: 'ouro' }, relatorio: { nome: 'Relatório', icone: 'treino', tom: 'neutro' }, mercado: { nome: 'Mercado', icone: 'negociacoes', tom: 'neutro' }, dinheiro: { nome: 'Dinheiro', icone: 'financas', tom: 'verde' }, jogo: { nome: 'Jogo', icone: 'partidas', tom: 'verde' }, recado: { nome: 'Recado', icone: 'caixa', tom: 'neutro' },
+  premio: { nome: 'Prêmio', icone: 'tabela', tom: 'verde' }, oferta: { nome: 'Oferta', icone: 'negociacoes', tom: 'neutro' }, emprestimo: { nome: 'Empréstimo', icone: 'emprestimos', tom: 'azul' }, lesao: { nome: 'Lesão', icone: 'lesao', tom: 'vermelho' }, conquista: { nome: 'Conquista', icone: 'tabela', tom: 'verde' },
+  sorteio: { nome: 'Sorteio', icone: 'tabela', tom: 'azul' }, selecao: { nome: 'Seleção', icone: 'selecao', tom: 'azul' }, diretoria: { nome: 'Diretoria', icone: 'diretoria', tom: 'neutro' }, conversa: { nome: 'Conversa', icone: 'caixa', tom: 'neutro' }, relatorio: { nome: 'Relatório', icone: 'treino', tom: 'neutro' }, mercado: { nome: 'Mercado', icone: 'negociacoes', tom: 'neutro' }, dinheiro: { nome: 'Dinheiro', icone: 'financas', tom: 'verde' }, jogo: { nome: 'Jogo', icone: 'partidas', tom: 'verde' }, recado: { nome: 'Recado', icone: 'caixa', tom: 'neutro' },
 };
 export const Etiqueta = ({ assunto }: { assunto: Assunto }) => <span className={`etq ${ETIQUETA[assunto].tom}`}>{ETIQUETA[assunto].nome}</span>;
 
@@ -26,7 +26,7 @@ export function Imagem({ jogo, i, tamanho, senao }: { jogo: Jogo; i: Ilustracao;
 const foge = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Dinheiro, porcentagens, prazos, placares e nomes citados saem em negrito. */
 export function Realce({ texto, nomes = [] }: { texto: string; nomes?: (string | undefined)[] }) {
-  const l = nomes.filter((n): n is string => !!n && n.length > 2).sort((a, b) => b.length - a.length).map(foge), r = new RegExp(`(R\\$ [\\d.,]+(?: (?:mil|mi|bi))?|\\d+(?:,\\d+)?%|\\d+ (?:dias?|semanas?|meses|jogos|gols|anos)|\\d+ a \\d+${l.length ? `|${l.join('|')}` : ''})`, 'g');
+  const l = nomes.filter((n): n is string => !!n && n.length > 2).sort((a, b) => b.length - a.length).map(foge), r = new RegExp(`(R\\$ [\\d.,]+(?: (?:mil|mi|bi))?|\\d+(?:,\\d+)?%|\\d+(?:,\\d+)? (?:dias?|semanas?|meses|jogos|gols|anos)|\\d+(?:,\\d+)? a \\d+(?:,\\d+)?${l.length ? `|${l.join('|')}` : ''})`, 'g');
   return <>{texto.split(r).map((p, k) => (k % 2 ? <strong key={k}>{p}</strong> : p))}</>;
 }
 /** Parágrafos e listas, como quem escreveu separou. */

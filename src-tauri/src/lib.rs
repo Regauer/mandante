@@ -1,7 +1,10 @@
 //! Casca nativa do jogo: só lê e grava saves. Nenhuma regra de jogo aqui (cap. 25.2).
+mod janela;
+
 use serde::Serialize;
 use std::fs;
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use tauri::{AppHandle, Manager};
 
@@ -41,10 +44,17 @@ fn nome_seguro(nome: &str) -> Result<String, String> {
 
 /// Grava de forma atômica (arquivo temporário + renomear) e, para saves automáticos,
 /// mantém as últimas cópias em rodízio.
-#[tauri::command]
+#[tauri::command(async)]
 fn salvar_jogo(app: AppHandle, nome: String, resumo: String, conteudo: String) -> Result<(), String> {
     let dir = pasta_saves(&app)?;
     let nome = nome_seguro(&nome)?;
+    let tmp = dir.join(format!("{nome}.json.tmp"));
+    fs::write(&tmp, conteudo.as_bytes()).map_err(|e| e.to_string())?;
+    trocar(&dir, &nome, &tmp, &resumo)
+}
+
+/// Põe o arquivo novo no lugar do antigo. Nos automáticos, o antigo entra no rodízio de cópias sem ser copiado de novo.
+fn trocar(dir: &Path, nome: &str, tmp: &Path, resumo: &str) -> Result<(), String> {
     let destino = dir.join(format!("{nome}.json"));
     if nome.ends_with("-auto") && destino.exists() {
         for i in (1..COPIAS_AUTO).rev() {
@@ -54,16 +64,50 @@ fn salvar_jogo(app: AppHandle, nome: String, resumo: String, conteudo: String) -
                 let _ = fs::rename(&de, &para);
             }
         }
-        let _ = fs::copy(&destino, dir.join(format!("{nome}.1.bak")));
+        let copia = dir.join(format!("{nome}.1.bak"));
+        if copia.exists() {
+            let _ = fs::remove_file(&copia);
+        }
+        // mesmo conteúdo com dois nomes: não regrava dezenas de megabytes a cada partida
+        if fs::hard_link(&destino, &copia).is_err() {
+            let _ = fs::copy(&destino, &copia);
+        }
     }
-    let tmp = dir.join(format!("{nome}.json.tmp"));
-    fs::write(&tmp, conteudo.as_bytes()).map_err(|e| e.to_string())?;
-    fs::rename(&tmp, &destino).map_err(|e| e.to_string())?;
+    fs::rename(tmp, &destino).map_err(|e| e.to_string())?;
     fs::write(dir.join(format!("{nome}.info")), resumo.as_bytes()).map_err(|e| e.to_string())?;
     Ok(())
 }
 
-#[tauri::command]
+/// Recebe a carreira em blocos de bytes, fora da linha principal: a janela não para enquanto grava.
+#[tauri::command(async)]
+fn salvar_parte(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("bloco inválido".into());
+    };
+    let texto = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+    let destino = pasta_saves(&app)?.join(format!("{}.json.tmp", nome_seguro(&texto("nome"))?));
+    let mut abrir = fs::OpenOptions::new();
+    if texto("primeira") == "1" {
+        abrir.create(true).write(true).truncate(true);
+    } else {
+        abrir.append(true);
+    }
+    abrir.open(destino).and_then(|mut f| f.write_all(bytes)).map_err(|e| e.to_string())
+}
+
+/// Confere se chegou tudo, guarda a cópia anterior e troca o arquivo de uma vez.
+#[tauri::command(async)]
+fn salvar_fim(app: AppHandle, nome: String, resumo: String, bytes: u64) -> Result<(), String> {
+    let dir = pasta_saves(&app)?;
+    let nome = nome_seguro(&nome)?;
+    let tmp = dir.join(format!("{nome}.json.tmp"));
+    if fs::metadata(&tmp).map_err(|e| e.to_string())?.len() != bytes {
+        return Err("a gravação chegou incompleta".into());
+    }
+    trocar(&dir, &nome, &tmp, &resumo)
+}
+
+#[tauri::command(async)]
 fn carregar_jogo(app: AppHandle, nome: String) -> Result<String, String> {
     let dir = pasta_saves(&app)?;
     let nome = nome_seguro(&nome)?;
@@ -107,7 +151,8 @@ fn excluir_save(app: AppHandle, nome: String) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
-            salvar_jogo, carregar_jogo, listar_saves, excluir_save
+            salvar_jogo, salvar_parte, salvar_fim, carregar_jogo, listar_saves, excluir_save,
+            janela::tela_cheia, janela::exportar_carreira
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o aplicativo");

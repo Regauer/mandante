@@ -1,6 +1,5 @@
 /** Área da seleção: convites e contrato, convocação, torneios e ranking. */
 import { Ajuda } from './dicas';
-import { CabecalhoCena } from './ambiente';
 import { useMemo, useState } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
 import { NOMES_TERMOS } from '../aplicacao/selecao-carreira';
@@ -76,7 +75,7 @@ export function SelecaoTela({ jogo, atualizar, abrirPartida, irPara }: PropsTela
   const mudou = (t: string) => { setRecado(t); atualizar(); };
   return (
     <>
-      <CabecalhoCena lugar="estadio" cores={eu ? st.times[eu].cores : ['#2f6fb5', '#ffffff']}><div><h1>Seleção <Ajuda>Você treina uma seleção sem deixar o clube. Os jogos caem nas datas de seleções e nos torneios do meio do ano.</Ajuda></h1></div></CabecalhoCena>
+      <h1>Seleção <Ajuda>Você treina uma seleção sem deixar o clube. Os jogos caem nas datas de seleções e nos torneios do meio do ano.</Ajuda></h1>
       {recado && <p className="aviso">{recado}</p>}
       {prox && <div className="aviso">Acertado: você assume {st.times[prox.selecaoId].nome} em {formatarData(prox.inicio)}.</div>}
       {a && eu && (
@@ -117,7 +116,7 @@ export function ConvocacaoTela({ jogo, atualizar, abrirJogador, irPara }: PropsT
   const trocar = (j: Jogador) => { if (!aberta) return; const nova = dentro.has(j.id) ? ids.filter((x) => x !== j.id) : ids.length < TOTAL_CONVOCADOS ? [...ids, j.id] : ids; if (nova !== ids) { S.definirConvocados(eu, nova); atualizar(); } };
   return (
     <>
-      <div className="cabecalho"><div><h1>Convocação: {S.st.times[eu].nome}</h1><p className="lead" style={{ margin: 0 }}>A nota de convocação junta o GER de hoje, o GER do começo da temporada e a fase no clube.{prox ? ` Próximo jogo: ${formatarData(prox.dia)}.` : ''}</p></div>
+      <div className="cabecalho"><div><h1>Convocação</h1><p className="lead" style={{ margin: 0 }}><span title="A nota junta o GER de hoje, o GER do começo da temporada e a fase no clube">Ordem pela nota de convocação.</span>{prox ? ` Próximo jogo: ${formatarData(prox.dia)}.` : ''}</p></div>
         <button className="btn primario" disabled={!aberta} onClick={() => { S.definirConvocados(eu, S.sugerir(eu).map((j) => j.id)); atualizar(); }}>Chamar os melhores</button></div>
       <div className="sel-contagem"><strong className={ids.length >= 23 && gols >= 2 ? 'pos' : 'neg'}>{ids.length} de {TOTAL_CONVOCADOS} chamados</strong>
         {ORDEM.map((p) => <span key={p}>{p} <b>{candidatos.filter((j) => j.posicao === p && dentro.has(j.id)).length}</b></span>)}
@@ -130,9 +129,9 @@ export function ConvocacaoTela({ jogo, atualizar, abrirJogador, irPara }: PropsT
           { id: 'nome', rotulo: 'Jogador', valor: (j) => j.nome, render: (j) => <button className="sel-nome" onClick={() => (jogo.estado.jogadores[j.id] ? abrirJogador(jogo.estado.jogadores[j.id]) : undefined)}><FotoJogador jogo={jogo} j={j} tamanho={36} /><span>{j.nome}{j.lesaoDias > 0 && <small className="neg">Lesionado, {j.lesaoDias} dias</small>}</span></button> },
           { id: 'clube', rotulo: 'Clube', valor: (j) => (j.clubeId ? jogo.clube(j.clubeId)?.nomeCurto ?? '' : ''), render: (j) => (j.clubeId && jogo.clube(j.clubeId) ? <NomeClube clube={jogo.clube(j.clubeId)} tamanho={20} curto /> : <span className="mudo">{jogo.estado.jogadores[j.id] ? 'Sem clube' : 'Liga local'}</span>) },
           { id: 'id', rotulo: 'Idade', valor: (j) => jogo.idade(j), num: true }, { id: 'ger', rotulo: 'GER', valor: (j) => overall(j), num: true }, { id: 'base', rotulo: 'Início', titulo: 'GER no começo da temporada', valor: (j) => j.ovrTemporada ?? overall(j), num: true },
-          { id: 'fase', rotulo: 'Fase', titulo: 'Nota média no clube na temporada', valor: (j) => (j.temporada.jogos ? j.temporada.notaSoma / j.temporada.jogos : 0), render: (j) => (j.temporada.jogos ? (j.temporada.notaSoma / j.temporada.jogos).toFixed(1) : '–'), num: true },
+          { id: 'fase', rotulo: 'Fase', titulo: 'Nota média no clube na temporada', valor: (j) => (j.temporada.jogos ? j.temporada.notaSoma / j.temporada.jogos : 0), render: (j) => (j.temporada.jogos ? (j.temporada.notaSoma / j.temporada.jogos).toFixed(1).replace('.', ',') : '–'), num: true },
           { id: 'sel', rotulo: 'Na seleção', titulo: 'Jogos e gols pela seleção nesta carreira', valor: (j) => j.selecao?.jogos ?? 0, render: (j) => `${j.selecao?.jogos ?? 0} J, ${j.selecao?.gols ?? 0} G`, num: true },
-          { id: 'nota', rotulo: 'Nota', valor: (j) => nota.get(j.id) ?? 0, render: (j) => (nota.get(j.id) ?? 0).toFixed(1), num: true },
+          { id: 'nota', rotulo: 'Nota', valor: (j) => nota.get(j.id) ?? 0, render: (j) => (nota.get(j.id) ?? 0).toFixed(1).replace('.', ','), num: true },
         ]} /></div>
     </>
   );

@@ -1,5 +1,6 @@
 {
   "_comentario": "Torneios mundiais em dezembro, depois das ligas. Mundial de Clubes a cada 4 anos (a partir de anoBase); Intercontinental nos outros anos. Representantes: campeões da copa principal de cada confederação (últimos 4 anos para o Mundial) ; vagas que sobram ficam com os campeões das ligas principais (na OFC, sem copa no jogo, sempre); o resto por reputação, no máximo 2 por país.",
+  "ranking": { "_comentario": "Ranking de clubes por continente: vagas do Mundial que sobram dos campeões vão para os primeiros. peso = copa principal, segunda e terceira do continente. partida e porFama = pontos por ano de antes da carreira, pela fama do clube.", "vitoria": 3, "empate": 1, "fase": 3, "titulo": 5, "peso": [1, 0.5, 0.3], "partida": 62, "porFama": 0.6 },
   "mundial": {
     "anoBase": 2029,
     "intervalo": 4,
@@ -66,8 +67,8 @@
     ]
   },
   "intercontinental": {
-    "nome": "Copa Intercontinental",
-    "curto": "Intercontinental",
+    "nome": "Taça dos Continentes",
+    "curto": "Continentes",
     "premioCampeao": 30000000,
     "fases": [
       {

@@ -24,15 +24,18 @@
     }
   ],
   "multValor": 2.4,
-  "pesoPotencial": 0.47,
+  "pesoPotencial": 0.42,
+  "certeza": { "_comentario": "Garoto com geral baixo e teto alto é aposta: o teto só pesa no preço quando ele começa a mostrar futebol. de = geral em que começa a pesar, cheia = geral em que conta inteiro. sonho = R$ pagos só pela promessa: porPonto x (teto - de) elevado a curva.", "de": 56, "cheia": 72, "minima": 0.06, "curva": 1.35, "sonho": { "de": 68, "porPonto": 9000, "curva": 1.35 } },
   "_valores": "Medido em 25/12/2026 contra o valor de mercado real de 9 mil jogadores: o jogo usa cerca de 30% do real em tudo, e a proporção tem de ser a mesma em toda idade. idades = peso dos 21 (ou menos) aos 37 (ou mais).",
-  "idades": [1.12, 1.08, 1.05, 1.03, 1, 0.98, 0.95, 0.9, 0.82, 0.71, 0.61, 0.54, 0.46, 0.35, 0.26, 0.2, 0.15],
+  "idades": [1.12, 1.08, 1.05, 1.03, 1, 0.98, 0.95, 0.9, 0.82, 0.71, 0.62, 0.57, 0.51, 0.42, 0.32, 0.25, 0.18],
   "salarios": { "_comentario": "No início da carreira, a folha de cada clube fica igual, mas quem é melhor leva uma parte maior: salário elevado a expoente. Nos clubes grandes o craque ganha perto de 3 vezes o jogador médio. jovem = parte do salário de quem tem menos de 21; craque jovem, de geral jovemCheio em diante, já ganha inteiro.", "expoente": 1.6, "minimo": 1500, "jovem": 0.6, "jovemDe": 70, "jovemCheio": 82 },
+  "livresPorSemana": { "_comentario": "Quem está sem clube arruma time durante o ano: quantos assinam por semana e o geral mínimo.", "quantos": 1, "geral": 62 },
   "diasValidadeAcordo": 10,
   "diasValidadePropostaRecebida": 7,
   "chanceDiariaPropostaPorJogador": 0.006,
   "vitrine": { "_comentario": "Jogador colocado à venda: no dia seguinte chegam propostas de clubes do nível dele (primeiras = de quantas a quantas; muitos = com mais gente que isso à venda, uma para cada). Depois, porDia cai pela metade a cada meiaVida dias. passos = se ninguém servir, procura clubes com mais gente na posição (folga) e menos dinheiro (caixa).", "primeiras": [1, 3], "muitos": 4, "porDia": 0.22, "porHora": 0.06, "meiaVida": 12, "maximo": 3, "relista": 30, "preco": [0.8, 1.05], "passos": [{ "folga": 6, "caixa": 0.9 }, { "folga": 10, "caixa": 0.75 }, { "folga": 16, "caixa": 0.6 }] },
   "ofertas": {
+    "voltas": 2, "titular": 1.12, "chave": 1.25,
     "_comentario": "Quem procura os jogadores do gestor. Pesos por distância: a maioria vem do próprio país e dos vizinhos; a Europa entra para quem é jovem ou muito bom.",
     "regioes": { "casa": 5, "europa": 3, "vizinho": 1.6, "longe": 0.5 },
     "mesmoPais": 9,
@@ -58,16 +61,18 @@
     "emprestimoMinutos": 0.35
   },
   "preContrato": {
+    "renovaAntes": { "_comentario": "Em julho, antes de abrir o pré-contrato, o clube da máquina renova quem está entre os melhores do elenco. Cai com a idade.", "melhores": 14, "chance": 0.9, "idade": 32, "porAno": 0.12 },
     "mes": 7,
     "chance": 0.07,
     "chanceMeu": 0.12,
-    "geralMinimo": 60,
+    "geralMinimo": 64,
     "idadeMaxima": 35,
     "folga": 9,
     "reputacaoMinima": 45
   },
-  "comprasIAporJanela": 110,
-  "comprasIAporSemana": 9,
+  "folhaIA": { "_comentario": "Teto da folha dos clubes da máquina na virada do ano, em vezes a receita fixa do mês: a mesma proporção do começo da carreira, por divisão do Brasil; fora = outros países. Sem isso o teto só subia, e quem caía de divisão quebrava. corte: o menor pedaço do salário que sobra quando a folha passa do teto (cláusula de rebaixamento).", "divisoes": { "1": 2.1, "2": 1.75, "3": 0.85, "4": 0.88 }, "fora": 1.3, "corte": 0.6 },
+  "comprasIAporJanela": 450,
+  "comprasIAporSemana": 36,
   "noticiaValor": 10000000,
   "noticiaNoPais": 2500000,
   "diasIrritado": 6,
@@ -92,12 +97,14 @@
     "compatriotaVeterano": 2,
     "idadeVeterano": 29
   },
+  "contrato": { "_comentario": "Quanto do valor sobra com o contrato acabando neste ano e no ano que vem. Era 0,45 e 0,8: um craque de 87 aos 26 anos saía por R$ 59 mi.", "ultimo": 0.62, "umAno": 0.87 },
+  "comum": { "_comentario": "Abaixo deste geral o preço cai mais depressa: o reserva comum custava de 1,4 a 4 vezes o real.", "abaixoDe": 74, "porPonto": 0.05, "piso": 0.45 },
   "premioCraque": {
     "_comentario": "Craques custam desproporcionalmente mais: acima de \"apartir\", o valor sobe até \"mult\" vezes no geral \"teto\".",
     "apartir": 74,
     "teto": 91,
-    "mult": 6,
-    "expoente": 1.5
+    "mult": 9,
+    "expoente": 2
   },
   "caixaPorElenco": 0.08,
   "contratacao": {

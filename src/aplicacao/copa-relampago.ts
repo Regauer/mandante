@@ -22,15 +22,16 @@ export class CopaRelampago {
 
   criarPartida(c: ConfrontoRapido): PartidaViva {
     const fase = this.rodadas.length - 1, lado = c.casa === this.meuId ? 0 : c.fora === this.meuId ? 1 : null;
-    return criarAmistoso(this.jogo, c.casa, c.fora, lado, this.numero * 10 + fase, `Copa relâmpago, ${this.nomeFase(fase).toLowerCase()}`, true, (r) => this.registrar(c, r.placar));
+    const viva: PartidaViva = criarAmistoso(this.jogo, c.casa, c.fora, lado, this.numero * 10 + fase, `Copa relâmpago, ${this.nomeFase(fase).toLowerCase()}`, true, (r) => this.registrar(c, r.placar, viva.disputa?.simular()));
+    viva.mataMata = true; return viva;
   }
-  private registrar(c: ConfrontoRapido, placar: [number, number]) {
+  private registrar(c: ConfrontoRapido, placar: [number, number], disputa?: [number, number]) {
     if (c.vencedor) return;
     c.placar = placar; let [a, b] = placar;
     if (a === b) {
       const rng = criarRng(derivarSemente(this.jogo.estado.semente, `relampago:${this.numero}:${c.casa}:${c.fora}`, 'penaltis'));
       const [ca, ga] = this.jogo.copas.forcaPenaltis(c.casa), [cb, gb] = this.jogo.copas.forcaPenaltis(c.fora);
-      c.penaltis = disputaPenaltis(rng, ca, ga, cb, gb); [a, b] = c.penaltis;
+      c.penaltis = disputa ?? disputaPenaltis(rng, ca, ga, cb, gb); [a, b] = c.penaltis;
     }
     c.vencedor = a > b ? c.casa : c.fora;
   }

@@ -1,0 +1,189 @@
+{
+  "_comentario": "Escolhas da pré-temporada, aplicadas na virada do ano. energia e ritmo são o ponto de partida do elenco (0 a 100); moral soma.",
+  "voltas": [
+    {
+      "id": "cedo",
+      "nome": "Voltar cedo",
+      "quando": "26 de dezembro",
+      "energia": 90,
+      "ritmo": 84,
+      "moral": -4,
+      "amistosos": 4,
+      "mais": "Entra no estadual em ritmo de jogo, com até 4 amistosos",
+      "menos": "Começa o ano mais cansado, e o grupo reclama das férias curtas"
+    },
+    {
+      "id": "normal",
+      "nome": "Voltar no tempo certo",
+      "quando": "2 de janeiro",
+      "energia": 96,
+      "ritmo": 72,
+      "moral": 0,
+      "amistosos": 3,
+      "mais": "Equilíbrio entre descanso e ritmo, com até 3 amistosos",
+      "menos": "Nada"
+    },
+    {
+      "id": "tarde",
+      "nome": "Férias longas",
+      "quando": "6 de janeiro",
+      "energia": 100,
+      "ritmo": 56,
+      "moral": 5,
+      "amistosos": 1,
+      "mais": "Grupo descansado e feliz",
+      "menos": "Sem ritmo: rende menos nos primeiros jogos, e só cabe 1 amistoso"
+    }
+  ],
+  "padrao": "normal",
+  "amistoso": {
+    "ritmo": 5,
+    "energia": -2.5,
+    "moralVitoria": 2,
+    "moralDerrota": -1,
+    "bilheteria": 0.6,
+    "_cache": "cache = parte de um mês de receita que o clube recebe para jogar; vitoria = a mais se ganhar. Nunca menos que minimo.",
+    "cache": 0.12,
+    "vitoria": 0.1,
+    "minimo": 60000
+  },
+  "rivais": [
+    {
+      "id": "forte",
+      "nome": "Time mais forte",
+      "dica": "Casa mais cheia e mais ritmo. Perder não abala tanto",
+      "ritmo": 1.4,
+      "bilheteria": 1.6
+    },
+    {
+      "id": "igual",
+      "nome": "Time do seu nível",
+      "dica": "Bom teste para o time",
+      "ritmo": 1,
+      "bilheteria": 1
+    },
+    {
+      "id": "fraco",
+      "nome": "Time mais fraco",
+      "dica": "Vitória provável, que anima o grupo. Dá menos ritmo",
+      "ritmo": 0.7,
+      "bilheteria": 0.6
+    }
+  ],
+  "torneios": {
+    "_comentario": "Torneios da pré-temporada: quatro times, semifinal e final (ou disputa de terceiro). Todo ano o clube recebe um convite de cada nível. cota, vitoria e titulo = meses de receita do clube, nunca menos que `minimo` (em R$). forca = quanto os rivais são melhores ou piores que o seu time. fora = rivais de outros países.",
+    "minimo": {
+      "cota": 120000,
+      "vitoria": 60000,
+      "titulo": 400000
+    },
+    "vice": 0.4,
+    "niveis": [
+      {
+        "id": "regional",
+        "nome": "Perto de casa",
+        "cota": 0.2,
+        "vitoria": 0.1,
+        "titulo": 0.7,
+        "forca": [
+          -9,
+          1
+        ],
+        "fora": false,
+        "energia": -3,
+        "ritmo": 10,
+        "dica": "Rivais do seu nível ou abaixo. Chance boa de título."
+      },
+      {
+        "id": "nacional",
+        "nome": "Nível nacional",
+        "cota": 0.35,
+        "vitoria": 0.18,
+        "titulo": 1.3,
+        "forca": [
+          -2,
+          5
+        ],
+        "fora": false,
+        "energia": -5,
+        "ritmo": 13,
+        "dica": "Rivais iguais ou um pouco mais fortes. Prêmio maior."
+      },
+      {
+        "id": "internacional",
+        "nome": "Excursão internacional",
+        "cota": 0.7,
+        "vitoria": 0.3,
+        "titulo": 2.4,
+        "forca": [
+          1,
+          10
+        ],
+        "fora": true,
+        "energia": -9,
+        "ritmo": 14,
+        "dica": "Viagem longa e rivais de outros países. É onde está o dinheiro."
+      }
+    ],
+    "nomes": {
+      "regional": [
+        [
+          "Torneio de Verão",
+          "no seu estado"
+        ],
+        [
+          "Taça da Amizade",
+          "na região"
+        ],
+        [
+          "Copa do Litoral",
+          "na praia"
+        ],
+        [
+          "Torneio Início",
+          "na região"
+        ]
+      ],
+      "nacional": [
+        [
+          "Copa dos Campeões de Verão",
+          "em Brasília"
+        ],
+        [
+          "Torneio das Capitais",
+          "em Salvador"
+        ],
+        [
+          "Taça Cidade Maravilhosa",
+          "no Rio de Janeiro"
+        ],
+        [
+          "Quadrangular da Serra",
+          "em Belo Horizonte"
+        ]
+      ],
+      "internacional": [
+        [
+          "Copa do Sol",
+          "em Orlando, Estados Unidos"
+        ],
+        [
+          "Torneio do Algarve",
+          "em Faro, Portugal"
+        ],
+        [
+          "Copa do Deserto",
+          "em Doha, Catar"
+        ],
+        [
+          "Taça do Pacífico",
+          "em Los Angeles, Estados Unidos"
+        ],
+        [
+          "Troféu Mediterrâneo",
+          "em Málaga, Espanha"
+        ]
+      ]
+    }
+  }
+}

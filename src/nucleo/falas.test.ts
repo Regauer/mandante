@@ -1,34 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { efeitoGrito, efeitoPrelecao, opcoesGrito, opcoesPrelecao, type MomentoGrito, type MomentoPrelecao } from './motor-partidas/falas';
+import { juntarFalas, opcoesGrito, opcoesPrelecao, type MomentoGrito, type MomentoPrelecao } from './motor-partidas/falas';
 
-const antes: MomentoPrelecao = { forca: 0, moral: 65, jovens: 0.2, temperamento: 50, derrotas: 1, vitorias: 1, decisao: false, talento: 0 };
-const durante: MomentoGrito = { saldo: 0, minuto: 30, forca: 0, moral: 65, temperamento: 50, pressao: 60, repetido: false, talento: 0 };
-const melhor = <T extends string>(l: { tom: T; recomendada: boolean }[]) => l.filter((x) => x.recomendada).map((x) => x.tom);
+const antes: MomentoPrelecao = { forca: 0, moral: 65, jovens: 0.2, temperamento: 50, derrotas: 1, vitorias: 1, talento: 0 };
+const durante: MomentoGrito = { saldo: 0, minuto: 30, forca: 0, temperamento: 50, pressao: 60, talento: 0 };
+const da = (m: Partial<MomentoPrelecao>, tom: string) => opcoesPrelecao({ ...antes, ...m }).find((x) => x.tom === tom)!;
 
 describe('falas do técnico', () => {
-  it('sempre há uma recomendada, a de maior chance, e nenhuma é garantida', () => {
-    for (const forca of [-20, 0, 20]) for (const derrotas of [0, 2, 3]) for (const saldo of [-2, 0, 2]) {
-      for (const l of [opcoesPrelecao({ ...antes, forca, derrotas, vitorias: 3 - derrotas }), opcoesGrito({ ...durante, forca, saldo, minuto: 80 })]) {
-        expect(melhor<string>(l)).toHaveLength(1);
-        const maior = Math.max(...l.map((x) => x.chance));
-        expect(l.find((x) => x.recomendada)!.chance).toBe(maior);
-        for (const x of l) { expect(x.chance).toBeGreaterThanOrEqual(0.2); expect(x.chance).toBeLessThanOrEqual(0.88); }
-      }
-    }
+  it('toda fala diz o que dá e o que cobra, e só a mais fraca sai de graça', () => {
+    for (const l of [opcoesPrelecao(antes), opcoesGrito(durante)]) for (const x of l) { expect(x.mais).not.toBe(''); expect(x.menos).not.toBe(''); }
+    expect(opcoesPrelecao(antes).filter((x) => x.menos === 'Nada').map((x) => x.tom)).toEqual(['confiar']);
   });
-  it('a recomendada muda com o momento', () => {
-    expect(melhor(opcoesPrelecao({ ...antes, forca: -20 }))).toEqual(['motivar']);
-    expect(melhor(opcoesPrelecao({ ...antes, derrotas: 3, vitorias: 0, forca: 12 }))).toEqual(['cobrar']);
-    expect(melhor(opcoesGrito({ ...durante, saldo: 1 }))).toEqual(['acalmar']);
-    expect(melhor(opcoesGrito({ ...durante, saldo: -1, forca: 10 }))).toEqual(['cobrar']);
+  it('o momento aumenta o que a fala dá, nunca o preço', () => {
+    const comum = da({}, 'motivar').fases, classico = da({ grande: 'classico' }, 'motivar');
+    expect(classico.combina).toBe(true); expect(classico.fases[0].pontos!).toBeGreaterThan(comum[0].pontos!); expect(classico.fases[0].cansa).toBe(comum[0].cansa); expect(classico.fases[1].pontos).toBe(comum[1].pontos);
+    expect(da({ forca: 20 }, 'cobrar').combina).toBe(true); expect(da({ forca: -20 }, 'cautela').fases[0].cede!).toBeLessThan(0.9);
   });
-  it('repetir a mesma fala perde força', () => {
-    const cl = opcoesPrelecao({ ...antes, grande: 'mataMata' }).find((x) => x.tom === 'motivar')!; expect(cl.chance).toBeGreaterThanOrEqual(0.9); expect(cl.recomendada).toBe(true); expect(efeitoPrelecao('motivar', true, 'classico').animo).toBeGreaterThan(efeitoPrelecao('motivar', true).animo);
-    const c = (usadas: string[]) => opcoesPrelecao({ ...antes, usadas }).find((x) => x.tom === 'motivar')!.chance;
-    expect(c(['motivar'])).toBeLessThan(c([])); expect(c(['motivar', 'motivar', 'motivar'])).toBeLessThan(c(['motivar']));
+  it('repetir a mesma fala rende menos', () => {
+    const v = (n: number) => da({ usadas: Array(n).fill('motivar') }, 'motivar').fases[0].pontos!;
+    expect(v(1)).toBeLessThan(v(0)); expect(v(3)).toBeLessThan(v(1)); expect(v(3)).toBeGreaterThan(0);
   });
-  it('acertar ajuda, errar atrapalha, e o efeito é pequeno', () => {
-    for (const t of ['motivar', 'tranquilizar', 'cobrar'] as const) { expect(efeitoPrelecao(t, true).animo).toBeGreaterThan(0); expect(efeitoPrelecao(t, false).animo).toBeLessThan(0); expect(Math.abs(efeitoPrelecao(t, true).animo)).toBeLessThanOrEqual(1.5); }
-    for (const t of ['incentivar', 'cobrar', 'acalmar'] as const) { expect(efeitoGrito(t, true).bonus).toBeGreaterThan(0); expect(efeitoGrito(t, false).bonus).toBeLessThan(0); }
+  it('o efeito acaba na hora certa', () => {
+    const fases = opcoesGrito({ ...durante, saldo: -1 }).find((x) => x.tom === 'acorda')!.fases, f = [{ fases, desde: 60 }];
+    expect(juntarFalas(f, 62)!.pontos).toBeGreaterThan(2); expect(juntarFalas(f, 75)!.pontos).toBe(-1); expect(juntarFalas(f, 81)).toBeUndefined();
+    expect(opcoesGrito({ ...durante, saldo: 1 }).some((x) => x.tom === 'acorda')).toBe(false);
   });
 });

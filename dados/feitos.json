@@ -1,0 +1,16 @@
+{
+  "_comentario": "O que o jogo reconhece da carreira. jogos e gols: marcas redondas de um jogador no clube, com o gestor. degrau: de quantos em quantos pontos de geral um jogador que cresce vira notícia. sequencia e invencibilidade: a partir de quantos jogos o fim delas é lembrado. revanche: diferença de gols da última derrota que pede resposta. xpTroco: experiência por dar o troco.",
+  "jogos": [50, 100, 150, 200, 250, 300, 400, 500],
+  "gols": [25, 50, 75, 100, 150, 200, 250, 300, 400],
+  "degrau": 5,
+  "sequencia": 6,
+  "invencibilidade": 8,
+  "revanche": 2,
+  "xpTroco": 60,
+  "convocacaoAte": 24,
+  "guardaLendas": 60,
+  "_mes": "Melhores do mês na liga do gestor. jogos: mínimo no mês; gol e assistencia: peso por jogo somado à nota; porForca: pontos esperados a mais por jogo para cada ponto de força de diferença; minimoTecnico: pontos por jogo.",
+  "mes": { "jogos": 3, "gol": 1.1, "assistencia": 0.6, "porForca": 0.07, "minimoTecnico": 1.6, "moral": 6, "xp": 90, "confianca": 2 },
+  "_despedida": "Quem tem esta idade e estes jogos com o gestor avisa em novembro que vai parar.",
+  "despedida": { "idade": 33, "jogos": 100, "mes": 11 }
+}

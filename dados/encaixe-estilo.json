@@ -1,0 +1,8 @@
+{
+  "_comentario": "O que cada modo de jogo pede de cada setor, para o olheiro indicar quem encaixa. Atributos do jogador.",
+  "equilibrado": { "defesa": ["marcacao", "posicionamento"], "meio": ["passe", "decisoes"], "ataque": ["finalizacao", "antecipacao"], "frase": "Encaixa no seu jeito de jogar" },
+  "posse": { "defesa": ["passe", "compostura"], "meio": ["passe", "visao", "primeiroToque"], "ataque": ["primeiroToque", "passe", "tecnica"], "frase": "Bom de passe, para o toque de bola" },
+  "pontas": { "defesa": ["cruzamento", "resistencia"], "meio": ["cruzamento", "resistencia", "passe"], "ataque": ["cruzamento", "velocidade", "cabeceio"], "frase": "Serve para o jogo pelas pontas" },
+  "direto": { "defesa": ["cabeceio", "forca"], "meio": ["forca", "cabeceio", "visao"], "ataque": ["cabeceio", "forca", "finalizacao"], "frase": "Forte pelo alto, para o jogo direto" },
+  "contra": { "defesa": ["velocidade", "antecipacao"], "meio": ["velocidade", "visao", "resistencia"], "ataque": ["velocidade", "aceleracao", "finalizacao"], "frase": "Rápido, para o contra-ataque" }
+}

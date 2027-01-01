@@ -1,5 +1,7 @@
 /** Mundo das seleções: datas de seleções, eliminatórias, torneios e ranking. As regras ficam em dados/selecoes.json. */
 import regras from '../../dados/selecoes.json';
+import FEITOS from '../../dados/feitos.json';
+import { overall } from '../nucleo/entidades/overall';
 import { clamp, criarRng, derivarSemente, hashString } from '../nucleo/aleatoriedade/rng';
 import { disputaPenaltis } from '../nucleo/competicoes/copa';
 import { classificacao, gerarConfrontos, type LinhaTabela } from '../nucleo/competicoes/liga';
@@ -12,6 +14,7 @@ import { simularPartida, type ResultadoPartida, type TimeEntrada } from '../nucl
 import { limiteDoBanco } from '../nucleo/tatica/banco';
 import { escalar, melhorFormacao } from '../nucleo/tatica/escalacao';
 import { diaDe, partes } from '../nucleo/tempo/datas';
+import { temProrrogacao } from '../nucleo/competicoes/prorrogacao';
 import type { Jogo } from './jogo';
 import { CarreiraSelecao } from './selecao-carreira';
 import { TecnicoIA } from './tecnico-ia';
@@ -22,20 +25,36 @@ export interface RegraTorneio {
   repescagem?: number; para?: string; times?: number; terceiros?: number; convidados?: { confed: string; vagas: number }; inicio?: { mes: number; dia: number }; passo?: number; fases?: { nome: string; dia: number }[]; peso?: number; final?: { mes: number; dia: number; passo: number }; janela?: Janela;
 }
 export const TORNEIOS = regras.torneios as unknown as RegraTorneio[];
-const COTAS = regras.convocados as Record<string, number>, JANELAS = Object.entries(regras.janelas) as [Janela, { mes: number; dia: number }][];
+const COTAS = regras.convocados as Record<string, number>, JANELAS = Object.keys(regras.janelas) as Janela[];
+const DO_ANO = regras.janelasDoAno as Record<string, Partial<Record<Janela, { mes: number; dia: number }>>>;
+/** Quinta e terça de uma janela da FIFA naquele ano. */
+export const diasDaFifa = (ano: number, j: Janela): [number, number] => diasDaJanela(ano, DO_ANO[ano]?.[j] ?? regras.janelas[j]);
+export const JANELAS_FIFA = JANELAS;
 export const TOTAL_CONVOCADOS = Object.values(COTAS).reduce((a, b) => a + b, 0);
 export const AMISTOSO = 'sel-amistoso';
 const LETRAS = 'ABCDEFGHIJKLMNOP';
+/** "da Alemanha", "do Peru", "dos Estados Unidos", "de Portugal". */
+export const doPais = (nacao: string): string => { const a = regras.artigos as Record<string, string[]>; return `${a.nada.includes(nacao) ? 'de' : a.o.includes(nacao) ? 'do' : a.os.includes(nacao) ? 'dos' : a.as.includes(nacao) ? 'das' : 'da'} ${nacao}`; };
 export const ehSelecao = (id: string | null | undefined): boolean => !!id?.startsWith('sel:');
 
 /** Períodos em que os campeonatos tentam parar: as datas de seleções e o grande torneio do ano que interessa ao continente. */
-export function pausasDeSelecoes(ano: number, confed?: string): [number, number][] {
-  const l: [number, number][] = JANELAS.map(([, j]) => { const [a, b] = diasDaJanela(ano, j); return [a - 1, b]; });
+export function pausasDeSelecoes(ano: number, confed?: string, pais?: string): [number, number][] {
+  const l: [number, number][] = JANELAS.map((j) => { const [a, b] = diasDaFifa(ano, j); return [a - 3, b + 1]; }); // da apresentação, na segunda, ao dia da volta
+  for (const p of regras.paradas) if (p.ano === ano && p.pais === pais) l.push([diaDe(ano, p.de.mes, p.de.dia), diaDe(ano, p.ate.mes, p.ate.dia)]);
   for (const r of TORNEIOS) if (r.tipo === 'fase-final' && r.resto === ano % 4 && (!r.confed || r.confed === confed || r.convidados?.confed === confed)) { const i = diaDe(ano, r.inicio!.mes, r.inicio!.dia); l.push([i - 2, i + r.fases![r.fases!.length - 1].dia]); }
   return l;
 }
 
 export class Selecoes {
+  private paradas = new Map<string, [number, number][]>();
+  /** Dias em que as ligas de um lugar param. Na temporada em andamento valem os jogos de seleção já marcados, e não só a tabela da FIFA. */
+  pausas(ano: number, confed?: string, pais?: string): [number, number][] {
+    const l = this.jogo.estado.selecoes?.partidas ?? [], k = `${ano}|${confed}|${pais}|${l.length}|${l[0]?.id}`, ja = this.paradas.get(k); if (ja) return ja;
+    const base = pausasDeSelecoes(ano, confed, pais), a0 = diaDe(ano, 1, 1), a1 = diaDe(ano + 1, 1, 1), porDia = new Map<number, number>();
+    for (const p of l) if (p.dia >= a0 && p.dia < a1 && !TORNEIOS.some((r) => r.tipo === 'fase-final' && p.competicaoId.startsWith(r.id))) porDia.set(p.dia, (porDia.get(p.dia) ?? 0) + 1);
+    const cheios = [...porDia].filter(([, n]) => n >= 8).map(([d]) => d), r = cheios.length ? [...base, ...cheios.filter((d) => !base.some(([x, y]) => d >= x && d <= y)).map((d): [number, number] => [d - 3, d + 1])] : base;
+    this.paradas.clear(); this.paradas.set(k, r); return r;
+  }
   readonly carreira: CarreiraSelecao;
   constructor(readonly jogo: Jogo) { this.carreira = new CarreiraSelecao(this); }
   get st(): EstadoSelecoes { return this.jogo.estado.selecoes ?? this.criar(); }
@@ -124,16 +143,16 @@ export class Selecoes {
       const t: TorneioSelecoes = { id: `${r.id}:${ano}`, chave: r.id, ano, grupos: [], fases: [] };
       if (r.tipo === 'repescagem') {
         const l = (st.classificados['sel-repescagem'] ?? []).slice(0, 4).sort((a, b) => st.times[b].elo - st.times[a].elo); st.classificados['sel-repescagem'] = []; if (l.length < 4) continue;
-        const dia = diasDaJanela(ano, regras.janelas[r.janela!])[1]; t.fases = [{ nome: 'Jogo único', dia, partidas: [[l[0], l[3]], [l[1], l[2]]].map(([a, b]) => this.novaPartida(t.id, 1, dia, a, b, 'Jogo único').id) }]; t.vivos = l; st.torneios.push(t); continue;
+        const dia = diasDaFifa(ano, r.janela!)[1]; t.fases = [{ nome: 'Jogo único', dia, partidas: [[l[0], l[3]], [l[1], l[2]]].map(([a, b]) => this.novaPartida(t.id, 1, dia, a, b, 'Jogo único').id) }]; t.vivos = l; st.torneios.push(t); continue;
       }
-      const ids = rank.filter((s) => s.confed === r.confed).map((s) => s.id).slice(0, r.tipo === 'liga' ? 48 : 999), dias = r.datas!.flatMap(([mais, j]) => diasDaJanela(ano + mais, regras.janelas[j]));
+      const ids = rank.filter((s) => s.confed === r.confed).map((s) => s.id).slice(0, r.tipo === 'liga' ? 48 : 999), dias = r.datas!.flatMap(([mais, j]) => diasDaFifa(ano + mais, j));
       st.torneios.push(t); this.criarGrupos(t, r, montarGrupos(ids, r.grupos, this.rng('sorteio', t.id), r.tipo === 'liga'), (i) => dias[i]);
     }
     this.amistosos(ano); st.partidas.sort((a, b) => a.dia - b.dia);
   }
   private amistosos(ano: number) {
     const st = this.st, melhores = this.ranking().slice(0, regras.amistosos.melhores).map((s) => s.id), eu = this.carreira.meuId; if (eu && !melhores.includes(eu)) melhores.push(eu);
-    for (const [, j] of JANELAS) for (const dia of diasDaJanela(ano, j)) {
+    for (const j of JANELAS) for (const dia of diasDaFifa(ano, j)) {
       const ocupados = new Set(st.partidas.filter((p) => p.dia === dia).flatMap((p) => [p.mandanteId, p.visitanteId])), livres = melhores.filter((id) => !ocupados.has(id)), rng = this.rng('amistosos', dia);
       while (livres.length > 1) { const a = livres.shift()!, b = livres.splice(rng.int(0, Math.min(livres.length, regras.amistosos.distancia) - 1), 1)[0]; this.novaPartida(AMISTOSO, 1, dia, ...(rng.chance(0.5) ? [a, b] : [b, a]) as [string, string]); }
     }
@@ -158,6 +177,12 @@ export class Selecoes {
   }
   tabela(compId: string): LinhaTabela[] { return classificacao(this.st.competicoes[compId], this.st.partidas); }
 
+  /** O jogador estará com a seleção nesse dia? Vale a última lista e os jogos já marcados. */
+  estaraFora(jogadorId: string, dia: number): boolean { return this.listasDe(jogadorId).some((id) => this.reunidaEm(id, dia)); }
+  private listasDe(jogadorId: string) { return Object.keys(this.st.convocados).filter((id) => this.st.convocados[id].includes(jogadorId)); }
+  private reunidaEm(id: string, dia: number): boolean { return this.st.partidas.some((p) => !p.jogada && (p.mandanteId === id || p.visitanteId === id) && dia >= p.dia - 3 && dia <= p.dia + 1); }
+  /** Primeiro dia, a partir de um, em que quase todos esses jogadores já voltaram. */
+  voltam(ids: string[], dia: number): number { const times = ids.map((x) => this.listasDe(x)).filter((l) => l.length); let d = dia; while (d < dia + 60 && times.filter((l) => l.some((t) => this.reunidaEm(t, d))).length > 1) d++; return d; }
   // dia a dia
   jogoDeHoje(): Partida | null { const eu = this.carreira.meuId; if (!eu) return null; const d = this.jogo.estado.dia; return this.st.partidas.find((p) => p.dia === d && !p.jogada && (p.mandanteId === eu || p.visitanteId === eu)) ?? null; }
   proxima(id: string): Partida | null { const d = this.jogo.estado.dia; return this.st.partidas.find((p) => !p.jogada && p.dia >= d && (p.mandanteId === id || p.visitanteId === id)) ?? null; }
@@ -184,7 +209,9 @@ export class Selecoes {
       if (comeca && id !== eu) st.times[id].tatica.formacao = melhorFormacao(this.elenco(id), st.times[id].tatica);
       (st.reunidas ??= {})[id] = e.dia; this.apresentar(id);
     }
-    if (chamados.length) this.jogo.mensagem('imprensa', chamados.length === 1 ? `Convocado: ${chamados[0].apelido}` : `${chamados.length} convocados do seu clube`, `${chamados.map((j) => `${j.nome} (${j.nacionalidade})`).join('\n')}\nEles desfalcam o clube enquanto a seleção estiver reunida e voltam com menos fôlego.`, false);
+    const novos = chamados.filter((j) => !j.convocado && !j.selecao?.jogos && this.jogo.idade(j) <= FEITOS.convocacaoAte); for (const j of chamados) j.convocado = true;
+    for (const j of novos) { const n = this.jogo.memoria.noClube(j), o = Math.round(overall(j)); j.moral = Math.min(100, j.moral + 8); this.jogo.memoria.guardar({ tipo: 'selecao', titulo: 'Primeira convocação', texto: `${j.apelido}, seleção ${doPais(j.nacionalidade)}`, jogadorId: j.id, peso: 5 }); this.jogo.mensagem('imprensa', `${j.apelido} na seleção pela primeira vez`, `${j.nome} foi chamado pela seleção ${doPais(j.nacionalidade)}.${n.geral && n.geral < o ? ` Com você, foi de ${n.geral} a ${o}.` : ''} A moral dele subiu.`, false, j.id); }
+    if (chamados.length > novos.length) this.jogo.mensagem('imprensa', chamados.length === 1 ? `Convocado: ${chamados[0].apelido}` : `${chamados.length} convocados do seu clube`, `${chamados.map((j) => `${j.nome} (${j.nacionalidade})`).join('\n')}\nEles desfalcam o clube enquanto a seleção estiver reunida e voltam com menos fôlego.`, false);
   }
   private apresentar(id: string) { const e = this.jogo.estado; if (this.st.reunidas?.[id] === undefined || e.dia - this.st.reunidas[id] > 1) return; for (const j of this.st.convocados[id] ?? []) { const x = e.jogadores[j]; if (x) x.naSelecao = 2; } }
   nomeJogo(p: Partida): string { const c = this.st.competicoes[p.competicaoId]; return `${this.nome(p.competicaoId, false)}${p.fase ? `, ${p.fase.toLowerCase()}` : c && p.competicaoId !== AMISTOSO ? `, ${c.nomeCurto.toLowerCase()}, rodada ${p.rodada}` : ''}`; }
@@ -193,12 +220,13 @@ export class Selecoes {
   // partidas
   private simular(p: Partida) {
     const eu = this.carreira.meuId; if (eu && (p.mandanteId === eu || p.visitanteId === eu)) { this.jogar(p); return; }
-    const st = this.st, rng = this.rng('jogo', p.id), placar = placarPorForca(rng, this.forca(p.mandanteId), this.forca(p.visitanteId), this.neutro(p), regras.forca);
+    const st = this.st, rng = this.rng('jogo', p.id), placar = placarPorForca(rng, this.forca(p.mandanteId), this.forca(p.visitanteId), this.neutro(p), regras.forca), normal = [...placar];
+    if (placar[0] === placar[1] && temProrrogacao(p.competicaoId, p.fase)) { p.prorroga = true; const x = placarPorForca(rng, this.forca(p.mandanteId), this.forca(p.visitanteId), true, regras.forca); for (const l of [0, 1] as const) for (let i = 0; i < x[l]; i++) if (rng.chance(1 / 3)) placar[l]++; }
     p.gols = []; [p.mandanteId, p.visitanteId].forEach((id, l) => {
       const lista = (st.convocados[id] ?? []).map((x) => this.jogador(x)).filter((j): j is Jogador => !!j && j.lesaoDias <= 0); if (lista.length < 11) return;
       const onze = [...lista].sort((a, b) => b.atr.decisoes + b.condicao / 4 - a.atr.decisoes - a.condicao / 4).slice(0, 14);
       for (const j of onze) { const c = (j.selecao ??= { jogos: 0, gols: 0 }); c.jogos++; j.condicao = Math.max(35, j.condicao - regras.clube.cansaco); if (this.jogo.estado.jogadores[j.id] && rng.chance(regras.clube.chanceLesao)) this.jogo.machucar(j); }
-      for (let i = 0; i < placar[l]; i++) { const j = rng.weighted(onze, (x) => (x.posicao === 'GOL' ? 0 : (x.atr.finalizacao / 50) ** 3 * (['ATA', 'PD', 'PE'].includes(x.posicao) ? 3 : x.posicao === 'MEI' ? 2 : 0.7))); j.selecao!.gols++; p.gols!.push({ minuto: rng.int(2, 90), clubeId: id, jogadorId: j.id, assistenciaId: null, tipo: 'normal' }); }
+      for (let i = 0; i < placar[l]; i++) { const j = rng.weighted(onze, (x) => (x.posicao === 'GOL' ? 0 : (x.atr.finalizacao / 50) ** 3 * (['ATA', 'PD', 'PE'].includes(x.posicao) ? 3 : x.posicao === 'MEI' ? 2 : 0.7))); j.selecao!.gols++; p.gols!.push({ minuto: i >= normal[l] ? rng.int(91, 120) : rng.int(2, 90), clubeId: id, jogadorId: j.id, assistenciaId: null, tipo: 'normal' }); }
     });
     p.gols.sort((a, b) => a.minuto - b.minuto); this.registrar(p, placar);
   }
@@ -206,7 +234,7 @@ export class Selecoes {
     const st = this.st, a = st.times[p.mandanteId], b = st.times[p.visitanteId], peso = p.competicaoId === AMISTOSO ? 0.5 : this.regra(p.competicaoId.split(':')[0])?.peso ?? 1;
     p.jogada = true; p.placar = placar; const v = variacaoElo(a.elo + (this.neutro(p) ? 0 : 60), b.elo, placar, regras.forca.elo * peso); a.elo = Math.round(a.elo + v); b.elo = Math.round(b.elo - v); a.reputacao = clamp(Math.round(a.elo / 20), 20, 99); b.reputacao = clamp(Math.round(b.elo / 20), 20, 99);
     if (p.fase) {
-      let [x, y] = placar; if (x === y) { const f = (id: string) => { const l = this.elenco(id).filter((j) => j.lesaoDias <= 0), c = l.map((j) => (j.atr.finalizacao + j.atr.compostura + j.atr.bolasParadas) / 3).sort((q, w) => w - q).slice(0, 5); return [c.reduce((q, w) => q + w, 0) / Math.max(1, c.length), Math.max(30, ...l.filter((j) => j.posicao === 'GOL').map((j) => (j.atr.defesaPenaltis + j.atr.reflexos) / 2))]; }; const [ca, ga] = f(a.id), [cb, gb] = f(b.id); p.penaltis = disputaPenaltis(this.rng('penaltis', p.id), ca, ga, cb, gb); [x, y] = p.penaltis; }
+      let [x, y] = placar; if (x === y) { const f = (id: string) => { const l = this.elenco(id).filter((j) => j.lesaoDias <= 0), c = l.map((j) => (j.atr.finalizacao + j.atr.compostura + j.atr.bolasParadas) / 3).sort((q, w) => w - q).slice(0, 5); return [c.reduce((q, w) => q + w, 0) / Math.max(1, c.length), Math.max(30, ...l.filter((j) => j.posicao === 'GOL').map((j) => (j.atr.defesaPenaltis + j.atr.reflexos) / 2))]; }; const [ca, ga] = f(a.id), [cb, gb] = f(b.id); p.penaltis ??= disputaPenaltis(this.rng('penaltis', p.id), ca, ga, cb, gb); [x, y] = p.penaltis; }
       p.vencedorId = x > y ? a.id : b.id;
     }
   }
@@ -214,23 +242,24 @@ export class Selecoes {
   private entradas(p: Partida): [TimeEntrada, TimeEntrada] {
     const v = this.vista()!, eu = this.carreira.meuId, lado = (id: string): TimeEntrada => {
       if (id !== eu) { const a = v.tecnico.plano(id, p); return { clubeId: id, tatica: a.tatica, titulares: a.titulares, banco: a.banco, reage: a.reage }; }
-      const t = this.st.times[id].tatica, x = v.rodizioHoje === 'completo' ? escalar(this.elenco(id), t, limiteDoBanco(null, true)) : v.tecnico.poupar(id, v.rodizioHoje); return { clubeId: id, tatica: t, titulares: x.titulares, banco: x.banco, animo: p.prelecao?.animo };
+      const t = this.st.times[id].tatica, x = v.rodizioHoje === 'completo' ? escalar(this.elenco(id), t, limiteDoBanco(null, true)) : v.tecnico.poupar(id, v.rodizioHoje); return { clubeId: id, tatica: t, titulares: x.titulares, banco: x.banco, animo: p.prelecao?.animo, fala: p.prelecao?.fases };
     };
     return [lado(p.mandanteId), lado(p.visitanteId)];
   }
-  jogar(p: Partida) { const [m, v] = this.entradas(p), a = this.vista()!.arbitroDe(p); p.arbitro = a.nome; this.concluir(p, simularPartida({ mandante: m, visitante: v, condicoes: this.condicoes(p), semente: derivarSemente(this.jogo.estado.semente, p.id), registrarEventos: true, rigorArbitro: a.rigor, neutro: this.neutro(p) }), [m, v]); }
+  jogar(p: Partida) { const [m, v] = this.entradas(p), a = this.vista()!.arbitroDe(p); p.arbitro = a.nome; this.concluir(p, simularPartida({ mandante: m, visitante: v, condicoes: this.condicoes(p), semente: derivarSemente(this.jogo.estado.semente, p.id), registrarEventos: true, rigorArbitro: a.rigor, neutro: this.neutro(p), decisivo: !!p.fase, prorroga: temProrrogacao(p.competicaoId, p.fase) }), [m, v]); }
   private condicoes(p: Partida) { return condicoesDaCarreira(this.jogo, this.st.times[p.mandanteId], this.st.times[p.visitanteId], p.dia, p.id); }
   aoVivo(p: Partida): PartidaViva {
     const hoje = this.st.partidas.filter((x) => x.dia === p.dia && !x.jogada && x !== p); for (const x of hoje) this.simular(x);
     const ent = this.entradas(p), a = this.vista()!.arbitroDe(p); p.arbitro = a.nome;
-    const viva = new PartidaViva(this.st.times[p.mandanteId], this.st.times[p.visitanteId], this.nomeJogo(p), ent, derivarSemente(this.jogo.estado.semente, p.id), p.mandanteId === this.carreira.meuId ? 0 : 1, { condicoes: this.condicoes(p), rigor: a.rigor, neutro: this.neutro(p) }, (r) => { this.concluir(p, r, ent); this.aposJogos(); }, hoje.filter((x) => x.competicaoId === p.competicaoId || p.competicaoId !== AMISTOSO && x.competicaoId !== AMISTOSO));
-    viva.motor.talentoFala = this.jogo.vivencia.talento('motivador'); return viva;
+    const viva: PartidaViva = new PartidaViva(this.st.times[p.mandanteId], this.st.times[p.visitanteId], this.nomeJogo(p), ent, derivarSemente(this.jogo.estado.semente, p.id), p.mandanteId === this.carreira.meuId ? 0 : 1, { condicoes: this.condicoes(p), rigor: a.rigor, neutro: this.neutro(p), decisivo: !!p.fase, prorroga: temProrrogacao(p.competicaoId, p.fase) }, (r) => { if (viva.disputa) p.penaltis = viva.disputa.simular(); this.concluir(p, r, ent); this.aposJogos(); }, hoje.filter((x) => x.competicaoId === p.competicaoId || p.competicaoId !== AMISTOSO && x.competicaoId !== AMISTOSO));
+    viva.motor.talentoFala = this.jogo.vivencia.fala; viva.mataMata = !!p.fase; return viva;
   }
   jogarHoje(): Partida | null { const p = this.jogoDeHoje(); if (p) { this.jogar(p); this.aposJogos(); } return p; }
   private concluir(p: Partida, r: ResultadoPartida, ent: [TimeEntrada, TimeEntrada]) {
     const st = this.st, eu = this.carreira.meuId, susp = (st.suspensos ??= {}), jogaram = new Set(r.participacoes.map((x) => x.jogadorId));
+    if (r.prorroga) p.prorroga = true;
     p.gols = r.gols; p.estat = r.estat; p.notas = Object.fromEntries(r.participacoes.map((x) => [x.jogadorId, x.nota])); p.escalacoes = [ent[0].titulares.map((t) => t.jogador.id), ent[1].titulares.map((t) => t.jogador.id)]; p.eventos = r.eventos.filter((x) => !['passe', 'passeErrado', 'conducao'].includes(x.tipo));
-    const { mentalidade, pressao, linha, ritmo } = ent[p.mandanteId === eu ? 0 : 1].tatica; p.taticaGestor = { mentalidade, pressao, linha, ritmo }; p.publico = Math.round(38000 + this.rng('publico', p.id).range(0, 30000));
+    const { mentalidade, pressao, linha, ritmo, estilo } = ent[p.mandanteId === eu ? 0 : 1].tatica; p.taticaGestor = { mentalidade, pressao, linha, ritmo, estilo }; p.publico = Math.round(38000 + this.rng('publico', p.id).range(0, 30000));
     for (const id of Object.keys(susp)) if (!jogaram.has(id) && --susp[id] <= 0) delete susp[id];
     for (const x of r.participacoes) { const j = this.jogador(x.jogadorId); if (!j || x.minutos <= 0) continue; const c = (j.selecao ??= { jogos: 0, gols: 0 }); c.jogos++; c.gols += x.gols; j.condicao = x.condicaoFinal; if (x.vermelho) susp[j.id] = 1; if (x.lesionado && this.jogo.estado.jogadores[j.id]) this.jogo.machucar(j); }
     this.registrar(p, r.placar); this.carreira.aposJogo(p);
@@ -268,7 +297,7 @@ export class Selecoes {
     if (r.tipo === 'repescagem') { t.encerrado = true; (st.classificados[r.para!] ??= []).push(...v); this.carreira.aposEliminatoria(t, v); return; }
     if (v.length === 1) {
       t.campeao = v[0]; t.vice = jogos[0].mandanteId === v[0] ? jogos[0].visitanteId : jogos[0].mandanteId; t.encerrado = true; st.campeoes.push({ torneio: t.chave, ano: partes(this.jogo.estado.dia).ano, id: v[0], vice: t.vice });
-      this.jogo.mensagem('imprensa', `${st.times[v[0]].nome} campeã: ${this.nome(t.chave, true)}`, `${st.times[v[0]].nome} venceu ${st.times[t.vice].nome} por ${Math.max(...jogos[0].placar!)} a ${Math.min(...jogos[0].placar!)}${jogos[0].penaltis ? ` (${Math.max(...jogos[0].penaltis)} a ${Math.min(...jogos[0].penaltis)} nos pênaltis)` : ''} e ficou com o título.`, false); this.carreira.fimDeTorneio(t); return;
+      this.jogo.mensagem('imprensa', `Título: ${st.times[v[0]].nome} (${this.nome(t.chave, true)})`, `${st.times[v[0]].nome} venceu ${st.times[t.vice].nome} por ${Math.max(...jogos[0].placar!)} a ${Math.min(...jogos[0].placar!)}${jogos[0].penaltis ? ` (${Math.max(...jogos[0].penaltis)} a ${Math.min(...jogos[0].penaltis)} nos pênaltis)` : ''} e ficou com o título.`, false); this.carreira.fimDeTorneio(t); return;
     }
     if (r.final) { const dia = f.dia + r.final.passo; t.fases.push({ nome: 'Final', dia, partidas: [this.novaPartida(t.id, 2, dia, v[0], v[1], 'Final').id] }); st.partidas.sort((a, b) => a.dia - b.dia); return; }
     const pares: [string, string][] = []; for (let i = 0; i < v.length; i += 2) pares.push([v[i], v[i + 1]]); this.criarFase(t, r, pares);

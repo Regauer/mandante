@@ -33,4 +33,9 @@ describe('contratos no fim', () => {
     expect(C.pendentes()).toHaveLength(3); C.adiar(b.id); expect(C.pendentes()).toHaveLength(2); const moral = a.moral, antes = g.demandaRenovacao(a); expect(C.dispensar(a.id).ok).toBe(true); expect(a.moral).toBeLessThan(moral); expect(C.naoRenova(a)).toBe(true); expect(C.pendentes().map((x) => x.id)).toEqual([c.id]); expect(C.dispensar(a.id).ok).toBe(false); expect(g.estado.caixa.at(-1)!.titulo).toContain('não fica');
     expect(C.voltarAtras(a.id).ok).toBe(true); expect(g.demandaRenovacao(a)).toBeGreaterThan(antes); expect(C.pendentes()).toHaveLength(2); g.estado.dia += 46; expect(C.pendentes()).toHaveLength(3);
   });
+  it('quem cresceu ganhando pouco pede ao menos um quarto do valor de mercado, e quem já ganha bem não muda', () => {
+    const g = novo(), c = g.clubeDoGestor()!, j = g.elenco(c.id).find((x) => x.contrato && g.idade(x) < 30)!; const vale = g.demandaSalarial(j, c) * 1.05;
+    j.contrato!.salario = Math.round(vale * 0.04); expect(g.demandaRenovacao(j)).toBeGreaterThanOrEqual(vale * 0.25 - 500); expect(g.demandaRenovacao(j)).toBeLessThan(vale * 0.35);
+    j.contrato!.salario = Math.round(vale * 0.6); expect(g.demandaRenovacao(j)).toBeLessThanOrEqual(vale * 0.6 * 1.6);
+  });
 });

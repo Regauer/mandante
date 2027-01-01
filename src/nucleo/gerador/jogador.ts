@@ -1,3 +1,4 @@
+import { cru, escalar } from '../entidades/escala';
 import regrasMercado from '../../../dados/mercado.json';
 import { clamp, type Rng, hashString } from '../aleatoriedade/rng';
 import { overallAtributos, PESOS_POSICAO } from '../entidades/overall';
@@ -111,7 +112,18 @@ function nomesDaNacao(pacote: PacoteUniverso, nacao?: string) {
   return l && l.nomes.length >= 12 ? l : null;
 }
 
+/** Nomes que já têm dono: os jogadores do pacote e, no mundo inventado, o resumo numérico dos conhecidos de verdade (o nome em si não vai no pacote). */
+const comDono = new WeakMap<PacoteUniverso, Set<number>>(), semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function temDono(pacote: PacoteUniverso, nome: string): boolean {
+  let s = comDono.get(pacote); if (!s) { s = new Set(pacote.evitar ?? []); for (const c of pacote.clubesReais ?? []) for (const j of c.jogadores) for (const n of [j.nome, j.apelido]) if (n?.includes(' ')) s.add(hashString(semAcento(n))); comDono.set(pacote, s); }
+  return s.has(hashString(semAcento(nome)));
+}
+/** Nome de garoto criado pelo jogo: sorteia de novo quando sai o de alguém conhecido. */
 export function nomeAleatorio(rng: Rng, pacote: PacoteUniverso, nacao?: string): { nome: string; apelido: string } {
+  let n = sortearNome(rng, pacote, nacao); for (let t = 0; t < 12 && (temDono(pacote, n.nome) || temDono(pacote, n.apelido)); t++) n = sortearNome(rng, pacote, nacao);
+  return n;
+}
+function sortearNome(rng: Rng, pacote: PacoteUniverso, nacao?: string): { nome: string; apelido: string } {
   const fora = nomesDaNacao(pacote, nacao);
   if (fora) { const n = rng.pick(fora.nomes), s = rng.pick(fora.sobrenomes); return { nome: `${n} ${s}`, apelido: rng.chance(0.5) ? `${n[0]}. ${s}` : `${n} ${s}` }; }
   const prenome = rng.pick(pacote.nomes);
@@ -123,7 +135,8 @@ export function nomeAleatorio(rng: Rng, pacote: PacoteUniverso, nacao?: string):
 }
 
 const S = regrasMercado.salarios;
-export function salarioPorOverall(ovr: number, idade: number): number {
+export function salarioPorOverall(geral: number, idade: number): number {
+  const ovr = cru(geral);
   const base = 430 * Math.exp(0.09 * ovr) * (ovr >= 58 ? 1 : Math.max(0.22, 1 - (58 - ovr) * 0.05));
   const fatorIdade = idade < 21 ? S.jovem + (1 - S.jovem) * clamp((ovr - S.jovemDe) / (S.jovemCheio - S.jovemDe), 0, 1) : idade > 32 ? 0.85 : 1;
   return Math.round((base * fatorIdade) / 500) * 500;
@@ -160,6 +173,8 @@ export interface DadosReais {
   atributosFracos?: string[];
   comoJoga?: string;
   contratoAte?: number;
+  /** O ano veio de um conjunto geral, não de pesquisa sobre ele. */
+  contratoDoConjunto?: boolean;
   confianca?: 'alta' | 'média' | 'baixa';
   /** O texto de "como joga" foi deduzido do físico (sem descrição pública). */
   estiloDeduzido?: boolean;
@@ -185,6 +200,11 @@ export const ATRIBUTOS_DA_CARACTERISTICA: Record<Caracteristica, (keyof Atributo
   chuteDeLonge: ['chuteLonge', 'tecnica'], cabeceador: ['cabeceio', 'impulsao'], lateralApoiador: ['cruzamento', 'resistencia'],
   marcadorImplacavel: ['marcacao', 'desarme', 'agressividade'], garcom: ['visao', 'passe', 'criatividade'], oportunista: ['finalizacao', 'antecipacao', 'compostura'],
   cadenciador: ['passe', 'compostura', 'primeiroToque'], lider: ['lideranca', 'determinacao'],
+  saiJogando: ['distribuicao', 'compostura'], pegadorPenalti: ['defesaPenaltis'], donoDaArea: ['saidaGol', 'jogoAereo'], reflexoDeGato: ['reflexos', 'tempoReacao'],
+  zagueiroConstrutor: ['passe', 'compostura', 'tecnica'], antecipa: ['antecipacao', 'posicionamento'], xerife: ['forca', 'cabeceio', 'agressividade'],
+  lateralPorDentro: ['passe', 'tecnica', 'decisoes'], lateralMarcador: ['marcacao', 'posicionamento'], incansavel: ['resistencia', 'trabalhoEquipe'], marcaNaFrente: ['trabalhoEquipe', 'resistencia', 'agressividade'],
+  bolaParada: ['bolasParadas', 'cruzamento'], cortaParaDentro: ['drible', 'chuteLonge', 'finalizacao'], vaiAoFundo: ['cruzamento', 'velocidade', 'drible'], carregaABola: ['velocidade', 'drible', 'equilibrio'],
+  falsoNove: ['passe', 'visao', 'primeiroToque'], dePrimeira: ['finalizacao', 'coordenacao'], viraOJogo: ['visao', 'passe'],
 };
 
 /** Garante que os atributos ligados a cada característica fiquem acima da média do jogador. */
@@ -217,7 +237,7 @@ export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
   const { nome, apelido } = real ?? nomeAleatorio(rng, pacote, op.nacionalidade);
   const [hMedia, hDesvio] = ALTURA[op.posicao];
   const altura = real?.altura ?? Math.round(clamp(rng.normal(hMedia, hDesvio), 160, 205));
-  const alvo = clamp(op.alvo, 15, 92);
+  const bruto = clamp(op.alvo, 15, 92), alvo = escalar(bruto);
   const atr = gerarAtributos(rng, op.posicao, alvo, op.idade);
   const peso = real?.peso ?? Math.round(altura - 100 - rng.range(-4, 12));
   aplicarFisico(atr, altura, peso, hMedia);
@@ -233,8 +253,9 @@ export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
   recentrar(atr, op.posicao, alvo);
   // limite do corpo: nem o melhor dos muito altos gira como um baixinho
   if (altura > 182 && op.posicao !== 'GOL') { atr.agilidade = Math.min(atr.agilidade, Math.round(96 - (altura - 180) * 1.3)); atr.equilibrio = Math.min(atr.equilibrio, Math.round(96 - (altura - 180) * 0.9)); }
-  const ocultos = gerarOcultos(rng, alvo, op.idade, op.bonusPotencial ?? 0);
-  if (real?.potencial) ocultos.potencial = Math.round(clamp(Math.max(real.potencial, alvo), alvo, 97));
+  const ocultos = gerarOcultos(rng, bruto, op.idade, op.bonusPotencial ?? 0);
+  if (real?.potencial) ocultos.potencial = Math.round(clamp(Math.max(real.potencial, bruto), bruto, 97));
+  ocultos.potencial = Math.round(Math.max(alvo, escalar(ocultos.potencial)));
   const pe: Jogador['pe'] = real?.pe ?? (op.posicao === 'LE' || op.posicao === 'PE'
     ? (rng.chance(0.7) ? 'E' : 'D')
     : rng.chance(0.75) ? 'D' : rng.chance(0.8) ? 'E' : 'A');
@@ -267,7 +288,7 @@ export function gerarJogador(ctx: ContextoGerador, op: OpcoesJogador): Jogador {
     pers: gerarPersonalidade(rng),
     ocultos,
     clubeId: op.clubeId,
-    contrato: op.clubeId ? { salario: salarioPorOverall(Math.round(overallAtributos(atr, op.posicao)), op.idade), fim: real?.contratoAte && real.contratoAte >= ctx.temporada ? real.contratoAte : ctx.temporada + anos - 1 } : null,
+    contrato: op.clubeId ? { salario: salarioPorOverall(Math.round(overallAtributos(atr, op.posicao)), op.idade), fim: real?.contratoAte && real.contratoAte >= ctx.temporada ? real.contratoAte : ctx.temporada + anos - 1 } : null, ...(op.clubeId && real?.contratoAte === ctx.temporada && !real.contratoDoConjunto ? { contratoCerto: true } : {}),
     condicao: 100,
     moral: 65,
     lesaoDias: 0,
@@ -321,6 +342,24 @@ const REGRAS_CARAC: RegraCarac[] = [
   { c: 'oportunista', nota: (a) => (a.antecipacao + a.compostura + a.finalizacao) / 3 },
   { c: 'cadenciador', nota: (a) => (a.passe + a.compostura + a.primeiroToque) / 3 },
   { c: 'lider', nota: (a) => a.lideranca },
+  { c: 'saiJogando', nota: (a) => (a.distribuicao + a.compostura) / 2 },
+  { c: 'pegadorPenalti', nota: (a) => a.defesaPenaltis },
+  { c: 'donoDaArea', nota: (a) => (a.saidaGol + a.jogoAereo) / 2 },
+  { c: 'reflexoDeGato', nota: (a) => (a.reflexos + a.tempoReacao) / 2 },
+  { c: 'zagueiroConstrutor', nota: (a) => (a.passe + a.compostura + a.tecnica) / 3 },
+  { c: 'antecipa', nota: (a) => (a.antecipacao + a.posicionamento) / 2 },
+  { c: 'xerife', nota: (a) => (a.forca + a.cabeceio + a.agressividade) / 3 },
+  { c: 'lateralPorDentro', nota: (a) => (a.passe + a.tecnica + a.decisoes) / 3 },
+  { c: 'lateralMarcador', nota: (a) => (a.marcacao + a.posicionamento + a.desarme) / 3 },
+  { c: 'incansavel', nota: (a) => (a.resistencia + a.trabalhoEquipe) / 2 },
+  { c: 'marcaNaFrente', nota: (a) => (a.trabalhoEquipe + a.resistencia + a.agressividade) / 3 },
+  { c: 'bolaParada', nota: (a) => a.bolasParadas },
+  { c: 'cortaParaDentro', nota: (a) => (a.drible + a.chuteLonge + a.finalizacao) / 3 },
+  { c: 'vaiAoFundo', nota: (a) => (a.cruzamento + a.velocidade + a.drible) / 3 },
+  { c: 'carregaABola', nota: (a) => (a.velocidade + a.drible + a.equilibrio) / 3 },
+  { c: 'falsoNove', nota: (a) => (a.passe + a.visao + a.primeiroToque) / 3 },
+  { c: 'dePrimeira', nota: (a) => (a.finalizacao + a.coordenacao) / 2 },
+  { c: 'viraOJogo', nota: (a) => (a.visao + a.passe) / 2 },
 ];
 
 /** Sorteia 0–3 características coerentes com a posição e com os pontos fortes do jogador. */

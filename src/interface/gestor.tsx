@@ -1,4 +1,7 @@
 /** Você: nível, talentos, desafios do mês e próximas marcas. */
+import { aparenciaDe, ListaDeTecnicos, TECNICOS_REAIS } from './tecnicos-reais';
+import { TRACOS } from '../aplicacao/tracos-tecnico';
+import { EscolhaDeTracos } from './tracos';
 import { Ajuda } from './dicas';
 import { useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
@@ -6,6 +9,10 @@ import { nivelDesafio, TALENTOS } from '../aplicacao/vivencia';
 import { formatarDataCurta } from '../nucleo/tempo/datas';
 import { Escudo, Janela } from './componentes';
 import { Icone } from './icones';
+import { SonhoDaCarreira } from './sonho';
+import type { AparenciaTecnico } from '../nucleo/entidades/tipos';
+import { Cracha, EditorTecnico } from './criar-tecnico';
+import { RetratoTecnico, tecnicoDe } from './tecnico';
 import { LogoCompeticao } from './logo-competicao';
 import type { PropsTela } from './telas';
 
@@ -14,7 +21,7 @@ export function BarraNivel({ jogo }: { jogo: Jogo }) {
   return <div className="nivel" title={`Faltam ${n.falta - n.xp} de experiência para o nível ${n.nivel + 1}`}><span className="nivel-num">{n.nivel}</span><div><strong>Nível {n.nivel}</strong><div className="barra gorda"><span style={{ width: `${Math.round((n.xp / n.falta) * 100)}%` }} /></div></div></div>;
 }
 const ROTULO_NIVEL = { comum: '', medio: 'Médio', dificil: 'Difícil' };
-export function ListaDesafios({ jogo }: { jogo: Jogo }) {
+export function ListaDesafios({ jogo, atualizar }: { jogo: Jogo; atualizar?: () => void }) {
   const ds = jogo.estado.desafios ?? [];
   if (!ds.length) return <p className="mudo">Os próximos desafios aparecem quando houver jogos marcados no mês.</p>;
   return (
@@ -22,7 +29,7 @@ export function ListaDesafios({ jogo }: { jogo: Jogo }) {
       <div key={d.id} title={`${d.titulo}: até ${formatarDataCurta(d.ate)}`} className={`desafio ${d.feito ? 'feito' : ''} ${nivelDesafio(d)}`}>
         <span className="desafio-selo">{d.feito ? '✓' : `${v}/${d.alvo}`}</span>
         <div><strong>{jogo.vivencia.textoDesafio(d)}{nivelDesafio(d) !== 'comum' && <em>{ROTULO_NIVEL[nivelDesafio(d)]}</em>}</strong><div className="barra gorda"><span style={{ width: `${(v / d.alvo) * 100}%` }} /></div></div>
-        <b className="pos">{d.feito ? 'Ganhou ' : ''}{dinheiro(d.premio)}</b>
+        <b className="pos">{d.feito ? 'Ganhou ' : ''}{dinheiro(d.premio)}</b>{atualizar && jogo.vivencia.podeTrocar(d) && <button className="link" title="Uma troca por mês em cada nível" onClick={() => { jogo.vivencia.trocarDesafio(d.id, nivelDesafio(d)); atualizar(); }}>Trocar</button>}
       </div>); })}</div>
   );
 }
@@ -54,7 +61,7 @@ function InteresseSelecoes({ jogo, atualizar }: { jogo: Jogo; atualizar: () => v
   const C = jogo.selecoes.carreira, [aberta, setAberta] = useState(false), [busca, setBusca] = useState(''), limpo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const time = (id: string) => jogo.selecoes.time(id)!, lista = jogo.selecoes.ranking().map((x) => x.id).filter((id) => id !== C.meuId && limpo(time(id).nome).includes(limpo(busca)));
   return (
-    <section className="bloco interesse">
+    <section className="bloco interesse-clubes">
       <div><h2>Seleções dos seus sonhos <Ajuda>Diga quais você gostaria de treinar. Não garante o convite, mas ajuda.</Ajuda></h2></div>
       <div className="interesse-lista">{C.interesse.map((id) => <span key={id} className="interesse-sel"><Escudo clube={time(id)} tamanho={34} /><span><strong>{time(id).nome}</strong><small>{ALCANCE[C.alcance(id)]}</small></span></span>)}<button className="btn" onClick={() => setAberta(true)}>{C.interesse.length ? 'Mudar' : 'Escolher seleções'}</button></div>
       {aberta && <Janela estreita aoFechar={() => setAberta(false)}>
@@ -69,21 +76,27 @@ function InteresseSelecoes({ jogo, atualizar }: { jogo: Jogo; atualizar: () => v
 
 export function GestorTela({ jogo, atualizar }: PropsTela) {
   const n = jogo.vivencia.nivel();
-  const [retorno, setRetorno] = useState('');
+  const [retorno, setRetorno] = useState(''), [editando, setEditando] = useState<AparenciaTecnico | null>(null), [trocando, setTrocando] = useState(false), [lista, setLista] = useState(false), g = jogo.estado.gestor, cores = jogo.clubeDoGestor()?.cores ?? ['#1f4b8f', '#ffc23d'];
   return (
     <>
-      <div className="cabecalho"><div><h1>{jogo.estado.gestor.nome} <Ajuda>Vitórias, desafios e conquistas dão experiência. Cada nível vale um ponto de talento.</Ajuda></h1></div><BarraNivel jogo={jogo} /></div>
+      {editando && <Janela aoFechar={() => setEditando(null)}><div className="et-janela"><div>{TECNICOS_REAIS.length > 0 && jogo.pacote.id === 'real' && <div className="segmento tr-modo" role="group" aria-label="Aparência"><button aria-pressed={!lista} onClick={() => setLista(false)}>Desenhar</button><button aria-pressed={lista} onClick={() => setLista(true)}>Usar um técnico real</button></div>}{lista ? <ListaDeTecnicos escolhido={TECNICOS_REAIS.find((t) => t.foto && t.foto === editando.foto)?.id ?? null} escolher={(t) => setEditando(t ? aparenciaDe(t, editando, jogo.estado.temporada) : { ...editando, foto: undefined })} /> : <EditorTecnico a={editando} mudar={setEditando} cores={cores} />}</div><Cracha a={editando} nome={g.nome} cores={cores} /></div><div className="linha-acoes"><button className="btn primario" onClick={() => { g.tecnico = editando; setEditando(null); atualizar(); }}>Salvar</button><button className="btn" onClick={() => setEditando(null)}>Cancelar</button></div></Janela>}
+      <div className="cabecalho"><div className="voce-quem"><button title="Mudar aparência" onClick={() => setEditando(tecnicoDe(g))}><RetratoTecnico a={tecnicoDe(g)} cores={cores} tamanho={84} rosto /></button><h1 className="fica">{jogo.estado.gestor.nome} <Ajuda>Vitórias, desafios e conquistas dão experiência. Cada nível vale um ponto de talento.</Ajuda></h1></div><BarraNivel jogo={jogo} /></div>
       <section className="bloco">
+        <div className="cabecalho" style={{ marginBottom: 10 }}><h2 style={{ margin: 0 }}>Características</h2><button className="btn" onClick={() => setTrocando(!trocando)}>{trocando ? 'Pronto' : g.tracos?.length ? 'Trocar' : 'Escolher'}</button></div>
+        {trocando ? <EscolhaDeTracos tracos={g.tracos ?? []} mudar={(t) => { g.tracos = t; atualizar(); }} /> : <div className="tt-tem">{(g.tracos ?? []).map((id) => TRACOS.find((t) => t.id === id)).filter((t) => !!t).map((t) => <div key={t.id} title={t.frase}><strong>{t.nome}</strong><span className="tt-bom">{t.bom}</span><span className="tt-ruim">{t.ruim}</span></div>)}{!g.tracos?.length && <p className="mudo">Nenhuma ainda. Dá para ter até duas.</p>}</div>}
+      </section>
+      <section className="bloco" style={{ marginTop: 16 }}>
         <div className="cabecalho" style={{ marginBottom: 10 }}><h2 style={{ margin: 0 }}>Talentos</h2><span className={`selo ${n.pontos > 0 ? 'aberta' : ''}`}>{n.pontos > 0 ? `${n.pontos} ${n.pontos === 1 ? 'ponto' : 'pontos'} para usar` : 'Sem pontos agora'}</span></div>
         <div className="talentos">{TALENTOS.map((t) => { const v = jogo.estado.gestor.talentos?.[t.id] ?? 0; return (
-          <div key={t.id} className={`talento ${v ? 'tem' : ''}`} title={t.texto}><span className="talento-icone"><Icone nome={`t-${t.id}`} tamanho={26} /></span><strong>{t.nome}</strong>
+          <div key={t.id} className={`talento ${v ? 'tem' : ''}`}><span className="talento-icone"><Icone nome={`t-${t.id}`} tamanho={26} /></span><strong>{t.nome}</strong><small>{t.texto}</small>
             <div className="talento-pe"><span className="pinos" aria-label={`Nível ${v} de ${t.max}`}>{Array.from({ length: t.max }, (_, i) => <i key={i} className={i < v ? 'cheio' : ''} />)}</span>
               <button className={`btn ${n.pontos > 0 && v < t.max ? 'primario' : ''}`} disabled={n.pontos < 1 || v >= t.max} onClick={() => { setRetorno(jogo.vivencia.melhorar(t.id).motivo); atualizar(); }}>{v >= t.max ? 'Completo' : 'Melhorar'}</button></div></div>); })}</div>
         {retorno && <p className="retorno pos">{retorno}</p>}
       </section>
+      <div className="grade grade-2" style={{ marginTop: 16 }}><section className="bloco"><h2>Desafios do mês</h2><ListaDesafios jogo={jogo} atualizar={atualizar} /></section><section className="bloco"><h2>Quase lá</h2><ListaMarcos jogo={jogo} /></section></div>
+      <SonhoDaCarreira jogo={jogo} atualizar={atualizar} />
       <InteresseSelecoes jogo={jogo} atualizar={atualizar} />
       <section className="bloco" style={{ marginTop: 16 }}><h2>Metas da temporada</h2><ListaMetas jogo={jogo} /></section>
-      <div className="grade grade-2" style={{ marginTop: 16 }}><section className="bloco"><h2>Desafios do mês</h2><ListaDesafios jogo={jogo} /></section><section className="bloco"><h2>Quase lá</h2><ListaMarcos jogo={jogo} /></section></div>
     </>
   );
 }

@@ -49,7 +49,7 @@ export class Metas {
   incluirCopas() {
     const gid = this.g.clubeId, metas = this.g.metas; if (!gid || !metas?.length) return;
     for (const r of this.jogo.copas.regras()) {
-      if (metas.some((m) => m.ref === r.id) || this.e.copas?.[r.id]?.campeao) continue;
+      if (r.supercopa || metas.some((m) => m.ref === r.id) || this.e.copas?.[r.id]?.campeao) continue;
       const clubes = this.clubesDa(r); if (!clubes.includes(gid)) continue;
       const L = r.fases.length, copa = this.e.copas?.[r.id];
       const inicio = copa ? copa.faseInicial ?? 0 : Math.max(0, L - Math.floor(Math.log2(Math.max(2, r.grupos!.classificados * this.gruposDa(r).length))));

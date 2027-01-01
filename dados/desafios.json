@@ -1,34 +1,484 @@
 {
-  "comum": [
-    { "id": "vitorias", "titulo": "Mês de vitórias", "texto": "Vença {n} jogos", "alvos": [2, 3, 4], "premio": 0.05 },
-    { "id": "muralha", "titulo": "Muralha", "texto": "Termine {n} jogos sem sofrer gol", "alvos": [1, 2, 3], "premio": 0.05 },
-    { "id": "gols", "titulo": "Pé no fundo", "texto": "Marque {n} gols", "alvos": [5, 7, 10], "premio": 0.04 },
-    { "id": "artilheiro", "titulo": "Homem-gol", "texto": "Tenha um jogador com {n} gols no mês", "alvos": [2, 3, 4], "premio": 0.05 },
-    { "id": "garotos", "titulo": "Aposta na garotada", "texto": "Some {n} participações de jogadores de até 21 anos", "alvos": [3, 6, 9], "premio": 0.05 },
-    { "id": "fora", "titulo": "Visitante indigesto", "texto": "Vença {n} jogo(s) fora de casa", "alvos": [1, 1, 2], "premio": 0.05 },
-    { "id": "goleada", "titulo": "Show para a torcida", "texto": "Vença {n} jogo(s) por 3 gols ou mais", "alvos": [1, 1, 2], "premio": 0.06 },
-    { "id": "invicto", "titulo": "Ninguém derruba", "texto": "Passe {n} jogos do mês sem perder", "alvos": [3, 4, 5], "premio": 0.05 },
-    { "id": "cedo", "titulo": "Começo elétrico", "texto": "Marque {n} gol(s) antes dos 20 minutos", "alvos": [1, 2, 2], "premio": 0.05 },
-    { "id": "fim", "titulo": "Até o último minuto", "texto": "Marque {n} gol(s) depois dos 75 minutos", "alvos": [1, 2, 3], "premio": 0.05 },
-    { "id": "banco", "titulo": "Banco decisivo", "texto": "Marque {n} gol(s) com quem saiu do banco", "alvos": [1, 1, 2], "premio": 0.06 },
-    { "id": "zaga", "titulo": "Zagueiro artilheiro", "texto": "Marque {n} gol(s) com defensores", "alvos": [1, 1, 2], "premio": 0.06 },
-    { "id": "cabeca", "titulo": "Bola na área", "texto": "Marque {n} gol(s) de cabeça", "alvos": [1, 1, 2], "premio": 0.05 },
-    { "id": "limpo", "titulo": "Jogo limpo", "texto": "Termine {n} jogo(s) com no máximo um cartão amarelo", "alvos": [1, 2, 2], "premio": 0.04 }
-  ],
-  "medio": [
-    { "id": "vitorias", "titulo": "Embalou", "texto": "Vença {n} jogos", "porJogo": 0.62, "minimo": 2, "premio": 0.16 },
-    { "id": "autores", "titulo": "Todo mundo marca", "texto": "Tenha {n} jogadores diferentes marcando gol", "porJogo": 0.85, "minimo": 3, "premio": 0.15 },
-    { "id": "virada", "titulo": "Coração de campeão", "texto": "Vença {n} jogo(s) de virada", "porJogo": 0.12, "minimo": 1, "premio": 0.18 },
-    { "id": "fora", "titulo": "Dono da estrada", "texto": "Vença {n} jogo(s) fora de casa", "porJogo": 0.3, "minimo": 1, "premio": 0.15 },
-    { "id": "invicto", "titulo": "Casca grossa", "texto": "Passe {n} jogos do mês sem perder", "porJogo": 0.8, "minimo": 3, "premio": 0.15 },
-    { "id": "favorito", "titulo": "Derrubando gigantes", "texto": "Vença {n} jogo(s) contra time de mais prestígio", "porJogo": 0.12, "minimo": 1, "premio": 0.18 },
-    { "id": "gols", "titulo": "Ataque afiado", "texto": "Marque {n} gols", "porJogo": 1.7, "minimo": 5, "premio": 0.15 }
-  ],
-  "dificil": [
-    { "id": "vitorias", "titulo": "Mês perfeito", "texto": "Vença {n} jogos", "porJogo": 0.85, "minimo": 3, "premio": 0.32 },
-    { "id": "muralha", "titulo": "Gol trancado", "texto": "Termine {n} jogos sem sofrer gol", "porJogo": 0.65, "minimo": 3, "premio": 0.32 },
-    { "id": "gols", "titulo": "Ataque dos sonhos", "texto": "Marque {n} gols", "porJogo": 2.4, "minimo": 7, "premio": 0.3 },
-    { "id": "artilheiro", "titulo": "Máquina de gols", "texto": "Tenha um jogador com {n} gols no mês", "porJogo": 0.95, "minimo": 4, "premio": 0.35 },
-    { "id": "goleada", "titulo": "Rolo compressor", "texto": "Vença {n} jogos por 3 gols ou mais", "porJogo": 0.42, "minimo": 2, "premio": 0.35 }
-  ]
+ "comum": [
+  {
+   "id": "vitorias",
+   "titulo": "Mês de vitórias",
+   "texto": "Vença {n} jogos",
+   "alvos": [
+    2,
+    3,
+    4
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "muralha",
+   "titulo": "Porta fechada",
+   "texto": "Termine {n} jogos sem sofrer gol",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "gols",
+   "titulo": "Pé no fundo",
+   "texto": "Marque {n} gols",
+   "alvos": [
+    5,
+    7,
+    10
+   ],
+   "premio": 0.04
+  },
+  {
+   "id": "artilheiro",
+   "titulo": "Homem-gol",
+   "texto": "Tenha um jogador com {n} gols no mês",
+   "alvos": [
+    2,
+    3,
+    4
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "garotos",
+   "titulo": "Aposta na garotada",
+   "texto": "Some {n} participações de jogadores de até 21 anos",
+   "alvos": [
+    3,
+    6,
+    9
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "fora",
+   "titulo": "Visitante indigesto",
+   "texto": "Vença {n} jogo(s) fora de casa",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "goleada",
+   "titulo": "Show para a torcida",
+   "texto": "Vença {n} jogo(s) por 3 gols ou mais",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.06
+  },
+  {
+   "id": "invicto",
+   "titulo": "Ninguém derruba",
+   "texto": "Passe {n} jogos do mês sem perder",
+   "alvos": [
+    3,
+    4,
+    5
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "cedo",
+   "titulo": "Começo elétrico",
+   "texto": "Marque {n} gol(s) antes dos 20 minutos",
+   "alvos": [
+    1,
+    2,
+    2
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "fim",
+   "titulo": "Até o último minuto",
+   "texto": "Marque {n} gol(s) depois dos 75 minutos",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "banco",
+   "titulo": "Banco decisivo",
+   "texto": "Marque {n} gol(s) com quem saiu do banco",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.06
+  },
+  {
+   "id": "zaga",
+   "titulo": "Zagueiro artilheiro",
+   "texto": "Marque {n} gol(s) com defensores",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.06
+  },
+  {
+   "id": "cabeca",
+   "titulo": "Bola na área",
+   "texto": "Marque {n} gol(s) de cabeça",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "limpo",
+   "titulo": "Jogo limpo",
+   "texto": "Termine {n} jogo(s) com no máximo um cartão amarelo",
+   "alvos": [
+    1,
+    2,
+    2
+   ],
+   "premio": 0.04
+  },
+  {
+   "id": "casa",
+   "titulo": "Mando de campo",
+   "texto": "Vença {n} jogo(s) em casa",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "primeiro",
+   "titulo": "Saiu na frente",
+   "texto": "Marque o primeiro gol em {n} jogo(s)",
+   "alvos": [
+    1,
+    2,
+    4
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "assist",
+   "titulo": "Garçom",
+   "texto": "Tenha um jogador com {n} assistência(s) no mês",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "veterano",
+   "titulo": "Experiência conta",
+   "texto": "Marque {n} gol(s) com quem tem 32 anos ou mais",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "garotoGol",
+   "titulo": "Gol de moleque",
+   "texto": "Marque {n} gol(s) com quem tem até 21 anos",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.06
+  },
+  {
+   "id": "meio",
+   "titulo": "Meio que decide",
+   "texto": "Marque {n} gol(s) com volantes e meias",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "posse",
+   "titulo": "Dono da bola",
+   "texto": "Tenha 55% de posse em {n} jogo(s)",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.04
+  },
+  {
+   "id": "chutes",
+   "titulo": "Bombardeio",
+   "texto": "Finalize 15 vezes em {n} jogo(s)",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "escanteio",
+   "titulo": "Pressão total",
+   "texto": "Tenha 6 escanteios em {n} jogo(s)",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.04
+  },
+  {
+   "id": "nota",
+   "titulo": "Atuação de gala",
+   "texto": "Tenha {n} {atuações} com nota 8 ou mais",
+   "alvos": [
+    2,
+    4,
+    6
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "rodizio",
+   "titulo": "Elenco inteiro",
+   "texto": "Use {n} jogadores diferentes como titulares",
+   "alvos": [
+    14,
+    16,
+    18
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "dois",
+   "titulo": "Sempre dois",
+   "texto": "Marque 2 gols ou mais em {n} jogo(s)",
+   "alvos": [
+    1,
+    2,
+    3
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "segundo",
+   "titulo": "Volta melhor",
+   "texto": "Marque {n} gol(s) logo no começo do segundo tempo, até os 60 minutos",
+   "alvos": [
+    1,
+    1,
+    2
+   ],
+   "premio": 0.05
+  },
+  {
+   "id": "lotado",
+   "titulo": "Casa cheia",
+   "texto": "Leve {n} mil torcedores somando os jogos em casa",
+   "alvos": [
+    20,
+    40,
+    60
+   ],
+   "premio": 0.04
+  }
+ ],
+ "medio": [
+  {
+   "id": "vitorias",
+   "titulo": "Embalou",
+   "texto": "Vença {n} jogos",
+   "porJogo": 0.62,
+   "minimo": 2,
+   "premio": 0.16
+  },
+  {
+   "id": "autores",
+   "titulo": "Todo mundo marca",
+   "texto": "Tenha {n} jogadores diferentes marcando gol",
+   "porJogo": 0.85,
+   "minimo": 3,
+   "premio": 0.15
+  },
+  {
+   "id": "virada",
+   "titulo": "Coração de campeão",
+   "texto": "Vença {n} jogo(s) de virada",
+   "porJogo": 0.12,
+   "minimo": 1,
+   "premio": 0.18
+  },
+  {
+   "id": "fora",
+   "titulo": "Dono da estrada",
+   "texto": "Vença {n} jogo(s) fora de casa",
+   "porJogo": 0.3,
+   "minimo": 1,
+   "premio": 0.15
+  },
+  {
+   "id": "invicto",
+   "titulo": "Casca grossa",
+   "texto": "Passe {n} jogos do mês sem perder",
+   "porJogo": 0.8,
+   "minimo": 3,
+   "premio": 0.15
+  },
+  {
+   "id": "favorito",
+   "titulo": "Derrubando gigantes",
+   "texto": "Vença {n} jogo(s) contra time de mais prestígio",
+   "porJogo": 0.12,
+   "minimo": 1,
+   "premio": 0.18
+  },
+  {
+   "id": "gols",
+   "titulo": "Ataque afiado",
+   "texto": "Marque {n} gols",
+   "porJogo": 1.7,
+   "minimo": 5,
+   "premio": 0.15
+  },
+  {
+   "id": "casa",
+   "titulo": "Fortaleza",
+   "texto": "Vença {n} jogo(s) em casa",
+   "porJogo": 0.42,
+   "minimo": 2,
+   "premio": 0.15
+  },
+  {
+   "id": "muralha",
+   "titulo": "Defesa em dia",
+   "texto": "Termine {n} jogos sem sofrer gol",
+   "porJogo": 0.42,
+   "minimo": 2,
+   "premio": 0.16
+  },
+  {
+   "id": "dois",
+   "titulo": "Ataque constante",
+   "texto": "Marque 2 gols ou mais em {n} jogo(s)",
+   "porJogo": 0.6,
+   "minimo": 2,
+   "premio": 0.15
+  },
+  {
+   "id": "nota",
+   "titulo": "Mês de craques",
+   "texto": "Tenha {n} {atuações} com nota 8 ou mais",
+   "porJogo": 1.1,
+   "minimo": 4,
+   "premio": 0.14
+  },
+  {
+   "id": "garotoGol",
+   "titulo": "A vez da base",
+   "texto": "Marque {n} gol(s) com quem tem até 21 anos",
+   "porJogo": 0.5,
+   "minimo": 2,
+   "premio": 0.17
+  }
+ ],
+ "dificil": [
+  {
+   "id": "vitorias",
+   "titulo": "Mês perfeito",
+   "texto": "Vença {n} jogos",
+   "porJogo": 0.85,
+   "minimo": 3,
+   "premio": 0.32
+  },
+  {
+   "id": "muralha",
+   "titulo": "Gol trancado",
+   "texto": "Termine {n} jogos sem sofrer gol",
+   "porJogo": 0.65,
+   "minimo": 3,
+   "premio": 0.32
+  },
+  {
+   "id": "gols",
+   "titulo": "Ataque dos sonhos",
+   "texto": "Marque {n} gols",
+   "porJogo": 2.4,
+   "minimo": 7,
+   "premio": 0.3
+  },
+  {
+   "id": "artilheiro",
+   "titulo": "Máquina de gols",
+   "texto": "Tenha um jogador com {n} gols no mês",
+   "porJogo": 0.95,
+   "minimo": 4,
+   "premio": 0.35
+  },
+  {
+   "id": "goleada",
+   "titulo": "Rolo compressor",
+   "texto": "Vença {n} jogos por 3 gols ou mais",
+   "porJogo": 0.42,
+   "minimo": 2,
+   "premio": 0.35
+  },
+  {
+   "id": "fora",
+   "titulo": "Donos do Brasil",
+   "texto": "Vença {n} jogo(s) fora de casa",
+   "porJogo": 0.45,
+   "minimo": 2,
+   "premio": 0.34
+  },
+  {
+   "id": "autores",
+   "titulo": "Onze artilheiros",
+   "texto": "Tenha {n} jogadores diferentes marcando gol",
+   "porJogo": 1.25,
+   "minimo": 5,
+   "premio": 0.3
+  },
+  {
+   "id": "invicto",
+   "titulo": "Mês sem susto",
+   "texto": "Passe {n} jogos do mês sem perder",
+   "porJogo": 1,
+   "minimo": 4,
+   "premio": 0.3
+  },
+  {
+   "id": "favorito",
+   "titulo": "Contra todos",
+   "texto": "Vença {n} jogo(s) contra time de mais prestígio",
+   "porJogo": 0.25,
+   "minimo": 2,
+   "premio": 0.36
+  }
+ ]
 }

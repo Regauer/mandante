@@ -7,7 +7,7 @@ export const PESOS_BOLA_PARADA: Record<BolaParada, Partial<Record<AtributoJogo, 
   falta: { bolasParadas: 0.6, chuteLonge: 0.2, tecnica: 0.2 },
   escanteio: { cruzamento: 0.5, bolasParadas: 0.5 },
 };
-export const notaBolaParada = (j: Jogador, f: BolaParada) => Object.entries(PESOS_BOLA_PARADA[f]).reduce((s, [a, p]) => s + j.atr[a as AtributoJogo] * p!, 0);
+export const notaBolaParada = (j: Jogador, f: BolaParada) => Object.entries(PESOS_BOLA_PARADA[f]).reduce((s, [a, p]) => s + j.atr[a as AtributoJogo] * p!, 0) + (j.caracteristicas?.includes('bolaParada') ? 4 : 0);
 /** Quanto o capitão empurra o time: de 0 a 1 ponto em cada atributo. */
 export const forcaDoCapitao = (j: Jogador) => (j.caracteristicas?.includes('lider') ? 1 : Math.max(0, Math.min(1, (j.atr.lideranca - 65) / 25)));
 /** Quem veste a braçadeira se você não escolher: líder primeiro; entre iguais, mais liderança, mais tempo de casa e mais idade. */

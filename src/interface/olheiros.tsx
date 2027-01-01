@@ -1,4 +1,5 @@
 /** Olheiros: quem está procurando, o que procura e o que já achou. É o que o mercado mostra antes de qualquer pesquisa. */
+import { confirmar } from './confirmar';
 import { Ajuda } from './dicas';
 import { useEffect, useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
@@ -18,7 +19,9 @@ export function PainelOlheiros({ jogo, abrirJogador, atualizar }: { jogo: Jogo; 
   // abrir a tela apaga o aviso de novidades do menu
   useEffect(() => { o.marcarVisto(); }, [o, jogo.estado.dia]);
   const grupos = new Map<string, typeof achados>();
-  for (const x of achados) { if (!grupos.has(x.a.motivo)) grupos.set(x.a.motivo, []); grupos.get(x.a.motivo)!.push(x); }
+  // o que chegou no último relatório vem primeiro, num grupo só dele: antes o nome novo sumia no meio dos antigos
+  const maisNovo = Math.max(...achados.map((x) => x.a.dia)), novo = (dia: number) => dia > maisNovo - 7 && achados.some((x) => x.a.dia <= maisNovo - 7);
+  for (const x of achados) { if (novo(x.a.dia)) { const k = 'Novos nesta semana'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k)!.push(x); continue; } if (!grupos.has(x.a.motivo)) grupos.set(x.a.motivo, []); grupos.get(x.a.motivo)!.push(x); }
 
   return (
     <div className="olheiros">
@@ -31,7 +34,7 @@ export function PainelOlheiros({ jogo, abrirJogador, atualizar }: { jogo: Jogo; 
               <label>Procurar <select value={x.posicao} onChange={(e) => agir(() => o.definirMissao(x.id, e.target.value as Posicao | 'auto', x.perfil))}><option value="auto">O que o clube precisa</option>{POSICOES.map((p) => <option key={p} value={p}>{NOME_POSICAO[p]}</option>)}</select></label>
               <label>Tipo <select value={x.perfil} onChange={(e) => agir(() => o.definirMissao(x.id, x.posicao, e.target.value))}>{REGRAS_OLHEIROS.perfis.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
             </div>
-            <div className="olheiro-fim"><span>Próximo relatório {quando(x.proximo - jogo.estado.dia)}</span><button className="link" onClick={() => { if (confirm(`Dispensar ${x.pessoa.nome}?`)) agir(() => o.dispensar(x.id)); }}>Dispensar</button></div>
+            <div className="olheiro-fim"><span>{x.ultimo ? `Último relatório: ${x.ultimo.n} ${x.ultimo.n === 1 ? 'nome novo' : 'nomes novos'}. ` : ''}Próximo {quando(x.proximo - jogo.estado.dia)}</span><button className="link" onClick={async () => { if (await confirmar(`Dispensar ${x.pessoa.nome}? O clube paga o último mês de salário.`, 'Dispensar', true)) agir(() => o.dispensar(x.id)); }}>Dispensar</button></div>
           </section>
         ); })}
         {lista.length < REGRAS_OLHEIROS.maximo && !contratando && <button className="olheiro-novo" onClick={() => setContratando(true)}><Icone nome="buscar" /> Contratar {lista.length ? 'outro ' : 'um '}olheiro</button>}
@@ -49,13 +52,13 @@ export function PainelOlheiros({ jogo, abrirJogador, atualizar }: { jogo: Jogo; 
       {lista.length === 0
         ? <p className="vazio">Sem olheiro. Contrate um ou pesquise acima.</p>
         : achados.length === 0
-          ? <p className="vazio">Nenhum achado ainda. O próximo relatório sai {quando(Math.min(...lista.map((x) => x.proximo)) - jogo.estado.dia)}. Se preferir, pesquise pelo nome ou pelos filtros acima.</p>
+          ? <p className="vazio">Nenhum achado ainda. O próximo relatório sai {quando(Math.min(...lista.map((x) => x.proximo)) - jogo.estado.dia)}.</p>
           : [...grupos].map(([motivo, l]) => (
-            <section key={motivo} className="achados"><h2>{motivo}</h2>
+            <section key={motivo} className="achados"><h2>{motivo} <small className="mudo">{l.length}</small></h2>
               <div className="cartoes">{l.map(({ j, a }) => (
                 <div key={j.id} className="achado">
                   <CartaoJogador jogo={jogo} j={j} aoAbrir={() => abrirJogador(j)} aoObservar={() => agir(() => jogo.mercado.alternarObservado(j.id))} />
-                  <div className="achado-pe"><span className="mudo">{jogo.estado.dia - a.dia < 7 ? 'Achado esta semana' : `Achado há ${jogo.estado.dia - a.dia} dias`}{j.posicao !== a.posicao && <b> Joga também de {a.posicao}</b>}</span><button className="link" onClick={() => agir(() => o.descartar(j.id))}>Não interessa</button></div>
+                  <div className="achado-pe"><span className="mudo">{jogo.estado.dia - a.dia < 7 ? 'Achado esta semana' : `Achado há ${jogo.estado.dia - a.dia} dias`}{grupos.get('Novos nesta semana')?.some((x) => x.j.id === j.id) && `. ${a.motivo}`}{j.posicao !== a.posicao && <b> Joga também de {a.posicao}</b>}</span><button className="link" onClick={() => agir(() => o.descartar(j.id))}>Não interessa</button></div>
                 </div>
               ))}</div>
             </section>

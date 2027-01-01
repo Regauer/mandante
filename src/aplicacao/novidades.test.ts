@@ -40,7 +40,7 @@ describe('base', () => {
 describe('posição aprendida e treino', () => {
   it('posição parecida rende igual, e dá para treinar nela', () => {
     const j = novo(), T = j.treino; let n = 0; for (const x of j.elenco(meu(j).id).filter((y) => y.posicao === 'VOL' || y.posicao === 'MC').slice(0, 4)) {
-      const outra = x.posicao === 'VOL' ? 'MC' as const : 'VOL' as const, antes = overall(x); if (x.aprendizado) T.parar(x.id); delete x.secundarias[outra]; meu(j).vagasTreino = 5; expect(T.comecar(x.id, { posicao: outra }).ok).toBe(true); const dias = x.aprendizado!.dias; for (let d = 0; d < dias + 2 && x.aprendizado; d++) T.diario();
+      const outra = x.posicao === 'VOL' ? 'MC' as const : 'VOL' as const, antes = overall(x); if (x.aprendizado) T.parar(x.id); delete x.secundarias[outra]; x.potBase = x.ocultos.potencial = 97; meu(j).vagasTreino = 5; expect(T.comecar(x.id, { posicao: outra }).ok).toBe(true); const dias = x.aprendizado!.dias; for (let d = 0; d < dias + 2 && x.aprendizado; d++) T.diario();
       expect(overall(x, outra)).toBeGreaterThanOrEqual(overall(x) - 1); expect(overall(x)).toBeLessThanOrEqual(antes + 1); n++; expect(T.reforco(x).focos.some((f) => f.id === `pos:${outra}`)).toBe(true);
     } expect(n).toBeGreaterThan(1);
   });
@@ -66,7 +66,7 @@ describe('comissão técnica', () => {
     const [t1, t5] = mede('auxiliar', (j) => { const x = l(j).find((y) => y.posicao !== 'GOL' && !j.treino.reforco(y).motivo)!; j.treino.comecar(x.id, { foco: 'posicao' }); j.treino.diario(); return x.aprendizado!.feito; }); expect(t5 / t1).toBeCloseTo(1.28, 2);
     const [p1, p5] = mede('diretor', (j) => j.mercado.precoParaMim(Object.values(j.estado.jogadores).find((x) => x.clubeId && x.clubeId !== meu(j).id)!)); expect(p5 / p1).toBeCloseTo(0.92, 2);
     const [f1, f5] = mede('preparador', (j) => { const x = l(j)[3]; x.condicao = 40; (j as unknown as { avancarDia(): void }).avancarDia(); return x.condicao - 40; }); expect(f5 / f1).toBeCloseTo(1.32, 1);
-    const cresce = (jovem: boolean) => (j: Jogo) => { let s = 0; for (const x of l(j)) if ((j.idade(x) <= 21) === jovem && j.idade(x) <= 28) x.ocultos.potencial = 92; const antes = new Map(l(j).map((x) => [x, overallAtributos(x.atr, x.posicao)])); (j as unknown as { processarMes(m: number): void }).processarMes(3); for (const [x, v] of antes) if ((j.idade(x) <= 21) === jovem && j.idade(x) <= 28) s += overallAtributos(x.atr, x.posicao) - v; return s; };
+    const cresce = (jovem: boolean) => (j: Jogo) => { let s = 0; for (const x of l(j)) if ((j.idade(x) <= 21) === jovem && j.idade(x) <= 28) x.ocultos.potencial = 92; const antes = new Map(l(j).map((x) => [x, overallAtributos(x.atr, x.posicao)])); for (const _ of (j as unknown as { processarMes(m: number): Iterable<void> }).processarMes(3)) void _; for (const [x, v] of antes) if ((j.idade(x) <= 21) === jovem && j.idade(x) <= 28) s += overallAtributos(x.atr, x.posicao) - v; return s; };
     const [c1, c5] = mede('fundamentos', cresce(false)); expect(c5 / c1).toBeGreaterThan(1.15); const [y1, y5] = mede('jovens', cresce(true)); expect(y5 / y1).toBeGreaterThan(1.15);
   });
   it('não dá para encher de cinco estrelas no começo: fama, espera e adaptação', () => {

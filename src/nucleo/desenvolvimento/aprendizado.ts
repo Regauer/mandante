@@ -21,7 +21,7 @@ const ritmo = (j: Jogador, idade: number, nivelCT: number) => fatorIdade(idade) 
 /** Dias de treino para dominar a posição. Quem já jogou ali parte na frente. */
 export function diasParaPosicao(j: Jogador, para: Posicao, idade: number, nivelCT: number): number | null {
   const d = distancia(j.posicao, para), sabe = familiaridade(j, para); if (!d || sabe >= DOMINIO) return null;
-  return Math.max(regras.minimoDias, Math.round(regras.semanas[d] * 7 * (1 - sabe / 100) * ritmo(j, idade, nivelCT)));
+  return Math.max(regras.minimoDias, Math.round(regras.semanas[d] * 7 * (1 - sabe / 100) * ritmo(j, idade, nivelCT) * (1 + (55 - j.pers.adaptabilidade) / 250))); // quem se adapta rápido aprende antes
 }
 
 /** Características que combinam com as posições que ele domina e que ainda não tem. */
@@ -58,9 +58,10 @@ export function focosDeReforco(pos: Posicao): { id: string; nome: string; atribu
   const P = PESOS_POSICAO[pos], total = Object.values(P).reduce((s, v) => s + v, 0), faz = (id: string, nome: string, l: AtributoJogo[]) => { const atributos = l.filter((a) => P[a]); return { id, nome, atributos, peso: atributos.reduce((s, a) => s + P[a]!, 0) / total }; };
   return [faz('posicao', 'Completo', Object.keys(P) as AtributoJogo[]), ...categoriasDa(pos).map((c) => faz(c.id, c.nome, Object.keys(c.pesos) as AtributoJogo[])), faz('cabeca', 'Leitura de jogo', ['decisoes', 'concentracao', 'antecipacao', 'compostura', 'trabalhoEquipe', 'posicionamento', 'comunicacao'])].filter((f) => f.peso >= REFORCO.pesoMinimo);
 }
-export const limiteDeReforcos = (idade: number) => REFORCO.limite.find(([ate]) => idade <= ate)![1];
-/** Dias para subir 1 ponto no geral: mais longo para quem já é muito bom e a cada treino repetido na temporada. */
-export const diasParaReforco = (j: Jogador, idade: number, nivelCT: number, feitos: number) => Math.round(REFORCO.semanas * 7 * (1 + Math.max(0, overallAtributos(j.atr, j.posicao) - 65) * REFORCO.porGeral) * (1 + feitos * REFORCO.repete) * ritmo(j, idade, nivelCT));
+/** Dias para subir 1 ponto no geral: mais longo para quem já é muito bom e a cada treino repetido na temporada, e com a idade. Não há limite: dá para treinar o ano inteiro. */
+export const diasParaReforco = (j: Jogador, idade: number, nivelCT: number, feitos: number) => Math.round(REFORCO.semanas * 7 * (1 + Math.max(0, overallAtributos(j.atr, j.posicao) - 65) * REFORCO.porGeral) * (1 + Math.max(0, overallAtributos(j.atr, j.posicao) - REFORCO.alto[0]) * REFORCO.alto[1]) * (1 + feitos * (idade >= 26 ? REFORCO.repeteAdulto : REFORCO.repete)) * REFORCO.porIdade.find(([ate]) => idade <= ate)![1] * ritmo(j, idade, nivelCT));
+/** Até onde o treino leva este jogador. Dali em diante ele só mantém. */
+export function limiteDoTreino(j: Jogador, idade: number): number { const base = j.potBase ?? j.ocultos.potencial; return Math.min(base + REFORCO.acimaDoTeto.find(([ate]) => idade <= ate)![1], Math.max(base, REFORCO.maximo)); }
 /** Soma `pontos` ao geral: a maior parte entra nos atributos do foco e o resto no que a posição pede. */
 export function reforcar(j: Jogador, foco: string, pontos: number) {
   // foco numa posição que ele já domina: sobe o que ela pede

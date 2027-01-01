@@ -1,3 +1,5 @@
+import { Bandeira } from './bandeira';
+import { Icone } from './icones';
 import { BarraEnergia } from './barra-energia';
 import { Component, useEffect, useReducer, useState, type ErrorInfo, type ReactNode } from 'react';
 import type { Jogo } from '../aplicacao/jogo';
@@ -13,25 +15,30 @@ const escudosQuebrados = new Set<string>();
 // Escudos SVG pesados são desenhados uma vez em 128 px e reaproveitados nas listas (leve em PC fraco).
 const rasters = new Map<string, string>();
 const pendentes = new Set<string>();
-const ouvintes = new Set<() => void>();
+/** Quem espera cada escudo: quando ele fica pronto, só quem o mostra se redesenha. */
+const ouvintes = new Map<string, Set<() => void>>();
+const fila: string[] = []; let andando = false;
 function rasterizar(url: string) {
   if (rasters.has(url) || pendentes.has(url) || typeof document === 'undefined') return;
-  pendentes.add(url);
+  pendentes.add(url); fila.push(url); if (!andando) { andando = true; setTimeout(proximo, 60); }
+}
+/** Um escudo por vez, codificado fora da linha da tela: desenhar oitenta de uma vez parava tudo por mais de um segundo. */
+function proximo() {
+  const url = fila.shift(); if (!url) { andando = false; return; }
+  const fim = (r: string | null) => { if (r) rasters.set(url, r); pendentes.delete(url); const quem = ouvintes.get(url); ouvintes.delete(url); quem?.forEach((o) => o()); setTimeout(proximo, 0); };
   const img = new Image();
   img.onload = () => {
     try {
-      const alvo = Math.max(256, Math.round(128 * (window.devicePixelRatio || 1) * 1.5));
+      const alvo = Math.round(64 * Math.max(2, (window.devicePixelRatio || 1) * 1.5));
       const k = alvo / Math.max(img.naturalWidth || 128, img.naturalHeight || 128);
       const cv = document.createElement('canvas');
       cv.width = Math.max(1, Math.round((img.naturalWidth || 128) * k));
       cv.height = Math.max(1, Math.round((img.naturalHeight || 128) * k));
       cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height);
-      rasters.set(url, cv.toDataURL('image/png'));
-    } catch { rasters.set(url, url); }
-    pendentes.delete(url);
-    for (const o of ouvintes) o();
+      cv.toBlob((b) => fim(b ? URL.createObjectURL(b) : url), 'image/png');
+    } catch { fim(url); }
   };
-  img.onerror = () => { escudosQuebrados.add(url); pendentes.delete(url); for (const o of ouvintes) o(); };
+  img.onerror = () => { escudosQuebrados.add(url); fim(null); };
   img.src = url;
 }
 
@@ -42,13 +49,13 @@ export function Escudo({ clube, tamanho = 28 }: { clube: Clube; tamanho?: number
   const usaRaster = !!urlBruta && urlBruta.includes('.svg') && tamanho <= 64;
   useEffect(() => {
     if (!usaRaster || rasters.has(urlBruta!)) return;
-    ouvintes.add(redesenhar);
+    const url = urlBruta!; (ouvintes.get(url) ?? ouvintes.set(url, new Set()).get(url)!).add(redesenhar);
     rasterizar(urlBruta!);
-    return () => { ouvintes.delete(redesenhar); };
+    return () => { ouvintes.get(url)?.delete(redesenhar); };
   }, [usaRaster, urlBruta]);
   const url = usaRaster ? rasters.get(urlBruta!) ?? urlBruta : urlBruta;
-  if (url) return <img className="escudo" src={url} alt="" decoding="async" draggable={false} style={{ width: tamanho, height: tamanho, objectFit: 'contain' }} onError={() => { escudosQuebrados.add(url); redesenhar(); }} />;
-  return <img className="escudo" src={urlEscudoDesenhado(clube, tamanho >= 44)} alt="" decoding="async" draggable={false} style={{ width: tamanho, height: tamanho, objectFit: 'contain' }} />;
+  if (url) return <img className="escudo" data-clube={clube.id} src={url} alt="" decoding="async" draggable={false} style={{ width: tamanho, height: tamanho, objectFit: 'contain' }} onError={() => { escudosQuebrados.add(url); redesenhar(); }} />;
+  return <img className="escudo" data-clube={clube.id} src={urlEscudoDesenhado(clube, tamanho >= 44)} alt="" decoding="async" draggable={false} style={{ width: tamanho, height: tamanho, objectFit: 'contain' }} />;
 }
 
 export function NomeClube({ clube, tamanho = 22, curto = false }: { clube: Clube; tamanho?: number; curto?: boolean }) {
@@ -88,7 +95,7 @@ export function EtiquetasJogador({ j }: { j: Jogador }) {
         <EmblemaEstilo key={c} c={c} tamanho={30} rotulo />
       ))}
       {j.lesaoDias > 0 && <span className="etiqueta lesao">{j.lesaoNome} ({j.lesaoDias}d)</span>}
-      {j.suspensoJogos > 0 && <span className="etiqueta lesao">Suspenso</span>}
+      {j.suspensoJogos > 0 && <span className="etiqueta lesao" title="Fora do próximo jogo desta competição">Suspenso</span>}
       {!!j.naSelecao && <span className="etiqueta">Na seleção</span>}
     </>
   );
@@ -167,7 +174,7 @@ export function colunasJogador(jogo: Jogo, extra: Coluna<Jogador>[] = []): Colun
   return [
     { id: 'pos', rotulo: 'Pos', valor: (j) => ['GOL', 'LD', 'ZAG', 'LE', 'VOL', 'MC', 'MEI', 'PD', 'PE', 'ATA'].indexOf(j.posicao), render: (j) => <span className="pos-tag">{j.posicao}</span> },
     { id: 'nome', rotulo: 'Nome', valor: (j) => j.nome, render: (j) => (
-      <span>{j.nome}{j.lesaoDias > 0 && <span className="neg" title={j.lesaoNome ?? ''}> ✚</span>}{!!j.naSelecao && <span className="etiqueta" style={{ marginLeft: 6 }}>Na seleção</span>}{j.suspensoJogos > 0 && <span className="neg" title="Suspenso"> ■</span>}</span>
+      <span><Bandeira pais={j.nacionalidade} tamanho={20} /> {j.nome}{j.lesaoDias > 0 && <span className="neg" title={j.lesaoNome ?? ''}> ✚</span>}{!!j.naSelecao && <span className="etiqueta" style={{ marginLeft: 6 }}>Na seleção</span>}{j.suspensoJogos > 0 && <span className="neg" title="Suspenso"> ■</span>}</span>
     ) },
     { id: 'idade', rotulo: 'Idade', valor: (j) => jogo.idade(j), num: true },
     { id: 'ovr', rotulo: 'Geral', valor: (j) => jogo.overallVisto(j), render: (j) => <span title={jogo.conheceBem(j) ? undefined : 'Avaliação do olheiro: pode ter erro'}>{jogo.overallVisto(j)}{jogo.conheceBem(j) ? '' : '*'}<GanhoGeral jogo={jogo} j={j} /></span>, num: true, titulo: 'Geral na posição principal (resumo; o motor usa os atributos). * = avaliação do olheiro' },
@@ -195,3 +202,10 @@ export class ProtecaoErro extends Component<{ children: ReactNode; aoVoltar?: ()
     );
   }
 }
+
+/** Tela ou quadro sem nada ainda: diz por quê e o que dá para fazer agora. */
+export function Vazio({ icone, titulo, children, acoes }: { icone: string; titulo: string; children?: ReactNode; acoes?: { nome: string; ir: () => void; principal?: boolean }[] }) {
+  return <div className="vazio-guia"><Icone nome={icone} /><strong>{titulo}</strong>{children && <p>{children}</p>}{!!acoes?.length && <div>{acoes.map((a) => <button key={a.nome} className={`btn${a.principal ? ' primario' : ''}`} onClick={a.ir}>{a.nome}</button>)}</div>}</div>;
+}
+/** Vai para outra tela de qualquer lugar. */
+export const irParaTela = (secao: string) => window.dispatchEvent(new CustomEvent('ir-secao', { detail: secao }));

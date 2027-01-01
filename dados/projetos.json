@@ -1,0 +1,106 @@
+{
+ "_comentario": "Rumo dos clubes ao longo dos anos: quem vira SAF (ou é comprado, fora do Brasil), quem acerta a gestão e quem entra em crise. Chances por ano e por clube. Faz os pequenos subirem e os grandes tropeçarem de vez em quando. caiu: o desmanche de quem foi rebaixado. subiu: os reforços de quem ganhou o acesso.",
+ "saf": {
+  "chanceBrasil": 0.022,
+  "chanceFora": 0.006,
+  "seCaiu": 2,
+  "seDevendo": 1.6,
+  "anos": [
+   4,
+   6
+  ],
+  "caixaEmMeses": [
+   5,
+   12
+  ],
+  "folha": 1.22,
+  "fama": 1.6,
+  "estrutura": 4,
+  "reforcosPorAno": [
+   2,
+   4
+  ],
+  "abateDivida": 0.5,
+  "origens": [
+   "um fundo de investimento dos Estados Unidos",
+   "um grupo de empresários da região",
+   "um fundo árabe",
+   "um ex-jogador e seus sócios",
+   "uma rede de clubes europeia",
+   "um empresário do agronegócio",
+   "um banco de investimentos",
+   "a dona de uma rede de supermercados",
+   "um grupo mexicano que já tem outros clubes",
+   "um bilionário da tecnologia"
+  ]
+ },
+ "gestao": {
+  "chance": 0.08,
+  "nivelMinimo": 2,
+  "anos": [
+   3,
+   5
+  ],
+  "folha": 1.1,
+  "fama": 1.6,
+  "estrutura": 3,
+  "caixaEmMeses": [
+   1,
+   3
+  ],
+  "reforcosPorAno": [
+   3,
+   4
+  ],
+  "motivos": [
+   "A base virou exemplo e o time acertou a mão nas contratações.",
+   "O novo diretor montou um time forte gastando pouco.",
+   "O clube pagou as contas, manteve o técnico e virou a sensação da divisão."
+  ]
+ },
+ "crise": {
+  "chance": 0.07,
+  "nivelMaximo": 2,
+  "anos": [
+   1,
+   3
+  ],
+  "folha": 0.74,
+  "fama": -2.2,
+  "caixaEmMeses": [
+   -5,
+   -2
+  ],
+  "vendasPorAno": [
+   2,
+   4
+  ],
+  "descontoNaVenda": 0.75,
+  "motivos": [
+   "Salários atrasados e briga entre dirigentes.",
+   "Uma dívida antiga foi cobrada de uma vez.",
+   "O clube gastou o que não tinha e agora precisa vender.",
+   "O patrocinador principal rompeu e o caixa secou."
+  ]
+ },
+ "avancoMinimo": 2,
+ "folgaDeFama": 10,
+ "noticiaPorAno": 7,
+ "caiu": {
+  "chance": 0.8,
+  "vendas": [
+   4,
+   7
+  ],
+  "desconto": 0.8,
+  "fama": -2
+ },
+ "subiu": {
+  "reforcos": [
+   4,
+   6
+  ],
+  "fama": 2,
+  "caixaEmMeses": 4
+ }
+}

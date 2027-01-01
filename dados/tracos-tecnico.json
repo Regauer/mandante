@@ -1,0 +1,18 @@
+{
+  "_comentario": "Características do técnico: até duas. Cada uma tem um lado bom e um ruim do mesmo tamanho, e nenhuma abre função nova. treino, cansaco, lesao, cartoes, patrocinio, compra, ganha, perde (confiança da diretoria nas vitórias e nas derrotas), jovens: 1 = igual. moral: pontos para quem jogou, por jogo. fala: níveis a mais ou a menos nas falas. cria/cede: qualidade das chances. bolaParada: pontos em falta e escanteio.",
+  "maximo": 2,
+  "lista": [
+    { "id": "resenha", "nome": "Da resenha", "frase": "Conta piada, fecha o grupo e ninguém fica emburrado.", "bom": "O elenco ganha moral a cada jogo", "ruim": "Os treinos rendem 7% menos", "muda": { "moral": 0.6, "treino": 0.93 } },
+    { "id": "estudioso", "nome": "Estudioso", "frase": "Dorme abraçado no computador de análise.", "bom": "Os treinos rendem 8% mais", "ruim": "As falas no vestiário pegam menos", "muda": { "treino": 1.08, "fala": -1 } },
+    { "id": "linhaDura", "nome": "Linha-dura", "frase": "Celular fora da mesa e chegada no horário.", "bom": "20% menos cartões", "ruim": "O elenco perde um pouco de moral a cada jogo", "muda": { "cartoes": 0.8, "moral": -0.4 } },
+    { "id": "motivador", "nome": "Motivador", "frase": "A preleção dele arrepia até o roupeiro.", "bom": "As falas no vestiário pegam mais", "ruim": "O time cansa 4% mais", "muda": { "fala": 1, "cansaco": 1.04 } },
+    { "id": "garotos", "nome": "Aposta nos garotos", "frase": "Se tem bola, joga. Idade é detalhe.", "bom": "Quem tem até 21 anos cresce 10% mais", "ruim": "Os patrocinadores pagam 4% menos", "muda": { "jovens": 1.1, "patrocinio": 0.96 } },
+    { "id": "ofensivo", "nome": "Ataca sempre", "frase": "Prefere ganhar de 4 a 3 do que de 1 a 0.", "bom": "O time cria chances 3% melhores", "ruim": "E cede chances 3% melhores", "muda": { "cria": 1.03, "cede": 1.03 } },
+    { "id": "cauteloso", "nome": "Defende primeiro", "frase": "Zero atrás já é meio caminho.", "bom": "O rival tem chances 3% piores", "ruim": "O seu time também", "muda": { "cria": 0.97, "cede": 0.97 } },
+    { "id": "negociador", "nome": "Bom de mercado", "frase": "Conhece todo empresário pelo apelido.", "bom": "Contratações 4% mais baratas", "ruim": "A diretoria cobra 10% mais nas derrotas", "muda": { "compra": 0.96, "perde": 1.1 } },
+    { "id": "midiatico", "nome": "Estrela da imprensa", "frase": "Toda entrevista dele vira manchete.", "bom": "Os patrocinadores pagam 6% mais", "ruim": "As derrotas pesam 12% mais", "muda": { "patrocinio": 1.06, "perde": 1.12 } },
+    { "id": "sereno", "nome": "Cabeça fria", "frase": "Perde de 3 e toma café tranquilo.", "bom": "As derrotas pesam 15% menos", "ruim": "As vitórias empolgam 12% menos", "muda": { "perde": 0.85, "ganha": 0.88 } },
+    { "id": "preparador", "nome": "Preparação em dia", "frase": "Planilha de carga até para o goleiro reserva.", "bom": "O time cansa 5% menos e se machuca menos", "ruim": "Os treinos rendem 6% menos", "muda": { "cansaco": 0.95, "lesao": 0.88, "treino": 0.94 } },
+    { "id": "bolaParada", "nome": "Mestre do ensaio", "frase": "Tem jogada de escanteio com nome de música.", "bom": "Falta e escanteio mais perigosos", "ruim": "Os treinos rendem 5% menos", "muda": { "bolaParada": 4, "treino": 0.95 } }
+  ]
+}

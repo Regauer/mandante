@@ -1,3 +1,6 @@
+import { Bandeira } from './bandeira';
+import { verClube } from './time';
+import { coresDeBarra, uniformes } from './partida/desenho';
 import { BarraEnergia } from './barra-energia';
 import { useEffect, useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
@@ -38,7 +41,7 @@ function DepartamentoMedico({ jogo, j, aoMudar }: { jogo: Jogo; j: Jogador; aoMu
   const agir = (r: { ok: boolean; motivo: string }) => { setAviso(r.motivo); if (r.ok) aoMudar(); };
   return (
     <div className="bloco medico" style={{ marginBottom: 16 }}>
-      <h3 style={{ marginTop: 0 }}>✚ {j.lesaoNome} · volta em {j.lesaoDias} dia(s)</h3>
+      <h3 style={{ marginTop: 0 }}>✚ {j.lesaoNome} · volta em {j.lesaoDias} {j.lesaoDias === 1 ? 'dia' : 'dias'}</h3>
       {meuJogador && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button className="btn" disabled={!t.pode} title={t.pode ? '' : t.motivo} onClick={() => agir(jogo.tratarLesao(j.id))}>
@@ -73,6 +76,8 @@ export type AbaFicha = 'treino' | 'atributos' | 'mentalidade' | 'perfil' | 'cont
 /** A ficha completa: numa gaveta por cima da tela ou, com `fixa`, ao lado da lista do elenco. */
 /** Aba em que a ficha estava: trocar de jogador com ela aberta continua na mesma. */
 let abaDaGaveta: AbaFicha | null = null;
+/** A próxima ficha abre nesta aba. */
+export const abrirNaAba = (a: AbaFicha) => { abaDaGaveta = a; };
 export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = false, abaInicial = 'atributos' }: { jogo: Jogo; jogador: Jogador; aoFechar: () => void; aoMudar: () => void; fixa?: boolean; abaInicial?: AbaFicha }) {
   const [aba, setAba] = useState<AbaFicha>(fixa ? abaInicial : abaDaGaveta && (abaDaGaveta !== 'treino' || j.clubeId === jogo.estado.gestor.clubeId) ? abaDaGaveta : abaInicial);
   useEffect(() => { if (!fixa) abaDaGaveta = aba; }, [aba, fixa]);
@@ -89,10 +94,10 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = fals
     <aside className={fixa ? 'ficha fixa' : 'gaveta ficha'} aria-label={`Ficha de ${j.nome}`}>
       {!fixa && <div className="barra-fechar"><button className="btn" onClick={aoFechar} title="Fechar (Esc)">‹ Voltar</button><span className="mudo">Esc fecha</span><button className="btn" onClick={aoFechar} aria-label="Fechar ficha">✕</button></div>}
       <header className="ficha-topo">
-        <div className="ficha-foto"><FotoJogador jogo={jogo} j={j} tamanho={132} /></div>
+        <div className="ficha-foto"><FotoJogador jogo={jogo} j={j} tamanho={88} /></div>
         <div className="ficha-id">
           <h1>{j.nome}</h1>
-          <p className="mudo">{NOME_POSICAO[j.posicao]} · {jogo.idade(j)} anos · {j.nacionalidade}</p>
+          <p className="mudo">{NOME_POSICAO[j.posicao]} · {jogo.idade(j)} anos · <Bandeira pais={j.nacionalidade} tamanho={24} titulo={false} /> {j.nacionalidade}</p>
           <p className="mudo">{j.altura} cm · {j.peso} kg · pé {j.pe === 'D' ? 'direito' : j.pe === 'E' ? 'esquerdo' : 'ambidestro'}</p>
           <div className="ficha-clube">{clube ? <NomeClube clube={clube} tamanho={22} /> : <span className="mudo">Sem clube</span>}</div>
         </div>
@@ -112,15 +117,17 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = fals
         {j.ritmo !== undefined && meu && j.clubeId === meu.id && <div><span className="rotulo">Ritmo de jogo</span><BarraEnergia tipo="ritmo" v={j.ritmo} /></div>}
         <div><span className="rotulo">Moral</span><strong>{Math.round(j.moral)}</strong></div>
       </div>
-      <div className="ficha-categorias">
+      {(aba === 'mentalidade' || aba === 'perfil') && <div className="ficha-categorias">
         {categorias.map(({ c, nota }) => (
           <div key={c.id} className="categoria"><span className="rotulo">{c.nome}</span><Nota v={nota} /></div>
         ))}
-      </div>
+      </div>}
       {j.lesaoDias > 0 && <DepartamentoMedico jogo={jogo} j={j} aoMudar={aoMudar} />}
-      {meu && aba !== 'contrato' && <div className="ficha-atalhos">
-        <button className="btn primario" onClick={() => setAba('contrato')}><Icone nome="contrato" /> {j.clubeId === meu.id ? 'Renovar, vender ou emprestar' : 'Negociar'}</button>
+      {meu && aba !== 'contrato' && aba !== 'treino' && <div className="ficha-atalhos">
+        <button className="btn primario" onClick={() => setAba('contrato')}><Icone nome="contrato" /> {j.clubeId === meu.id ? 'Renovar ou vender' : 'Negociar'}</button>
+        {jogo.estado.jogadores[j.id] && j.clubeId === meu.id && <button className="btn" onClick={() => setAba('treino')}><Icone nome="treino" /> {j.aprendizado ? 'Em treino' : 'Treinar'}</button>}
         {j.clubeId !== meu.id && <button className="btn" onClick={() => { jogo.mercado.alternarObservado(j.id); aoMudar(); }}><Icone nome="observados" /> {jogo.mercado.observado(j.id) ? 'Em observação' : 'Observar'}</button>}
+        {aba === 'atributos' && <SeletorPlano jogo={jogo} j={j} aoMudar={aoMudar} />}
       </div>}
       <nav className="ficha-abas" role="tablist">
         {ABAS.map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)}>{rotulo}</button>)}
@@ -128,7 +135,6 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = fals
 
       {aba === 'atributos' && (
         <>
-          <SeletorPlano jogo={jogo} j={j} aoMudar={aoMudar} />
           <div className="grade-categorias">
             {categorias.map(({ c, nota }) => (
               <section key={c.id} className="cartao-categoria">
@@ -187,7 +193,7 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = fals
             {[...j.historico, { temporada: jogo.estado.temporada, clubeId: j.clubeId, ...j.temporada, geral }].filter((h) => h.jogos > 0).reverse().map((h, i, l) => (
               <tr key={h.temporada}>
                 <td>{h.temporada}</td><td>{h.clubeId ? jogo.estado.clubes[h.clubeId]?.nomeCurto : '—'}</td>
-                <td className="n">{h.geral ?? '—'}{h.geral && l[i + 1]?.geral && h.geral !== l[i + 1].geral ? <span className={`ganho ${h.geral > l[i + 1].geral! ? 'pos' : 'neg'}`}>{h.geral > l[i + 1].geral! ? '▲' : '▼'}{Math.abs(h.geral - l[i + 1].geral!)}</span> : null}</td><td className="n">{h.jogos}</td><td className="n">{h.gols}</td><td className="n">{h.assistencias}</td><td className="n">{(h.notaSoma / h.jogos).toFixed(2)}</td>
+                <td className="n">{h.geral ?? '—'}{h.geral && l[i + 1]?.geral && h.geral !== l[i + 1].geral ? <span className={`ganho ${h.geral > l[i + 1].geral! ? 'pos' : 'neg'}`}>{h.geral > l[i + 1].geral! ? '▲' : '▼'}{Math.abs(h.geral - l[i + 1].geral!)}</span> : null}</td><td className="n">{h.jogos}</td><td className="n">{h.gols}</td><td className="n">{h.assistencias}</td><td className="n">{(h.notaSoma / h.jogos).toFixed(2).replace('.', ',')}</td>
               </tr>
             ))}
           </tbody>
@@ -198,7 +204,7 @@ export function GavetaJogador({ jogo, jogador: j, aoFechar, aoMudar, fixa = fals
 }
 
 const ICONE: Partial<Record<EventoPartida['tipo'], string>> = {
-  gol: '⚽', amarelo: '🟨', vermelho: '🟥', lesao: '✚', substituicao: '⇄', penalti: '◎', defesa: '🧤', intervalo: '⏸', fim: '⏹',
+  gol: '⚽', lesao: '✚', substituicao: '⇄', penalti: '◎', defesa: '🧤', intervalo: '⏸', prorroga: '⏸', meioProrroga: '⏸', fim: '⏹',
 };
 
 function textoEvento(jogo: Jogo, e: EventoPartida): string | null {
@@ -214,14 +220,17 @@ function textoEvento(jogo: Jogo, e: EventoPartida): string | null {
     case 'defesa': return (e.xg ?? 0) >= 0.12 ? `Grande defesa de ${nome(e.jogadorId)} em chute de ${nome(e.outroId)}` : null;
     case 'fora': return (e.xg ?? 0) >= 0.16 ? `${nome(e.jogadorId)} perde chance clara` : null;
     case 'intervalo': return 'Fim do primeiro tempo';
+    case 'prorroga': return 'Fim do tempo normal: prorrogação';
+    case 'meioProrroga': return 'Virada de campo na prorrogação';
     case 'fim': return 'Fim de jogo';
     default: return null;
   }
 }
 
-export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; partida: Partida; aoFechar: () => void }) {
+export function JanelaPartida({ jogo, partida: p, aoFechar, aoSeguir }: { jogo: Jogo; partida: Partida; aoFechar: () => void; /** fecha e já anda os dias */ aoSeguir?: () => void }) {
   const m = jogo.clube(p.mandanteId);
   const v = jogo.clube(p.visitanteId);
+  const uni = uniformes(m.cores as [string, string], v.cores as [string, string]), cores = coresDeBarra(uni[0], uni[1]); // as mesmas cores da partida
   const [gm, gv] = p.placar ?? [0, 0];
   const [em, ev] = p.estat ?? [];
   const gestor = jogo.estado.gestor.clubeId, jogou = p.mandanteId === gestor || p.visitanteId === gestor;
@@ -234,7 +243,7 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
     ['Posse de bola', em.posse, ev.posse, (n) => `${n}%`],
     ['Finalizações', em.finalizacoes, ev.finalizacoes, String],
     ['No alvo', em.noAlvo, ev.noAlvo, String],
-    ['Gols esperados (xG)', em.xg, ev.xg, (n) => n.toFixed(2)],
+    ['Gols esperados (xG)', em.xg, ev.xg, (n) => n.toFixed(2).replace('.', ',')],
     ['Escanteios', em.escanteios, ev.escanteios, String],
     ['Faltas', em.faltas, ev.faltas, String],
     ['Cartões amarelos', em.amarelos, ev.amarelos, String],
@@ -246,12 +255,13 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
       <p className="mudo" style={{ margin: 0 }}>{jogo.copas.nome(p.competicaoId)} · {p.fase ?? `rodada ${p.rodada}`} · {formatarData(p.dia)}{p.publico ? ` · público ${p.publico.toLocaleString('pt-BR')}` : ''}{p.arbitro ? ` · árbitro ${p.arbitro}` : ''}</p>
       <div className="marcador">
         <div className="time dir"><span>{m.nome}</span><Escudo48 jogo={jogo} id={m.id} /></div>
-        <div className="gols lampadas num">{gm} : {gv}{p.penaltis && <small className="penaltis">pên. {p.penaltis[0]} : {p.penaltis[1]}</small>}</div>
+        <div className="gols lampadas num">{gm} : {gv}{p.prorroga && !p.penaltis && <small className="penaltis">na prorrogação</small>}{p.penaltis && <small className="penaltis">pên. {p.penaltis[0]} : {p.penaltis[1]}</small>}</div>
         <div className="time"><Escudo48 jogo={jogo} id={v.id} /><span>{v.nome}</span></div>
       </div>
       {p.melhorId && jogo.estado.jogadores[p.melhorId] && (
-        <div className="melhor-campo"><FotoJogador jogo={jogo} j={jogo.estado.jogadores[p.melhorId]} tamanho={44} /><div><small>Melhor em campo</small><strong>{jogo.estado.jogadores[p.melhorId].nome}</strong><span className="mudo"> · nota {p.notas?.[p.melhorId]?.toFixed(1)}</span></div></div>
+        <div className="melhor-campo"><FotoJogador jogo={jogo} j={jogo.estado.jogadores[p.melhorId]} tamanho={44} /><div><small>Melhor em campo</small><strong>{jogo.estado.jogadores[p.melhorId].nome}</strong><span className="mudo"> · nota {p.notas?.[p.melhorId]?.toFixed(1).replace('.', ',')}</span></div></div>
       )}
+      {jogou && <DepoisDoJogo jogo={jogo} p={p} />}
       {analise.length > 0 && <div className="tatica-no-jogo"><strong>Sua tática no jogo</strong>{analise.map((x) => <p key={x}>{x}</p>)}</div>}
       <div className="grade grade-2">
         <div>
@@ -263,7 +273,7 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
           {linhasStat.length > 0 && <h2 style={{ marginTop: 18 }}>Estatísticas</h2>}
           <div className="comparativo">
             {linhasStat.map(([rot, a, b, f]) => (
-              <Comparacao key={rot} rotulo={rot} a={a} b={b} formato={f} />
+              <Comparacao key={rot} rotulo={rot} a={a} b={b} formato={f} cores={cores} />
             ))}
           </div>
         </div>
@@ -271,8 +281,8 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
           {lances.length > 0 && (<><h2>Lances</h2>
             <div className="lances">
               {lances.map(({ e, t }, i) => (
-                <div key={i} className="lance"><span className="min">{e.tipo === 'intervalo' || e.tipo === 'fim' ? '' : `${e.min}'`}</span>
-                  <span className={e.tipo === 'gol' ? (e.lado === meuLado ? 'pos' : 'neg') : ''}>{ICONE[e.tipo] ?? ''} {t} <span className="mudo">{e.tipo !== 'intervalo' && e.tipo !== 'fim' ? `· ${e.lado === 0 ? m.nomeCurto : v.nomeCurto}` : ''}</span></span>
+                <div key={i} className="lance"><span className="min">{['intervalo', 'prorroga', 'meioProrroga', 'fim'].includes(e.tipo) ? '' : `${e.min}'`}</span>
+                  <span className={e.tipo === 'gol' ? (e.lado === meuLado ? 'pos' : 'neg') : ''}>{e.tipo === 'amarelo' || e.tipo === 'vermelho' ? <i className={`cartao-ico ${e.tipo}`} aria-hidden="true" /> : ICONE[e.tipo] ?? ''} {t} <span className="mudo">{!['intervalo', 'prorroga', 'meioProrroga', 'fim'].includes(e.tipo) ? `· ${e.lado === 0 ? m.nomeCurto : v.nomeCurto}` : ''}</span></span>
                 </div>
               ))}
             </div></>)}
@@ -280,28 +290,35 @@ export function JanelaPartida({ jogo, partida: p, aoFechar }: { jogo: Jogo; part
             <h2 style={{ marginTop: 18 }}>Notas do seu time</h2>
             <table><tbody>
               {notas.filter(([id]) => ladoDe(id) === meuLado).sort((a, b) => b[1] - a[1]).map(([id, n]) => (
-                <tr key={id}><td>{jogo.estado.jogadores[id]?.nome ?? '—'}</td><td className={`n ${n >= 7.5 ? 'pos' : n < 6 ? 'neg' : ''}`}>{n.toFixed(1)}</td></tr>
+                <tr key={id}><td>{jogo.estado.jogadores[id]?.nome ?? '—'}</td><td className={`n ${n >= 7.5 ? 'pos' : n < 6 ? 'neg' : ''}`}>{n.toFixed(1).replace('.', ',')}</td></tr>
               ))}
             </tbody></table>
           </>)}
         </div>
       </div>
+      <div className="linha-acoes prejogo-acoes"><button className="btn" onClick={() => verClube(p.mandanteId === gestor ? p.visitanteId : p.mandanteId)}>Ver o {(p.mandanteId === gestor ? v : m).nomeCurto}</button>{aoSeguir ? <button className="btn primario grande-btn" autoFocus onClick={aoSeguir}>Continuar</button> : <button className="btn primario" onClick={aoFechar}>Fechar</button>}</div>
     </Janela>
   );
+}
+
+/** O que andou com o jogo de hoje e o que vem agora. */
+function DepoisDoJogo({ jogo, p }: { jogo: Jogo; p: Partida }) {
+  const l = jogo.memoria.depoisDoJogo(p); if (!l.length) return null;
+  return <div className="depois-jogo">{l.map((x) => <span key={x.texto} className={x.tom}>{x.texto}{x.barra !== undefined && <i><b style={{ width: `${Math.min(100, x.barra * 100)}%` }} /></i>}</span>)}</div>;
 }
 
 function Escudo48({ jogo, id }: { jogo: Jogo; id: string }) {
   return <Escudo clube={jogo.clube(id)} tamanho={44} />;
 }
 
-function Comparacao({ rotulo, a, b, formato }: { rotulo: string; a: number; b: number; formato: (n: number) => string }) {
+function Comparacao({ rotulo, a, b, formato, cores }: { rotulo: string; a: number; b: number; formato: (n: number) => string; cores: [string, string] }) {
   const total = a + b || 1;
   return (
     <>
       <span className="rot">{rotulo}</span>
       <span className="num">{formato(a)}</span>
       <span className="dupla" style={{ gridColumn: 'auto' }}>
-        <span style={{ width: `${(a / total) * 100}%` }} /><span style={{ width: `${(b / total) * 100}%` }} />
+        <span style={{ width: `${(a / total) * 100}%`, background: cores[0] }} /><span style={{ width: `${(b / total) * 100}%`, background: cores[1] }} />
       </span>
       <span className="num" style={{ textAlign: 'right' }}>{formato(b)}</span>
     </>

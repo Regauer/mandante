@@ -5,6 +5,7 @@ import type { PartidaViva } from '../../aplicacao/partida-viva';
 import { cantoPreferido, chancesDoPenalti, notaDeCobrador, type Batida, type Canto, type Chute, type Cobranca, type DisputaPenaltis } from '../../nucleo/competicoes/disputa';
 import { Escudo } from '../componentes';
 import { FotoJogador } from '../foto';
+import { tocar } from '../sons';
 import type { Uniforme } from './desenho';
 
 const X: Record<Canto, number> = { esq: 150, meio: 300, dir: 450 }, CANTOS: Canto[] = ['esq', 'meio', 'dir'], NOME: Record<Canto, string> = { esq: 'esquerda', meio: 'meio', dir: 'direita' };
@@ -20,11 +21,29 @@ function destino(c: Cobranca): { x: number; y: number } {
   return c.saida === 'defesa' ? { x: X[c.pulo] + (c.pulo === 'esq' ? -26 : c.pulo === 'dir' ? 26 : 0), y } : { x: X[canto] + (canto === 'esq' ? -22 : canto === 'dir' ? 22 : 0), y };
 }
 
+/** Pênalti no meio do jogo: o mesmo gol da disputa, para clicar onde bater. O resultado aparece em campo. */
+export function EscolhaDoPenalti({ aoBater }: { aoBater: (e: { canto: Canto; batida: 'colocada' | 'forte' }) => void }) {
+  const [batida, setBatida] = useState<'colocada' | 'forte'>('colocada'), [zona, setZona] = useState<Canto | null>(null);
+  return (
+    <div className="pen-escolha">
+      <svg viewBox="60 30 480 262" role="img" aria-label="Gol visto de quem bate">
+        <rect x="-600" y="222" width="1800" height="78" fill="#2f8a4a" />
+        {Array.from({ length: 21 }, (_, i) => <path key={`v${i}`} d={`M${100 + i * 20} 62 V222`} stroke="rgba(255,255,255,.13)" />)}{Array.from({ length: 8 }, (_, i) => <path key={`h${i}`} d={`M98 ${80 + i * 20} H502`} stroke="rgba(255,255,255,.13)" />)}
+        <path d="M94 224 V58 H506 V224" fill="none" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
+        {CANTOS.map((c, i) => <rect key={c} className={`pen-zona${zona === c ? ' sobre' : ''}`} x={102 + i * 133} y={64} width="129" height={156} rx="10" role="button" tabIndex={0} aria-label={`Bater: ${NOME[c]}`} onPointerEnter={() => setZona(c)} onPointerLeave={() => setZona(null)} onClick={() => aoBater({ canto: c, batida })} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') aoBater({ canto: c, batida }); }} />)}
+        <g className="pen-goleiro" style={{ transform: 'translate(300px, 160px)' }}><path d="M-13 -4 L-30 -44 M13 -4 L30 -44" stroke="#ff8a3d" strokeWidth="11" strokeLinecap="round" /><circle cx="-31" cy="-49" r="8" fill="#f3f5fa" /><circle cx="31" cy="-49" r="8" fill="#f3f5fa" /><rect x="-17" y="-12" width="34" height="44" rx="11" fill="#ff8a3d" /><path d="M-8 32 L-12 60 M8 32 L12 60" stroke="#141a28" strokeWidth="12" strokeLinecap="round" /><circle cx="0" cy="-26" r="12" fill="#c99b77" /></g>
+        <g transform="translate(300 272)"><circle r="13" fill="#fff" stroke="#1b2233" strokeWidth="1.5" /><circle r="4.5" fill="#1b2233" /></g>
+      </svg>
+      <div className="chips">{BATIDAS.filter((b) => b.id !== 'cavadinha').map((b) => <button key={b.id} className={`chip${batida === b.id ? ' ativo' : ''}`} aria-pressed={batida === b.id} title={b.dica} onClick={() => setBatida(b.id as 'colocada' | 'forte')}>{b.nome}</button>)}</div>
+    </div>
+  );
+}
+
 export function Penaltis({ jogo, viva, disputa: d, cores, aoFim }: { jogo: Jogo; viva: PartidaViva; disputa: DisputaPenaltis; cores: [Uniforme, Uniforme, string, string]; aoFim: () => void }) {
   const meu = viva.meuLado!, [batida, setBatida] = useState<Batida>('colocada'), [ultima, setUltima] = useState<Cobranca | null>(null), [voando, setVoando] = useState(false), [zona, setZona] = useState<string | null>(null), rel = useRef<number[]>([]);
-  useEffect(() => () => rel.current.forEach(clearTimeout), []);
+  useEffect(() => { const peito = tocar('coracao', { partida: true, repetir: true, volume: 0.9 }); return () => { rel.current.forEach(clearTimeout); peito.parar(0.6); }; }, []);
   const acabou = d.vencedor !== null, vez = d.lado, minha = vez === meu, livre = !ultima && !acabou, quem = acabou ? null : d.cobrador, gk = d.goleiros[(1 - (ultima?.lado ?? vez)) as 0 | 1];
-  const cobrar = (chute?: Chute, pulo?: Canto) => { if (!livre) return; const c = d.cobrar(chute, pulo); setZona(null); setUltima(c); setVoando(false); rel.current = [window.setTimeout(() => setVoando(true), 40), window.setTimeout(() => { setUltima(null); setVoando(false); setBatida('colocada'); }, 2300)]; };
+  const cobrar = (chute?: Chute, pulo?: Canto) => { if (!livre) return; const c = d.cobrar(chute, pulo); setZona(null); setUltima(c); setVoando(false); tocar('chute', { partida: true }); { const bom = (c.saida === 'gol') === (c.lado === meu); tocar(c.saida === 'gol' ? (bom ? 'gol' : 'golFora') : c.saida === 'defesa' ? (bom ? 'gol' : 'quase') : bom ? 'aplauso' : 'quase', { partida: true, atraso: 0.45, volume: 0.8 }); if (c.saida === 'gol') tocar('rede', { partida: true, atraso: 0.4 }); } rel.current = [window.setTimeout(() => setVoando(true), 40), window.setTimeout(() => { setUltima(null); setVoando(false); setBatida('colocada'); }, 2300)]; };
   const escolher = (canto: Canto, altura: 'alto' | 'baixo') => (minha ? cobrar({ canto: batida === 'cavadinha' ? 'meio' : canto, altura, batida }) : cobrar(undefined, canto));
   const bola = ultima && voando ? destino(ultima) : { x: 300, y: 276 }, pulo = ultima && voando ? ultima.pulo : 'meio', cor = cores[(3 - (ultima?.lado ?? vez)) as 2 | 3] as unknown as string;
   const bolinhas = (l: 0 | 1) => { const c = d.cobrancas.filter((x) => x.lado === l && (x !== ultima || voando)); return <span className="pen-bolas">{Array.from({ length: Math.max(5, c.length) }, (_, i) => <i key={i} className={c[i] ? (c[i].saida === 'gol' ? 'gol' : 'perdeu') : ''} title={c[i] ? `${c[i].jogador.apelido}: ${c[i].saida === 'gol' ? 'gol' : c[i].saida === 'defesa' ? 'defendeu' : 'para fora'}` : undefined} />)}</span>; };

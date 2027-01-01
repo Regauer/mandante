@@ -1,6 +1,6 @@
 [package]
 name = "mandante"
-version = "0.9.3"
+version = "1.0.0-beta.1"
 authors = ["Nícolas Regauer de Souza"]
 description = "Simulador de gestão de futebol sul-americano"
 edition = "2021"

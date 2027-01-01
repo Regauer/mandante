@@ -1,0 +1,22 @@
+{
+  "_comentario": "Pênaltis: quantas vezes mais ou menos do que o comum cada campeonato marca (1 = perto de um a cada quatro jogos). Vale na partida assistida, na simulada e nos jogos de fora. A chance de gol sai do cobrador e do goleiro.",
+  "padrao": 1,
+  "competicoes": {
+    "nac-a": 1.05,
+    "nac-b": 1,
+    "nac-c": 0.95,
+    "nac-d": 0.9,
+    "copa-br": 1,
+    "lib": 1.1,
+    "sul": 1.05,
+    "arg-1": 1.05,
+    "ita-1": 1.15,
+    "esp-1": 1.1,
+    "eng-1": 0.95,
+    "ger-1": 1,
+    "fra-1": 1.05,
+    "por-1": 1.15,
+    "ucl": 1,
+    "mundial": 1.1
+  }
+}

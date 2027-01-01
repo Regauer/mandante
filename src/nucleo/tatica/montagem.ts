@@ -2,8 +2,8 @@
 import prontas from '../../../dados/taticas-prontas.json';
 import { overall } from '../entidades/overall';
 import type { Jogador, Tatica } from '../entidades/tipos';
-import { encaixeContra } from './efeitos';
-import { escalar, type Titular } from './escalacao';
+import { encaixeContra, qualidadeDaChance } from './efeitos';
+import { escalar, valorNaVaga, type Titular } from './escalacao';
 import { vagasDaTatica, type Vaga } from './formacoes';
 
 export type TaticaPronta = Pick<Tatica, 'formacao' | 'posicoes' | 'estilo' | 'mentalidade' | 'pressao' | 'linha' | 'ritmo'> & { id: string; nome: string; desenho: string; descricao: string };
@@ -13,6 +13,15 @@ export const TATICAS_PRONTAS = prontas as unknown as TaticaPronta[];
 export function usarPronta(t: Tatica, p: Omit<TaticaPronta, 'id' | 'nome' | 'desenho' | 'descricao'>): Tatica {
   const { formacao, estilo, mentalidade, pressao, linha, ritmo } = p;
   return { ...t, formacao, estilo, mentalidade, pressao, linha, ritmo, posicoes: p.posicoes ? p.posicoes.map((v) => ({ ...v })) : null, escalacao: null };
+}
+/** Mesmos onze no desenho novo: cada um vai para a vaga em que rende mais. Quem ficaria muito fora de posição dá lugar a um reserva dela. */
+export function manterTitulares(titulares: Titular[], t: Tatica, reservas: Jogador[] = []): (string | null)[] {
+  const vagas = vagasDaTatica(t), r: (string | null)[] = vagas.map(() => null), sobram = titulares.map((x) => x.jogador);
+  const pares = vagas.flatMap((v, i) => sobram.filter((j) => (v.pos === 'GOL') === (j.posicao === 'GOL')).map((j) => ({ i, j, n: valorNaVaga(j, v.pos) }))).sort((a, b) => b.n - a.n), postos = new Set<string>();
+  for (const p of pares) if (!r[p.i] && !postos.has(p.j.id)) { r[p.i] = p.j.id; postos.add(p.j.id); }
+  const de = new Map([...sobram, ...reservas].map((j) => [j.id, j]));
+  vagas.forEach((v, i) => { const j = r[i] ? de.get(r[i]!) : null, atual = j ? valorNaVaga(j, v.pos) : 0; if (j && atual >= valorNaVaga(j, j.posicao) - 12) return; const melhor = reservas.filter((x) => !r.includes(x.id) && (x.posicao === 'GOL') === (v.pos === 'GOL')).sort((a, b) => valorNaVaga(b, v.pos) - valorNaVaga(a, v.pos))[0]; if (melhor && valorNaVaga(melhor, v.pos) > atual + 6) r[i] = melhor.id; });
+  return r;
 }
 export const mesmaTatica = (t: Tatica, p: TaticaPronta) => t.formacao === p.formacao && (t.estilo ?? 'equilibrado') === p.estilo && t.mentalidade === p.mentalidade && t.pressao === p.pressao && t.linha === p.linha && t.ritmo === p.ritmo
   && vagasDaTatica(t).every((v, i) => { const q = vagasDaTatica(p as unknown as Tatica)[i]; return Math.abs(v.x - q.x) < 0.05 && Math.abs(v.y - q.y) < 0.05; });
@@ -31,8 +40,9 @@ export function encaixe(elenco: Jogador[], t: Tatica): number { const x = { ...t
  * No modo `boa`, devolve da segunda à quarta colocada (`sorteio` de 0 a 1 decide): a melhor fica para o treinador descobrir.
  */
 export function sugestaoContra(deles: Tatica, diferenca: number, elenco: Jogador[], t: Tatica, modo: 'melhor' | 'boa' = 'boa', sorteio = 0): TaticaPronta {
-  const cautela = (p: TaticaPronta) => (diferenca <= -6 ? (p.mentalidade === 'defensiva' ? 4 : p.linha === 'baixa' ? 3 : p.mentalidade === 'ofensiva' ? -4 : 0) : diferenca >= 4 ? (p.mentalidade === 'ofensiva' ? 1.5 : p.mentalidade === 'defensiva' ? -4 : 0) : p.mentalidade === 'defensiva' ? -2 : 0);
-  const vale = (p: TaticaPronta) => { const x = usarPronta(t, p); return encaixe(elenco, x) + (encaixeContra(x, deles) - 1) * 45 - (encaixeContra(deles, x) - 1) * 30 + cautela(p); };
+  const cautela = (p: TaticaPronta) => (diferenca <= -2.5 ? Math.min(1.4, -diferenca / 5) * (p.mentalidade === 'defensiva' ? 3.4 : p.linha === 'baixa' || p.estilo === 'contra' ? 2.4 : p.mentalidade === 'ofensiva' ? -4 : p.estilo === 'posse' ? -1.5 : 0) : diferenca >= 4 ? (p.mentalidade === 'ofensiva' ? 1.5 : p.mentalidade === 'defensiva' ? -4 : 0) : p.mentalidade === 'defensiva' ? -2 : 0);
+  // o que ela cria e o que ela cede contra este adversário, em relação à tática de agora
+  const vale = (p: TaticaPronta) => { const x = usarPronta(t, p); return encaixe(elenco, x) + (encaixeContra(x, deles) - 1) * 38 - (encaixeContra(deles, x) - 1) * 28 + Math.log(qualidadeDaChance(x, deles) / qualidadeDaChance(deles, x)) * 7 + cautela(p); };
   return [...TATICAS_PRONTAS].filter((p) => p.id !== 'tudo').map((p) => ({ p, v: vale(p) })).sort((a, b) => b.v - a.v)[modo === 'melhor' ? 0 : 1 + Math.min(2, Math.floor(sorteio * 3))].p;
 }
 
@@ -55,4 +65,14 @@ export function colocarNaVaga(atual: (string | null)[], vaga: number, id: string
 /** Quem sai do time vai para o banco no lugar de quem entrou; dois reservas trocam entre si. */
 export function trocarNoBanco(banco: string[], entra: string, sai: string): string[] {
   const a = banco.indexOf(entra), b = banco.indexOf(sai), nova = [...banco]; if (a < 0 && b < 0) return banco; if (a >= 0) nova[a] = sai; if (b >= 0) nova[b] = entra; return nova;
+}
+
+/** Quem vai para onde quando o desenho muda com a bola rolando: cada um perto do que sabe fazer e de onde já está. Com gente a menos, sobra vazia a vaga mais adiantada que tenha outra igual. */
+export function distribuir(emCampo: { jogador: Jogador; vaga: Vaga }[], vagas: Vaga[]): Record<string, number> {
+  const r: Record<string, number> = {}, gol = vagas.findIndex((v) => v.pos === 'GOL'), goleiro = emCampo.find((p) => p.vaga.pos === 'GOL'); if (goleiro && gol >= 0) r[goleiro.jogador.id] = gol;
+  const linha = emCampo.filter((p) => p !== goleiro); let livres = vagas.map((v, i) => ({ v, i })).filter((x) => x.i !== gol);
+  while (livres.length > linha.length) { const ordem = [...livres].sort((a, b) => b.v.x - a.v.x), fora = ordem.find((x) => livres.some((o) => o !== x && o.v.pos === x.v.pos)) ?? ordem[0]; livres = livres.filter((x) => x !== fora); }
+  const vale = (p: (typeof linha)[number], v: Vaga) => valorNaVaga(p.jogador, v.pos) - 0.6 * Math.hypot(p.vaga.x - v.x, p.vaga.y - v.y), quem = [...linha].sort((a, b) => a.vaga.x - b.vaga.x || a.vaga.y - b.vaga.y), para = livres.sort((a, b) => a.v.x - b.v.x || a.v.y - b.v.y);
+  for (let mudou = true, n = 0; mudou && n < 30; n++) { mudou = false; for (let a = 0; a < quem.length; a++) for (let b = a + 1; b < quem.length; b++) if (vale(quem[a], para[b].v) + vale(quem[b], para[a].v) > vale(quem[a], para[a].v) + vale(quem[b], para[b].v) + 1e-6) { [para[a], para[b]] = [para[b], para[a]]; mudou = true; } }
+  quem.forEach((p, i) => { if (para[i]) r[p.jogador.id] = para[i].i; }); return r;
 }

@@ -1,0 +1,21 @@
+{
+  "_comentario": "Decisão de quem tem a bola na frente do gol (motor.ts, decidirNaFrente). Cada opção vale a chance de virar gol; quem decide bem quase sempre pega a melhor. Calibrado em 28/12/2026 em 600 jogos para manter a média de gols.",
+  "desde": 10,
+  "chance": {
+    "_comentario": "Medido em 7.064 chutes de 290 partidas reais (StatsBomb open data). variacao: quanto o tamanho da chance muda de um chute para outro no mesmo lugar (goleiro batido, corpo torto, marcador em cima); é o que faz existir a chance clara, 7% dos chutes. porMinuto: [até o minuto, vezes], porque sai mais gol no fim (22% depois dos 75). distancia: [xG, metros do gol], para a cena desenhar o chute onde ele costuma acontecer.",
+    "variacao": 1.12, "teto": 0.82,
+    "porMinuto": [[15, 0.86], [45, 0.95], [75, 1.03], [200, 1.1]],
+    "distancia": [[0.01, 27], [0.025, 23.5], [0.037, 20], [0.052, 16.6], [0.07, 14.2], [0.095, 12.3], [0.13, 11], [0.185, 9.8], [0.27, 9.4], [0.41, 8], [0.7, 5.4]],
+    "espalha": 0.16
+  },
+  "ver": { "_": "Chance de enxergar cada companheiro: base no olho 60 (visão, criatividade, decisões).", "base": 0.45, "porPonto": 0.012, "min": 0.12, "max": 0.92, "perto": 3, "longe": 20 },
+  "ego": { "_": "Fominha chuta mais. Ambição acima e trabalho em equipe abaixo do normal aumentam.", "ambicao": [55, 160], "equipe": [60, 140], "oportunista": 0.1, "garcom": -0.12, "min": -0.25, "max": 0.35 },
+  "rolar": { "_vigia": "A defesa não desgruda do centroavante: a bola rolada para ele é mais difícil, e quem chega de trás aparece livre. Sem isto ele fazia 53% dos gols (real, um terço).", "vigia": { "ATA": 0.5, "MEI": 1.1, "PE": 1.1, "PD": 1.1 }, "passe": 0.74, "arrancada": 0.86, "pressao": 0.1, "min": 0.35, "max": 0.93, "cara": 1.1, "caraArrancada": 1.9 },
+  "tabela": { "ate": 13, "pressao": 0.5, "volta": 0.88, "tempo": 2.4 },
+  "driblarGoleiro": { "base": 0.3, "min": 0.12, "max": 0.7, "vale": 0.8, "xg": 0.55 },
+  "cavar": { "base": 0.7, "porPonto": 0.012 },
+  "seguir": 0.055,
+  "derrubado": { "_": "Chance de sofrer pênalti a cada decisão, com pressão normal.", "chance": 0.011 },
+  "calma": { "_": "Quanto erra na escolha: afobado 0,085, craque frio 0,018.", "base": 0.05, "porPonto": 0.0009, "min": 0.018, "max": 0.085 },
+  "entrada": { "_": "Chegar com a bola dominada dentro da área, pelo meio, ficou mais difícil: antes o time trocava 41 passes por jogo ali (real, 14).", "passe": 0.6, "duelo": 0.6 }
+}

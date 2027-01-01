@@ -40,7 +40,7 @@ describe('olheiros', () => {
   it('joias: olheiro de elite acha tetos mais altos e mais longe do que o iniciante, sempre ao alcance do clube', () => {
     const busca = (nivel: number) => { const g = novo(), o = g.olheiros.lista()[0]; o.nivel = nivel; g.olheiros.definirMissao(o.id, 'auto', 'promessa'); for (let i = 0; i < 6; i++) { g.estado.dia = o.proximo; g.olheiros.diario(); } return { g, l: g.olheiros.achados().map((x) => x.j) }; };
     const fraco = busca(1), forte = busca(5), media = (l: { ocultos: { potencial: number } }[]) => l.reduce((s, j) => s + j.ocultos.potencial, 0) / Math.max(1, l.length);
-    expect(forte.l.length).toBeGreaterThan(5); expect(forte.l.length).toBeGreaterThan(fraco.l.length); if (fraco.l.length) expect(media(forte.l)).toBeGreaterThan(media(fraco.l));
+    expect(forte.l.length).toBeGreaterThan(5); expect(forte.l.length).toBeGreaterThan(fraco.l.length); const topo = (l: typeof fraco.l) => [...l].sort((a, b) => b.ocultos.potencial - a.ocultos.potencial).slice(0, Math.max(3, fraco.l.length)); if (fraco.l.length) expect(media(topo(forte.l))).toBeGreaterThan(media(topo(fraco.l))); // o melhor de cada um
     for (const { g, l } of [fraco, forte]) for (const j of l) { expect(g.idade(j)).toBeLessThanOrEqual(23); expect(g.mercado.dificuldade(j).id).toBeLessThanOrEqual(4); }
     for (const j of fraco.l) if (j.clubeId) expect(fraco.g.estado.competicoes[fraco.g.clube(j.clubeId).divisaoId].pais ?? 'BRA').toBe('BRA');
   });

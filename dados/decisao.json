@@ -1,0 +1,34 @@
+{
+  "_comentario": "Semana da decisão: nos dias antes de um jogo que vale muito, o gestor escolhe uma preparação. Cada uma dá uma coisa e tira outra. animo = pontos de atributo só nesse jogo; folego e moral = pontos para o elenco na hora; treino = dias de treino perdidos.",
+  "dias": 7, "importancia": 0.85,
+  "escolhas": [
+    { "id": "fechado", "nome": "Treino fechado", "bom": "O time entra mais ajustado", "ruim": "Chega um pouco mais cansado", "animo": 1, "folego": -5 },
+    { "id": "folga", "nome": "Folga para o grupo", "bom": "Todos recuperam fôlego", "ruim": "Dois dias sem treino", "folego": 9, "treino": 2 },
+    { "id": "aberto", "nome": "Treino com a torcida", "bom": "O elenco ganha moral", "ruim": "O rival vê o que você ensaiou", "moral": 5, "animo": -0.5 }
+  ],
+  "livre": {
+    "_comentario": "Muitos dias sem jogo durante a temporada: o gestor escolhe o que fazer com o tempo. renda = parte da receita de um mês; peneira = um garoto novo na base; geralTreino = dias de treino adiantados.",
+    "dias": 10,
+    "escolhas": [
+      { "id": "excursao", "nome": "Excursão com amistosos", "bom": "Entra dinheiro no caixa", "ruim": "O grupo volta cansado", "renda": 0.12, "folego": -14 },
+      { "id": "peneira", "nome": "Peneira na cidade", "bom": "Um garoto novo chega à base", "ruim": "Custa um pouco do caixa", "renda": -0.05, "peneira": true },
+      { "id": "intertemporada", "nome": "Intertemporada", "bom": "Os treinos adiantam quatro dias", "ruim": "O elenco sente falta de casa", "geralTreino": 4, "moral": -3 }
+    ]
+  },
+  "rival": {
+    "_comentario": "O rival com nome: um dirigente inventado do maior rival do clube. Provoca antes do clássico e responde depois. {eu} = seu clube, {ele} = o rival, {placar} = resultado.",
+    "nomes": ["Osvaldo", "Reinaldo", "Dirceu", "Valdir", "Hermes", "Nelson", "Clóvis", "Arlindo", "Teodoro", "Gilmar", "Ademir", "Wilson"], "sobrenomes": ["Peçanha", "Brandalise", "Quintana", "Mascarenhas", "Tavora", "Bittar", "Figueira", "Lacombe", "Sarmento", "Dornelles", "Zambelli", "Vilhena"],
+    "diasAntes": 3,
+    "antes": {
+      "melhor": ["“Olho a tabela e já sei quem é o favorito.”", "“Clássico não tem favorito, mas este ano tem.”", "“Reservei o restaurante para comemorar.”"],
+      "igual": ["“Vai ser no detalhe, e detalhe é com a gente.”", "“O {eu} é bom time. O nosso é um pouco melhor.”", "“Quero ver se vão jogar ou se vão reclamar do juiz.”"],
+      "pior": ["“Eles estão na frente, mas quem treme é quem tem o que perder.”", "“Já ganhamos de time melhor que esse.”", "“Podem vir. A nossa camisa pesa.”"],
+      "deuTroco": ["“Do último jogo eu não esqueci. Vai ter troco.”", "“Da outra vez foi sorte. Sorte não se repete.”"]
+    },
+    "depois": {
+      "ganhei": ["“Parabéns para eles. O campeonato é longo.”", "“O juiz ajudou, mas não vou falar de arbitragem.”", "“Perdemos hoje. Anotei a data.”", "“Meu telefone não parou. Todo mundo do {eu}.”"],
+      "empatei": ["“Dois pontos perdidos. Para nós, claro.”", "“Se durasse mais cinco minutos, era nosso.”"],
+      "perdi": ["“Eu avisei.”", "“Diz para o técnico do {eu} que a conta do restaurante eu pago.”", "“{placar}. Vou mandar emoldurar.”"]
+    }
+  }
+}

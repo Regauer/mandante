@@ -1,0 +1,6 @@
+{
+  "todosNaArea": { "_comentario": "No fim, perdendo, até o goleiro sobe na bola parada. acerto: a mais na chance de a cobrança achar alguém. xg: quanto a chance vale a mais. vazio: segundos em que o gol fica sem goleiro se o rival ficar com a bola; semGoleiro: força de quem sobra no gol; doRival: chance de o rival usar.", "desde": 85, "acerto": 0.07, "xg": 1.12, "vazio": 26, "semGoleiro": 18, "doRival": 0.45 },
+  "_comentario": "Comando durante a partida. adaptacao: quem muda de posição rende menos por alguns minutos. parada: troca e formação esperam a bola parar, no máximo este tempo de jogo.",
+  "adaptacao": { "minutos": 4, "pontos": 1 },
+  "paradaSegundos": 60
+}

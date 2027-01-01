@@ -24,16 +24,18 @@
     "multSalarioPedido": 0.75,
     "folgaAceitacao": 15,
     "multLesoes": 0.4,
+    "rivais": "normal",
     "neblina": 0,
     "larguraOlheiro": 0.4,
-    "falencia": "renegociar",
+    "falencia": "cobre",
     "jurosEmprestimo": 0.005,
     "ajudaDiretoria": true,
     "pedidosDiretoria": false,
     "potencialDinamico": true,
     "simplificado": true,
     "multMetas": 1.3,
-    "dividasReais": false
+    "dividasReais": false,
+    "multCartoes": 0.4
   },
   {
     "id": "dinamico",
@@ -44,8 +46,8 @@
       "A diretoria é paciente e quase nunca demite",
       "Caixa reforçado e receitas 25% maiores",
       "Jogadores pedem menos e aceitam mais clubes",
-      "Lesões mais curtas e informação exata de todos os jogadores",
-      "Dívidas são renegociadas automaticamente"
+      "Menos lesões e informação exata de todos os jogadores",
+      "Se faltar dinheiro, a diretoria cobre: o clube não fica devendo"
     ],
     "confiancaInicial": 75,
     "multPerdaConfianca": 0.6,
@@ -58,16 +60,18 @@
     "multSalarioPedido": 0.85,
     "folgaAceitacao": 10,
     "multLesoes": 0.6,
+    "rivais": "normal",
     "neblina": 0,
     "larguraOlheiro": 0.5,
-    "falencia": "renegociar",
+    "falencia": "cobre",
     "jurosEmprestimo": 0.01,
     "ajudaDiretoria": true,
     "pedidosDiretoria": true,
     "potencialDinamico": true,
     "simplificado": false,
     "multMetas": 1.15,
-    "dividasReais": false
+    "dividasReais": false,
+    "multCartoes": 0.55
   },
   {
     "id": "equilibrado",
@@ -80,7 +84,7 @@
       "Receitas do seu clube 8% maiores",
       "O olheiro erra pouco",
       "A comissão sugere uma boa tática; a melhor é você quem descobre",
-      "Se o caixa estourar, a diretoria resgata uma vez por temporada"
+      "Se faltar dinheiro, a diretoria cobre: o clube não fica devendo"
     ],
     "confiancaInicial": 65,
     "multPerdaConfianca": 1,
@@ -93,16 +97,18 @@
     "multSalarioPedido": 1,
     "folgaAceitacao": 4,
     "multLesoes": 0.9,
+    "rivais": "normal",
     "neblina": 0.4,
     "larguraOlheiro": 1,
-    "falencia": "resgate",
+    "falencia": "cobre",
     "jurosEmprestimo": 0.015,
     "ajudaDiretoria": true,
     "pedidosDiretoria": true,
     "potencialDinamico": true,
     "simplificado": false,
     "multMetas": 1,
-    "dividasReais": false
+    "dividasReais": false,
+    "multCartoes": 0.7
   },
   {
     "id": "realista",
@@ -127,6 +133,7 @@
     "multSalarioPedido": 1.1,
     "folgaAceitacao": 0,
     "multLesoes": 1,
+    "rivais": "normal",
     "neblina": 1,
     "larguraOlheiro": 1.5,
     "falencia": "fimDeCarreira",
@@ -136,6 +143,7 @@
     "potencialDinamico": true,
     "simplificado": false,
     "multMetas": 0.7,
-    "dividasReais": true
+    "dividasReais": true,
+    "multCartoes": 1
   }
 ]

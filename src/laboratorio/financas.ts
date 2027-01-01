@@ -7,7 +7,9 @@ import { folhaSalarial, receitaMensalBase } from '../nucleo/gerador/universo';
 
 const temporadas = Number(process.argv[2] ?? 2);
 const modo = (modosJson as ModoJogo[]).find((m) => m.id === 'equilibrado')!;
-const jogo = Jogo.novo(lerPacote(), 99, 'Lab', modo);
+// `br` no fim: só os clubes do Brasil, para medir várias temporadas em poucos minutos
+const inteiro = lerPacote(), pacote = process.argv[3] === 'br' ? { ...inteiro, competicoes: inteiro.competicoes.filter((c) => !(c as { nomePais?: string }).nomePais), clubesReais: inteiro.clubesReais?.filter((c) => !c.nacionalidade) } : inteiro;
+const jogo = Jogo.novo(pacote, 99, 'Lab', modo);
 jogo.escolherClube(jogo.estado.competicoes['nac-b'].clubes[5]);
 const relatorio = () => {
   const grupos = new Map<string, number[][]>();

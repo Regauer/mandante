@@ -38,7 +38,7 @@ export function FechamentoTela({ jogo, atualizar, abrirJogador, irPara }: PropsT
     <div className="fj">
       <header className="fj-topo">
         <Relogio hora={f.hora} progresso={vivo ? F.progresso : 1} />
-        <div className="fj-titulo"><h1>{vivo ? 'Último dia da janela' : 'Janela fechada'} {vivo && <Ajuda>O relógio só anda quando você passa as horas. Quanto mais perto da meia-noite, mais o vendedor baixa o preço, mas outro clube pode chegar antes.</Ajuda>}</h1>
+        <div className="fj-titulo"><h1 className="fica">{vivo ? 'Último dia da janela' : 'Janela fechada'} {vivo && <Ajuda>O relógio só anda quando você passa as horas. Quanto mais perto da meia-noite, mais o vendedor baixa o preço, mas outro clube pode chegar antes.</Ajuda>}</h1>
           <p>{vivo ? `${falta === 1 ? 'Falta 1 hora' : `Faltam ${falta} horas`} para a meia-noite` : `Você contratou ${f.comprei} e vendeu ${f.vendi} hoje`}</p>
           <p className="mudo">Verba {dinheiro(Math.max(0, jogo.verbaRestante()))} · caixa {dinheiro(jogo.clubeDoGestor()!.financas.saldo)}</p></div>
         {vivo && <div className="fj-passar" role="group" aria-label="Passar o tempo">{[1, 2, 3].map((h) => <button key={h} className={`btn${h === 1 ? ' primario' : ''}`} onClick={() => passar(h)}>+{h} h</button>)}<button className="btn" title="Passa todas as horas que faltam, sem parar" onClick={() => { if (!propostas.length || confirm('Encerrar o dia? As propostas abertas se perdem.')) passar(24, true); }}>Encerrar o dia</button></div>}

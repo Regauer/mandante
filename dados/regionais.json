@@ -1,0 +1,193 @@
+{
+ "_comentario": "Copas regionais do Brasil, de fim de março a junho. Vagas por estado vêm do estadual do ano anterior; quem está em copa continental não joga. extras: estados que ganham mais uma vaga, na ordem. O campeão entra na copa nacional do ano seguinte.",
+ "copas": [
+  {
+   "chave": "reg-ne",
+   "nome": "Copa Regional Nordeste",
+   "curto": "Regional Nordeste",
+   "ufs": [
+    "BA",
+    "PE",
+    "CE",
+    "RN",
+    "PB",
+    "AL",
+    "SE",
+    "MA",
+    "PI"
+   ],
+   "porUf": 2,
+   "extras": [
+    "BA",
+    "PE",
+    "CE",
+    "AL"
+   ],
+   "grupos": 4,
+   "porGrupo": 5,
+   "premioGrupo": 900000,
+   "premioCampeao": 3500000,
+   "fases": [
+    {
+     "nome": "Quartas de final",
+     "data": {
+      "mes": 5,
+      "dia": 19
+     },
+     "premio": 400000
+    },
+    {
+     "nome": "Semifinal",
+     "data": {
+      "mes": 5,
+      "dia": 26
+     },
+     "premio": 700000
+    },
+    {
+     "nome": "Final",
+     "data": {
+      "mes": 6,
+      "dia": 20
+     },
+     "premio": 1200000,
+     "ida": {
+      "mes": 6,
+      "dia": 3
+     }
+    }
+   ]
+  },
+  {
+   "chave": "reg-sulse",
+   "nome": "Copa Regional Sul-Sudeste",
+   "curto": "Regional Sul-Sudeste",
+   "ufs": [
+    "SP",
+    "RJ",
+    "MG",
+    "RS",
+    "PR",
+    "SC"
+   ],
+   "porUf": 2,
+   "extras": [
+    "SP",
+    "RS",
+    "MG",
+    "PR"
+   ],
+   "grupos": 2,
+   "porGrupo": 6,
+   "premioGrupo": 900000,
+   "premioCampeao": 3500000,
+   "fases": [
+    {
+     "nome": "Semifinal",
+     "data": {
+      "mes": 5,
+      "dia": 26
+     },
+     "premio": 700000
+    },
+    {
+     "nome": "Final",
+     "data": {
+      "mes": 6,
+      "dia": 20
+     },
+     "premio": 1200000,
+     "ida": {
+      "mes": 6,
+      "dia": 3
+     }
+    }
+   ]
+  },
+  {
+   "chave": "reg-verde",
+   "nome": "Copa Regional Verde",
+   "curto": "Regional Verde",
+   "ufs": [
+    "PA",
+    "GO",
+    "MT",
+    "DF",
+    "AM",
+    "ES",
+    "MS",
+    "AC",
+    "RO",
+    "TO",
+    "RR",
+    "AP"
+   ],
+   "porUf": 1,
+   "extras": [
+    "PA",
+    "GO",
+    "MT",
+    "DF",
+    "AM",
+    "ES"
+   ],
+   "grupos": 4,
+   "porGrupo": 4,
+   "premioGrupo": 400000,
+   "premioCampeao": 1500000,
+   "fases": [
+    {
+     "nome": "Quartas de final",
+     "data": {
+      "mes": 4,
+      "dia": 28
+     },
+     "premio": 200000
+    },
+    {
+     "nome": "Semifinal",
+     "data": {
+      "mes": 5,
+      "dia": 5
+     },
+     "premio": 350000
+    },
+    {
+     "nome": "Final",
+     "data": {
+      "mes": 5,
+      "dia": 26
+     },
+     "premio": 600000,
+     "ida": {
+      "mes": 5,
+      "dia": 19
+     }
+    }
+   ]
+  }
+ ],
+ "datas": [
+  {
+   "mes": 3,
+   "dia": 31
+  },
+  {
+   "mes": 4,
+   "dia": 7
+  },
+  {
+   "mes": 4,
+   "dia": 14
+  },
+  {
+   "mes": 4,
+   "dia": 28
+  },
+  {
+   "mes": 5,
+   "dia": 5
+  }
+ ],
+ "_datas": "Uma quarta por rodada; grupos de 4 usam só as três primeiras."
+}

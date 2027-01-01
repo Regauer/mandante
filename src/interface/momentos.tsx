@@ -1,12 +1,13 @@
 /** Os grandes momentos da carreira: título, contratação e fim de temporada. Uma cena só, curta, que se fecha com um clique. */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { balancoDaTemporada, type Balanco } from '../aplicacao/balanco';
+import { useEffect, useRef, useState } from 'react';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
 import { faixaNota } from '../nucleo/entidades/categorias';
 import { overall } from '../nucleo/entidades/overall';
 import { NOME_POSICAO, type Jogador, type PremioGanho, type PremioMundial, type RegistroTransferencia } from '../nucleo/entidades/tipos';
 import { Escudo } from './componentes';
+import { Fogos } from './fogos';
 import { FotoJogador } from './foto';
+import { RetratoTecnico, tecnicoDe } from './tecnico';
 import { Trofeu } from './trofeu';
 import { TrofeuIndividual } from './trofeu-individual';
 import { LogoCompeticao } from './logo-competicao';
@@ -16,13 +17,12 @@ import { tocar } from './sons';
 export type Momento =
   | { tipo: 'titulo'; competicaoId: string; temporada: number; clubeId: string }
   | { tipo: 'contratacao'; jogador: Jogador; deId: string | null; valor: number; emprestimo: boolean }
-  | { tipo: 'temporada'; b: Balanco }
   | { tipo: 'premio'; jogador: Jogador; premios: PremioGanho[]; podio?: PremioMundial['podio'] };
 
 /** Compara a carreira com o que já foi visto e devolve o que aconteceu de novo. Nada do passado aparece ao abrir um save. */
 export function useMomentos(jogo: Jogo) {
   const [fila, setFila] = useState<Momento[]>([]);
-  const vistos = useRef<{ clube: string | null; titulos: number; regs: WeakSet<object>; emprestados: Set<string>; balanco: number; premiados: number } | null>(null);
+  const vistos = useRef<{ clube: string | null; titulos: number; regs: WeakSet<object>; emprestados: Set<string>; premiados: number } | null>(null);
   const colher = () => {
     const e = jogo.estado, g = e.gestor, eu = g.clubeId, regs = e.transferencias ?? [];
     const emprestados = eu ? jogo.elenco(eu).filter((j) => j.emprestimo && j.emprestimo.donoId !== eu) : [];
@@ -35,10 +35,9 @@ export function useMomentos(jogo: Jogo) {
           for (const r of regs as RegistroTransferencia[]) { const j = e.jogadores[r.jogadorId]; if (!v.regs.has(r) && r.paraId === eu && j?.clubeId === eu) novos.push({ tipo: 'contratacao', jogador: j, deId: r.deId, valor: r.valor, emprestimo: false }); }
           for (const j of emprestados) if (!v.emprestados.has(j.id)) novos.push({ tipo: 'contratacao', jogador: j, deId: j.emprestimo!.donoId, valor: 0, emprestimo: true });
         }
-        if (e.calendario.temporadaEncerrada && v.balanco !== e.temporada) { const b = balancoDaTemporada(jogo); if (b) novos.push({ tipo: 'temporada', b }); }
       }
     }
-    vistos.current = { clube: eu, titulos: g.titulos.length, premiados: g.premiados?.length ?? 0, regs: new WeakSet(regs), emprestados: new Set(emprestados.map((j) => j.id)), balanco: e.calendario.temporadaEncerrada ? e.temporada : v?.balanco ?? 0 };
+    vistos.current = { clube: eu, titulos: g.titulos.length, premiados: g.premiados?.length ?? 0, regs: new WeakSet(regs), emprestados: new Set(emprestados.map((j) => j.id)) };
     if (novos.length) setFila((f) => [...f, ...novos.slice(0, 7)]);
   };
   return { atual: fila[0] as Momento | undefined, colher, fechar: () => setFila((f) => f.slice(1)) };
@@ -53,24 +52,43 @@ function premiacoes(jogo: Jogo, l: PremioGanho[], todos: boolean): Momento[] {
   return saida.slice(-5); // ano histórico não vira fila sem fim: ficam os maiores
 }
 
-/** Papéis nas cores do clube caindo uma vez só, em posições fixas. */
-function Papeis({ cores }: { cores: string[] }) {
-  return <div className="mo-papeis" aria-hidden="true">{Array.from({ length: 44 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, background: cores[i % cores.length], animationDelay: `${0.5 + ((i * 53) % 34) / 10}s`, animationDuration: `${4.6 + ((i * 29) % 26) / 10}s`, ['--giro' as string]: `${200 + ((i * 71) % 400)}deg`, ['--desvio' as string]: `${((i * 47) % 160) - 80}px` } as CSSProperties} />)}</div>;
+/** Tamanho da festa: estadual é uma noite boa; mundial para o país. */
+const porte = (jogo: Jogo, id: string): 1 | 2 | 3 => (['mundial', 'intercontinental', 'lib', 'ucl', 'sel-mundo'].includes(id) || id === 'afccl' || id === 'cafcl' || id === 'ccc' ? 3 : jogo.copas.regra(id)?.estadual || id.startsWith('super-') || id.endsWith('-liga') ? 1 : 2);
+/** O caminho até a taça, só com o que aconteceu nesta competição. */
+function campanha(jogo: Jogo, m: Extract<Momento, { tipo: 'titulo' }>) {
+  const base = m.competicaoId.replace(/-mm$/, ''), l = jogo.estado.partidas.filter((p) => p.jogada && p.placar && (p.mandanteId === m.clubeId || p.visitanteId === m.clubeId) && (p.competicaoId === m.competicaoId || p.competicaoId === base || p.competicaoId.startsWith(`${base}-g`))), n = { v: 0, e: 0, d: 0, gols: 0 }, autores = new Map<string, number>();
+  for (const p of l) { const c = p.mandanteId === m.clubeId ? 0 : 1, s = p.placar![c] - p.placar![1 - c]; n.gols += p.placar![c]; if (s > 0) n.v++; else if (s < 0) n.d++; else n.e++; for (const g of p.gols ?? []) if (g.clubeId === m.clubeId && g.tipo !== 'contra') autores.set(g.jogadorId, (autores.get(g.jogadorId) ?? 0) + 1); }
+  const [id, gols] = [...autores].sort((a, b) => b[1] - a[1])[0] ?? [], final = l.at(-1);
+  const golDoTitulo = final && /final/i.test(final.fase ?? '') ? (final.gols ?? []).filter((g) => g.clubeId === m.clubeId && g.tipo !== 'contra').at(-1) : undefined, lado = final?.mandanteId === m.clubeId ? 0 : 1;
+  return { ...n, final: final && /final/i.test(final.fase ?? '') ? `${final.placar![lado]} a ${final.placar![1 - lado]}${final.penaltis ? `, ${final.penaltis[lado]} a ${final.penaltis[1 - lado]} nos pênaltis,` : ''} contra o ${jogo.clube(lado ? final.mandanteId : final.visitanteId).nomeCurto}${golDoTitulo ? `. ${jogo.estado.jogadores[golDoTitulo.jogadorId]?.apelido ?? 'O time'}, aos ${golDoTitulo.minuto}'` : ''}` : null, jogos: l.length, artilheiro: id && jogo.estado.jogadores[id] ? { j: jogo.estado.jogadores[id], gols: gols! } : null, onze: (final?.escalacoes?.[final.mandanteId === m.clubeId ? 0 : 1] ?? []).map((x) => jogo.estado.jogadores[x]).filter((x): x is Jogador => !!x) };
 }
 
-
+/** A festa em três tempos: o rufo no escuro, a taça subindo com o time e, no fim, o caminho até ela. */
 function Titulo({ jogo, m }: { jogo: Jogo; m: Extract<Momento, { tipo: 'titulo' }> }) {
-  const c = jogo.clube(m.clubeId), n = jogo.estado.gestor.titulos.length;
+  const c = jogo.estado.clubes[m.clubeId] ?? jogo.selecoes.time(m.clubeId) ?? jogo.clube(m.clubeId), n = jogo.estado.gestor.titulos.length, tam = porte(jogo, m.competicaoId), [ato, setAto] = useState(0), k = useRef(campanha(jogo, m)).current, cores = [...c.cores, '#f6d678'], repetido = jogo.estado.gestor.titulos.filter((t) => t.competicaoId === m.competicaoId).length;
+  useEffect(() => { const t = [setTimeout(() => setAto(1), 2300), setTimeout(() => setAto(2), tam === 3 ? 6800 : 5600)]; return () => t.forEach(clearTimeout); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const f = () => setAto((a) => Math.min(2, a + 1)); window.addEventListener('festa-avanca', f); return () => window.removeEventListener('festa-avanca', f); }, []);
+  const frase = n === 1 ? 'O primeiro título da sua carreira. Ninguém esquece.' : repetido > 1 ? `${repetido}ª vez com esta taça. ${n}º título da carreira.` : `${n}º título da sua carreira.`;
+  if (ato === 0) return <div className="ti-espera" onClick={() => setAto(1)}><Escudo clube={c} tamanho={150} /><p>{jogo.copas.nome(m.competicaoId)}</p></div>;
   return <>
-    <Papeis cores={[...c.cores, '#f6d678']} />
-    <div className="mo-titulo">
-      <div className="mo-taca"><Trofeu jogo={jogo} id={m.competicaoId} tamanho={280} /></div>
-      <h1>Campeão</h1>
+    <div className="ti-feixes" aria-hidden="true"><i /><i /><i /><i /></div><Fogos cores={cores} forca={tam === 3 ? 1.5 : tam === 2 ? 1 : 0.7} segundos={tam === 3 ? 14 : tam === 2 ? 10 : 6} /><i className="ti-clarao" aria-hidden="true" />
+    <div className={`mo-titulo ti porte${tam}${ato === 2 ? ' resumo' : ''}`}>
+      <h1 aria-label="Campeão">{[...'CAMPEÃO'].map((l, i) => <span key={i} style={{ animationDelay: `${0.25 + i * 0.07}s` }}>{l}</span>)}</h1>
+      <div className="ti-palco">
+        <div className="ti-time" aria-hidden="true">{k.onze.slice(0, 11).map((j, i) => <span key={j.id} style={{ animationDelay: `${0.9 + i * 0.06}s` }}><FotoJogador jogo={jogo} j={j} tamanho={66} /></span>)}</div>
+        <div className="mo-taca"><Trofeu jogo={jogo} id={m.competicaoId} tamanho={tam === 3 ? 310 : 260} /></div>
+        <div className="ti-tecnico"><RetratoTecnico a={tecnicoDe(jogo.estado.gestor)} cores={c.cores} tamanho={104} rosto expressao="sorriso" /><small>{jogo.estado.gestor.nome}</small></div>
+      </div>
       <p className="mo-comp"><LogoCompeticao jogo={jogo} id={m.competicaoId} tamanho={48} />{jogo.copas.nome(m.competicaoId)} {m.temporada}</p>
-      <p className="mo-clube"><Escudo clube={c} tamanho={44} />{c.nome}</p>
-      <p className="mudo">{n === 1 ? 'O primeiro título da sua carreira.' : `${n}º título da sua carreira.`}</p>
+      {k.final && <p className="ti-final">{k.final}</p>}
+      {ato === 2 && k.jogos > 0 && <div className="ti-caminho"><span><b className="num"><Conta ate={k.v} /></b>{k.v === 1 ? 'vitória' : 'vitórias'}</span><span><b className="num"><Conta ate={k.e} /></b>{k.e === 1 ? 'empate' : 'empates'}</span><span><b className="num"><Conta ate={k.d} /></b>{k.d === 1 ? 'derrota' : 'derrotas'}</span><span><b className="num"><Conta ate={k.gols} /></b>gols</span>{k.artilheiro && <span className="ti-artilheiro"><FotoJogador jogo={jogo} j={k.artilheiro.j} tamanho={54} /><em>{k.artilheiro.j.apelido}<small>{k.artilheiro.gols} {k.artilheiro.gols === 1 ? 'gol' : 'gols'}</small></em></span>}</div>}
+      <p className="mudo">{frase}</p>
     </div>
   </>;
+}
+/** Número que sobe até o valor. */
+function Conta({ ate }: { ate: number }) {
+  const [n, setN] = useState(0); useEffect(() => { let q = 0; const t0 = performance.now(), f = (t: number) => { const k = Math.min(1, (t - t0) / 900); setN(Math.round(ate * (1 - (1 - k) ** 3))); if (k < 1) q = requestAnimationFrame(f); }; q = requestAnimationFrame(f); return () => cancelAnimationFrame(q); }, [ate]); return <>{n}</>;
 }
 
 function Contratacao({ jogo, m }: { jogo: Jogo; m: Extract<Momento, { tipo: 'contratacao' }> }) {
@@ -85,21 +103,6 @@ function Contratacao({ jogo, m }: { jogo: Jogo; m: Extract<Momento, { tipo: 'con
         <p className="mo-linha">{de ? <><Escudo clube={de} tamanho={34} />Vem do {de.nomeCurto}{m.valor > 0 && <> por <strong>{dinheiro(m.valor)}</strong></>}</> : 'Estava sem clube'}</p>
         {j.contrato && <p className="mudo">Contrato até o fim de {m.emprestimo ? j.emprestimo?.fim : j.contrato.fim}</p>}
       </div>
-    </div>
-  );
-}
-
-function Temporada({ jogo, b }: { jogo: Jogo; b: Balanco }) {
-  const c = jogo.clube(b.clubeId);
-  const destaque = (rotulo: string, x: { j: Jogador; valor: number } | undefined, texto: (v: number) => string) => x && <div className="mo-destaque"><FotoJogador jogo={jogo} j={x.j} tamanho={76} /><span>{rotulo}</span><strong>{x.j.nome}</strong><b>{texto(x.valor)}</b></div>;
-  return (
-    <div className="mo-temporada">
-      <header><Escudo clube={c} tamanho={92} /><div><h1>Temporada {b.temporada}</h1><p>{jogo.copas.nome(b.competicaoId)}</p></div></header>
-      <div className="mo-campanha"><strong>{b.posicao}º<small>lugar</small></strong><span><b>{b.vitorias}</b>vitórias</span><span><b>{b.empates}</b>empates</span><span><b>{b.derrotas}</b>derrotas</span></div>
-      <p className={`mo-meta ${b.cumpriu ? 'pos' : ''}`}>{b.subiu ? 'Acesso conquistado.' : b.caiu ? 'O clube foi rebaixado.' : b.cumpriu ? 'Objetivo cumprido.' : 'O objetivo ficou para a próxima.'} <span className="mudo">A diretoria esperava: {b.objetivo.charAt(0).toLowerCase() + b.objetivo.slice(1)}.</span></p>
-      {b.metas.length > 0 && <ul className="mo-metas">{b.metas.map((x) => <li key={x.id} className={x.estado}><i>{x.estado === 'cumprida' ? '✓' : '✕'}</i>{x.titulo}: {x.texto.charAt(0).toLowerCase() + x.texto.slice(1)}{x.estado === 'cumprida' && <b>{dinheiro(x.premio)}</b>}</li>)}</ul>}
-      {b.titulos.length > 0 && <p className="mo-tacas">{b.titulos.map((id) => <span key={id}><Trofeu jogo={jogo} id={id} tamanho={64} />{jogo.copas.nome(id)}</span>)}</p>}
-      <div className="mo-destaques">{destaque('Artilheiro', b.artilheiro, (v) => `${v} ${v === 1 ? 'gol' : 'gols'}`)}{destaque('Garçom', b.garcom, (v) => `${v} ${v === 1 ? 'assistência' : 'assistências'}`)}{destaque('Melhor média', b.melhor, (v) => v.toFixed(2).replace('.', ','))}{destaque('Mais evoluiu', b.evoluiu, (v) => `▲${v} de geral${b.evoluiu ? `, agora ${Math.round(overall(b.evoluiu.j))}` : ''}`)}</div>
     </div>
   );
 }
@@ -127,14 +130,14 @@ function Premio({ jogo, m }: { jogo: Jogo; m: Extract<Momento, { tipo: 'premio' 
 
 export function CenaMomento({ jogo, m, aoFechar }: { jogo: Jogo; m: Momento; aoFechar: () => void }) {
   useEffect(() => {
-    const sons = m.tipo === 'titulo' ? [tocar('titulo', { atraso: 0.4 })] : m.tipo === 'premio' ? [tocar('fotografos', { atraso: 1.5 }), tocar(m.podio ? 'titulo' : 'aplausoCurto', { atraso: 1.7 })] : m.tipo === 'contratacao' ? [tocar('fotografos', { atraso: 0.7 }), tocar('aplausoCurto', { atraso: 1 })] : m.b.cumpriu ? [tocar('aplausoCurto', { atraso: 0.6 })] : [];
-    const tecla = (e: KeyboardEvent) => { if (['Enter', 'Escape', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); aoFechar(); } };
+    const sons = m.tipo === 'titulo' ? [tocar('rufo'), tocar('coracao', { volume: 0.7 }), tocar('impacto', { atraso: 2.3 }), tocar('titulo', { atraso: 2.4 }), tocar('fanfarra', { atraso: 2.5 }), tocar('fogos', { atraso: 3.2 }), tocar('bateria', { atraso: 5.2, volume: 0.8 })] : m.tipo === 'premio' ? [tocar('fotografos', { atraso: 1.5 }), tocar(m.podio ? 'titulo' : 'aplausoCurto', { atraso: 1.7 })] : m.tipo === 'contratacao' ? [tocar('fotografos', { atraso: 0.7 }), tocar('aplausoCurto', { atraso: 1 })] : [];
+    const tecla = (e: KeyboardEvent) => { if (['Enter', 'Escape', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (m.tipo === 'titulo' && e.key !== 'Escape' && !document.querySelector('.ti.resumo')) { window.dispatchEvent(new Event('festa-avanca')); return; } aoFechar(); } };
     window.addEventListener('keydown', tecla, true);
     return () => { window.removeEventListener('keydown', tecla, true); sons.forEach((s) => s.parar(1.2)); };
   }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`momento ${m.tipo}`} role="dialog" aria-modal="true">
-      {m.tipo === 'titulo' ? <Titulo jogo={jogo} m={m} /> : m.tipo === 'premio' ? <Premio jogo={jogo} m={m} /> : m.tipo === 'contratacao' ? <Contratacao jogo={jogo} m={m} /> : <Temporada jogo={jogo} b={m.b} />}
+      {m.tipo === 'titulo' ? <Titulo jogo={jogo} m={m} /> : m.tipo === 'premio' ? <Premio jogo={jogo} m={m} /> : <Contratacao jogo={jogo} m={m} />}
       <button className="btn primario grande-btn" onClick={aoFechar} autoFocus>Continuar</button>
     </div>
   );

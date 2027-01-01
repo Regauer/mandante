@@ -1,0 +1,8 @@
+{
+ "_comentario": "Vencer sempre tem preço. dominio (0 a 1) mede o quanto o clube do gestor sobra: diferença de geral para os três melhores rivais da liga e títulos recentes. forca: quanto cada modo de jogo aplica. Os rivais se armam, os craques recebem convites e quem enfrenta o campeão joga mais ligado.",
+ "dominio": { "folga": 3, "diferenca": 11, "pesoDiferenca": 0.65, "porTitulo": 0.12, "anos": 2, "minimo": 0.15 },
+ "forca": { "casual": 0, "dinamico": 0.5, "equilibrado": 1, "realista": 1, "personalizado": 1 },
+ "rivais": { "_desafiante": "O melhor rival se arma mais que os outros: é ele quem o ano inteiro persegue você.", "desafiante": { "vezes": 1.7, "acima": 3 }, "quantos": 4, "caixaEmMeses": 9, "folha": 0.35, "reforcos": [2, 6], "acimaDoTeto": 5, "caixaMaximo": 0.9 },
+ "empenho": { "pontos": 2.2, "avisoAcimaDe": 0.35 },
+ "convite": { "chance": 0.75, "acimaDosRivais": 5, "idade": [19, 31], "contratoMinimoDias": 200, "esperaDias": 330, "salario": 1.9, "diasDepoisDeAbrir": 3 }
+}

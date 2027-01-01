@@ -14,7 +14,7 @@ export class Gestao {
 
   /** Situação do bolo: o limite de salários vai da folha de hoje até onde a verba deixar. */
   divisao(): Divisao {
-    const c = this.jogo.clubeDoGestor()!, folha = folhaSalarial(this.jogo.elenco(c.id)), limite = c.financas.limiteFolha, verba = Math.max(0, this.jogo.verbaRestante()), meses = Math.max(regras.mesesMinimos, Math.round(this.jogo.mesesRestantesTemporada()));
+    const c = this.jogo.clubeDoGestor()!, folha = folhaSalarial(this.jogo.elenco(c.id)), limite = c.financas.limiteFolha, verba = Math.max(0, this.jogo.verbaRestante() - this.jogo.mercado.separado()), meses = Math.max(regras.mesesMinimos, Math.round(this.jogo.mesesRestantesTemporada()));
     const cem = (v: number) => Math.round(v / 1000) * 1000;
     return { folha, limite, verba, meses, minimo: Math.min(limite, cem(folha)), maximo: cem(limite + Math.min((verba * regras.parteDaVerba) / meses, limite * regras.aumentoMaximo)) };
   }

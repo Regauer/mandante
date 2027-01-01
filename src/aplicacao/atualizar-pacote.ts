@@ -1,6 +1,8 @@
 /** Carreira salva: leva fotos, gerais e idades revistos no pacote de dados para os jogadores certos. */
-import { overall } from '../nucleo/entidades/overall';
-import type { EstadoJogo, Jogador, Posicao } from '../nucleo/entidades/tipos';
+import { escalar } from '../nucleo/entidades/escala';
+import { CARACTERISTICAS, type Caracteristica } from '../nucleo/entidades/caracteristicas';
+import { overall, overallAtributos } from '../nucleo/entidades/overall';
+import { ATR_GOLEIRO, type EstadoJogo, type Jogador, type Posicao } from '../nucleo/entidades/tipos';
 import { posicoesDeVerdade } from '../nucleo/desenvolvimento/aprendizado';
 import { estimarPotencial, gerarJogador, recentrar, liderancaReal } from '../nucleo/gerador/jogador';
 import { livresReais } from '../nucleo/gerador/universo';
@@ -22,6 +24,8 @@ export function ligarAoPacote(estado: EstadoJogo, pacote: PacoteUniverso): Map<J
     (j, p) => !!j.clubeId && limpo(estado.clubes[j.clubeId]?.nomeCurto ?? '') === limpo(p.c.nomeCurto) && Math.abs(j.anoNascimento - p.r.anoNascimento) <= 1,
     (j, p) => !!j.clubeId && limpo(estado.clubes[j.clubeId]?.nomeCurto ?? '') === limpo(p.c.nomeCurto) && (j.posicao === p.r.posicao || !!j.foto),
     (j, p) => pais(p.r, p.c) === j.nacionalidade && j.anoNascimento === p.r.anoNascimento && j.posicao === p.r.posicao,
+    // mudou de clube e aprendeu outra posição: nome, país e ano iguais bastam, desde que só exista um assim
+    (j, p) => pais(p.r, p.c) === j.nacionalidade && j.anoNascimento === p.r.anoNascimento && (!j.foto || j.foto === p.r.foto),
   ];
   for (const [k, js] of grupos) for (const passo of passos) for (const j of js) {
     if (por.has(j)) continue;
@@ -45,10 +49,23 @@ function quemFaltava(estado: EstadoJogo, pacote: PacoteUniverso, par: Map<Jogado
   for (const j of Object.values(estado.jogadores)) if (j.clubeId && j.contrato) folha.set(j.clubeId, (folha.get(j.clubeId) ?? 0) + j.contrato.salario);
   for (const c of Object.values(estado.clubes)) if (c.id !== estado.gestor.clubeId) c.financas.limiteFolha = Math.max(c.financas.limiteFolha, Math.round((folha.get(c.id) ?? 0) * 1.05));
 }
+/** Carreira de antes do piso do geral: todo mundo passa para a escala nova, na mesma ordem de antes. Quem tem 66 ou mais não muda. */
+export function paraEscalaNova(estado: EstadoJogo) {
+  if (estado.escala) return; estado.escala = 1; const e1 = (v: number | undefined) => (v === undefined ? undefined : Math.round(escalar(v) * 10) / 10);
+  for (const j of [...Object.values(estado.jogadores), ...(estado.base ?? [])]) {
+    if (!j.atr || !j.ocultos) continue; const antes = overallAtributos(j.atr, j.posicao), novo = escalar(antes), soma = novo - antes;
+    // todos os atributos sobem juntos: o que ele faz bem continua sendo o que ele faz bem
+    if (soma > 0.2) { for (const a in j.atr) { const k = a as keyof typeof j.atr; if (j.posicao !== 'GOL' && ATR_GOLEIRO.includes(k as never)) continue; j.atr[k] = Math.min(98, j.atr[k] + soma); } }
+    j.ocultos.potencial = Math.max(Math.round(novo), Math.round(escalar(j.ocultos.potencial))); if (j.potBase !== undefined) j.potBase = Math.round(escalar(j.potBase)); j.potEstimado = [Math.round(escalar(j.potEstimado[0])), Math.round(escalar(j.potEstimado[1]))];
+    if (j.ovrTemporada !== undefined) j.ovrTemporada = Math.round(escalar(j.ovrTemporada)); if (j.ovrMesAntes !== undefined) j.ovrMesAntes = Math.round(escalar(j.ovrMesAntes)); if (j.ovrMes !== undefined) j.ovrMes = Math.round(escalar(j.ovrMes)); if (j.aprendizado?.foco && j.aprendizado.de !== undefined) j.aprendizado.de = e1(j.aprendizado.de);
+  }
+}
 export function atualizarDoPacote(estado: EstadoJogo, pacote: PacoteUniverso) {
+  paraEscalaNova(estado);
   if (pacote.geo) for (const c of Object.values(estado.clubes)) { const g = pacote.geo[c.cidade]; if (g) c.lugar = g; }
   if (!pacote.clubesReais?.some((c) => c.jogadores?.some((j) => j.foto || pacote.revisao))) return;
   const renomeados = new Map(pacote.clubesReais.filter((c) => c.nomeCurtoAntigo).map((c) => [c.nomeCurtoAntigo!, c.nomeCurto])); if (renomeados.size) for (const c of Object.values(estado.clubes)) c.nomeCurto = renomeados.get(c.nomeCurto) ?? c.nomeCurto;
+  { const camisas = new Map(pacote.clubesReais.filter((c) => c.uniforme).map((c) => [limpo(c.nomeCurto), c.uniforme!])); for (const c of Object.values(estado.clubes)) c.uniforme = camisas.get(limpo(c.nomeCurto)) ?? c.uniforme; }
   const escudos = new Map(pacote.clubesReais.filter((c) => c.escudo).map((c) => [limpo(c.nomeCurto), c.escudo!]));
   for (const c of Object.values(estado.clubes)) c.escudo = escudos.get(limpo(c.nomeCurto)) ?? c.escudo; // também leva o escudo corrigido
   const par = ligarAoPacote(estado, pacote);
@@ -56,17 +73,19 @@ export function atualizarDoPacote(estado: EstadoJogo, pacote: PacoteUniverso) {
   if (!pacote.desconhecido) for (const j of [...Object.values(estado.jogadores), ...(estado.base ?? [])]) if (!j.foto && !par.has(j) && !doPacote.has(limpo(j.nome))) j.inventado = true;
   // sem ligação segura, melhor nenhuma foto do que a de outra pessoa
   const comFotos = pacote.clubesReais.some((c) => c.jogadores?.some((j) => j.foto));
-  for (const j of Object.values(estado.jogadores)) { const r = par.get(j), f = r?.foto; if (f) { j.foto = f; delete j.semFoto; } else { if (comFotos && (r || j.foto)) j.semFoto = true; delete j.foto; } if (r?.numero && !estado.historico.length) j.numero ??= r.numero; }
+  for (const j of Object.values(estado.jogadores)) { const r = par.get(j), f = r?.foto; if (f) { j.foto = f; delete j.semFoto; } else { if (comFotos && (r || j.foto)) j.semFoto = true; delete j.foto; } if (r?.numero && !estado.historico.length && !(j.desdeClube && j.desdeClube >= estado.temporada)) j.numero ??= r.numero; }
   const nova = pacote.revisao ?? 0, tinha = estado.revisaoPacote ?? 0; if (nova <= tinha) return;
   // posições pesquisadas valem em qualquer temporada; o que o jogador aprendeu na carreira fica
   if (tinha < 7) for (const [j, r] of par) { if (!r.secundarias || j.posicao === 'GOL') continue; for (const [p, v] of Object.entries(r.secundarias) as [Posicao, number][]) if (p !== j.posicao) j.secundarias[p] = Math.max(j.secundarias[p] ?? 0, v); posicoesDeVerdade(j); }
+  // estilos de jogo pesquisados depois: entram ao lado dos que ele já tem (inclusive os treinados), até quatro, sem mudar atributo nem geral
+  if (tinha < 8) for (const [j, r] of par) { const cabe = (k: string) => (CARACTERISTICAS[k as Caracteristica]?.posicoes as readonly string[] | undefined)?.includes(j.posicao), l = [...j.caracteristicas]; for (const k of r.caracteristicas ?? []) if (l.length < 4 && cabe(k) && !l.includes(k)) l.push(k); j.caracteristicas = l; }
   estado.revisaoPacote = nova; if (estado.historico.length) return; // depois da primeira temporada, cada carreira segue a própria história
   if (tinha < 4) semClubeEContratos(estado, pacote, par);
   for (const [j, r] of par) j.atr.lideranca = liderancaReal(r, estado.temporada);
   if (tinha >= 2) { // só alguns níveis foram corrigidos: soma a diferença e respeita o que o jogador já evoluiu na carreira
-    for (const [j, r] of par) { if (!r.revisto || r.revisto <= tinha || r.nivelSemConferir === undefined) continue; const antes = Math.round(overall(j)); recentrar(j.atr, j.posicao, antes + r.nivel - r.nivelSemConferir); const soma = Math.round(overall(j)) - antes; if (j.ovrTemporada !== undefined) j.ovrTemporada += soma; if (j.ovrMesAntes !== undefined) j.ovrMesAntes += soma;
+    for (const [j, r] of par) { if (!r.revisto || r.revisto <= tinha || r.nivelSemConferir === undefined) continue; const antes = Math.round(overall(j)); recentrar(j.atr, j.posicao, antes + escalar(r.nivel) - escalar(r.nivelSemConferir)); const soma = Math.round(overall(j)) - antes; if (j.ovrTemporada !== undefined) j.ovrTemporada += soma; if (j.ovrMesAntes !== undefined) j.ovrMesAntes += soma;
       // teto revisto para cima (as joias de 2026) também chega à carreira; para baixo, vale o que ela já tem
-      const pot = Math.max(j.ocultos.potencial, r.potencial ?? 0, Math.round(overall(j))); if (pot > j.ocultos.potencial) { if (j.potBase !== undefined) j.potBase += pot - j.ocultos.potencial; j.ocultos.potencial = pot; j.potEstimado = estimarPotencial(criarRng(derivarSemente(estado.semente, 'teto', j.id)), j, estado.temporada, estado.modo.larguraOlheiro); }
+      const pot = Math.max(j.ocultos.potencial, r.potencial ? Math.round(escalar(r.potencial)) : 0, Math.round(overall(j))); if (pot > j.ocultos.potencial) { if (j.potBase !== undefined) j.potBase += pot - j.ocultos.potencial; j.ocultos.potencial = pot; j.potEstimado = estimarPotencial(criarRng(derivarSemente(estado.semente, 'teto', j.id)), j, estado.temporada, estado.modo.larguraOlheiro); }
     }
     if (tinha < 6) quemFaltava(estado, pacote, par); return;
   }
@@ -74,8 +93,8 @@ export function atualizarDoPacote(estado: EstadoJogo, pacote: PacoteUniverso) {
   for (const [j, r] of par) {
     if (r.nome !== j.nome) { j.nome = r.nome; j.apelido = r.apelido; }
     j.anoNascimento = r.anoNascimento; const antes = Math.round(overall(j));
-    if (r.nivel > antes) { recentrar(j.atr, j.posicao, r.nivel); const soma = Math.round(overall(j)) - antes; if (j.ovrTemporada !== undefined) j.ovrTemporada += soma; if (j.ovrMesAntes !== undefined) j.ovrMesAntes += soma; }
-    const pot = Math.max(j.ocultos.potencial, r.potencial ?? 0, Math.round(overall(j)));
+    if (escalar(r.nivel) > antes) { recentrar(j.atr, j.posicao, escalar(r.nivel)); const soma = Math.round(overall(j)) - antes; if (j.ovrTemporada !== undefined) j.ovrTemporada += soma; if (j.ovrMesAntes !== undefined) j.ovrMesAntes += soma; }
+    const pot = Math.max(j.ocultos.potencial, r.potencial ? Math.round(escalar(r.potencial)) : 0, Math.round(overall(j)));
     if (pot > j.ocultos.potencial) { if (j.potBase !== undefined) j.potBase += pot - j.ocultos.potencial; j.ocultos.potencial = pot; j.potEstimado = estimarPotencial(rng, j, estado.temporada, larguraOlheiro); }
   }
   // quem entrou no pacote depois que a carreira começou

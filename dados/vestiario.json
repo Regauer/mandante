@@ -1,8 +1,23 @@
 {
   "_comentario": "Insatisfação em três passos e sem pressa: conversa, pedido para sair e lista de saída. Só um jogador por vez reclama, e nunca duas conversas em menos de `respiro` dias. Ninguém vai embora sem você negociar.",
   "moralBaixa": 34, "moralCurada": 48, "respiro": 55, "entrePassos": 60, "minimoJogos": 7, "poucosMinutos": 0.3, "quedaPorBanco": 9, "aumento": 0.15, "maxPorTemporada": 3,
-  "valorizado": { "_comentario": "Quem evoluiu e ganha bem menos do que vale pede aumento: no máximo uma vez por temporada cada um, e respeitando o mesmo respiro das outras conversas.", "evoluiu": 3, "defasado": 0.72, "minimoJogos": 8 },
+  "valorizado": { "_comentario": "Quem evoluiu e ganha bem menos do que vale pede aumento: no máximo uma vez por temporada cada um, e respeitando o mesmo respiro das outras conversas.", "evoluiu": 4, "defasado": 0.68, "minimoJogos": 10, "diasEntre": 420, "diasDeContrato": 300 },
   "conversas": [
+    { "id": "reavaliacao", "de": "comissao", "quem": "nenhum", "titulo": "A comissão reavaliou o seu elenco", "texto": "", "opcoes": [
+        { "rotulo": "Ajustar aos poucos", "ajusta": true, "saida": "Combinado. Ninguém perde nada de uma vez, e cada um para no próprio limite." },
+        { "rotulo": "Deixar como estão", "saida": "O elenco segue como está. Daqui em diante eles só mantêm o nível." } ] },
+    { "id": "topo", "de": "comissao", "quem": "elenco", "soEle": true, "titulo": "{j} chegou ao topo: e agora?", "texto": "{motivo} O que ele faz daqui em diante?", "opcoes": [
+        { "rotulo": "Aprender algo novo", "aprende": true, "saida": "{j} começou a treinar uma característica nova." },
+        { "rotulo": "Cuidar de um garoto da base", "mentor": true, "moral": 4, "saida": "{j} virou referência para um garoto da base, que fica mais profissional a cada mês." },
+        { "rotulo": "Só jogar", "moral": 8, "condicao": 6, "saida": "{j} treina leve e chega inteiro aos jogos." } ] },
+    { "id": "despedida", "de": "jogador", "quem": "elenco", "titulo": "{j} vai pendurar as chuteiras", "texto": "“{motivo}”", "opcoes": [
+        { "rotulo": "Fazer um jogo de despedida", "moral": 14, "elenco": 5, "confianca": 2, "caixa": 0.006, "saida": "Casa cheia para {j}. A renda foi do clube, e a noite foi dele." },
+        { "rotulo": "Chamar para a comissão técnica", "moral": 10, "convida": true, "saida": "Na virada do ano, {j} troca a chuteira pela prancheta." },
+        { "rotulo": "Passar a camisa a um garoto", "moral": 8, "herda": true, "saida": "{j} entregou a camisa no vestiário. O garoto não dormiu naquela noite." } ] },
+    { "id": "convite", "de": "jogador", "quem": "elenco", "titulo": "{j} recebeu um convite", "texto": "“{motivo}”", "opcoes": [
+        { "rotulo": "Cobrir a oferta", "moral": 12, "cobre": true, "saida": "{j} fica, e agora é um dos mais bem pagos do país." },
+        { "rotulo": "Liberar por um bom preço", "moral": 8, "venda": true, "saida": "Combinado: se a proposta for boa, ele vai. Quem negocia o preço é você." },
+        { "rotulo": "Pedir que ele fique", "moral": -26, "risco": { "chance": 0.35, "moral": 4, "saida": "Ele pensou, falou com a família e topou ficar pelo mesmo salário." }, "saida": "{j} fica contrariado. Vai jogar, mas não esqueceu o convite." } ] },
     { "id": "valorizado", "de": "jogador", "quem": "elenco", "titulo": "{j} pede aumento", "texto": "“{motivo}”", "opcoes": [
         { "rotulo": "Dar o aumento", "moral": 14, "aumentoJusto": true, "saida": "{j} saiu contente da conversa." },
         { "rotulo": "Conversar no fim do ano", "moral": -4, "saida": "{j} entendeu e vai esperar." },

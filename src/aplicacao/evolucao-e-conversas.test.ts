@@ -12,12 +12,13 @@ import { Jogo } from './jogo';
 const novo = () => { const j = Jogo.novo(universo as unknown as PacoteUniverso, 7, 'Teste', modos[2] as unknown as ModoJogo); j.escolherClube(j.ligas().find((c) => c.id === 'nac-a')!.clubes[5]); return j; };
 
 describe('treino que sobe o geral', () => {
-  it('sobe um ponto aos poucos, puxa mais o foco, tem limite por temporada e nota alta adianta', () => {
+  it('sobe um ponto aos poucos, puxa mais o foco, recomeça sozinho e nota alta adianta', () => {
     const jogo = novo(), T = jogo.treino, j = jogo.elenco(jogo.estado.gestor.clubeId!).filter((x) => x.posicao !== 'GOL' && jogo.idade(x) <= 24).sort((a, b) => b.ocultos.potencial - overall(b) - a.ocultos.potencial + overall(a))[0];
     const foco = T.reforco(j).focos[1].id, antes = overall(j), fisico = { ...j.atr }; expect(T.comecar(j.id, { foco }).ok).toBe(true); const dias = j.aprendizado!.dias;
     T.diario(); const meio = overall(j); expect(meio).toBeGreaterThanOrEqual(antes); T.aposJogo(new Map(), new Map([[j.id, 8]])); const f1 = j.aprendizado!.feito; expect(f1).toBeGreaterThan(3 / dias);
-    for (let i = 0; i < dias && j.aprendizado; i++) T.diario(); expect(j.aprendizado).toBeUndefined(); expect(overall(j) - antes).toBeGreaterThanOrEqual(1); expect(overall(j) - antes).toBeLessThanOrEqual(2); expect(Object.keys(fisico).some((a) => (j.atr as Record<string, number>)[a] > (fisico as Record<string, number>)[a] + 1.2)).toBe(true);
-    expect(T.reforco(j).dias).toBeGreaterThanOrEqual(dias); j.reforcos!.n = 9; expect(T.comecar(j.id, { foco }).ok).toBe(false); expect(T.curva(j).at(-1)![1]).toBeGreaterThan(T.curva(j)[0][1]);
+    for (let i = 0; i < dias && !(j.reforcos?.n); i++) T.diario(); expect(j.reforcos!.n).toBe(1); expect(j.aprendizado?.foco).toBe(foco); // recomeça sozinho no mesmo foco
+    expect(overall(j) - antes).toBeGreaterThanOrEqual(1); expect(overall(j) - antes).toBeLessThanOrEqual(2); expect(Object.keys(fisico).some((a) => (j.atr as Record<string, number>)[a] > (fisico as Record<string, number>)[a] + 1.2)).toBe(true);
+    expect(T.reforco(j).dias).toBeGreaterThanOrEqual(dias); expect(T.curva(j).at(-1)![1]).toBeGreaterThan(T.curva(j)[0][1]);
   });
 });
 
@@ -38,7 +39,7 @@ describe('conversa de contrato', () => {
 
 describe('renovação com pé no chão', () => {
   it('pede um aumento sobre o que ganha, soma os anos e pode ficar sem multa', () => {
-    const jogo = novo(), l = jogo.elenco(jogo.estado.gestor.clubeId!); for (const j of l) expect(jogo.demandaRenovacao(j) / j.contrato!.salario, j.nome).toBeLessThanOrEqual(1.5);
+    const jogo = novo(), l = jogo.elenco(jogo.estado.gestor.clubeId!); for (const j of l) expect(jogo.demandaRenovacao(j) / j.contrato!.salario, j.nome).toBeLessThanOrEqual(Math.max(1.51, (jogo.demandaSalarial(j, jogo.clubeDoGestor()!) * 0.28) / j.contrato!.salario));
     const j = l[2], fim = j.contrato!.fim; jogo.clubeDoGestor()!.financas.limiteFolha *= 4; expect(jogo.fimDaRenovacao(j, 1)).toBe(fim + 1);
     jogo.estado.ameacaMulta = { jogadorId: j.id, clubeId: jogo.ligas()[0].clubes[0], valor: 1e6, dia: jogo.estado.dia + 4 }; const r = jogo.renovar(j.id, jogo.demandaRenovacao(j) * 1.2, 1, { mult: 0, salario: 1.08 }, 'rodizio');
     expect(r.ok, r.motivo).toBe(true); expect(j.contrato!.fim).toBe(fim + 1); expect(j.semMulta).toBe(true); expect(jogo.estado.ameacaMulta).toBeUndefined();

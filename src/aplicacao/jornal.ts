@@ -6,7 +6,7 @@ import { dinheiro, type Jogo } from './jogo';
 
 export type Caderno = 'jogos' | 'mercado' | 'clube' | 'mundo';
 export interface Noticia { id: string; dia: number; caderno: Caderno; titulo: string; texto: string; peso: number; meu: boolean; il: Ilustracao; partidaId?: string }
-const FORA = /^(Você chegou|O mundo do futebol|Sistema|Marca|Desafio)|nível \d/i, BOATO = /de olho em|na mira|Bastidores|Esfriou/;
+const FORA = /^(Mercado: |Você chegou|O mundo do futebol|Sistema|Marca|Desafio)|nível \d/i, BOATO = /de olho em|na mira|Bastidores|Esfriou/;
 
 export function noticias(jogo: Jogo): Noticia[] {
   const e = jogo.estado, meu = e.gestor.clubeId, hoje = e.dia, l: Noticia[] = [], liga = meu ? jogo.competicaoDoClube(meu) : null, daLiga = new Set(liga?.clubes ?? []);

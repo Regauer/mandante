@@ -28,14 +28,18 @@ export interface ModoJogo {
   multSalarioPedido: number;
   /** Pontos de reputação a mais que o jogador tolera para aceitar o clube. */
   folgaAceitacao: number;
-  /** Multiplica a duração das lesões dos jogadores do gestor. */
+  /** Multiplica a chance de lesão dos jogadores do gestor (a duração é sempre a real). */
   multLesoes: number;
+  /** Multiplica a chance de cartão: abaixo de 1, menos amarelos, expulsões e suspensos. Ausente = 0,7. */
+  multCartoes?: number;
   /** 0 = informação exata; 1 = olheiro erra até ~2 pontos (escala 1–20) em jogadores de outros clubes. */
   neblina: number;
   /** Multiplica a largura da faixa de potencial estimada. */
   larguraOlheiro: number;
   /** O que acontece quando o clube do gestor quebra: fim de carreira, resgate da diretoria (1 por temporada) ou renegociação automática. */
-  falencia: 'fimDeCarreira' | 'resgate' | 'renegociar';
+  falencia: 'cobre' | 'renegociar' | 'resgate' | 'fimDeCarreira';
+  /** Carreiras de antes de "A diretoria cobre" já passaram pela revisão. */
+  dinheiroRevisto?: boolean;
   /** Juros mensais de empréstimo bancário. */
   jurosEmprestimo: number;
   /** A diretoria e a comissão dão conselhos quando o gestor se complica (finanças, folha, resultados). */
@@ -52,13 +56,15 @@ export interface ModoJogo {
   dividasReais?: boolean;
   /** Tática sugerida contra o próximo adversário: a melhor de todas ou só uma das boas. Ausente = boa. */
   sugestaoTatica?: 'melhor' | 'boa';
+  /** Quanto os times rivais variam o jeito de jogar. Ausente = normal. */
+  rivais?: 'fixo' | 'normal' | 'dinamico';
   /** Interface enxuta: esconde dívidas, empréstimos e detalhes de gestão. */
   simplificado: boolean;
 }
 
 /** Valores que faltam em saves e modos antigos. */
 export const MODO_EXTRAS_PADRAO: Pick<ModoJogo, 'falencia' | 'jurosEmprestimo' | 'ajudaDiretoria' | 'pedidosDiretoria' | 'potencialDinamico' | 'simplificado'> = {
-  falencia: 'resgate', jurosEmprestimo: 0.015, ajudaDiretoria: true, pedidosDiretoria: true, potencialDinamico: true, simplificado: false,
+  falencia: 'cobre', jurosEmprestimo: 0.015, ajudaDiretoria: true, pedidosDiretoria: true, potencialDinamico: true, simplificado: false,
 };
 
 export const ERRO_MAXIMO_NEBLINA = 9; // na escala interna 1–100

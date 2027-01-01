@@ -4,7 +4,7 @@ Jogo de carreira no futebol para Windows. Você assume um clube e cuida de tudo:
 
 ![Partida ao vivo](imagens/partida.png)
 
-**[Baixar para Windows](https://github.com/Regauer/mandante/releases/latest)**
+**[Baixar a pré-versão 1.0 para Windows](https://github.com/Regauer/mandante/releases/tag/v1.0.0-beta.1)**
 
 O instalador não é assinado e o Windows pode avisar na primeira vez. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
@@ -19,10 +19,14 @@ A partida é vista de cima, com os 22 jogadores se movendo por conta própria. D
 | ![Escalação e tática](imagens/tatica.png) | ![Disputa de pênaltis](imagens/penaltis.png) |
 | Arraste os jogadores para montar o time | Escolha o canto, a altura e o jeito de bater |
 
+![Mesa do técnico no intervalo](imagens/intervalo.png)
+
+No intervalo e nas pausas, tudo fica numa mesa só: reservas, campo, tática, jogadas e o que dizer no vestiário.
+
 - Cinco modos de jogo, doze táticas prontas e dezessete jogadas combinadas
 - Todos os atributos pesam no resultado, do reflexo do goleiro à concentração do zagueiro
 - Chuva, calor, altitude e gramado mudam o jogo, se você quiser
-- O adversário também troca a tática no meio da partida
+- O adversário também troca a tática no meio da partida, e cada rival tem o seu jeito de sair jogando, marcar e atacar
 
 ## Na carreira
 
@@ -36,10 +40,14 @@ A partida é vista de cima, com os 22 jogadores se movendo por conta própria. D
 - Ligas de dezenas de países, com acesso e rebaixamento
 - Estaduais, copas, torneios continentais e mundial de clubes
 - Convite para treinar uma seleção sem deixar o clube
+- Pré-temporada com torneios e amistosos que dá para jogar, valendo dinheiro
 - Categorias de base, obras no estádio e comissão técnica
 - Artilheiros, assistências e médias de cada campeonato, com prêmios no fim da temporada
 - Olheiros que procuram joias, e jovens que podem crescer muito acima do esperado
 - Diretores e empresários com jeitos diferentes de negociar
+- Marcas de cada jogador no clube, craque e técnico do mês, revanche e despedida de ídolos
+- Quando você domina a liga, um rival monta o time para te parar
+- Patrocinadores inventados, com logo próprio, na camisa e nas placas do campo
 
 ## A simulação de partida, à parte
 
@@ -75,7 +83,7 @@ A mesma semente gera sempre o mesmo resultado, então dá para repetir qualquer 
 
 ## Créditos
 
-Sons `confirma` e `aviso`: [Kenney](https://github.com/Calinou/kenney-interface-sounds) (CC0). Cidades: [Wikidata](https://www.wikidata.org) (CC0). Altitude: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+Cidades: [Wikidata](https://www.wikidata.org) (CC0). Altitude: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 
 Sem ligação com clubes, ligas, federações ou outros jogos.
 

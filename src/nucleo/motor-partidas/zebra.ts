@@ -7,7 +7,7 @@ import type { Jogador, Tatica } from '../entidades/tipos';
 import { PARAMETROS_MOTOR as P } from './parametros';
 
 export interface LadoZebra { tatica: Tatica; titulares: { jogador: Jogador }[] }
-const ATRIBUTOS = ['passe', 'tecnica', 'decisoes', 'posicionamento', 'antecipacao', 'marcacao', 'drible', 'velocidade'] as const;
+export const ATRIBUTOS = ['passe', 'tecnica', 'decisoes', 'posicionamento', 'antecipacao', 'marcacao', 'drible', 'velocidade'] as const;
 const media = (t: LadoZebra, f: (j: Jogador) => number) => { const l = t.titulares.map((x) => x.jogador).filter((j) => j.posicao !== 'GOL'); return l.reduce((s, j) => s + f(j), 0) / Math.max(1, l.length); };
 /** Diferença média de atributos de linha entre dois times (positiva: o primeiro é melhor). */
 export const diferencaDeAtributos = (a: LadoZebra, b: LadoZebra) => { const n = (j: Jogador) => ATRIBUTOS.reduce((s, k) => s + j.atr[k], 0) / ATRIBUTOS.length; return media(a, n) - media(b, n); };

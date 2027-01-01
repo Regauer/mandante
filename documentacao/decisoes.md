@@ -185,13 +185,11 @@ Dados da partida real: [Sample Game 1, Metrica Sports](https://github.com/metric
 - Laterais ficam no seu lado (`lab/laterais.ts`).
 - Troca por cansaço: sugerida na tela ou automática (`dados/trocas.json`). Ao pular para o resultado, o time do gestor também troca.
 - O campo é desenhado direto na tela a cada quadro. A imagem guardada podia voltar vazia e deixar o gramado liso.
-- Dificuldade medida com a carreira do dono (`lab/facilidade.ts`): nenhuma tática domina e a preleção quase não muda o resultado. O motor não foi alterado.
 
 **Mundo**
 - Carreira criada quando só havia clubes brasileiros ganha as ligas de fora ao abrir (`Jogo.completarMundo`). Jogos já passados são resolvidos pela simulação rápida. As copas da América do Sul entram com datas tardias se couberem antes das oitavas.
 
 **Empréstimos e mercado**
-- O papel combinado (titular) fica no jogador e o outro técnico cumpre. Emprestado evolui com o CT e a comissão do dono. Chamar de volta custa taxa, maior fora da janela.
 - Quem está mais de 5 pontos acima dos onze melhores do time não vem emprestado.
 - Valor por idade sem degraus. Pedido de aumento: um por temporada por jogador, no mesmo limite das outras conversas.
 - Último dia da janela anda por horas.
@@ -253,3 +251,237 @@ Dados da partida real: [Sample Game 1, Metrica Sports](https://github.com/metric
 - **Escudos e nomes curtos**: os 1.163 escudos foram conferidos no olho. Carreiras salvas recebem o escudo e o nome corrigidos.
 - **Valores e salários conferidos** (`lab/valores.ts`): o dinheiro do jogo vale cerca de 30% do real em tudo, e continua assim. Acertada a proporção: veteranos de 32 em diante estavam baratos, jovens comuns caros, e o craque ganhava só 1,8 vez o jogador médio (agora 2,7). A folha total de cada clube não mudou. Contratos de carreiras salvas também não.
 - **Linhas táticas** (`tatica/manual.ts`, `linhasDaDefesa`): o desenho sai da forma com que a tática defende, não de três grupos fixos. 4-3-3 aparece como 4-1-4-1, losango como 4-1-2-1-2, linha de cinco como 5-4-1. Quem sai para dar o bote não entorta a linha, e ela some enquanto o time ainda não se armou.
+
+### 25/12/2026: correções do teste em equipe
+Os testes que impedem a volta destes erros estão em `src/aplicacao/teste-em-equipe.test.ts`.
+- **Caixa cheia**: com 300 recados, o Continuar não parava mais em aviso importante. Agora compara pelo último recado, não pelo tamanho da caixa.
+- **Extras da proposta**: o bônus vale pela chance de acontecer na posição do jogador, até 20% do preço. Antes, um bônus impossível comprava qualquer um por zero.
+- **Parcelas**: entrada mínima de 20% e no máximo 6 meses de receita devidos em compras (`negocios.json`, `pagamento`).
+- **Recém-chegado**: por 180 dias ninguém paga mais que 110% do que ele custou, ou 40% do valor se veio de graça.
+- **Troca de clube**: orçamento, propostas, lista de venda e pedidos ficam no clube antigo.
+- **Pré-contrato**: quem já assinou não renova, não é comprado e não tem a multa paga.
+- **Janela**: acordo e proposta caem quando ela fecha.
+- **Multa**: só paga quem ganha um titular ou uma joia.
+- **Sem clube**: limite do elenco é o mesmo das outras contratações (50), e um livre por semana costuma arrumar time.
+- **Contrato assinado com a temporada encerrada** conta a partir do ano seguinte. Lesão longa baixa o preço.
+- **Telas**: o guia some com janela aberta, Esc na tática fecha primeiro o que está aberto, mudar a formação mantém os onze, obras do CT pedem confirmação, o mercado mostra quanto o jogador rende na posição procurada e avisa quando o salário não cabe na folha, com um botão para abrir espaço.
+- **Desafios** impossíveis não são sorteados, e o nível não promete ponto de talento quando já está tudo no máximo.
+- **Suspensão por competição**: amarelo e cartão vermelho contam e são cumpridos no mesmo campeonato (`suspensoes.ts`). Quem está com dois amarelos aparece no pré-jogo.
+- **Treino de geral largado no meio** conta a parte feita no limite da temporada. **Falta de gente**: os garotos da base completam o time, com recado.
+- **Ordens individuais têm preço em grupo** (`ordens.json`, `freio`): "Lançar" e "Caçar a bola" em todos rendiam 2,07 pontos por jogo entre times iguais; agora 1,47, contra 1,43 sem ordem. Um ou dois jogadores com a ordem quase não sentem.
+- **Pressão baixa protege de verdade** (`parametros.ts`): cria 1,14 e cede 0,8. "Segurar o resultado" contra time bem mais forte sofre 1,28 gol, contra 1,88 da tática neutra (400 jogos). Laboratório novo: `equilibrio-tatico.ts`.
+- **Rival troca jogadores** (`trocas.json`, `rival`): 4,4 trocas por time, antes 0; gols 2,59 por jogo na Série A.
+- **Partida na tela**: a saída acontece uma vez só; o painel mostra o time como está no lance da tela, e não adiantado; o segundo tempo só é jogado depois do vestiário; machucado seu para o jogo e pergunta quem entra; uma fala a cada 8 minutos, e sempre uma no vestiário; quem entra aparece com a nota na posição de quem sai. "Roubadas perto do gol" conta só desarme.
+- **Mata-mata de seleção e da Copa relâmpago** empatado abre a disputa de pênaltis, e vale o placar jogado.
+- **Salvar antes de jogar ao vivo**, quando o salvamento é a cada partida.
+- **Amarelo cheio só para a ação principal**; aba escolhida em azul com letra amarela, filtro em azul claro. **Teclado**: com janela aberta, Ctrl+Enter não passa o dia e Tab, Enter e espaço ficam dentro dela (`foco.ts`).
+- **Classificação** abre só com os campeonatos do seu clube; o resto fica em "Outras".
+- **Faltas, drible e mira em relação ao nível do jogo** (`parametros.ts`, `nivelDeReferencia`): a Série D tinha 7,7 faltas por time e a Série A 18,5; agora 12 e 15. Laboratório: `divisoes.ts`. `conversao` foi a 1,29 para manter perto de 2,6 gols por jogo na temporada.
+- **Jogo rápido (ligas de fora)**: defensor deixou de receber nota baixa, três trocas por time, mais passes e cartões, e diferença pequena de elenco conta mais (só até 6 pontos, para não aumentar goleadas). Laboratório: `ligas-fora.ts`.
+- **Folha dos clubes da máquina**: a renovação respeita o tamanho da folha; quem cai de divisão ou está no vermelho ajusta os salários à receita (`mercado.json`, `folhaIA`); renegociar dívida corta 12% da folha. Medir com `financas.ts 4 br`.
+- **Mercado do mundo**: 450 compras por janela (antes 110). Em julho cada clube renova os 14 melhores antes de o pré-contrato abrir.
+- **Elenco da máquina**: sempre dois goleiros e ninguém sem posição, conferido todo mês.
+- **Fama dos clubes** da máquina é puxada 30% ao ano para o que o elenco justifica; antes, os grandes de toda liga caminhavam para 99. O clube do gestor não é puxado.
+- **Vagas**: campeão estadual entra primeiro na copa nacional; campeão da segunda copa continental vai à copa continental principal, o da Liga Europa à copa europeia principal e o da terceira copa europeia à Liga Europa. Argentina em turno único.
+- **Mundo inventado**: coreanos, chineses e árabes com nomes próprios de lá, filtro de palavrão por pedaço, estádio de cada país, lista de apelidos brasileiros (até 4 de cada) e nenhum nome a uma letra de craque real. O pacote leva só o resumo numérico dos nomes conhecidos, para o jogo não criar um garoto com nome de craque.
+
+## 27/12/2026: pedidos depois da primeira temporada (0.9.4)
+
+**Partida ao vivo**
+- **Diário de comandos** (`partida-viva.ts`): o motor anda na frente da tela. Tudo que o gestor faz vira um comando com o passo em que valeu, e a partida é refeita a partir do lance que está na tela (cerca de 17 ms). O que já apareceu não muda. Troca e formação esperam a bola parar, no máximo 60 s de jogo (`comando.json`); tática, função e fala valem no lance seguinte.
+- **Formação com a bola rolando** (`Motor.remontar`, `distribuir`): cada um vai para perto do que sabe fazer. Quem troca de posição rende 1 ponto a menos por 4 minutos.
+- **O desenho pesa** (`parametros.ts`, `desenho`): quatro na frente criam 22% mais e cedem 18% mais; cinco atrás cedem 25% menos. Entre iguais, desde o começo: 4-2-4 com 1,45 e 5-4-1 com 1,31 ponto por jogo (neutro 1,33; margem 0,09).
+- **Plano de jogo por fases** (`plano-de-jogo.json`): saída, lado, gente na área, perdeu a bola, roubou a bola, escanteio, e planos que entram sozinhos ganhando (70') ou perdendo (65'). Sem escolha nenhuma, a partida é idêntica à de antes. Entre iguais, cada opção ficou entre -0,12 e +0,06 ponto; "Sair longo" vale mais contra pressão alta, de propósito.
+- **Nove funções novas** (`ordens.json`), todas a até 0,06 ponto do neutro.
+- **Falas sem sorteio** (`falas.json`): cada fala dá uma coisa e cobra outra; o momento aumenta só o que ela dá; repetir rende 25% menos. Gritos valem 10 minutos.
+- **Auxiliar**: percebe mais coisas conforme as estrelas e traz a ação pronta num botão. **Por que não ganhamos**: duas frases, a que mais pesou e a que mais pesou entre as que o técnico controla.
+- **Para sozinho** na lesão e na expulsão (dá para desligar). Troca automática avisa antes de acontecer e pode ser barrada.
+- **Cena**: menos passe para trás na cara do gol e menos gol feito perdido (5,4 para 1,9 por jogo).
+
+**Dinheiro**
+- **Patrocínios** (`patrocinios.json`): substituem a receita automática. Camisa cheia pelo preço justo dá 92% do que entrava antes; com o nome do estádio, 104%. Quem não escolhe fica com 68% a 100% (o diretor fecha por 6% a menos). Marcas inventadas nos dois jogos.
+- **Jogador comum mais barato** (`mercado.json`, `comum`): de geral 55 a 73 o preço cai até 55%. Medido em três anos: ninguém no vermelho nas quatro divisões.
+- **Oferta recusada** volta no máximo duas vezes e nunca passa do teto da primeira. A máquina paga 12% a mais por titular e 25% por peça-chave.
+- **Aporte** limitado a R$ 5 bilhões por carreira: numa carreira real o caixa chegou a 10 elevado a 44.
+
+**Elenco**
+- **Gerais e potenciais**: relatório `achados/10-gerais-e-valores.md`; 333 correções "certeza", a segunda divisão da Turquia inteira (+7) e 2.081 veteranos com teto de garoto. `ferramentas/pacote-real/correcoes-gerais.mjs`, já no `fechar.sh`. Carreiras em andamento não mudam de geral.
+- **Treino sem limite por temporada**, mas para 3 pontos acima do potencial de partida: sem isso todos viravam craques só treinando.
+- **Garoto de até 20 anos sem jogar** cresce mais (piso de minutos 0,55 para 0,70).
+- **Contratos**: renovar em grupo pelo que pedem (`lote.ts`); 300 dias entre renovações; sem multa por padrão.
+
+**Temporada**
+- **Fim de temporada** em cinco passos, com pré-temporada: volta cedo, certa ou tarde, e amistosos (`pre-temporada.json`). Encerrada a temporada, os dias passam de semana em semana.
+- **Ranking de clubes** (`ranking-clubes.ts`): conta da confederação para o Mundial (3 vitória, 1 empate, 3 por fase, quatro anos). Depois dos campeões do continente, as vagas vão para os primeiros.
+- **Acontecimentos**: 84, e cada resposta mostra o que gera. Oito puxam uma continuação dias depois.
+
+**Telas**: Início com calendário e "Para decidir"; Notificações com uma cor para cada sentido; Finanças, Treino, Negociação e Contratos refeitos; página de qualquer time; botão direito; tutorial que avança quando a pessoa faz; tela cheia; carreira em arquivo.
+Fontes do ranking: [confederação, detalhes do Mundial de Clubes 2025](https://inside.fifa.com/organisation/fifa-council/media-releases/fifa-council-confirms-key-details-for-fifa-club-world-cup-2025-tm) e [Goal, como funciona a classificação](https://www.goal.com/en/news/club-world-cup-2025-how-qualification-works-list-qualified-teams/bltac42bd2227f80540).
+- **Papel de reserva** (`negocios.json`, `papeis`): entre o rodízio e a aposta. Pede 3% a mais de salário e não perde moral nem reclama do banco. Titular recusa; ambicioso só aceita se já for o fim da fila. Veterano fora dos 18 melhores passa a esperar esse papel.
+
+## 28/12/2026: segunda rodada de pedidos (0.9.4)
+
+- **Salvar aos poucos** (`Jogo.partesDoSave`, `persistencia.salvarAosPoucos`): a carreira de 85 MB virava texto de uma vez, duas vezes por partida. Agora vai em fatias de 5 ms e blocos de bytes de 4 MB (`salvar_parte`, `salvar_fim`, fora da linha principal da janela). Se a carreira muda no meio, recomeça. A cópia anterior é o mesmo arquivo com outro nome, sem regravar.
+- **Passos curtos** (`Jogo.passos`, `adiantarDia`): os dias e os jogos rodam em fatias de 10 ms. Com a tela de preparação aberta, os outros jogos do dia já são calculados. Simular: de 1.633 para 131 ms parado; abrir a partida: 62 ms; quadro pior na partida: de 900 para 35 ms.
+- **Emprestados** com índice: a pergunta varria 32 mil jogadores a cada tela. **Taças** sem `drop-shadow` (35 para 7 ms por quadro). **Escudos** codificados um por vez, fora da tela. O **registro** só trabalha com a tela à toa.
+
+**Partida** (relatório `achados/13-partida-fiel.md`; medidores em `ferramentas/medidores-partida` e `lab frente-do-gol.ts`)
+- **Decisão na frente do gol** (`dados/frente-do-gol.json`, `motor.decidirNaFrente`): chutar, rolar, tabelar, driblar o goleiro, cavar ou segurar, pela chance de gol de cada uma. Visão enxerga o companheiro, ambição e trabalho em equipe fazem o fominha, frieza evita a escolha errada. Média de gols mantida (2,35 em 500 jogos; antes 2,39); gols de passe rolado, tabela ou dois contra um: 0,9 por jogo.
+- Entrar na área pelo meio ficou mais difícil e há mais chute de fora (7,5 por jogo; antes 3,3). Pênalti nasce também dessa decisão.
+- **Cena**: rolada, tabela e dois contra um têm movimento próprio; cruzamento rasteiro vai rasteiro; chutes nascidos de bola alta caíram de 74% para 44%; avisos no campo, de 95 para 67 por jogo. Defesa volta com mais gente e o ataque ocupa as duas traves com a bola no meio.
+
+**Copas** (`formatos-copas.json`, `supercopas.json`)
+- 34 supercopas, da Supercopa do Brasil à Recopa em dois jogos. Participantes: campeões do ano anterior; sem eles, o vice da liga.
+- Regulamentos conferidos na busca: copa nacional 2026 (fases iniciais e final em jogo único), Paulista (só a final em dois jogos), estadual (final única) e Gaúcho (semifinal e final em dois). Os outros países seguem o formato conhecido até 2026, sem conferência uma a uma.
+
+**Mercado e carreira**
+- **Treino**: sem limite por ano, mas com o mesmo ganho da 0.9.3 em toda idade (5 pontos até 21, 4 até 25, 3 até 29, 2 até 33, 1 depois). Para 10 pontos acima do potencial de partida; na 0.9.3 não parava nunca.
+- **Preço de craque** (`premioCraque` 9 e expoente 2; contrato no último ano vale 62%, antes 45%): Bellingham de 87 no último ano, R$ 59 para 107 milhões.
+- **Olheiros**: quando esgotam quem serve, abrem a busca (nível, idade, preço, posições). Na carreira de 2031, de 0 para 5 nomes por semana. Missão nova: para ser reserva.
+- **Talentos**: cinco novos (olho clínico, vendedor, marqueteiro, disciplinador, carismático).
+- **Patrocínio**: marcas que ainda estudam o clube podem pagar 8% a 30% mais, ou desistir. Assinar fecha a porta para elas e para as concorrentes do mesmo ramo; dias depois sai na imprensa quanto iam pagar. Dá para encerrar antes, com multa.
+- **Da equipe de teste**: limite de salário não encolhe mais na virada, acerto do ano seguinte não é trocado, estádio volta ao nome antigo ao sair do clube, preço nas indicações é o que o clube aceita, sem clube valorizado pede luva maior, campo da partida estava espelhado, chance dos acontecimentos estava do lado contrário, tutorial acende e sai da frente.
+
+**Conteúdo e emoção** (pedidos da madrugada de 28/12)
+- **Memória da carreira** (`memoria.ts`): contagens, ex-jogadores que voltam contra você ("lei do ex"), álbum com até 8 momentos por temporada, e o que mudou depois de cada jogo.
+- **Sonho da carreira** (`sonhos.json`, 14): um entre três, vale por muitas temporadas; realizar dá 3 pontos de fama e 900 de experiência.
+- **Acontecimentos**: 126, com 32 que só aparecem quando combinam com o momento (goleada, véspera de clássico, jejum do atacante, semana sem jogo...). **Conquistas**: 62, as novas guiadas por contagem. **Desafios**: 49, e dá para trocar o médio e o difícil uma vez por mês.
+- **Criação do técnico** (`tecnico.tsx`, `criar-tecnico.tsx`, `tecnico.json`): retrato próprio em SVG com as cores do clube; aparece no topo, em Você, à beira do campo e na festa do título. Só aparência, sem efeito nas contas. Carreiras antigas recebem o convite para criar.
+- **Partida** (`emocao.ts`): a tensão (minuto, placar, soma da ida, mata-mata, perigo) controla coração, torcida e borda da tela; bateria, palmas, olé e assobio conforme o jogo; câmera aproxima no perigo; câmera lenta na chance clara; manchete diferente para cada gol; aviso dos cinco minutos finais. Desliga em Configurações > animações.
+- **Título em três tempos**: rufo no escuro, taça com o time e o técnico, e a campanha. O tamanho da festa segue o peso da taça.
+- **Sons novos** sintetizados aqui (`ferramentas/sons/sintetizar.mjs`): coração, bateria, palmas ritmadas, olé, fogos, rufo, impacto, trave, rede, fanfarra, conquista, assobio. Livres, valem nos dois jogos.
+- **Movimento**: ataque chega na área no pique e a linha de defesa afunda. Contra a partida real: segundo pau 29% (real 25%), atacantes na área 1,1 (1,4), defensores entre a bola e o gol 3,8 (4,8). Falta: trocas de posse ainda altas, 17 por minuto contra 10, porque 90 minutos cabem em 10.
+- **Equilíbrio tático** depois do motor novo: de 1,17 a 1,61 ponto entre iguais (antes, 1,08 a 1,62). Pênaltis: 0,24 por jogo.
+
+**Calendário, clubes e base** (pedidos da manhã de 28/12)
+- **Datas reais**: calendário da confederação de 2027 (estaduais até 7/3, copa nacional até dezembro, playoffs da Série B) e janelas da confederação até 2030 (`selecoes.json`: janela única de setembro e outubro). O erro da final sem time vinha daqui: semifinal e final dos estaduais estavam em 22 e 29/3, dentro da data confederação.
+- **Diferença assumida**: a Série A começa em 11/3, depois dos estaduais (na vida real, em 27/1), para os times terem três dias entre os jogos. As ligas da Europa seguem no ano civil.
+- **Ajuste automático** (`copas.ts`: `separarDatas`, `primeiroDiaBom`, `adiar`, `conferirAgenda`): três dias entre jogos, nada em data confederação, e jogo com o elenco convocado é adiado com aviso; na ida e volta, a volta anda junto. Medido em 2027: 0 jogos em data confederação; menos de 1% dos intervalos com dois dias. Laboratório: `calendario.ts`.
+- As datas em `dados/` valem para 2027; nos outros anos usa-se o mesmo dia da semana mais próximo (`naTemporada`).
+- **Copas novas**: Nordeste, Sul-Sudeste e Verde (`regionais.json`, `regionais.ts`), vagas pelo estadual do ano anterior, sem quem está em copa continental. Sul-Sudeste e Verde têm formato simplificado. Playoffs de acesso da Série B (3º a 6º). copa nacional com 68 clubes: a Série A entra na 3ª fase (na vida real, 126 clubes e quinta fase).
+- **Sede das finais** (`sedes.mjs`): anunciadas por ano (confederação até 2029, segunda copa continental 2027) e rodízio de estádios quando ainda não há anúncio; nunca a casa de um finalista. O começo do ano traz a lista.
+- **Rumo dos clubes** (`projetos.ts`, `projetos.json`): SAF ou novo dono, gestão elogiada e crise, por alguns anos; quem cai vende o time e quem sobe se reforça. Em 7 temporadas (2 mundos): 32 e 34 clubes diferentes na Série A; antes, os mesmos caíam e voltavam. Laboratório: `mobilidade.ts`.
+- **Base** (`caca-talentos.ts`, `copinha.ts`, `base-novidades.tsx`): olheiros por país com bandeira, fichas para virar, filosofia da base, torneio de juniores em janeiro e "Crias da casa".
+- **Bandeiras** (`public/bandeiras`, coleção flag-icons, MIT; `bandeira.tsx`): valem nos dois jogos. Não confundir com o escudo da seleção.
+- **Técnico**: 12 modelos prontos, 21 cabelos, 12 barbas, 18 chapéus, 18 roupas, 18 manias, bordão. As grades têm sempre um número de opções que fecha a linha.
+- **Partida**: posição na tabela ao vivo e gols dos outros campos (`tabela-viva.ts`), "Entrou e resolveu", o que cada gol vale.
+- **Salvar** (`fila-de-salvar.ts`): uma gravação por vez, em fila. Antes, simular logo depois de abrir o jogo não salvava.
+
+## Onde parou (28/12/2026)
+- Versão 0.9.4: 313 testes passando, tipos sem erro. As três carreiras reais (cópias) abriram e atravessaram a virada do ano, sem jogo atrasado nem final desfalcada.
+- Equipe de teste: relatórios 14 (revisão) e 15 (treinador) aplicados, menos o prêmio dos desafios (item 11 do 15), que mexe na dificuldade e precisa ser medido antes.
+
+
+## 28/12/2026, tarde: partida medida contra partidas reais, rivais com jeito próprio e técnicos (0.9.5)
+
+**Dados reais usados só para medir** (ficam fora do projeto)
+- Posição de cada jogador e da bola: 25 partidas. Bundesliga, da DFL (figshare 28196177, CC BY), SkillCorner opendata e Metrica sample-data. As 9 partidas antigas da SkillCorner foram descartadas: só têm quem aparece na câmera.
+- Cada toque: 290 partidas do StatsBomb open data (7.064 chutes). Números por time: 1.278 partidas de 13 ligas, da ESPN.
+- Ferramentas em `ferramentas/medidores-partida`: `converter-reais.mjs`, `regua.mts` (68 medidas com a faixa entre as partidas reais; as faixas estão em `faixas-reais.json`, e `regua.mts faixas 6` mede sem os arquivos), `toque-a-toque.mts`, `jogadas.mts`, `porque.mts`, `quemcorre.mts`, `espn.mjs`. Laboratório `reta-final.ts`.
+
+**Movimento** (`cena.ts`): 25 medidas fora da faixa real no começo, de 6 a 14 agora (em 68), conforme os jogos sorteados.
+- O lugar de cada botão corria a 6 m/s junto com a bola. Agora o bloco acompanha com atraso (1,7 s), quem defende reage antes, e só vai para o trote quem ficou longe do lugar.
+- 66% dos passes com a bola rolando saíam pelo alto; agora só quando não há linha rasteira e a distância pede. Passe a 11 m/s em média (era 15).
+- Bola espirrada em corte é de quem chegar antes. Quem recebe tem menos espaço. Toque de primeira mais comum.
+- Ultrapassagem, tabela e triângulo contados do mesmo jeito no real e no nosso. Quem ultrapassa recebe em 23% das vezes no real.
+- A corrida depende do estilo de quem corre (`jogadas.json`, `quemVai`).
+- Ainda fora, por pouco: corre um pouco mais que o real, retoma menos a bola em 5 s, largura do bloco. Causa principal: 90 minutos em 10, com a mesma quantidade de chances.
+
+**Motor**
+- **Tamanho das chances** (`frente-do-gol.json`, `chance`): chutes de dentro da área de 28% para 52% (real 60%), chance clara de 1% para 3% (real 7%), distância mediana 15,8 m (real 15,9), mais gol de bola parada e no fim.
+- **Reta final** (`parametros.ts`, `retaFinal`): depois dos 78, quem precisa do gol vai com tudo; mais ainda em mata-mata e jogo que vale. No real, depois dos 85, quem perde por um chuta 49% mais.
+- **Todos na área** (`comando.json`): nos minutos finais, perdendo, o goleiro sobe na bola parada. O rival também faz.
+- **Fôlego**: a resistência pesa três vezes mais; em três dias o titular volta a uns 90%. **Lesões** (`lesoes.json`): 6 por clube no ano (eram 9), de 3 dias a 2 semanas o comum, 5 meses o máximo. A dificuldade muda a chance, não a duração.
+- Quatro formações novas: 3-4-2-1, 3-4-3, 5-4-1 e 4-3-1-2.
+
+
+**Rivais** (`tecnico-ia.json`, `jeito-coletar.mjs`, `jeito-aplicar.mjs`): formação, posse, bola longa, cruzamentos e pressão dos últimos 10 jogos reais viram o jeito de cada um de 319 clubes. Ajuste novo da carreira: sempre igual, variam, bem variados (estudam a sua tática). O clube muda de ideia de jogo ao longo dos anos.
+
+
+
+**Erro raro corrigido**: a "bola longa para apertar" apagava um pênalti que estava sendo montado.
+
+## 28/12/2026 (tarde): versão 0.9.6
+
+**Partida**
+- Ritmo e distâncias da cena viraram dados (`dados/movimento.json`), procurados por computador contra 25 partidas reais (`ferramentas/medidores-partida/buscar.mts`) e provados em jogos fora da busca.
+- `onde-ficam.mts` mostrou a causa comum: o nosso time atacava 8 a 10 m mais recuado que o real.
+- Relógio (`condutor.ts`, `freio`): o placar espera o lance e recupera o atraso com a bola rolando. Nunca para nem dispara.
+- Tiro de meta, escanteio e pênalti: a bola rola até a marca (`levarBola`, `passosDoTiroDeMeta`). Antes pulava umas 5 vezes por jogo.
+- Falta comum nunca dentro da área; impedimento aparece na tela; quem passa da linha volta logo. Conferência: `paradas.mts` e `impedidos.mts`.
+- Simulação rápida (`dados/rapido.json`): entre times muito fortes cada ponto de geral vale mais. Campeão inglês de 78 para 87 pontos.
+
+**Telas**
+- Medidas fora da faixa real: 11 a 14 de 68 antes; 2 e 3 em 48 jogos que a busca não usou.
+- Causa de vários defeitos: duas telas com a mesma classe de CSS. Conferir sempre com `ferramentas/prints/classes-repetidas.mjs`, `marcas-que-colidem.mjs` e `varredura.mjs` (abre todas as telas em três tamanhos; o navegador de teste agora mostra as barras de rolagem).
+- Ficha do jogador do tamanho do resumo ao lado do campo; treino com cartões e um botão só; botão Treino no resumo e na ficha.
+- Intervalo: janelinha com Gerenciar ou Continuar. Gerenciamento com abas e a mesma gaveta de reservas da tela de tática (`gaveta.tsx`); arrastar para um lugar vazio muda a posição.
+- Jogo da seleção abre a escalação dela; depois volta para a tela anterior.
+- A aba é o título: o nome da tela não se repete embaixo. Telas vazias dizem o motivo e o próximo passo (`Vazio`). A última linha de cartões sempre se completa.
+- Campos desenhados: `sem-bater.ts` separa as peças para nome e foto nunca se cobrirem (prova em todas as formações).
+
+## 28/12/2026 (noite): versão 0.9.7
+
+- **Impedimento pela regra 11** (`cena.ts`: `irregular`, `emLinha`, `impedir`): posição conferida no instante do toque contra o penúltimo defensor, a bola e o meio-campo. Quem está impedido não recebe: volta para a linha. Só se apita quem estava mesmo à frente. Antes, 15 de 16 apitos eram falsos. Lateral, escanteio e tiro de meta não têm impedimento.
+- Na tela: linha tracejada no penúltimo defensor e bandeira em quem está à frente (ligada por padrão, botão "Impedimento", tecla I). No apito, as duas linhas e a distância.
+- **Relógio** (`condutor.ts`, `mira`, `teto`): mira a hora do lance e nunca passa do minuto dele antes de acontecer. Chute, falta, cartão e impedimento só contam quando acontecem na tela. Antes o minuto diferia em metade dos lances; agora em nenhum.
+- Provas: `impedimento.test.ts`, `condutor.test.ts` e `impedimento-certo.mts`.
+
+## 28/12/2026 (noite): versão 0.9.8, carreira longa
+
+- **Limite do treino** (`aprendizado.json`, `limiteDoTreino`): potencial de partida mais 3 pontos até 21 anos, 2 até 25, 1 até 29 e nada depois; ninguém passa de 94 só treinando, a não ser quem nasceu para mais. Acima de 84 cada ponto alonga o prazo. No limite, só mantém e a vaga é liberada. Quem já passou do limite numa carreira antiga não perde o que tem.
+- **O preço do sucesso** (`sucesso.json`, `sucesso.ts`): `dominio` mede diferença para os três melhores rivais e títulos recentes. Na virada do ano até quatro rivais recebem dinheiro e contratam, também fora do país; na janela, um craque pode receber convite (cobrir, liberar ou pedir que fique); quem enfrenta o time joga com até 2,2 pontos a mais. Desligado no Casual, metade no Dinâmico.
+
+## 28/12/2026 (noite): versão 0.9.9, em preparo
+
+- Limite do treino maior, a pedido: 6 pontos acima do potencial até 21 anos, 5 até 25, 3 até 29 e 1 depois. Carreira antiga: a comissão pergunta uma vez se o gestor quer ajustar aos poucos quem passou (2 pontos por ano) ou deixar.
+- Prêmios do mundo (`premios.json`, `vitrine`): fora da Europa o voto pesa 58%; ganhar o continente devolve 14 pontos e participar de muitos gols até 28. Colegas de clube dividem votos.
+- Terceira rodada de agentes em `documentacao/achados/3-rodada/`: caça-bugs, diversão e simulação da partida.
+
+### 0.9.9, terceira rodada de testes (28/12/2026)
+Três agentes testaram (bugs, diversão, partida); relatórios em `achados/3-rodada/`.
+
+- **O jogo reconhece o que foi construído** (`feitos.ts`, `dados/feitos.json`): marcas redondas de jogos e gols no clube, quem mais marcou e jogou com o gestor, degraus de geral (70, 75, 80...), fim de sequência, revanche, primeira convocação. Só texto, número e foto: nada de animação. Uma marca por jogo, para não virar enxurrada.
+- **Carreira antiga**: títulos passados entram no álbum e as contagens alcançam a história, uma vez só, sem avisos em série.
+- **Chegar ao limite virou escolha** ("Chegou ao topo: e agora?"): característica nova, cuidar de um garoto da base ou só jogar.
+- **O desafiante do ano**: o melhor rival recebe mais reforço que os outros três (`sucesso.json`, `desafiante`).
+- **Boatos** de outros clubes ficam no jornal. Na caixa, só de quem é seu ou observado.
+- **Cobrir convite** respeita o limite da folha, como qualquer renovação.
+- **Antes do jogo**: os dois campos ocupam a altura da janela; o relatório do auxiliar é o mesmo nas Notificações, em Conselhos (`relatorio.tsx`).
+- **Partida**: a defesa não passa da linha da bola (antes se amontoava na lateral); "Cair por dentro" e "Lateral por dentro" passam a valer na tela (comparavam com −1, os dados usam −1,4 e −1,6); rival a 9,15 m na falta e no impedimento; arremesso lateral existe (0,6 → cerca de 5 por jogo); quem ataca trota até o lugar.
+- **Renovação tem piso** (`contrato.json`, `piso`): quem ganha muito abaixo do mercado pede pelo menos 25% do que outro clube pagaria. Vale para todos, porque carreira antiga não guarda quem veio da base.
+- **"Toque de bola"**: um ou dois toques com a bola rolando (de 3 para cerca de 5 passes por posse; no real, 6,7 contra 3,2). No lance marcado todos dominam antes, senão o jogo passava de 15 minutos.
+- **Craque e técnico do mês** (`idolos.ts`): na liga do gestor, pelo que se fez no mês. O técnico é medido contra o que o elenco prometia; o craque não se repete dois meses seguidos. Só vira recado quando é seu.
+- **Despedida**: em novembro, quem tem 33 anos e 100 jogos com o gestor diz se vai parar. Jogo de despedida, vaga na comissão ou camisa para um garoto.
+- **Sobra na área**: bola na ponta, um do meio guarda a marca do pênalti (igualdade no meio da área caiu de 50% para 26% do tempo, `area.mts`).
+- **Travadas** (`ferramentas/prints/travadas.mjs`): o retrato do técnico era redesenhado duas vezes por segundo na partida; cada escudo pronto redesenhava todos os outros; o Mercado calculava uma lista fechada. Na partida ao vivo, de 15 engasgos em 6 s para nenhum.
+- **Marcas**: 24 patrocinadores e 6 de material esportivo novos, todos com logo próprio (`patrocinios.json`, `logo`), e as placas em volta do campo mostram as marcas do mandante. Nomes e desenhos inventados.
+- **Prorrogação** (`prorrogacao.json`, conferida nos regulamentos): dois tempos de 15, uma troca a mais, pausa antes de começar. copa continental principal, segunda copa continental, Copa América e Copa Ouro só na final; Copa da Itália e copa da liga inglesa na semifinal e na final; copa nacional e estaduais, nunca. Vale na partida ao vivo, na simulada e na das seleções.
+- **Saída de bola**: o time inteiro sobe no trote, quem tem a bola espera o bloco (`esperaTime`) e a zaga fica entre as traves com a bola na ponta. Entre 15 e 30 m do próprio gol, de 5,6 para cerca de 6,6 companheiros à frente da bola (real: 6,8 a 8,6). As medidas entraram na régua (73).
+- **Táticas e funções conferidas** (`taticas.mts`, as mesmas partidas para cada opção): gente na área de 0,8 (muralha) a 2,6 (tudo ao ataque); última linha de 18 a 50 m. "Subir", "Ficar atrás" e "Vir buscar" ficaram mais visíveis. "Ficar na área" quase não muda a posição: o centroavante já fica lá.
+- **Marcas paródia**: 48 patrocinadoras e 12 de material, com nomes e desenhos próprios que só lembram as reais, em formatos variados (redondo, retangular, triangular).
+- **Cada número da ficha muda o jogo** (`cada-numero.ts`: o mesmo time contra ele mesmo, com 20 pontos a mais em um atributo; `no-lance.ts`: o que muda no lance dele, também para os 32 estilos). Não faziam diferença: primeiro toque, equilíbrio, coordenação, chute de longe, determinação, agressividade (só fazia falta), saída e bola aérea do goleiro, reposição longa, "cresce em jogo grande", versatilidade e adaptabilidade. Agora entram em `P.gesto`, sempre em torno da média do jogo.
+- **Encaixe** (`encaixe.ts`, mesmo GER): a posse pede passe e domínio, o contra-ataque pede velocidade, a bola longa pede força e cabeceio, o cruzamento pede quem cruza. Um elenco de toque ganha 0,30 gol esperado por jogo na posse e perde 0,20 no jogo direto.
+- **Dificuldade igual** (`favorito.ts`): favorito contra os últimos vence 62,0% (era 63,1%) na A e 67,9% (era 67,8%) na B. Para isso, o peso geral da diferença caiu e a zebra começa antes.
+- **Estilos corrigidos**: "Marca na frente" roubava menos bolas que sem ele; "Chega na área" não chutava mais; "Ataca o espaço" recebia menos.
+- **Movimento**: o meio-campo volta para trás da bola, um homem fecha entre ela e o gol, e o passe não volta sempre para quem tocou. Fora da faixa real: de 10 para 6 das 73 medidas. Quando a partida atrasa por excesso de chances, o relógio recupera nos trechos sem lance (`recupera` em `condutor.ts`).
+- **0.9.10: só "Fim da carreira" encerra** uma carreira por falência. "Diretoria salva" intervém sempre, com custo de confiança (antes acabava na segunda vez da temporada). "Renegocia" junta tudo num acordo só, limitado a 24 meses de receita. Dá para trocar nas Configurações, no meio da carreira.
+- **0.9.10: ninguém chuta para fora de propósito.** A saída longa vai para um atacante; passe comprido demais só sob pressão ou acima de 24 m. De 4,3 para 0,3 por jogo.
+- **Fica para depois**: pacto da temporada.
+
+## 01/01/2027: pré-versão 1.0 (1.0.0-beta.1)
+
+- **Piso do geral em 50** (`escala.json`, `escala.ts`): o pior profissional tem 50; de 66 para cima nada mudou. Preço e salário continuam na conta antiga (`cru`). Carreira antiga é convertida uma vez (`estado.escala`).
+- **Promessa dispara jogando** (`evolucao.json`, `arranque`): até 70 cresce por partida, depois segue 25% mais rápido. Nos outros clubes o arranque vale 0,1: o mundo mantém o ritmo antigo de jogadores acima de 70 (98 para 195 em seis anos antes, 100 para 204 agora). Abaixo de 66 o crescimento mensal é contado na escala antiga (`somarNaEscala`), senão o piso encurtava o caminho até 70.
+- **Preço de jovem** acompanha o que ele já mostra (`certeza`): garoto de 50 com teto alto custa centenas de milhares, e o valor dispara depois de 65.
+- **Dinheiro**: "A diretoria cobre" é o padrão fora do modo realista. O clube nunca fica devendo; dívida só para quem escolhe. Cada opção do começo explica o que acontece.
+- **Pré-temporada jogável**: três torneios por ano com cota e prêmio, e amistosos por cachê.
+- **Três dias de descanso** (`copas.ts`, `darDescanso`): a copa anda alguns dias ou o jogo de liga vira jogo atrasado, mesmo depois da última rodada, longe do meio de semana das copas. Casos com menos de três dias: 52 a 64 por ano antes, 3 a 7 agora. O gestor é avisado.
+- **Jeito de jogar das seleções** (`pacote.selecoes[x].jeito`): medido nos jogos reais (Copa de 2026, eliminatórias, continentais) e comparado com as 28 de nível mais próximo; comparando com todas, toda gigante virava "posse". Sem medida, o sorteio tem 11 jeitos. Rivais passam a usar também a organização do time (saída, virada da bola, lado, chegada). Equilíbrio conferido em `jeitos.ts`.
+- **Quem faz os gols** (`vigia`, `naBolaParada`, `rolar.vigia`): a defesa vigia o melhor finalizador, mais ainda depois que ele marca, e zagueiro sobe na bola parada. Centroavante fazia 53% dos gols (real, um terço), agora 35%; zagueiro foi de 1% a 9%. Artilheiro da primeira divisão: de 41 gols para 20 a 25. A média de gols ficou a mesma.
+- **Lances sem sentido** (`absurdos.mts`): passe para onde ninguém chega, bola solta sem dono e toque no pé do rival caíram de 6,5 para cerca de 2 por jogo.
+- **Relógio da partida** freia antes do fim do minuto quando outro lance vem nele: parado em 0,7% do jogo (era 4,2%).
+- **Virada de temporada**: de 48 para 12 segundos (o índice de jogadores era refeito a cada compra).
+- **Recados**: negócios de clubes distantes, saídas por fim de contrato e garotos novos viram um recado só cada. Nome de país em recado de seleção mostra a seleção, não o clube de mesmo nome.
+- **Rosto desenhado**: cada um com o próprio recorte; dividido, sumia quando o primeiro da página estava escondido.
+- `cacador.ts`: fiscal que joga a carreira e confere textos, datas, dinheiro, elencos, imagens e tabelas. Rodar antes de cada versão.

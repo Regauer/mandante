@@ -35,6 +35,8 @@ export class VidaDaBase {
   }
   private dom(j: Jogador): string { const x = j.ocultos; return x.jogosGrandes >= 68 ? 'Aparece quando o jogo pesa.' : x.consistencia >= 68 ? 'Quase nunca joga mal.' : x.versatilidade >= 68 ? 'Aprende posição nova com facilidade.' : x.propensaoLesao <= 32 ? 'Corpo de ferro: raramente se machuca.' : x.propensaoLesao >= 72 ? 'Atenção: o corpo dele reclama fácil.' : x.consistencia <= 32 ? 'Alterna dias brilhantes e dias apagados.' : 'Nada fora do comum, e isso também é bom de saber.'; }
 
+  /** Jogo grande dos garotos: a comissão aprende sobre todos de uma vez. */
+  rodagem(v: number) { for (const j of this.jogo.base()) { this.conhecer(j, v); (j.sub20 ??= { jogos: 0, gols: 0, assist: 0, notaSoma: 0 }).jogos++; j.sub20.notaSoma += 6.6; } }
   chegou(j: Jogador) { j.conhecido = 0; this.reestimar(j, D.larguraNoComeco); }
   private reestimar(j: Jogador, larg: number) { j.potEstimado = estimarPotencial(criarRng(derivarSemente(this.e.semente, 'teto-base', j.id, Math.round(larg * 100))), j, this.e.temporada, this.e.modo.larguraOlheiro * larg); }
   private conhecer(j: Jogador, v: number) {
@@ -51,12 +53,14 @@ export class VidaDaBase {
     const media = l.map((j) => overall(j)).sort((a, b) => b - a).slice(0, 8).reduce((a, b, _i, t) => a + b / t.length, 0), deles = S.base + adv.nivelBase * S.porNivel, d = clamp((media - deles) / 14, -1, 1), gols = (m: number) => { let g = 0, p = Math.exp(-m), s = p; const u = rng.next(); while (u > s && g < 8) { g++; p *= m / g; s += p; } return g; };
     const placar: [number, number] = [gols(1.5 * Math.exp(d * 0.7)), gols(1.4 * Math.exp(-d * 0.7))], quem = new Map<string, { gols: number; assist: number }>(), peso = (j: Jogador) => ({ GOL: 0.01, ZAG: 0.4, LD: 0.4, LE: 0.4, VOL: 0.6, MC: 1.2, MEI: 2.4, PD: 2.8, PE: 2.8, ATA: 3.6 })[j.posicao] * (0.5 + j.atr.finalizacao / 100);
     const conta = (id: string) => quem.get(id) ?? quem.set(id, { gols: 0, assist: 0 }).get(id)!; for (let g = 0; g < placar[0]; g++) { if (!rng.chance(S.golDosSeus)) continue; const a = rng.weighted(l, peso); conta(a.id).gols++; const o = l.filter((x) => x !== a); if (o.length && rng.chance(0.6)) conta(rng.pick(o).id).assist++; }
-    let melhor = l[0], topo = 0; for (const j of l) { const q = quem.get(j.id), nota = clamp(6.4 + (overall(j) - deles) / 28 + Math.sign(placar[0] - placar[1]) * 0.25 + (q?.gols ?? 0) * 0.8 + (q?.assist ?? 0) * 0.4 + rng.normal(0, 0.45), 4, 10), n = (j.sub20 ??= { jogos: 0, gols: 0, assist: 0, notaSoma: 0 }); n.jogos++; n.gols += q?.gols ?? 0; n.assist += q?.assist ?? 0; n.notaSoma = Math.round((n.notaSoma + nota) * 10) / 10; if (nota > topo) { topo = nota; melhor = j; } this.conhecer(j, D.jogo); }
+    let melhor = l[0], topo = 0; for (const j of l) { const q = quem.get(j.id), nota = clamp(6.4 + (overall(j) - deles) / 28 + Math.sign(placar[0] - placar[1]) * 0.25 + (q?.gols ?? 0) * 0.8 + (q?.assist ?? 0) * 0.4 + rng.normal(0, 0.45), 4, 10), n = (j.sub20 ??= { jogos: 0, gols: 0, assist: 0, notaSoma: 0 }); n.jogos++; n.gols += q?.gols ?? 0; n.assist += q?.assist ?? 0; n.notaSoma = Math.round((n.notaSoma + nota) * 10) / 10; if (nota > topo) { topo = nota; melhor = j; } this.conhecer(j, D.jogo * (j.dePerto ? D.dePerto : 1)); }
     this.e.jogosBase = [{ dia: this.e.dia, advId: adv.id, placar, melhorId: melhor.id, nota: Math.round(topo * 10) / 10, gols: [...quem].filter(([, q]) => q.gols).map(([id, q]) => [id, q.gols] as [string, number]) }, ...(this.e.jogosBase ?? [])].slice(0, S.guarda);
   }
 
   // ---------- veterano de exemplo
-  mentores(): Jogador[] { const g = this.e.gestor.clubeId; return g ? this.jogo.elenco(g).filter((j) => this.jogo.idade(j) >= M.idade && j.pers.profissionalismo >= M.profissional).sort((a, b) => b.pers.profissionalismo - a.pers.profissionalismo) : []; }
+  mentores(): Jogador[] { const g = this.e.gestor.clubeId; return g ? this.jogo.elenco(g).filter((j) => (this.jogo.idade(j) >= M.idade && j.pers.profissionalismo >= M.profissional) || !!j.topo).sort((a, b) => b.pers.profissionalismo - a.pers.profissionalismo) : []; }
+  /** Garotos sem um veterano por perto, do mais promissor ao menos. */
+  semVeterano(): Jogador[] { return this.jogo.base().filter((j) => !this.mentorDe(j)).sort((a, b) => b.potEstimado[1] - a.potEstimado[1]); }
   mentorDe(j: Jogador): Jogador | null { return j.mentorId ? this.mentores().find((x) => x.id === j.mentorId) ?? null : null; }
   darMentor(id: string, mentorId: string | null): { ok: boolean; motivo: string } {
     const j = this.jogo.base().find((x) => x.id === id), m = this.mentores().find((x) => x.id === mentorId); if (!j) return { ok: false, motivo: 'Ele não está na base.' }; if (!mentorId) { delete j.mentorId; return { ok: true, motivo: `${j.apelido} segue sem um veterano por perto.` }; } if (!m) return { ok: false, motivo: 'Esse veterano não pode ajudar agora.' };

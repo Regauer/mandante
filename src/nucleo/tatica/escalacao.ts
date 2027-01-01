@@ -9,13 +9,23 @@ export function disponivel(j: Jogador): boolean {
 
 /** Valor de um jogador para uma vaga: atributos na posição × familiaridade × condição. */
 export function valorNaVaga(j: Jogador, pos: Posicao): number {
+  if (!conta) return valorSemMemoria(j, pos);
+  let l = conta.get(j); if (!l) conta.set(j, (l = {}));
+  return (l[pos] ??= valorSemMemoria(j, pos));
+}
+/** Contas já feitas enquanto um plano é montado: a mesma pergunta se repete centenas de vezes e ninguém muda no meio. */
+let conta: Map<Jogador, Partial<Record<Posicao, number>>> | null = null;
+export function comMemoria<T>(f: () => T): T { if (conta) return f(); conta = new Map(); try { return f(); } finally { conta = null; } }
+
+function valorSemMemoria(j: Jogador, pos: Posicao): number {
   const base = overallAtributos(j.atr, pos) * fatorFamiliaridade(familiaridade(j, pos));
   const cond = 0.75 + 0.25 * (j.condicao / 100);
   return base * cond;
 }
 
 /** Formação que soma mais valor com o elenco disponível. A atual só perde quando a outra é claramente melhor. */
-export function melhorFormacao(elenco: Jogador[], tatica: Tatica): Tatica['formacao'] {
+export function melhorFormacao(elenco: Jogador[], tatica: Tatica): Tatica['formacao'] { return comMemoria(() => acharFormacao(elenco, tatica)); }
+function acharFormacao(elenco: Jogador[], tatica: Tatica): Tatica['formacao'] {
   const soma = (formacao: Tatica['formacao']) => { const t = { ...tatica, formacao, escalacao: null, posicoes: null }, v = vagasDaTatica(t); return escalar(elenco, t).titulares.reduce((s, x) => s + valorNaVaga(x.jogador, v[x.vaga].pos), 0); };
   let melhor = tatica.formacao, valor = soma(melhor) + 4;
   for (const f of LISTA_FORMACOES) { const s = soma(f); if (s > valor) { melhor = f; valor = s; } }
@@ -41,6 +51,9 @@ export interface Escalacao {
  * Respeita a escalação manual quando os jogadores escolhidos estão disponíveis. `peso` muda a preferência (poupar, dar chance a um jovem).
  */
 export function escalar(elenco: Jogador[], tatica: Tatica, tamanhoBanco = BANCO_PADRAO, peso: (j: Jogador) => number = () => 1): Escalacao {
+  return comMemoria(() => montarTime(elenco, tatica, tamanhoBanco, peso));
+}
+function montarTime(elenco: Jogador[], tatica: Tatica, tamanhoBanco: number, peso: (j: Jogador) => number): Escalacao {
   const vagas = vagasDaTatica(tatica);
   const livres = new Set(elenco.filter(disponivel));
   const titulares: (Jogador | null)[] = vagas.map(() => null);
