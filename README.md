@@ -4,7 +4,7 @@ Jogo de carreira no futebol para Windows. Você assume um clube e cuida de tudo:
 
 ![Partida ao vivo](imagens/partida.png)
 
-**[Baixar a pré-versão 1.0 para Windows](https://github.com/Regauer/mandante/releases/tag/v1.0.0-beta.1)**
+**[Baixar a pré-versão 1.0 para Windows](https://github.com/Regauer/mandante/releases/tag/v1.0.0-beta.2)**
 
 O instalador não é assinado e o Windows pode avisar na primeira vez. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 

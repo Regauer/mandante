@@ -7,7 +7,8 @@ import { valorNaVaga } from '../tatica/escalacao';
 
 export interface PerfilBusca { id: string; nome: string; idade: [number, number]; pesoGeral: number; pesoPotencial: number; pesoPreco: number; difMax: number; /** Procura potencial em qualquer posição: quanto o teto tem de passar do time e do nível de hoje. */ reserva?: boolean; joia?: { acimaDoTime: number; folga: number } }
 export interface NivelOlheiro { nivel: number; nome: string; achados: number; inicio: number; erro: number; salario: number; /** Até onde ele viaja atrás de joias. */ alcance: 'pais' | 'continente' | 'mundo'; /** Chance de notar cada joia numa semana. */ faro: number; /** Largura da faixa de potencial que ele entrega. */ margem: number }
-export interface RegrasOlheiros { maximo: number; diasEntreRelatorios: number; validade: number; maxAchados: number; niveis: NivelOlheiro[]; nivelPorReputacao: number[]; alcances: Record<string, string>; /** Ajuste para o mundo inventado, onde ninguém conhece os jogadores. */ desconhecido: { mais: number; erro: number; margem: number; faro: number; dias: number; guarda: number; joias: number }; perfis: PerfilBusca[] }
+export interface RegrasOlheiros {
+  banco: { abaixo: number; longe: number; perto: number; aceita: number; preco: number; idade: number; porAno: number }; maximo: number; diasEntreRelatorios: number; validade: number; maxAchados: number; niveis: NivelOlheiro[]; nivelPorReputacao: number[]; alcances: Record<string, string>; /** Ajuste para o mundo inventado, onde ninguém conhece os jogadores. */ desconhecido: { mais: number; erro: number; margem: number; faro: number; dias: number; guarda: number; joias: number }; perfis: PerfilBusca[] }
 
 export type MotivoNecessidade = 'vazio' | 'semReserva' | 'fraco' | 'idade';
 export interface Necessidade { posicao: Posicao; urgencia: number; motivo: MotivoNecessidade; /** força de quem joga ali hoje */ atual: number; /** força média do time */ media: number }

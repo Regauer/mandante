@@ -1,10 +1,11 @@
 /** Carreira salva: leva fotos, gerais e idades revistos no pacote de dados para os jogadores certos. */
-import { escalar } from '../nucleo/entidades/escala';
+import { daEscalaAnterior, ESCALA_ATUAL, escalar } from '../nucleo/entidades/escala';
 import { CARACTERISTICAS, type Caracteristica } from '../nucleo/entidades/caracteristicas';
 import { overall, overallAtributos } from '../nucleo/entidades/overall';
 import { ATR_GOLEIRO, type EstadoJogo, type Jogador, type Posicao } from '../nucleo/entidades/tipos';
 import { posicoesDeVerdade } from '../nucleo/desenvolvimento/aprendizado';
 import { estimarPotencial, gerarJogador, recentrar, liderancaReal } from '../nucleo/gerador/jogador';
+import { variarElenco } from '../nucleo/gerador/variedade';
 import { livresReais } from '../nucleo/gerador/universo';
 import { criarRng, derivarSemente } from '../nucleo/aleatoriedade/rng';
 import type { ClubeReal, JogadorReal, PacoteUniverso } from '../nucleo/gerador/pacote';
@@ -49,16 +50,19 @@ function quemFaltava(estado: EstadoJogo, pacote: PacoteUniverso, par: Map<Jogado
   for (const j of Object.values(estado.jogadores)) if (j.clubeId && j.contrato) folha.set(j.clubeId, (folha.get(j.clubeId) ?? 0) + j.contrato.salario);
   for (const c of Object.values(estado.clubes)) if (c.id !== estado.gestor.clubeId) c.financas.limiteFolha = Math.max(c.financas.limiteFolha, Math.round((folha.get(c.id) ?? 0) * 1.05));
 }
-/** Carreira de antes do piso do geral: todo mundo passa para a escala nova, na mesma ordem de antes. Quem tem 66 ou mais não muda. */
+/** Carreira de antes da escala de hoje (sem piso, ou com o piso 50 da 1.0.0-beta.1): todo mundo passa para ela, na mesma ordem de antes. Quem tem 66 ou mais não muda. */
 export function paraEscalaNova(estado: EstadoJogo) {
-  if (estado.escala) return; estado.escala = 1; const e1 = (v: number | undefined) => (v === undefined ? undefined : Math.round(escalar(v) * 10) / 10);
+  if (estado.escala === ESCALA_ATUAL) return; const passar = estado.escala ? daEscalaAnterior : escalar; estado.escala = ESCALA_ATUAL; const e1 = (v: number | undefined) => (v === undefined ? undefined : Math.round(passar(v) * 10) / 10);
   for (const j of [...Object.values(estado.jogadores), ...(estado.base ?? [])]) {
-    if (!j.atr || !j.ocultos) continue; const antes = overallAtributos(j.atr, j.posicao), novo = escalar(antes), soma = novo - antes;
-    // todos os atributos sobem juntos: o que ele faz bem continua sendo o que ele faz bem
-    if (soma > 0.2) { for (const a in j.atr) { const k = a as keyof typeof j.atr; if (j.posicao !== 'GOL' && ATR_GOLEIRO.includes(k as never)) continue; j.atr[k] = Math.min(98, j.atr[k] + soma); } }
-    j.ocultos.potencial = Math.max(Math.round(novo), Math.round(escalar(j.ocultos.potencial))); if (j.potBase !== undefined) j.potBase = Math.round(escalar(j.potBase)); j.potEstimado = [Math.round(escalar(j.potEstimado[0])), Math.round(escalar(j.potEstimado[1]))];
-    if (j.ovrTemporada !== undefined) j.ovrTemporada = Math.round(escalar(j.ovrTemporada)); if (j.ovrMesAntes !== undefined) j.ovrMesAntes = Math.round(escalar(j.ovrMesAntes)); if (j.ovrMes !== undefined) j.ovrMes = Math.round(escalar(j.ovrMes)); if (j.aprendizado?.foco && j.aprendizado.de !== undefined) j.aprendizado.de = e1(j.aprendizado.de);
+    if (!j.atr || !j.ocultos) continue; const antes = overallAtributos(j.atr, j.posicao), novo = passar(antes), soma = novo - antes;
+    // todos os atributos mudam juntos: o que ele faz bem continua sendo o que ele faz bem
+    if (Math.abs(soma) > 0.2) { for (const a in j.atr) { const k = a as keyof typeof j.atr; if (j.posicao !== 'GOL' && ATR_GOLEIRO.includes(k as never)) continue; j.atr[k] = Math.max(1, Math.min(98, j.atr[k] + soma)); } }
+    j.ocultos.potencial = Math.max(Math.round(novo), Math.round(passar(j.ocultos.potencial))); if (j.potBase !== undefined) j.potBase = Math.round(passar(j.potBase)); j.potEstimado = [Math.round(passar(j.potEstimado[0])), Math.round(passar(j.potEstimado[1]))];
+    if (j.ovrTemporada !== undefined) j.ovrTemporada = Math.round(passar(j.ovrTemporada)); if (j.ovrMesAntes !== undefined) j.ovrMesAntes = Math.round(passar(j.ovrMesAntes)); if (j.ovrMes !== undefined) j.ovrMes = Math.round(passar(j.ovrMes)); if (j.aprendizado?.foco && j.aprendizado.de !== undefined) j.aprendizado.de = e1(j.aprendizado.de);
   }
+  // elencos pequenos, quase todos iguais, ganham variedade; o seu fica como você montou
+  const por = new Map<string, Jogador[]>(); for (const j of Object.values(estado.jogadores)) if (j.clubeId && j.clubeId !== estado.gestor?.clubeId) { const l = por.get(j.clubeId); if (l) l.push(j); else por.set(j.clubeId, [j]); }
+  for (const [id, l] of por) if (variarElenco(l, `${estado.semente}:${id}`)) for (const j of l) { const g = Math.round(overall(j)); if (j.ovrTemporada !== undefined) j.ovrTemporada = g; if (j.ovrMesAntes !== undefined) j.ovrMesAntes = g; if (j.ovrMes !== undefined) j.ovrMes = g; }
 }
 export function atualizarDoPacote(estado: EstadoJogo, pacote: PacoteUniverso) {
   paraEscalaNova(estado);

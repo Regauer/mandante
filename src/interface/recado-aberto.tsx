@@ -2,12 +2,12 @@
 import { useState } from 'react';
 import { ilustrar } from '../aplicacao/ilustracao';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
-import type { Jogador, Mensagem } from '../nucleo/entidades/tipos';
+import { NOME_POSICAO, type Jogador, type Mensagem } from '../nucleo/entidades/tipos';
 import { EscolhasEvento, RostoRemetente } from './caixa';
 import { Janela } from './componentes';
 import { FotoJogador } from './foto';
 import type { TipoConversa } from './negociacao';
-import { Etiqueta, Imagem } from './recado';
+import { Etiqueta, Imagem, TextoRecado } from './recado';
 
 /** Recado que pede uma ida a outra tela: o botão leva direto. */
 const ATALHOS: [RegExp, string, string][] = [[/patrocinar|^Propostas para/, 'patrocinios', 'Ver propostas'], [/^Hora de convocar/, 'selecao', 'Convocar'], [/^Olheiro voltou/, 'base', 'Virar as fichas'], [/^Base:|chegou à base/, 'base', 'Ver a base'], [/playoffs|mata-mata|Sorteio/, 'tabela', 'Ver a chave']];
@@ -21,10 +21,10 @@ export function RecadosAbertos({ jogo, mensagens, aoFechar, aoSeguir, abrirJogad
         return (
           <article key={m.id} className="ra">
             <div className="ra-topo">{j ? <button className="ra-foto" title={`Ver ficha de ${j.apelido}`} onClick={() => abrirJogador(j)}><FotoJogador jogo={jogo} j={j} tamanho={96} /></button> : <Imagem jogo={jogo} i={il} tamanho={96} senao={<RostoRemetente jogo={jogo} m={m} tamanho={96} />} />}
-              <div><Etiqueta assunto={il.assunto} /><h2>{m.titulo}</h2><span className="ra-de"><RostoRemetente jogo={jogo} m={m} tamanho={28} /> {m.remetente?.nome}{m.remetente?.cargo ? `, ${m.remetente.cargo.toLowerCase()}` : ''}</span></div>
+              <div><Etiqueta assunto={il.assunto} /><h2>{m.titulo}</h2>{j && <p className="ra-ficha"><b>{NOME_POSICAO[j.posicao]}</b><span>Geral <b>{jogo.overallVisto(j)}</b></span><span>{jogo.idade(j)} anos</span></p>}<span className="ra-de"><RostoRemetente jogo={jogo} m={m} tamanho={28} /> {m.remetente?.nome}{m.remetente?.cargo ? `, ${m.remetente.cargo.toLowerCase()}` : ''}</span></div>
               {il.clubes[0] && j && <span className="ra-escudo"><Imagem jogo={jogo} i={{ ...il, jogador: undefined }} tamanho={64} /></span>}</div>
             {p && !p.emprestimo && j && <dl className="ra-conta"><div><dt>Oferta</dt><dd>{dinheiro(p.valor)}</dd></div><div><dt>Ele vale</dt><dd>{dinheiro(vale)}</dd></div><div><dt>Diferença</dt><dd className={dif >= 0 ? 'pos' : 'neg'}>{dif > 0 ? '+' : ''}{dif}%</dd></div></dl>}
-            {!r && <p className="texto-msg">{m.texto}</p>}
+            {!r && <TextoRecado m={m} i={il} />}
             {p && j && !r && <div className="linha-acoes">{p.emprestimo
               ? <button className="btn primario" onClick={() => irPara(m)}>Ver e responder</button>
               : <><button className="btn primario" onClick={() => agir(jogo.mercado.aceitarProposta(p.id))}>Aceitar {dinheiro(p.valor)}</button><button className="btn" onClick={() => conversar(j, 'venda', p.id)}>Pedir mais</button></>}

@@ -6,6 +6,7 @@ import regrasContrato from '../../dados/contrato.json';
 import regras from '../../dados/mercado.json';
 import { clamp, hashString } from '../nucleo/aleatoriedade/rng';
 import { overall } from '../nucleo/entidades/overall';
+import { NOME_POSICAO } from '../nucleo/entidades/tipos';
 import type { Clube, Extras, Jogador, PapelId, PlanoPagamento, PropostaRecebida, RegistroTransferencia } from '../nucleo/entidades/tipos';
 import { folhaSalarial, receitaMensalBase } from '../nucleo/gerador/universo';
 import {
@@ -583,7 +584,7 @@ export class Mercado {
   private proporEmprestimo(j: Jogador, c: Clube, termos: NonNullable<PropostaRecebida['emprestimo']>, retorno = false) {
     const of = { clubeId: c.id, ...termos }, interesse = this.jogo.negocios.interesseNoEmprestimo(j, of), p: PropostaRecebida = { id: this.jogo.novoId('p'), jogadorId: j.id, clubeId: c.id, valor: 0, teto: this.jogo.negocios.tetoEmprestimo(j, of, interesse), interesse, dia: this.e.dia, expira: this.e.dia + regras.diasValidadePropostaRecebida, contrapropostas: 0, emprestimo: termos };
     this.e.propostas = [...(this.e.propostas ?? []), p];
-    this.jogo.mensagem('diretoria', `Proposta de empréstimo do ${c.nomeCurto} por ${j.apelido}`, `O ${c.nomeCurto} ${retorno ? 'melhorou a proposta e ainda quer' : 'quer'} ${j.nome} (${j.posicao}, ${this.jogo.idade(j)} anos) emprestado até o fim da temporada.\nEles pagam ${Math.round(termos.paga * 100)}% do salário${termos.taxa ? `, mais ${dinheiro(termos.taxa)} de taxa,` : ''} e pretendem usá-lo como ${termos.papel === 'titular' ? 'titular' : 'opção de rodízio'}.`, true);
+    this.jogo.mensagem('diretoria', `Proposta de empréstimo do ${c.nomeCurto} por ${j.apelido}`, `O ${c.nomeCurto} ${retorno ? 'melhorou a proposta e ainda quer' : 'quer'} ${j.nome}, ${NOME_POSICAO[j.posicao].toLowerCase()} de geral ${overall(j)} e ${this.jogo.idade(j)} anos, emprestado até o fim da temporada.\nEles pagam ${Math.round(termos.paga * 100)}% do salário${termos.taxa ? `, mais ${dinheiro(termos.taxa)} de taxa,` : ''} e pretendem usá-lo como ${termos.papel === 'titular' ? 'titular' : 'opção de rodízio'}.`, true);
     this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'propostaRecebida', propostaId: p.id };
   }
   /** O que o clube põe a mais depois do não: primeiro o salário; com o salário todo pago, uma taxa. */
@@ -626,7 +627,7 @@ export class Mercado {
       : interesse === 'medio' ? 'O interesse é real, mas com limite: dá para pedir um pouco mais.'
       : 'Estão só sondando: se pedir muito, desistem.';
     this.jogo.mensagem('diretoria', retorno ? `${c.nomeCurto} volta à carga por ${j.apelido}` : `Proposta do ${c.nomeCurto} por ${j.apelido}`,
-      `O ${c.nomeCurto} ${retorno ? 'melhorou a oferta' : 'fez uma oferta'} por ${j.apelido}: ${dinheiro(oferta)}.${aVenda ? '' : `\n${leitura}`}${vontade === 'ficar' ? `\n${j.apelido} tem família e vida feitas aqui e prefere ficar.` : vontade === 'ir' ? `\n${j.apelido} sonha em jogar na Europa e gostou da ideia.` : ''}\n${prop.expira === this.e.dia ? 'A proposta vale só hoje, porque a janela fecha.' : `A proposta vale até ${formatarDataCurta(prop.expira)}.`}`,
+      `O ${c.nomeCurto} ${retorno ? 'melhorou a oferta' : 'fez uma oferta'} por ${j.apelido}, ${NOME_POSICAO[j.posicao].toLowerCase()} de geral ${overall(j)}: ${dinheiro(oferta)}.${aVenda ? '' : `\n${leitura}`}${vontade === 'ficar' ? `\n${j.apelido} tem família e vida feitas aqui e prefere ficar.` : vontade === 'ir' ? `\n${j.apelido} sonha em jogar na Europa e gostou da ideia.` : ''}\n${prop.expira === this.e.dia ? 'A proposta vale só hoje, porque a janela fecha.' : `A proposta vale até ${formatarDataCurta(prop.expira)}.`}`,
       true);
     this.e.caixa[this.e.caixa.length - 1].acao = { tipo: 'propostaRecebida', propostaId: prop.id };
   }

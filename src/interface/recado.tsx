@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Assunto, Ilustracao } from '../aplicacao/ilustracao';
 import type { Jogo } from '../aplicacao/jogo';
-import type { Mensagem } from '../nucleo/entidades/tipos';
+import { NOME_POSICAO, type Mensagem } from '../nucleo/entidades/tipos';
 import { Escudo } from './componentes';
 import { FotoJogador } from './foto';
 import { Icone } from './icones';
@@ -24,9 +24,10 @@ export function Imagem({ jogo, i, tamanho, senao }: { jogo: Jogo; i: Ilustracao;
 }
 
 const foge = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Dinheiro, porcentagens, prazos, placares e nomes citados saem em negrito. */
+/** Dinheiro, porcentagens, prazos, placares, geral, posição e nomes citados saem em negrito. */
+const POSICOES_CITADAS = Object.values(NOME_POSICAO).flatMap((n) => [n, n.toLowerCase()]).sort((a, b) => b.length - a.length).join('|');
 export function Realce({ texto, nomes = [] }: { texto: string; nomes?: (string | undefined)[] }) {
-  const l = nomes.filter((n): n is string => !!n && n.length > 2).sort((a, b) => b.length - a.length).map(foge), r = new RegExp(`(R\\$ [\\d.,]+(?: (?:mil|mi|bi))?|\\d+(?:,\\d+)?%|\\d+(?:,\\d+)? (?:dias?|semanas?|meses|jogos|gols|anos)|\\d+(?:,\\d+)? a \\d+(?:,\\d+)?${l.length ? `|${l.join('|')}` : ''})`, 'g');
+  const l = nomes.filter((n): n is string => !!n && n.length > 2).sort((a, b) => b.length - a.length).map(foge), r = new RegExp(`(R\\$ [\\d.,]+(?: (?:mil|mi|bi))?|\\d+(?:,\\d+)?%|\\d+(?:,\\d+)? (?:dias?|semanas?|meses|jogos|gols|anos)|\\d+(?:,\\d+)? a \\d+(?:,\\d+)?|\\d{2}\\/\\d{2}|(?:GER|[Gg]eral) \\d+|(?<![\\p{L}])(?:${POSICOES_CITADAS})(?![\\p{L}])${l.length ? `|${l.join('|')}` : ''})`, 'gu');
   return <>{texto.split(r).map((p, k) => (k % 2 ? <strong key={k}>{p}</strong> : p))}</>;
 }
 /** Parágrafos e listas, como quem escreveu separou. */

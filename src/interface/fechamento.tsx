@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { FIM_DO_DIA } from '../aplicacao/fechamento';
 import { dinheiro, type Jogo } from '../aplicacao/jogo';
+import { Realce } from './recado';
 import type { Jogador } from '../nucleo/entidades/tipos';
 import { CampoDinheiro } from './campo-dinheiro';
 import { Escudo } from './componentes';
@@ -69,7 +70,7 @@ export function FechamentoTela({ jogo, atualizar, abrirJogador, irPara }: PropsT
         </section>
         <section className="fj-feed" aria-label="O que está acontecendo">
           <h2>Hora a hora</h2>
-          <ol>{f.feed.map((x, i) => <li key={`${x.hora}-${f.feed.length - i}`} className={x.tipo}><time>{horaCheia(x.hora)}</time>{x.jogadorId && e.jogadores[x.jogadorId] ? <button onClick={() => abrirJogador(e.jogadores[x.jogadorId!])}>{x.texto}</button> : <span>{x.texto}</span>}</li>)}</ol>
+          <ol>{f.feed.map((x, i) => <li key={`${x.hora}-${f.feed.length - i}`} className={x.tipo}><time>{horaCheia(x.hora)}</time>{x.jogadorId && e.jogadores[x.jogadorId] ? <button onClick={() => abrirJogador(e.jogadores[x.jogadorId!])}><Realce texto={x.texto} nomes={[e.jogadores[x.jogadorId].apelido]} /></button> : <span><Realce texto={x.texto} /></span>}</li>)}</ol>
         </section>
       </div>
       {conversa && <ConversaNegociacao jogo={jogo} j={conversa.j} tipo={conversa.tipo} propostaId={conversa.propostaId} aoFechar={() => { setConversa(null); atualizar(); }} aoMudar={atualizar} />}

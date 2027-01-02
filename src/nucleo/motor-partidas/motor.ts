@@ -579,7 +579,7 @@ export class Motor {
       const fRitmo = time.tatica.ritmo === 'normal' ? 1 : P.tatica.ritmo[time.tatica.ritmo].cansa;
       for (const p of time.emCampo) {
         const res = p.j.atr.resistencia;
-        const taxa = P.fadigaPorMinuto * (1.6 - res / 72) * fPress * fRitmo * (p.vaga.pos === 'GOL' ? 0.3 : 1) * (p.ord?.cansa ?? 1) * p.est.folego * (this.tec(p.lado)?.cansa ?? 1) * (this.amb?.time[p.lado].cansa ?? 1) * (time.fx?.cansa ?? 1) * (time.pl?.cansa ?? 1);
+        const taxa = P.fadigaPorMinuto * (P.fadigaResistencia[0] - res / P.fadigaResistencia[1]) * fPress * fRitmo * (p.vaga.pos === 'GOL' ? 0.3 : 1) * (p.ord?.cansa ?? 1) * p.est.folego * (this.tec(p.lado)?.cansa ?? 1) * (this.amb?.time[p.lado].cansa ?? 1) * (time.fx?.cansa ?? 1) * (time.pl?.cansa ?? 1);
         p.cond = Math.max(5, p.cond - (taxa * dt) / 60);
       }
     }

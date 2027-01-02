@@ -6,6 +6,8 @@ export const PARAMETROS_MOTOR = {
   vantagemCasa: 3.4,
   variacaoForma: 6,
   fadigaPorMinuto: 0.55,
+  /** Quanto a resistência segura o fôlego em campo: [base, divisor]. Com [1.6, 72], quem tinha 45 perdia metade num jogo só e o time inteiro morria jogando a cada três dias. */
+  fadigaResistencia: [1.12, 130],
   /** Quanto cada ponto de determinação (corpo) ou concentração (cabeça) acima de 60 alivia a queda do cansaço. */
   fibra: 0.012,
   /** Quanto cada ponto de comunicação do goleiro acima de 60 ajuda a zaga a ler o passe perto da área. */

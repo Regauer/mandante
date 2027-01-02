@@ -13,9 +13,10 @@
   "desconhecido": { "_comentario": "Mundo inventado: você não conhece ninguém, então o olheiro mostra muito mais, em todos os níveis. mais: vezes a quantidade; erro, margem: parte do normal; faro: vezes a chance de notar uma joia; alcance: sobe um degrau; joias: parte extra de joias em cada relatório.", "mais": 2.5, "erro": 0.5, "margem": 0.7, "faro": 2, "dias": 4, "guarda": 60, "joias": 0.5 },
   "alcances": { "pais": "Só no país do clube", "continente": "No continente do clube", "mundo": "No mundo todo" },
   "nivelPorReputacao": [40, 55, 68, 82],
+  "banco": { "_comentario": "Busca por reserva. abaixo: pelo menos quantos pontos abaixo do titular; longe: até quantos; perto: se o reserva de hoje já está a menos que isso do titular, a busca não exige alguém melhor que ele. aceita: maior dificuldade (1 a 6) de quem topa o banco. preco: peso do preço, porque ninguém gasta a verba toda num reserva. idade e porAno: a partir dos 30, cada ano tira pontos.", "abaixo": 1, "longe": 10, "perto": 5, "aceita": 3, "preco": 1.6, "idade": 29, "porAno": 0.9 },
   "perfis": [
     { "id": "equilibrado", "nome": "Que o clube consiga trazer", "idade": [18, 33], "pesoGeral": 1, "pesoPotencial": 0.25, "pesoPreco": 0.5, "difMax": 3 },
-    { "id": "reserva", "nome": "Para ser reserva", "idade": [18, 34], "pesoGeral": 1, "pesoPotencial": 0.1, "pesoPreco": 1.1, "difMax": 3, "reserva": true },
+    { "id": "reserva", "nome": "Reserva para a posição", "idade": [18, 34], "pesoGeral": 1, "pesoPotencial": 0.1, "pesoPreco": 1.1, "difMax": 3, "reserva": true },
     { "id": "pronto", "nome": "Para jogar já", "idade": [22, 35], "pesoGeral": 1.4, "pesoPotencial": 0, "pesoPreco": 0.3, "difMax": 4 },
     { "id": "promessa", "nome": "Joias de potencial alto", "idade": [15, 23], "pesoGeral": 0.15, "pesoPotencial": 1.3, "pesoPreco": 0.5, "difMax": 3, "joia": { "acimaDoTime": 1, "folga": 8 } },
     { "id": "barato", "nome": "Baratos ou sem contrato", "idade": [18, 35], "pesoGeral": 1, "pesoPotencial": 0.2, "pesoPreco": 1.4, "difMax": 2 },

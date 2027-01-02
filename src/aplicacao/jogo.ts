@@ -41,6 +41,8 @@ type CopaContinental = { chave: string; /** Dias exatos das rodadas de grupo. */
 const CONTINENTAIS = continentaisJson.copas as unknown as CopaContinental[];
 const MUNDIAIS = mundiaisJson;
 import { crescerNoJogo, ajustarPotencial, aplicarFase, arredondar, chanceAposentadoria, evoluirMensal, recuperarDia } from '../nucleo/desenvolvimento/evolucao';
+import { ESCALA_ATUAL } from '../nucleo/entidades/escala';
+import { variarElenco } from '../nucleo/gerador/variedade';
 import { overall, overallAtributos } from '../nucleo/entidades/overall';
 import { ERRO_MAXIMO_NEBLINA, MODO_EXTRAS_PADRAO, type ModoJogo } from '../nucleo/entidades/modo';
 import type { AtributoJogo, Clube, Competicao, EstadoJogo, Jogador, Mensagem, OrcamentoTemporada, Partida, Posicao, ResumoTemporada, Tatica, TipoMensagem, PapelId } from '../nucleo/entidades/tipos';
@@ -167,7 +169,7 @@ export class Jogo {
     const erros = validarPacote(pacote);
     if (erros.length) throw new Error(`Pacote de universo inválido:\n${erros.join('\n')}`);
     const estado: EstadoJogo = {
-      versao: 1, escala: 1, pacoteId: pacote.id, revisaoPacote: pacote.revisao, modo: { ...modo, dinheiroRevisto: true }, semente, rng: semente, dia: diaDe(TEMPORADA_INICIAL, 1, 10), temporada: TEMPORADA_INICIAL, pais: pacote.pais,
+      versao: 1, escala: ESCALA_ATUAL, pacoteId: pacote.id, revisaoPacote: pacote.revisao, modo: { ...modo, dinheiroRevisto: true }, semente, rng: semente, dia: diaDe(TEMPORADA_INICIAL, 1, 10), temporada: TEMPORADA_INICIAL, pais: pacote.pais,
       clubes: {}, jogadores: {}, competicoes: {}, partidas: [],
       gestor: { nome: nomeGestor, clubeId: null, reputacao: 35, confianca: 60, objetivo: null, historico: [], titulos: [], demissoes: 0, ofertas: [], feitosContados: true },
       caixa: [], contaPorComp: true, historico: [], proximoId: 0,
@@ -218,6 +220,7 @@ export class Jogo {
       }
     }
     for (const j of [...gerarLivres(ctx, LIVRES_ALVO), ...livresReais(ctx, this.pacote.livres ?? [])]) e.jogadores[j.id] = j; this.invalidarElencos();
+    for (const clube of Object.values(e.clubes)) variarElenco(this.elenco(clube.id), `${e.semente}:${clube.id}`, e.temporada);
     this.criarEstaduais();
     this.equilibrarCotas();
     for (const clube of Object.values(e.clubes)) this.iniciarFinancas(clube, true);

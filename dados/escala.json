@@ -1,5 +1,7 @@
 {
-  "_comentario": "Escala do geral (GER). O pacote e os geradores usam a escala crua, de 15 a 92; aqui ela vira a que aparece no jogo. piso = o pior profissional. De `junta` para cima nada muda. curva maior = o fundo fica mais junto do piso. de = geral cru que cai exatamente no piso.",
-  "piso": 50, "de": 20, "junta": 66, "curva": 1.2,
-  "contraste": { "_comentario": "Nas divisões de baixo os gerais ficam mais próximos, então no motor cada ponto de atributo pesa mais. Pares [média de atributos em campo, peso de cada ponto], conferidos em laboratorio/favorito.ts.", "pontos": [[50, 3.6], [54, 3.7], [57, 2.9], [60, 2], [64, 1.35], [68, 1]] }
+  "_comentario": "Escala do geral (GER). O pacote e os geradores usam a escala crua, de 15 a 92; aqui ela vira a que aparece no jogo. piso = o pior profissional. De `junta` para cima nada muda: juntar mais alto amontoa (com 66, um terço do mundo tinha 63, 64 ou 65). curva maior = o fundo fica mais junto do piso. de = geral cru que cai exatamente no piso.",
+  "piso": 45, "de": 20, "junta": 55, "curva": 1.6,
+  "anterior": { "_comentario": "A escala da 1.0.0-beta.1, só para converter as carreiras jogadas nela.", "piso": 50, "de": 20, "junta": 66, "curva": 1.2 },
+  "variedade": { "_comentario": "Nas divisões pequenas quase todo o elenco tinha o mesmo geral. Abaixo deste desvio, os jogadores se afastam da média do time, até `maximo` vezes. sorteio desempata quem era igual. minimo = jogadores no elenco para valer. iguais = com tantos no mesmo geral, desempata mesmo com desvio bom, em times de média até `ate`.", "desvio": 3.6, "maximo": 2.2, "sorteio": 0.8, "minimo": 12, "iguais": 6, "ate": 66 },
+  "contraste": { "_comentario": "Nas divisões de baixo os gerais ficam mais próximos, então no motor cada ponto de atributo pesa mais. Pares [média de atributos em campo, peso de cada ponto], conferidos em laboratorio/favorito.ts.", "pontos": [[46, 3], [50, 1.95], [53, 1.35], [56, 1]] }
 }

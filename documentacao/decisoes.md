@@ -485,3 +485,12 @@ Três agentes testaram (bugs, diversão, partida); relatórios em `achados/3-rod
 - **Recados**: negócios de clubes distantes, saídas por fim de contrato e garotos novos viram um recado só cada. Nome de país em recado de seleção mostra a seleção, não o clube de mesmo nome.
 - **Rosto desenhado**: cada um com o próprio recorte; dividido, sumia quando o primeiro da página estava escondido.
 - `cacador.ts`: fiscal que joga a carreira e confere textos, datas, dinheiro, elencos, imagens e tabelas. Rodar antes de cada versão.
+
+## 01/01/2027 (noite): 1.0.0-beta.2
+
+- **Gerais espalhados** (`escala.json`, `gerais.ts`): o piso 50 espremia tudo entre 54 e 66 em quatro números; um terço do mundo tinha 63, 64 ou 65. Agora o piso é 45 e de 55 para cima a escala é a própria força. O geral mais comum caiu de 12,5% para 5,3% dos jogadores. Carreira da beta.1 é convertida uma vez (`estado.escala` 2); quem tem 66 ou mais não muda.
+- **Elencos pequenos com variedade** (`variedade.ts`): na Série D o desvio dentro do time era de 1,6 ponto. Os jogadores se afastam da média do time, que fica igual, assim como a folha. O maior grupo com o mesmo geral num elenco caiu de 7,7 para 5,0. O elenco do gestor não é mexido na conversão.
+- **Dificuldade igual**: favorito contra os últimos na A 63,6% (era 62,8), B 68,3% (66,0), C 48,7% (47,3) e D 49,3% (46,0), com 1.500 jogos. Depois disso o contraste da D ainda foi reduzido um pouco (`contraste`).
+- **Reserva para a posição** (olheiro, `banco`): antes trazia quem não aceitava o banco e gente do nível do titular. Agora só dificuldade até "Média" na função de reserva, de 1 a 10 pontos abaixo do titular, com preferência por menos de 30 anos.
+- **Fôlego** (`evolucao.json`, `fadigaResistencia`): quem tinha resistência 45 começava a quarta partida seguida, a cada três dias, com 46% e o time inteiro parava. Agora começa com 78%; 30, com 65%; 70, com 91%. Dentro da partida quase não mudou (mediana aos 70 minutos de 71 para 74, trocas de 4,3 para 4,2).
+- **Avisos de oferta**: posição, geral e idade embaixo do título; posição, geral, valores e prazos em negrito.

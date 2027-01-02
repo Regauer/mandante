@@ -12,6 +12,12 @@ let jogo: Jogo;
 beforeEach(() => { jogo = novo(); });
 
 describe('olheiros', () => {
+  it('"Reserva para a posição" traz quem é da posição, está abaixo do titular e aceita o banco', () => {
+    const O = jogo.olheiros, o = O.lista()[0]; for (const v of O.reservas().slice(0, 4)) {
+      O.definirMissao(o.id, v.posicao, 'reserva'); expect(o.achados).toHaveLength(0); o.proximo = jogo.estado.dia; O.diario();
+      for (const a of o.achados) { const x = jogo.estado.jogadores[a.jogadorId]; expect(x.posicao).toBe(v.posicao); expect(jogo.overallVisto(x, v.posicao)).toBeLessThan(v.titular); expect(jogo.mercado.dificuldade(x, 'reserva').id).toBeLessThanOrEqual(3); expect(a.motivo).toContain('aceita o banco'); }
+    }
+  });
   it('o clube já vem com um olheiro que procura o que o elenco precisa', () => {
     expect(jogo.olheiros.lista()).toHaveLength(1);
     const achados = jogo.olheiros.achados(), precisa = jogo.olheiros.necessidades().slice(0, 3).map((n) => n.posicao);

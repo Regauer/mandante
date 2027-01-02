@@ -1,5 +1,6 @@
 /** Último dia da janela: o jogo para e o relógio anda por horas. Quem vende tem mais pressa a cada hora, e as propostas deixadas na mesa são respondidas no caminho. */
 import regras from '../../dados/fechamento.json';
+import { overall } from '../nucleo/entidades/overall';
 import type { FechamentoDaJanela, MesaDeNegocio } from '../nucleo/entidades/tipos';
 import { arredondarValor } from '../nucleo/mercado/valor';
 import { ehSelecao } from './selecoes';
@@ -67,7 +68,7 @@ export class Fechamento {
     if (f.hora < regras.fim) {
       const antes = new Set((e.propostas ?? []).map((p) => p.id)), ultima = e.transferencias?.[0];
       m.ofertasDoPrazo(regras.oferta, regras.emprestimo, regras.maximoDeOfertas); m.comprasDoPrazo(regras.compras, regras.comprasExtras);
-      for (const p of e.propostas ?? []) if (!antes.has(p.id)) { const j = e.jogadores[p.jogadorId]; p.expira = e.dia; this.contar('oferta', p.emprestimo ? `O ${this.jogo.clube(p.clubeId).nomeCurto} quer ${j.apelido} emprestado.` : `O ${this.jogo.clube(p.clubeId).nomeCurto} ofereceu ${dinheiro(p.valor)} por ${j.apelido}.`, j.id); chama = true; }
+      for (const p of e.propostas ?? []) if (!antes.has(p.id)) { const j = e.jogadores[p.jogadorId]; p.expira = e.dia; this.contar('oferta', p.emprestimo ? `O ${this.jogo.clube(p.clubeId).nomeCurto} quer ${j.apelido} (${j.posicao}, geral ${overall(j)}) emprestado.` : `O ${this.jogo.clube(p.clubeId).nomeCurto} ofereceu ${dinheiro(p.valor)} por ${j.apelido} (${j.posicao}, geral ${overall(j)}).`, j.id); chama = true; }
       for (const t of e.transferencias ?? []) { if (t === ultima) break; if (t.paraId !== e.gestor.clubeId && t.deId !== e.gestor.clubeId) this.contar('mercado', `${this.jogo.clube(t.paraId).nomeCurto} contratou ${t.nome}${t.deId ? `, do ${this.jogo.clube(t.deId).nomeCurto}` : ''}, por ${dinheiro(t.valor)}.`, t.jogadorId); }
     }
     if (f.hora >= regras.fim) this.fechar();

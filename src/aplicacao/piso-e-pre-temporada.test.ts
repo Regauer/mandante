@@ -13,13 +13,22 @@ import { Jogo } from './jogo';
 
 const novo = (modo = 2, extra: Partial<ModoJogo> = {}) => { const j = Jogo.novo(universo as unknown as PacoteUniverso, 4, 'T', { ...(modos[modo] as unknown as ModoJogo), ...extra }); j.escolherClube(j.ligas().find((c) => c.id === 'nac-a')!.clubes[15]); return j; };
 describe('piso do geral', () => {
-  it('ninguém fica abaixo de 50, e de 66 para cima nada muda', () => {
-    expect(escalar(15)).toBe(PISO_GERAL); expect(escalar(66)).toBe(66); expect(escalar(88)).toBe(88); for (const v of [25, 38, 47, 60, 65]) { expect(cru(escalar(v))).toBeCloseTo(v, 5); expect(escalar(v + 1)).toBeGreaterThan(escalar(v)); }
+  it('ninguém fica abaixo de 45, e de 55 para cima nada muda', () => {
+    expect(escalar(15)).toBe(PISO_GERAL); expect(PISO_GERAL).toBe(45); expect(escalar(55)).toBe(55); expect(escalar(88)).toBe(88); for (const v of [25, 38, 47, 60, 65]) { expect(cru(escalar(v))).toBeCloseTo(v, 5); expect(escalar(v + 1)).toBeGreaterThan(escalar(v)); }
     const l = Object.values(novo().estado.jogadores).map((x) => overall(x)); expect(Math.min(...l)).toBeGreaterThanOrEqual(PISO_GERAL - 1);
+  });
+  it('os gerais ficam espalhados: no mundo e dentro de cada elenco', () => {
+    const e = novo().estado, n: Record<number, number> = {}, por: Record<string, number[]> = {}; for (const x of Object.values(e.jogadores)) { const g = overall(x); n[g] = (n[g] ?? 0) + 1; if (x.clubeId) (por[x.clubeId] ??= []).push(g); }
+    expect(Math.max(...Object.values(n)) / Object.keys(e.jogadores).length).toBeLessThan(0.075);
+    const maiores = Object.values(por).map((l) => { const k: Record<number, number> = {}; for (const g of l) k[g] = (k[g] ?? 0) + 1; return Math.max(...Object.values(k)); }); expect(maiores.reduce((a, b) => a + b, 0) / maiores.length).toBeLessThan(6);
+  });
+  it('carreira da 1.0.0-beta.1 (piso 50) passa para a de hoje: a ordem continua, o craque e o seu elenco de nível alto não mudam', () => {
+    const j = novo(), x = j.elenco(j.estado.gestor.clubeId!).filter((q) => q.posicao !== 'GOL'), [a, b, c] = x; recentrar(a.atr, a.posicao, 51); recentrar(b.atr, b.posicao, 63); recentrar(c.atr, c.posicao, 82); j.estado.escala = 1;
+    const k = Jogo.carregar(j.serializar(), universo as unknown as PacoteUniverso, modos[2] as unknown as ModoJogo), g = (q: typeof a) => overall(k.estado.jogadores[q.id]); expect(g(a)).toBeGreaterThanOrEqual(45); expect(g(a)).toBeLessThan(49); expect(g(b)).toBeGreaterThan(g(a) + 8); expect(g(b)).toBeLessThan(63); expect(g(c)).toBe(overall(c)); expect(k.estado.escala).toBe(2);
   });
   it('carreira antiga sobe para a escala nova uma vez só, e craque não muda', () => {
     const j = novo(), x = j.elenco(j.estado.gestor.clubeId!).filter((q) => q.posicao !== 'GOL'), a = x[0], b = x[1]; recentrar(a.atr, a.posicao, 35); a.ocultos.potencial = 50; recentrar(b.atr, b.posicao, 82); delete j.estado.escala;
-    const s = j.serializar(), k = Jogo.carregar(s, universo as unknown as PacoteUniverso, modos[2] as unknown as ModoJogo), a2 = k.estado.jogadores[a.id]; expect(overall(a2)).toBeGreaterThan(52); expect(a2.ocultos.potencial).toBeGreaterThanOrEqual(overall(a2)); expect(overall(k.estado.jogadores[b.id])).toBe(overall(b));
+    const s = j.serializar(), k = Jogo.carregar(s, universo as unknown as PacoteUniverso, modos[2] as unknown as ModoJogo), a2 = k.estado.jogadores[a.id]; expect(overall(a2)).toBeGreaterThan(46); expect(a2.ocultos.potencial).toBeGreaterThanOrEqual(overall(a2)); expect(overall(k.estado.jogadores[b.id])).toBe(overall(b));
     const d = Jogo.carregar(k.serializar(), universo as unknown as PacoteUniverso, modos[2] as unknown as ModoJogo); expect(overall(d.estado.jogadores[a.id])).toBe(overall(a2));
   });
   it('promessa de geral baixo dispara jogando, até perto de 70; no banco ou sem teto, não', () => {
